@@ -5,7 +5,7 @@ import type {
   BackendAppErrorResponse,
   BackendMessageErrorResponse,
   BackendValidationErrorResponse,
-} from '@/types/api'
+} from './api.types'
 
 export class ApiError extends Error {
   readonly status?: number

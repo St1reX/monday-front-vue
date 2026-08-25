@@ -1,4 +1,9 @@
-export type EntityId = string | number
+import type { AxiosRequestConfig } from 'axios'
+
+export type ApiRequestConfig = AxiosRequestConfig & {
+  redirectOnUnauthorized?: boolean
+  showErrorToast?: boolean
+}
 
 export type BackendErrorResponse =
   | BackendAppErrorResponse

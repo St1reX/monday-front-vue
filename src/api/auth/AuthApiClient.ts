@@ -1,0 +1,45 @@
+import { ApiClient } from '@/api/ApiClient'
+import { ApiError } from '@/api/errors'
+import type {
+  LoginInput,
+  RegisterInput,
+} from '@/types/auth/auth.request.types'
+import type {
+  AuthCurrentUserResponse,
+  AuthSuccessResponse,
+  AuthUserResponse,
+} from '@/types/auth/auth.response.types'
+import type { AppUser } from '@/types/globals/appUser.types'
+
+export class AuthApiClient extends ApiClient {
+  register(input: RegisterInput): Promise<AuthUserResponse> {
+    return this.post<AuthUserResponse, RegisterInput>('/auth/register', input)
+  }
+
+  login(input: LoginInput): Promise<AuthUserResponse> {
+    return this.post<AuthUserResponse, LoginInput>('/auth/login', input)
+  }
+
+  logout(): Promise<AuthSuccessResponse> {
+    return this.post<AuthSuccessResponse>('/auth/logout')
+  }
+
+  async me(): Promise<AppUser | null> {
+    try {
+      const response = await this.get<AuthCurrentUserResponse>('/auth/me', {
+        redirectOnUnauthorized: false,
+        showErrorToast: false,
+      })
+
+      return response.user
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        return null
+      }
+
+      throw error
+    }
+  }
+}
+
+export const authApiClient = new AuthApiClient()

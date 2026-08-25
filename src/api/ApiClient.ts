@@ -1,12 +1,12 @@
 import axios, {
   type AxiosInstance,
-  type AxiosRequestConfig,
   type AxiosResponse,
 } from 'axios'
 
 import { showApiErrorToast } from '@/composables/useAppToast'
 import { appConfig } from '@/config/app.config'
 import router from '@/router'
+import type { ApiRequestConfig } from './api.types'
 import { normalizeApiError } from './errors'
 
 export class ApiClient {
@@ -26,7 +26,7 @@ export class ApiClient {
     this.installInterceptors()
   }
 
-  protected async request<TResponse>(config: AxiosRequestConfig): Promise<TResponse> {
+  protected async request<TResponse>(config: ApiRequestConfig): Promise<TResponse> {
     const response = await this.http.request<TResponse>(config)
 
     return response.data
@@ -34,7 +34,7 @@ export class ApiClient {
 
   protected get<TResponse>(
     url: string,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig,
   ): Promise<TResponse> {
     return this.request<TResponse>({ ...config, method: 'GET', url })
   }
@@ -42,7 +42,7 @@ export class ApiClient {
   protected post<TResponse, TBody = unknown>(
     url: string,
     data?: TBody,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig,
   ): Promise<TResponse> {
     return this.request<TResponse>({ ...config, method: 'POST', url, data })
   }
@@ -50,7 +50,7 @@ export class ApiClient {
   protected patch<TResponse, TBody = unknown>(
     url: string,
     data?: TBody,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig,
   ): Promise<TResponse> {
     return this.request<TResponse>({ ...config, method: 'PATCH', url, data })
   }
@@ -58,14 +58,14 @@ export class ApiClient {
   protected put<TResponse, TBody = unknown>(
     url: string,
     data?: TBody,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig,
   ): Promise<TResponse> {
     return this.request<TResponse>({ ...config, method: 'PUT', url, data })
   }
 
   protected delete<TResponse>(
     url: string,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig,
   ): Promise<TResponse> {
     return this.request<TResponse>({ ...config, method: 'DELETE', url })
   }
@@ -75,9 +75,15 @@ export class ApiClient {
       (response: AxiosResponse) => response,
       (error: unknown) => {
         const apiError = normalizeApiError(error)
+        const config = axios.isAxiosError(error) ? (error.config as ApiRequestConfig | undefined) : undefined
 
-        showApiErrorToast(apiError)
-        this.redirectUnauthorizedUser(apiError.status)
+        if (config?.showErrorToast !== false) {
+          showApiErrorToast(apiError)
+        }
+
+        if (config?.redirectOnUnauthorized !== false) {
+          this.redirectUnauthorizedUser(apiError.status)
+        }
 
         return Promise.reject(apiError)
       },
