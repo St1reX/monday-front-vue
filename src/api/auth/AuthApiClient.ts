@@ -33,7 +33,7 @@ export class AuthApiClient extends ApiClient {
 
       return response.user
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      if (error instanceof ApiError && (error.status === 401 || error.status === undefined)) {
         return null
       }
 

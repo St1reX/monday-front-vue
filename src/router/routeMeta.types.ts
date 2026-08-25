@@ -7,5 +7,6 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     requiresGuest?: boolean
     access?: AccessRequirement
+    errorStatus?: 403 | 404 | 500
   }
 }

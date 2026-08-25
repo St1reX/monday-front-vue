@@ -15,6 +15,7 @@ function getApiBaseUrl(): string {
 export const appConfig = {
   environment,
   apiBaseUrl: getApiBaseUrl(),
+  socketUrl: import.meta.env.VITE_SOCKET_URL,
   routerBaseUrl: import.meta.env.BASE_URL,
   loginRoute: '/login',
 } as const

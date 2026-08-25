@@ -4,6 +4,7 @@ import { authApiClient } from '@/api/auth/AuthApiClient'
 import { allDepartments, type DepartmentSlug } from '@/constants/departments'
 import { hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import type { ModuleSlug } from '@/constants/modules'
+import { socketClient } from '@/sockets/SocketClient'
 import type { AppUser } from '@/types/globals/appUser.types'
 
 interface AuthState {
@@ -42,6 +43,7 @@ export const useAuthStore = defineStore('auth', {
     setUser(user: AppUser): void {
       this.user = user
       this.currentUserLoaded = true
+      socketClient.connect()
     },
 
     async logout(): Promise<void> {
@@ -52,6 +54,7 @@ export const useAuthStore = defineStore('auth', {
     clearUser(): void {
       this.user = null
       this.currentUserLoaded = true
+      socketClient.disconnect()
     },
 
     hasDepartmentAccess(departmentSlug: DepartmentSlug, requiredLevel: AccessLevel): boolean {

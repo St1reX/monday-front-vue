@@ -36,9 +36,18 @@ const router = createRouter({
     {
       path: '/forbidden',
       name: 'forbidden',
-      component: () => import('@/pages/errors/ForbiddenPage.vue'),
+      component: () => import('@/pages/errors/ErrorPage.vue'),
       meta: {
         requiresAuth: true,
+        errorStatus: 403,
+      },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/pages/errors/ErrorPage.vue'),
+      meta: {
+        errorStatus: 404,
       },
     },
   ],
@@ -65,6 +74,10 @@ router.beforeEach(async (to) => {
   }
 
   return true
+})
+
+router.onError((error) => {
+  console.error('Router navigation error:', error)
 })
 
 export default router
