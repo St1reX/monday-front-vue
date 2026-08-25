@@ -1,0 +1,99 @@
+import axios, {
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type AxiosResponse,
+} from 'axios'
+
+import { showApiErrorToast } from '@/composables/useAppToast'
+import { appConfig } from '@/config/app.config'
+import router from '@/router'
+import { normalizeApiError } from './errors'
+
+export class ApiClient {
+  protected readonly http: AxiosInstance
+
+  constructor(baseURL = appConfig.apiBaseUrl) {
+    this.http = axios.create({
+      baseURL,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      timeout: 30_000,
+      withCredentials: true,
+    })
+
+    this.installInterceptors()
+  }
+
+  protected async request<TResponse>(config: AxiosRequestConfig): Promise<TResponse> {
+    const response = await this.http.request<TResponse>(config)
+
+    return response.data
+  }
+
+  protected get<TResponse>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<TResponse> {
+    return this.request<TResponse>({ ...config, method: 'GET', url })
+  }
+
+  protected post<TResponse, TBody = unknown>(
+    url: string,
+    data?: TBody,
+    config?: AxiosRequestConfig,
+  ): Promise<TResponse> {
+    return this.request<TResponse>({ ...config, method: 'POST', url, data })
+  }
+
+  protected patch<TResponse, TBody = unknown>(
+    url: string,
+    data?: TBody,
+    config?: AxiosRequestConfig,
+  ): Promise<TResponse> {
+    return this.request<TResponse>({ ...config, method: 'PATCH', url, data })
+  }
+
+  protected put<TResponse, TBody = unknown>(
+    url: string,
+    data?: TBody,
+    config?: AxiosRequestConfig,
+  ): Promise<TResponse> {
+    return this.request<TResponse>({ ...config, method: 'PUT', url, data })
+  }
+
+  protected delete<TResponse>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<TResponse> {
+    return this.request<TResponse>({ ...config, method: 'DELETE', url })
+  }
+
+  private installInterceptors(): void {
+    this.http.interceptors.response.use(
+      (response: AxiosResponse) => response,
+      (error: unknown) => {
+        const apiError = normalizeApiError(error)
+
+        showApiErrorToast(apiError)
+        this.redirectUnauthorizedUser(apiError.status)
+
+        return Promise.reject(apiError)
+      },
+    )
+  }
+
+  private redirectUnauthorizedUser(status?: number): void {
+    if (status !== 401 || router.currentRoute.value.path === appConfig.loginRoute) {
+      return
+    }
+
+    void router.replace({
+      path: appConfig.loginRoute,
+      query: { redirect: router.currentRoute.value.fullPath },
+    })
+  }
+}
+
+export const apiClient = new ApiClient()

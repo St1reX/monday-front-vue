@@ -1,9 +1,40 @@
 export type EntityId = string | number
 
-export interface ApiErrorDetails {
-  message?: string
+export type BackendErrorResponse =
+  | BackendAppErrorResponse
+  | BackendValidationErrorResponse
+  | BackendMessageErrorResponse
+
+export interface BackendAppErrorResponse {
+  error: {
+    message: string
+    name?: string
+  }
+}
+
+export interface BackendValidationErrorResponse {
+  error: BackendValidationIssue[]
+}
+
+export interface BackendValidationIssue {
+  path: string
+  message: string
+  code: string
+}
+
+export interface BackendMessageErrorResponse {
+  message: string
+  name?: string
   code?: string
-  details?: unknown
+  stack?: string
+}
+
+export interface ApiErrorDetails {
+  message: string
+  name?: string
+  code?: string
+  validationIssues?: BackendValidationIssue[]
+  raw?: unknown
 }
 
 export interface ApiListResponse<TItem> {
