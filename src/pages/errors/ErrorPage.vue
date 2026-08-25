@@ -76,10 +76,10 @@ const errorContent = computed(() => {
   padding: 32px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 18%, rgba(31, 122, 140, 0.2), transparent 28rem),
-    radial-gradient(circle at 82% 76%, rgba(66, 173, 47, 0.2), transparent 24rem),
-    linear-gradient(135deg, #eef4f6 0%, #f8fafc 48%, #dfe9ee 100%);
-  color: #14202b;
+    radial-gradient(circle at 18% 18%, rgba(18, 31, 104, 0.18), transparent 28rem),
+    radial-gradient(circle at 82% 76%, rgba(237, 28, 36, 0.12), transparent 24rem),
+    linear-gradient(135deg, var(--color-neutral-100) 0%, var(--app-bg) 48%, var(--color-neutral-200) 100%);
+  color: var(--app-text);
 }
 
 .error-card {
@@ -102,7 +102,7 @@ const errorContent = computed(() => {
 
 .error-card__copy p {
   margin: 0 0 12px;
-  color: #1f7a8c;
+  color: var(--app-primary);
   font-size: 0.82rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -110,7 +110,7 @@ const errorContent = computed(() => {
 
 .error-card__copy h1 {
   margin: 0;
-  color: #111827;
+  color: var(--app-text);
   font-size: clamp(2.6rem, 6vw, 5rem);
   line-height: 0.98;
   letter-spacing: 0;
@@ -119,7 +119,7 @@ const errorContent = computed(() => {
 .error-card__copy span {
   display: block;
   margin-top: 20px;
-  color: #526173;
+  color: var(--app-text-muted);
   font-size: 1rem;
   line-height: 1.7;
 }
@@ -134,9 +134,9 @@ const errorContent = computed(() => {
   min-height: 48px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(135deg, #17324d, #1f7a8c 58%, #42ad2f);
+  background: linear-gradient(135deg, var(--color-primary-950), var(--app-primary) 58%, var(--color-danger-500));
   font-weight: 900;
-  box-shadow: 0 16px 34px rgba(31, 122, 140, 0.24);
+  box-shadow: 0 16px 34px rgba(18, 31, 104, 0.24);
 }
 
 @media (max-width: 820px) {

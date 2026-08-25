@@ -1,15 +1,15 @@
 import type { App } from 'vue'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
-import Aura from '@primeuix/themes/aura'
 
 import { setAppToastService } from '@/composables/useAppToast'
+import { MondayPrimeVuePreset } from '@/theme/primevue.preset'
 
 export function installPrimeVue(app: App): void {
   app.use(PrimeVue, {
     ripple: true,
     theme: {
-      preset: Aura,
+      preset: MondayPrimeVuePreset,
       options: {
         darkModeSelector: '.app-dark',
       },

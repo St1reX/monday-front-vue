@@ -1,0 +1,52 @@
+:root {
+  --color-primary-50: #eef1ff;
+  --color-primary-100: #dfe5ff;
+  --color-primary-200: #c6d0ff;
+  --color-primary-300: #a4b1fb;
+  --color-primary-400: #7f88ef;
+  --color-primary-500: #5860d7;
+  --color-primary-600: #3b43b1;
+  --color-primary-700: #283188;
+  --color-primary-800: #1d276f;
+  --color-primary-900: #121f68;
+  --color-primary-950: #09103a;
+
+  --color-danger-50: #fff1f1;
+  --color-danger-100: #ffdede;
+  --color-danger-200: #ffc3c4;
+  --color-danger-300: #ff999b;
+  --color-danger-400: #ff5f64;
+  --color-danger-500: #ed1c24;
+  --color-danger-600: #cf121a;
+  --color-danger-700: #ad1016;
+  --color-danger-800: #8f1419;
+  --color-danger-900: #77171b;
+  --color-danger-950: #41070a;
+
+  --color-neutral-50: #f7f8fb;
+  --color-neutral-100: #eef0f5;
+  --color-neutral-200: #dfe2ea;
+  --color-neutral-300: #c9cedb;
+  --color-neutral-400: #aab0c0;
+  --color-neutral-500: #7e8399;
+  --color-neutral-600: #696e83;
+  --color-neutral-700: #55596b;
+  --color-neutral-800: #393c49;
+  --color-neutral-900: #252733;
+  --color-neutral-950: #151721;
+
+  --color-white: #ffffff;
+
+  --app-bg: var(--color-neutral-50);
+  --app-surface: var(--color-white);
+  --app-surface-muted: var(--color-neutral-100);
+  --app-text: var(--color-neutral-950);
+  --app-text-soft: var(--color-neutral-700);
+  --app-text-muted: var(--color-neutral-600);
+  --app-border: var(--color-neutral-200);
+  --app-primary: var(--color-primary-900);
+  --app-primary-hover: var(--color-primary-800);
+  --app-danger: var(--color-danger-500);
+  --app-danger-strong: var(--color-danger-700);
+  --app-radius: 8px;
+}

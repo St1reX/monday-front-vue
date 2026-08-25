@@ -173,14 +173,14 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
 }
 
 .auth-form__field label {
-  color: #344256;
+  color: var(--app-text-soft);
   font-size: 0.84rem;
   font-weight: 800;
 }
 
 .auth-form__field small {
   min-height: 18px;
-  color: #b42318;
+  color: var(--app-danger-strong);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -195,26 +195,26 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
   margin-top: 4px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(135deg, #17324d, #1f7a8c 52%, #42ad2f);
+  background: linear-gradient(135deg, var(--color-primary-950), var(--app-primary) 52%, var(--color-danger-500));
   font-weight: 900;
-  box-shadow: 0 16px 34px rgba(31, 122, 140, 0.28);
+  box-shadow: 0 16px 34px rgba(18, 31, 104, 0.28);
 }
 
 .auth-form__switch {
   margin: 0;
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
   font-weight: 650;
   text-align: center;
 }
 
 .auth-form__switch a {
-  color: #1f7a8c;
+  color: var(--app-primary);
   font-weight: 900;
   text-decoration: none;
 }
 
 .auth-form__switch a:hover {
-  color: #14596a;
+  color: var(--app-primary-hover);
 }
 </style>

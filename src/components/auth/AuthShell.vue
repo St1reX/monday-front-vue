@@ -102,9 +102,9 @@ function updateGradientPosition(event: MouseEvent): void {
   grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
   overflow: hidden;
   background:
-    radial-gradient(circle at 12% 12%, rgba(31, 122, 140, 0.16), transparent 30%),
-    linear-gradient(135deg, #eef3f7 0%, #f8fafc 48%, #e9eff2 100%);
-  color: #14202b;
+    radial-gradient(circle at 12% 12%, rgba(18, 31, 104, 0.16), transparent 30%),
+    linear-gradient(135deg, var(--color-neutral-100) 0%, var(--app-bg) 48%, var(--color-neutral-200) 100%);
+  color: var(--app-text);
 }
 
 .auth-visual {
@@ -297,8 +297,8 @@ function updateGradientPosition(event: MouseEvent): void {
 }
 
 .warehouse-map span.active {
-  background: #42ad2f;
-  box-shadow: 0 0 24px rgba(66, 173, 47, 0.58);
+  background: var(--app-danger);
+  box-shadow: 0 0 24px rgba(237, 28, 36, 0.42);
 }
 
 .warehouse-map span.route {
@@ -311,8 +311,8 @@ function updateGradientPosition(event: MouseEvent): void {
 
 .warehouse-panel:hover .warehouse-map span.active {
   transform: scale(1.08);
-  background: #78d55e;
-  box-shadow: 0 0 28px rgba(120, 213, 94, 0.72);
+  background: var(--color-danger-400);
+  box-shadow: 0 0 28px rgba(237, 28, 36, 0.52);
 }
 
 .warehouse-panel:hover .warehouse-map span.route {
@@ -331,9 +331,9 @@ function updateGradientPosition(event: MouseEvent): void {
   padding: 42px;
   overflow: hidden;
   background:
-    radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(66, 173, 47, 0.24), transparent 24rem),
-    radial-gradient(circle at calc(100% - var(--cursor-x)) calc(100% - var(--cursor-y)), rgba(31, 122, 140, 0.22), transparent 22rem),
-    linear-gradient(145deg, #dfe8ef 0%, #eef4f6 42%, #cddce4 100%);
+    radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(237, 28, 36, 0.14), transparent 24rem),
+    radial-gradient(circle at calc(100% - var(--cursor-x)) calc(100% - var(--cursor-y)), rgba(18, 31, 104, 0.22), transparent 22rem),
+    linear-gradient(145deg, var(--color-neutral-200) 0%, var(--color-neutral-50) 42%, var(--color-neutral-300) 100%);
 }
 
 .auth-content::before {
@@ -356,7 +356,7 @@ function updateGradientPosition(event: MouseEvent): void {
   border: 1px solid rgba(255, 255, 255, 0.46);
   border-radius: 8px;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(232, 241, 244, 0.72)),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(238, 240, 245, 0.72)),
     radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(255, 255, 255, 0.96), transparent 18rem);
   box-shadow:
     0 24px 70px rgba(15, 23, 42, 0.14),
@@ -379,7 +379,7 @@ function updateGradientPosition(event: MouseEvent): void {
 
 .auth-card__header p {
   margin: 0 0 8px;
-  color: #1f7a8c;
+  color: var(--app-primary);
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -387,7 +387,7 @@ function updateGradientPosition(event: MouseEvent): void {
 
 .auth-card__header h2 {
   margin: 0;
-  color: #111827;
+  color: var(--app-text);
   font-size: 2.1rem;
   line-height: 1.1;
 }
