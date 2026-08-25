@@ -1,18 +1,20 @@
-export type AccessLevel = 'read' | 'write' | 'manage'
+import type { AccessLevel } from '@/constants/accessLevels'
+import type { AllDepartments, DepartmentSlug } from '@/constants/departments'
+import type { ModuleSlug } from '@/constants/modules'
 
 export type DepartmentAccess = {
   departmentId: number
-  departmentSlug: string
+  departmentSlug: DepartmentSlug
   departmentName: string
   accessLevel: AccessLevel
 }
 
 export type ModuleAccess = {
   moduleId: number
-  moduleSlug: string
+  moduleSlug: ModuleSlug
   moduleName: string
   departmentId: number | null
-  departmentSlug: string | null
+  departmentSlug: DepartmentSlug | null
   departmentName: string | null
   scopeKey: string
   accessLevel: AccessLevel
@@ -26,7 +28,7 @@ export type AppUserAccess = {
 export type AppUser = {
   id: number
   username: string
-  department: string | null
+  department: DepartmentSlug | AllDepartments | null
   avatar: string | null
   access: AppUserAccess
 }

@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
+import { allDepartments, type DepartmentSlug } from '@/constants/departments'
+import { hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
+import type { ModuleSlug } from '@/constants/modules'
 import type { AppUser } from '@/types/globals/appUser.types'
 
 interface AuthState {
@@ -18,6 +21,7 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isAuthenticated: (state) => state.user !== null,
+    isAllDepartmentsUser: (state) => state.user?.department === allDepartments,
   },
 
   actions: {
@@ -48,6 +52,38 @@ export const useAuthStore = defineStore('auth', {
     clearUser(): void {
       this.user = null
       this.currentUserLoaded = true
+    },
+
+    hasDepartmentAccess(departmentSlug: DepartmentSlug, requiredLevel: AccessLevel): boolean {
+      if (!this.user) {
+        return false
+      }
+
+      if (this.user.department === allDepartments) {
+        return true
+      }
+
+      return this.user.access.departments.some(
+        (access) =>
+          access.departmentSlug === departmentSlug &&
+          hasRequiredAccessLevel(access.accessLevel, requiredLevel),
+      )
+    },
+
+    hasModuleAccess(moduleSlug: ModuleSlug, requiredLevel: AccessLevel): boolean {
+      if (!this.user) {
+        return false
+      }
+
+      if (this.user.department === allDepartments) {
+        return true
+      }
+
+      return this.user.access.modules.some(
+        (access) =>
+          access.moduleSlug === moduleSlug &&
+          hasRequiredAccessLevel(access.accessLevel, requiredLevel),
+      )
     },
   },
 })

@@ -1,6 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { useRequireAccess } from '@/composables/useRequireAccess'
+import { useRequireAuth } from '@/composables/useRequireAuth'
+import { useRequireGuest } from '@/composables/useRequireGuest'
 import { appConfig } from '@/config/app.config'
+import './routeMeta.types'
 
 const router = createRouter({
   history: createWebHistory(appConfig.routerBaseUrl),
@@ -9,18 +13,58 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('@/pages/home/HomePage.vue'),
+      meta: {
+        requiresAuth: true,
+      },
     },
     {
       path: appConfig.loginRoute,
       name: 'login',
       component: () => import('@/pages/auth/LoginPage.vue'),
+      meta: {
+        requiresGuest: true,
+      },
     },
     {
       path: '/register',
       name: 'register',
       component: () => import('@/pages/auth/RegisterPage.vue'),
+      meta: {
+        requiresGuest: true,
+      },
+    },
+    {
+      path: '/forbidden',
+      name: 'forbidden',
+      component: () => import('@/pages/errors/ForbiddenPage.vue'),
+      meta: {
+        requiresAuth: true,
+      },
     },
   ],
+})
+
+router.beforeEach(async (to) => {
+  if (to.meta.requiresGuest) {
+    const { requireGuest } = useRequireGuest()
+    return requireGuest()
+  }
+
+  if (to.meta.requiresAuth) {
+    const { requireAuth } = useRequireAuth()
+    const authResult = await requireAuth(to.fullPath)
+
+    if (authResult !== true) {
+      return authResult
+    }
+  }
+
+  if (to.meta.access) {
+    const { requireAccess } = useRequireAccess()
+    return requireAccess(to.meta.access, to.fullPath)
+  }
+
+  return true
 })
 
 export default router

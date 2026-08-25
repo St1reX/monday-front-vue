@@ -261,36 +261,10 @@ function updateGradientPosition(event: MouseEvent): void {
     box-shadow 0.28s ease;
 }
 
-.warehouse-panel::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: linear-gradient(
-    115deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 34%,
-    rgba(255, 255, 255, 0.36) 48%,
-    rgba(66, 173, 47, 0.18) 58%,
-    transparent 74%
-  );
-  opacity: 0;
-  transform: translateX(-34%);
-  transition:
-    opacity 0.28s ease,
-    transform 0.64s ease;
-  pointer-events: none;
-}
-
 .warehouse-panel:hover {
   transform: translateY(-4px);
   border-color: rgba(255, 255, 255, 0.34);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
-}
-
-.warehouse-panel:hover::after {
-  opacity: 1;
-  transform: translateX(34%);
 }
 
 .warehouse-panel__header {
@@ -343,6 +317,10 @@ function updateGradientPosition(event: MouseEvent): void {
 
 .warehouse-panel:hover .warehouse-map span.route {
   background: rgba(158, 177, 201, 0.66);
+}
+
+.warehouse-panel:hover .warehouse-map span:nth-child(3n) {
+  transform: translateY(-2px);
 }
 
 .auth-content {
