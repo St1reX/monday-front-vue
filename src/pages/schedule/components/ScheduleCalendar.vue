@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   createEntry: [input: ScheduleEntryInput]
-  editEntry: [entry: ScheduleEntry]
+  viewEntry: [entry: ScheduleEntry]
   updateEntry: [id: number, input: Partial<ScheduleEntryInput>]
   rangeChange: [range: { from: string; to: string }]
 }>()
@@ -100,9 +100,8 @@ function createCalendarOptions(): ToastCalendarOptions {
       visibleEventCount: 4,
     },
     template: {
-      time(event) {
-        return `<strong>${event.title}</strong><span>${event.body || ''}</span>`
-      },
+      time: renderScheduleEvent,
+      allday: renderScheduleEvent,
     },
   }
 }
@@ -146,7 +145,7 @@ function installCalendarHandlers(calendarInstance: Calendar): void {
   calendarInstance.on('clickEvent', ({ event }: { event: ToastCalendarRenderedEvent }) => {
     const entry = findEntryByEvent(event)
     if (entry) {
-      emit('editEntry', entry)
+      emit('viewEntry', entry)
     }
   })
 
@@ -236,6 +235,28 @@ function getTimeMinutes(date: Date): number {
   return date.getHours() * 60 + date.getMinutes()
 }
 
+function renderScheduleEvent(event: ToastCalendarEvent): string {
+  const personName = escapeHtml(event.title)
+  const machineName = escapeHtml(event.body)
+  const machineMarkup = machineName
+    ? [
+        '<span class="schedule-calendar-event__separator" aria-hidden="true">|</span>',
+        `<span class="schedule-calendar-event__machine">${machineName}</span>`,
+      ].join('')
+    : ''
+
+  return `<span class="schedule-calendar-event"><strong>${personName}</strong>${machineMarkup}</span>`
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
 function emitCurrentRange(): void {
   if (!calendar) {
     return
@@ -300,16 +321,77 @@ defineExpose({
 }
 
 .schedule-calendar :deep(.toastui-calendar-event-time-content) {
-  display: grid;
-  gap: 2px;
   font-family: inherit;
   font-weight: 850;
+  line-height: 1.18;
+  white-space: normal;
 }
 
-.schedule-calendar :deep(.toastui-calendar-event-time-content span) {
-  opacity: 0.82;
+.schedule-calendar :deep(.toastui-calendar-weekday-event-title) {
+  padding-left: 6px;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 0.74rem;
+  line-height: 24px;
+}
+
+.schedule-calendar :deep(.toastui-calendar-weekday-event-dot + .toastui-calendar-weekday-event-title) {
+  color: var(--app-text);
+}
+
+.schedule-calendar :deep(.schedule-calendar-event) {
+  min-width: 0;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.schedule-calendar :deep(.schedule-calendar-event strong),
+.schedule-calendar :deep(.schedule-calendar-event__machine) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.schedule-calendar :deep(.schedule-calendar-event strong) {
+  flex: 0 1 auto;
+}
+
+.schedule-calendar :deep(.schedule-calendar-event__machine) {
+  flex: 1 1 auto;
+  opacity: 0.78;
+  font-weight: 750;
+}
+
+.schedule-calendar :deep(.schedule-calendar-event__separator) {
+  flex: 0 0 auto;
+  opacity: 0.48;
+  font-weight: 800;
+}
+
+.schedule-calendar :deep(.toastui-calendar-event-time-content .schedule-calendar-event) {
+  display: block;
+}
+
+.schedule-calendar :deep(.toastui-calendar-event-time-content .schedule-calendar-event strong),
+.schedule-calendar :deep(.toastui-calendar-event-time-content .schedule-calendar-event__machine) {
+  display: block;
+}
+
+.schedule-calendar :deep(.toastui-calendar-event-time-content .schedule-calendar-event__separator) {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 5px 0;
+  background: rgba(255, 255, 255, 0.42);
+  overflow: hidden;
+  color: transparent;
+}
+
+.schedule-calendar :deep(.toastui-calendar-event-time-content .schedule-calendar-event__machine) {
   font-size: 0.72rem;
-  font-weight: 700;
 }
 
 @media (max-width: 760px) {

@@ -42,6 +42,7 @@ declare module '@toast-ui/calendar' {
     month?: Record<string, unknown>
     template?: {
       time?: (event: ToastCalendarEvent) => string
+      allday?: (event: ToastCalendarEvent) => string
     }
   }
 

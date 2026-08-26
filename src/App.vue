@@ -8,7 +8,7 @@ import Toast from 'primevue/toast'
 import AppLayout from '@/layouts/AppLayout.vue'
 
 const route = useRoute()
-const usesAppLayout = computed(() => route.meta.layout !== 'blank')
+const usesAppLayout = computed(() => route.meta.layout === 'app')
 </script>
 
 <template>

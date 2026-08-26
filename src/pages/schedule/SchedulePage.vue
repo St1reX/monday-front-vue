@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Pencil,
   Plus,
   Save,
   Trash2,
@@ -42,6 +43,8 @@ const isLoadingEntries = ref(false)
 const isSavingEntry = ref(false)
 const isDeletingEntry = ref(false)
 const entryDialogVisible = ref(false)
+const detailsDialogVisible = ref(false)
+const selectedEntryDetails = ref<ScheduleEntry | null>(null)
 const formError = ref<string | null>(null)
 
 const entryForm = reactive<ScheduleEntryFormValues>({
@@ -57,6 +60,13 @@ const selectedDepartment = computed(() =>
 )
 const dialogTitle = computed(() => (entryForm.id ? 'Edytuj wpis' : 'Dodaj wpis'))
 const canUseSchedule = computed(() => departments.value.length > 0 && selectedDepartmentSlug.value)
+const selectedEntryDepartment = computed(() =>
+  selectedEntryDetails.value
+    ? departments.value.find(
+        (department) => department.slug === selectedEntryDetails.value?.departmentSlug,
+      )
+    : null,
+)
 const workDateModel = computed<Date | null>({
   get() {
     return entryForm.workDate ? new Date(`${entryForm.workDate}T00:00:00`) : null
@@ -150,6 +160,20 @@ function openEditDialog(entry: ScheduleEntry): void {
     time: minutesToTime(entry.timeMinutes),
   })
   entryDialogVisible.value = true
+}
+
+function openDetailsDialog(entry: ScheduleEntry): void {
+  selectedEntryDetails.value = entry
+  detailsDialogVisible.value = true
+}
+
+function openEditDialogFromDetails(): void {
+  if (!selectedEntryDetails.value) {
+    return
+  }
+
+  detailsDialogVisible.value = false
+  openEditDialog(selectedEntryDetails.value)
 }
 
 async function saveEntry(): Promise<void> {
@@ -276,6 +300,14 @@ function timeToMinutes(time: string): number {
 
   return Number(hours) * 60 + Number(minutes)
 }
+
+function formatDateLabel(dateKey: string): string {
+  return new Intl.DateTimeFormat('pl-PL', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${dateKey}T00:00:00`))
+}
 </script>
 
 <template>
@@ -379,7 +411,7 @@ function timeToMinutes(time: string): number {
           :entries="entries"
           :selected-department-slug="selectedDepartmentSlug"
           @create-entry="openCreateDialog"
-          @edit-entry="openEditDialog"
+          @view-entry="openDetailsDialog"
           @update-entry="updateEntryFromCalendar"
           @range-change="handleRangeChange"
         />
@@ -483,6 +515,53 @@ function timeToMinutes(time: string): number {
           </Button>
         </div>
       </form>
+    </Dialog>
+
+    <Dialog
+      v-model:visible="detailsDialogVisible"
+      modal
+      :draggable="false"
+      header="Szczegóły wpisu"
+      class="schedule-page__details-dialog"
+    >
+      <div v-if="selectedEntryDetails" class="schedule-page__details">
+        <div class="schedule-page__details-heading">
+          <span>{{ minutesToTime(selectedEntryDetails.timeMinutes) }}</span>
+          <strong>{{ selectedEntryDetails.personName }}</strong>
+          <small>{{ formatDateLabel(selectedEntryDetails.workDate) }}</small>
+        </div>
+
+        <dl class="schedule-page__details-list">
+          <div>
+            <dt>Maszyna</dt>
+            <dd>{{ selectedEntryDetails.machineName }}</dd>
+          </div>
+          <div>
+            <dt>Dział</dt>
+            <dd>{{ selectedEntryDepartment?.name ?? selectedEntryDetails.departmentName }}</dd>
+          </div>
+        </dl>
+
+        <div class="schedule-page__dialog-actions schedule-page__details-actions">
+          <span />
+          <Button
+            type="button"
+            label="Zamknij"
+            severity="secondary"
+            outlined
+            @click="detailsDialogVisible = false"
+          />
+          <Button
+            type="button"
+            label="Edytuj"
+            @click="openEditDialogFromDetails"
+          >
+            <template #icon>
+              <Pencil :size="17" />
+            </template>
+          </Button>
+        </div>
+      </div>
     </Dialog>
   </main>
 </template>
@@ -640,6 +719,77 @@ function timeToMinutes(time: string): number {
   padding-top: 4px;
 }
 
+.schedule-page__details {
+  width: min(460px, 82vw);
+  display: grid;
+  gap: 18px;
+}
+
+.schedule-page__details-heading {
+  display: grid;
+  gap: 7px;
+  padding: 18px;
+  border: 1px solid rgba(18, 31, 104, 0.12);
+  border-radius: 10px;
+  background: var(--color-neutral-50);
+}
+
+.schedule-page__details-heading span {
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.schedule-page__details-heading strong {
+  color: var(--app-text);
+  font-size: 1.35rem;
+  font-weight: 950;
+  line-height: 1.2;
+}
+
+.schedule-page__details-heading small {
+  color: var(--app-text-muted);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.schedule-page__details-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.schedule-page__details-list div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(126, 131, 153, 0.16);
+}
+
+.schedule-page__details-list dt {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.schedule-page__details-list dd {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.schedule-page__details-actions {
+  grid-template-columns: 1fr auto auto;
+}
+
 @media (max-width: 1060px) {
   .schedule-page__toolbar {
     grid-template-columns: 1fr;
@@ -658,6 +808,15 @@ function timeToMinutes(time: string): number {
 
   .schedule-page__dialog-actions span {
     display: none;
+  }
+
+  .schedule-page__details-list div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .schedule-page__details-actions {
+    grid-template-columns: 1fr;
   }
 }
 </style>
