@@ -21,7 +21,10 @@ export class AuthApiClient extends ApiClient {
   }
 
   logout(): Promise<AuthSuccessResponse> {
-    return this.post<AuthSuccessResponse>('/auth/logout')
+    return this.post<AuthSuccessResponse>('/auth/logout', undefined, {
+      redirectOnUnauthorized: false,
+      showErrorToast: false,
+    })
   }
 
   async me(): Promise<AppUser | null> {

@@ -14,6 +14,11 @@ const router = createRouter({
       name: 'home',
       component: () => import('@/pages/home/HomePage.vue'),
       meta: {
+        layout: 'app',
+        pageTitle: 'Dashboard',
+        pageSubtitle: 'Centrum operacyjne systemu Monday',
+        navigationKey: 'dashboard',
+        showBack: false,
         requiresAuth: true,
       },
     },
@@ -22,6 +27,7 @@ const router = createRouter({
       name: 'login',
       component: () => import('@/pages/auth/LoginPage.vue'),
       meta: {
+        layout: 'blank',
         requiresGuest: true,
       },
     },
@@ -30,6 +36,7 @@ const router = createRouter({
       name: 'register',
       component: () => import('@/pages/auth/RegisterPage.vue'),
       meta: {
+        layout: 'blank',
         requiresGuest: true,
       },
     },
@@ -38,6 +45,9 @@ const router = createRouter({
       name: 'forbidden',
       component: () => import('@/pages/errors/ErrorPage.vue'),
       meta: {
+        layout: 'app',
+        pageTitle: 'Brak dostępu',
+        pageSubtitle: 'Ta część systemu wymaga innych uprawnień',
         requiresAuth: true,
         errorStatus: 403,
       },
@@ -47,6 +57,7 @@ const router = createRouter({
       name: 'not-found',
       component: () => import('@/pages/errors/ErrorPage.vue'),
       meta: {
+        layout: 'blank',
         errorStatus: 404,
       },
     },

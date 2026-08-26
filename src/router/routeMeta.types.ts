@@ -1,9 +1,29 @@
 import 'vue-router'
 
 import type { AccessRequirement } from '@/composables/useRequireAccess'
+import type { RouteLocationRaw } from 'vue-router'
+
+export type AppRouteLayout = 'app' | 'blank'
+
+export type AppNavigationKey =
+  | 'dashboard'
+  | 'orders'
+  | 'shortages'
+  | 'schedule'
+  | 'archive'
+  | 'announcements'
+  | 'projects'
+  | 'warehouse'
+  | 'laser'
 
 declare module 'vue-router' {
   interface RouteMeta {
+    layout?: AppRouteLayout
+    pageTitle?: string
+    pageSubtitle?: string
+    navigationKey?: AppNavigationKey
+    showBack?: boolean
+    backTo?: RouteLocationRaw
     requiresAuth?: boolean
     requiresGuest?: boolean
     access?: AccessRequirement

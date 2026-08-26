@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
+import { ApiError } from '@/api/errors'
 import { allDepartments, type DepartmentSlug } from '@/constants/departments'
 import { hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import type { ModuleSlug } from '@/constants/modules'
@@ -47,8 +48,15 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async logout(): Promise<void> {
-      await authApiClient.logout()
-      this.clearUser()
+      try {
+        await authApiClient.logout()
+      } catch (error) {
+        if (!(error instanceof ApiError && (error.status === 401 || error.status === undefined))) {
+          console.error('Logout request failed.', error)
+        }
+      } finally {
+        this.clearUser()
+      }
     },
 
     clearUser(): void {

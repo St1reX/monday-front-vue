@@ -12,6 +12,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@lucide/vue": "^1.34.0",
     "@primeuix/themes": "^3.0.0",
     "@primevue/forms": "^5.0.1",
     "axios": "^1.19.0",

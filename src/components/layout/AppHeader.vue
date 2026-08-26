@@ -1,0 +1,422 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import {
+  Archive,
+  ArrowLeft,
+  Bell,
+  Boxes,
+  CalendarDays,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  PackageSearch,
+  RadioTower,
+  Warehouse,
+  Zap,
+  type LucideIcon,
+} from '@lucide/vue'
+import Avatar from 'primevue/avatar'
+import Button from 'primevue/button'
+
+import type { AppNavigationKey } from '@/router/routeMeta.types'
+import { useAuthStore } from '@/stores/auth.store'
+
+type NavigationItem = {
+  key: AppNavigationKey
+  label: string
+  icon: LucideIcon
+  to?: RouteLocationRaw
+  disabled?: boolean
+}
+
+const route = useRoute()
+const router = useRouter()
+const authStore = useAuthStore()
+
+const navigationItems: NavigationItem[] = [
+  { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
+  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, disabled: true },
+  { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
+  { key: 'schedule', label: 'Grafik', icon: CalendarDays, disabled: true },
+  { key: 'archive', label: 'Archiwum', icon: Archive, disabled: true },
+  { key: 'laser', label: 'Laser', icon: Zap, disabled: true },
+  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
+]
+
+const activeNavigationKey = computed(() => route.meta.navigationKey)
+const enabledNavigationItems = computed(() =>
+  navigationItems.filter((navigationItem) => navigationItem.to && !navigationItem.disabled),
+)
+const disabledNavigationItems = computed(() =>
+  navigationItems.filter((navigationItem) => navigationItem.disabled),
+)
+const pageSubtitle = computed(() => route.meta.pageSubtitle ?? 'System zarządzania produkcją')
+const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
+const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
+const userInitial = computed(() => authStore.user?.username.charAt(0).toUpperCase() ?? '?')
+
+async function goBack(): Promise<void> {
+  if (route.meta.backTo) {
+    await router.push(route.meta.backTo)
+    return
+  }
+
+  if (window.history.length > 1) {
+    router.back()
+    return
+  }
+
+  await router.push('/')
+}
+
+async function logout(): Promise<void> {
+  await authStore.logout()
+  await router.push('/login')
+}
+</script>
+
+<template>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="app-header__title-group">
+        <Button
+          v-if="showBackButton"
+          class="app-header__control"
+          type="button"
+          aria-label="Wróć"
+          title="Wróć"
+          text
+          @click="goBack"
+        >
+          <ArrowLeft :size="18" />
+        </Button>
+
+        <div class="app-header__brand" aria-hidden="true">
+          <Boxes :size="22" />
+        </div>
+
+        <div class="app-header__title">
+          <strong>{{ pageTitle }}</strong>
+          <span>{{ pageSubtitle }}</span>
+        </div>
+      </div>
+
+      <nav class="app-header__nav" aria-label="Główna nawigacja">
+        <RouterLink
+          v-for="item in enabledNavigationItems"
+          :key="item.key"
+          v-slot="{ href, navigate }"
+          :to="item.to as RouteLocationRaw"
+          custom
+        >
+          <a
+            :href="href"
+            class="app-header__nav-item"
+            :class="{ 'is-active': activeNavigationKey === item.key }"
+            :title="item.label"
+            @click="navigate"
+          >
+            <component :is="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </a>
+        </RouterLink>
+
+        <button
+          v-for="item in disabledNavigationItems"
+          :key="item.key"
+          class="app-header__nav-item is-disabled"
+          :class="{ 'is-active': activeNavigationKey === item.key }"
+          type="button"
+          disabled
+          title="Widok w przygotowaniu"
+        >
+          <component :is="item.icon" :size="16" />
+          <span>{{ item.label }}</span>
+        </button>
+      </nav>
+
+      <div class="app-header__actions">
+        <Button
+          class="app-header__control"
+          type="button"
+          title="Powiadomienia"
+          aria-label="Powiadomienia"
+          text
+        >
+          <Bell :size="18" />
+        </Button>
+
+        <Button
+          class="app-header__control"
+          type="button"
+          title="Socket status"
+          aria-label="Socket status"
+          text
+        >
+          <RadioTower :size="18" />
+        </Button>
+
+        <div class="app-header__user">
+          <Avatar
+            class="app-header__avatar"
+            :image="authStore.user?.avatar || undefined"
+            :label="authStore.user?.avatar ? undefined : userInitial"
+            shape="square"
+          />
+          <span class="app-header__username">{{ authStore.user?.username ?? 'User' }}</span>
+        </div>
+
+        <Button
+          class="app-header__control app-header__logout"
+          type="button"
+          title="Wyloguj"
+          aria-label="Wyloguj"
+          text
+          @click="logout"
+        >
+          <LogOut :size="18" />
+        </Button>
+      </div>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(126, 131, 153, 0.2);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(247, 248, 251, 0.72)),
+    radial-gradient(circle at 10% 0%, rgba(18, 31, 104, 0.08), transparent 28rem);
+  box-shadow: 0 12px 34px rgba(18, 31, 104, 0.08);
+  backdrop-filter: blur(22px);
+}
+
+.app-header__inner {
+  width: min(100% - 32px, 1440px);
+  min-height: 82px;
+  display: grid;
+  grid-template-columns: minmax(250px, 0.9fr) minmax(520px, 1.45fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin: 0 auto;
+  padding: 10px 0;
+}
+
+.app-header__title-group,
+.app-header__actions,
+.app-header__nav {
+  display: flex;
+  align-items: center;
+}
+
+.app-header__title-group {
+  min-width: 0;
+  gap: 10px;
+}
+
+.app-header__control {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(126, 131, 153, 0.24);
+  border-radius: var(--app-radius);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--app-text-soft);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.app-header__control:hover {
+  transform: translateY(-1px);
+  border-color: rgba(18, 31, 104, 0.28);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-header__brand {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
+  color: var(--color-white);
+  box-shadow: 0 14px 30px rgba(18, 31, 104, 0.22);
+}
+
+.app-header__title {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.app-header__title strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__title span {
+  overflow: hidden;
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__nav {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  padding: 8px;
+  border: 1px solid rgba(126, 131, 153, 0.16);
+  border-radius: var(--app-radius);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.app-header__nav-item {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius);
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.app-header__nav-item:not(.is-disabled):hover {
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-header__nav-item.is-active {
+  border-color: rgba(18, 31, 104, 0.22);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+  box-shadow: inset 0 0 0 1px rgba(18, 31, 104, 0.08);
+}
+
+.app-header__nav-item.is-disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.app-header__actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.app-header__user {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid rgba(126, 131, 153, 0.2);
+  border-radius: var(--app-radius);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.app-header__avatar {
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--app-primary), var(--color-danger-500));
+  color: var(--color-white);
+  font-size: 0.78rem;
+  font-weight: 900;
+  line-height: 1;
+  object-fit: cover;
+}
+
+.app-header__username {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--app-text-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__logout:hover {
+  border-color: rgba(237, 28, 36, 0.24);
+  background: var(--color-danger-50);
+  color: var(--app-danger);
+}
+
+@media (max-width: 1120px) {
+  .app-header__inner {
+    grid-template-columns: 1fr auto;
+    padding: 12px 0;
+  }
+
+  .app-header__nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-header__inner {
+    width: min(100% - 20px, 1440px);
+    grid-template-columns: 1fr;
+  }
+
+  .app-header__actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .app-header__nav {
+    justify-content: flex-start;
+  }
+
+  .app-header__nav-item {
+    flex: 1 1 calc(50% - 7px);
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-header__title span,
+  .app-header__username {
+    display: none;
+  }
+
+  .app-header__nav-item {
+    flex-basis: 100%;
+  }
+}
+</style>
