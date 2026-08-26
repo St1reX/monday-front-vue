@@ -35,6 +35,9 @@ const loadingLabel = computed(() => (isRegister.value ? 'Tworzenie konta' : 'Log
 const redirectPath = computed(() =>
   typeof route.query.redirect === 'string' ? route.query.redirect : '/',
 )
+const introductionRedirectPath = computed(() =>
+  redirectPath.value === '/intro' ? '/' : redirectPath.value,
+)
 
 const initialValues = {
   username: '',
@@ -56,7 +59,10 @@ async function handleSubmit(event: FormSubmitEvent): Promise<void> {
       : await authApiClient.login(event.values as LoginInput)
 
     authStore.setUser(response.user)
-    await router.push(redirectPath.value)
+    await router.push({
+      path: '/intro',
+      query: { redirect: introductionRedirectPath.value },
+    })
   } catch (error) {
     formError.value =
       error instanceof ApiError ? error.message : 'Nie udało się wykonać akcji.'
@@ -79,7 +85,7 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
     class="auth-form"
     :initial-values="initialValues"
     :resolver="resolver"
-    :validate-on-value-update="false"
+    :validate-on-value-update="true"
     :validate-on-blur="true"
     @submit="handleSubmit"
   >

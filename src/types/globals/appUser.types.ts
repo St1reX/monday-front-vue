@@ -16,7 +16,6 @@ export type ModuleAccess = {
   departmentId: number | null
   departmentSlug: DepartmentSlug | null
   departmentName: string | null
-  scopeKey: string
   accessLevel: AccessLevel
 }
 

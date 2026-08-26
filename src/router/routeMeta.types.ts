@@ -15,6 +15,7 @@ export type AppNavigationKey =
   | 'projects'
   | 'warehouse'
   | 'laser'
+  | 'settings'
 
 declare module 'vue-router' {
   interface RouteMeta {

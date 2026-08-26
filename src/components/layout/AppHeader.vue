@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import {
   Archive,
@@ -12,12 +12,14 @@ import {
   LogOut,
   PackageSearch,
   RadioTower,
+  Settings,
   Warehouse,
   Zap,
   type LucideIcon,
 } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
 
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
@@ -33,6 +35,8 @@ type NavigationItem = {
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const logoutSuccessVisible = ref(false)
+let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
 
 const navigationItems: NavigationItem[] = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
@@ -56,6 +60,12 @@ const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
 const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
 const userInitial = computed(() => authStore.user?.username.charAt(0).toUpperCase() ?? '?')
 
+onBeforeUnmount(() => {
+  if (logoutRedirectTimeout) {
+    window.clearTimeout(logoutRedirectTimeout)
+  }
+})
+
 async function goBack(): Promise<void> {
   if (route.meta.backTo) {
     await router.push(route.meta.backTo)
@@ -72,7 +82,10 @@ async function goBack(): Promise<void> {
 
 async function logout(): Promise<void> {
   await authStore.logout()
-  await router.push('/login')
+  logoutSuccessVisible.value = true
+  logoutRedirectTimeout = window.setTimeout(() => {
+    window.location.assign('/login')
+  }, 900)
 }
 </script>
 
@@ -157,7 +170,22 @@ async function logout(): Promise<void> {
           <RadioTower :size="18" />
         </Button>
 
-        <div class="app-header__user">
+        <RouterLink
+          class="app-header__control"
+          :class="{ 'is-active': activeNavigationKey === 'settings' }"
+          to="/ustawienia/index.html"
+          title="Ustawienia konta"
+          aria-label="Ustawienia konta"
+        >
+          <Settings :size="18" />
+        </RouterLink>
+
+        <RouterLink
+          class="app-header__user"
+          :class="{ 'is-active': activeNavigationKey === 'settings' }"
+          to="/ustawienia/index.html"
+          title="Ustawienia konta"
+        >
           <Avatar
             class="app-header__avatar"
             :image="authStore.user?.avatar || undefined"
@@ -165,7 +193,7 @@ async function logout(): Promise<void> {
             shape="square"
           />
           <span class="app-header__username">{{ authStore.user?.username ?? 'User' }}</span>
-        </div>
+        </RouterLink>
 
         <Button
           class="app-header__control app-header__logout"
@@ -179,6 +207,22 @@ async function logout(): Promise<void> {
         </Button>
       </div>
     </div>
+
+    <Dialog
+      v-model:visible="logoutSuccessVisible"
+      modal
+      :closable="false"
+      :draggable="false"
+      class="app-header__logout-dialog"
+    >
+      <div class="app-header__logout-success">
+        <div class="app-header__logout-mark">
+          <LogOut :size="26" />
+        </div>
+        <strong>Wylogowano pomyślnie</strong>
+        <span>Za moment wrócisz do strony logowania.</span>
+      </div>
+    </Dialog>
   </header>
 </template>
 
@@ -199,7 +243,7 @@ async function logout(): Promise<void> {
   width: min(100% - 32px, 1440px);
   min-height: 82px;
   display: grid;
-  grid-template-columns: minmax(250px, 0.9fr) minmax(520px, 1.45fr) auto;
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.7fr) auto;
   align-items: center;
   gap: 18px;
   margin: 0 auto;
@@ -238,6 +282,12 @@ async function logout(): Promise<void> {
 .app-header__control:hover {
   transform: translateY(-1px);
   border-color: rgba(18, 31, 104, 0.28);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-header__control.is-active {
+  border-color: rgba(18, 31, 104, 0.22);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -281,7 +331,7 @@ async function logout(): Promise<void> {
 
 .app-header__nav {
   min-width: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 7px;
   justify-content: center;
   padding: 8px;
@@ -295,7 +345,9 @@ async function logout(): Promise<void> {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 36px;
   padding: 0 9px;
   border: 1px solid transparent;
   border-radius: var(--app-radius);
@@ -344,6 +396,18 @@ async function logout(): Promise<void> {
   border: 1px solid rgba(126, 131, 153, 0.2);
   border-radius: var(--app-radius);
   background: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.app-header__user:hover,
+.app-header__user.is-active {
+  transform: translateY(-1px);
+  border-color: rgba(18, 31, 104, 0.24);
+  background: var(--color-primary-50);
 }
 
 .app-header__avatar {
@@ -375,16 +439,49 @@ async function logout(): Promise<void> {
   color: var(--app-danger);
 }
 
+.app-header__logout-success {
+  width: min(320px, 76vw);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 8px 4px 12px;
+  text-align: center;
+}
+
+.app-header__logout-mark {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-header__logout-success strong {
+  color: var(--app-text);
+  font-size: 1.1rem;
+  font-weight: 950;
+}
+
+.app-header__logout-success span {
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
 @media (max-width: 1120px) {
   .app-header__inner {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(210px, 0.7fr) minmax(0, 1.6fr) auto;
     padding: 12px 0;
   }
 
   .app-header__nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
     justify-content: center;
+  }
+
+  .app-header__nav-item span {
+    display: none;
   }
 }
 
@@ -400,12 +497,12 @@ async function logout(): Promise<void> {
   }
 
   .app-header__nav {
+    grid-row: 2;
     justify-content: flex-start;
   }
 
   .app-header__nav-item {
-    flex: 1 1 calc(50% - 7px);
-    justify-content: center;
+    flex: 1 1 0;
   }
 }
 
@@ -413,10 +510,6 @@ async function logout(): Promise<void> {
   .app-header__title span,
   .app-header__username {
     display: none;
-  }
-
-  .app-header__nav-item {
-    flex-basis: 100%;
   }
 }
 </style>

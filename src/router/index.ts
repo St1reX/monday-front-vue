@@ -32,12 +32,34 @@ const router = createRouter({
       },
     },
     {
+      path: '/intro',
+      name: 'intro',
+      component: () => import('@/pages/intro/IntroPage.vue'),
+      meta: {
+        layout: 'blank',
+        requiresAuth: true,
+      },
+    },
+    {
       path: '/register',
       name: 'register',
       component: () => import('@/pages/auth/RegisterPage.vue'),
       meta: {
         layout: 'blank',
         requiresGuest: true,
+      },
+    },
+    {
+      path: '/ustawienia/index.html',
+      name: 'settings',
+      alias: '/ustawienia',
+      component: () => import('@/pages/settings/SettingsPage.vue'),
+      meta: {
+        layout: 'app',
+        pageTitle: 'Ustawienia',
+        pageSubtitle: 'Profil i bezpieczeństwo konta',
+        navigationKey: 'settings',
+        requiresAuth: true,
       },
     },
     {
