@@ -17,25 +17,25 @@ const route = useRoute()
 const router = useRouter()
 const activeSceneIndex = ref(0)
 const isLeaving = ref(false)
-const sceneDurationMs = 3_000
+const sceneDurationMs = 6_000
 
 const scenes: [IntroScene, IntroScene, IntroScene] = [
   {
-    eyebrow: 'Monday startuje',
-    title: 'Witamy w nowym centrum operacyjnym',
-    text: 'Backend już mówi nowym językiem. Front właśnie odpala kokpit pod produkcję, magazyn i komunikację.',
+    eyebrow: 'Środowisko gotowe',
+    title: 'Witamy w systemie Monday',
+    text: 'Nowy panel łączy produkcję, magazyn i komunikację w jednym spójnym obszarze pracy.',
     icon: Boxes,
   },
   {
-    eyebrow: 'Uprawnienia gotowe',
-    title: 'Każdy widzi dokładnie swój zakres',
-    text: 'Działy, moduły i poziomy dostępu są spięte z tym samym modelem, który działa po stronie API.',
+    eyebrow: 'Dostęp zweryfikowany',
+    title: 'Uprawnienia zostały zsynchronizowane',
+    text: 'Widoki i akcje są dobierane na podstawie działów, modułów oraz poziomów dostępu użytkownika.',
     icon: Layers3,
   },
   {
-    eyebrow: 'Live layer',
-    title: 'Live bez chaosu',
-    text: 'Obecność, statusy i zdarzenia będą wpadać tam, gdzie trzeba. Widoki zostają czyste, a sockety robią swoje pod spodem.',
+    eyebrow: 'Warstwa realtime',
+    title: 'System jest gotowy do pracy',
+    text: 'Zdarzenia, statusy i obecność użytkowników będą obsługiwane w tle, bez obciążania codziennych widoków.',
     icon: RadioTower,
   },
 ]

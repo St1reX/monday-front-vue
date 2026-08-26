@@ -14,15 +14,21 @@ import {
   UserCircle,
 } from '@lucide/vue'
 
+import { authApiClient } from '@/api/auth/AuthApiClient'
+import { ApiError } from '@/api/errors'
+import { userSettingsApiClient } from '@/api/user-settings/UserSettingsApiClient'
 import { useAppToast } from '@/composables/useAppToast'
 import { allDepartments } from '@/constants/departments'
 import { useAuthStore } from '@/stores/auth.store'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import {
-  avatarFileSchema,
   changePasswordFormSchema,
   changePasswordSchema,
+} from '@/types/auth/auth.schema'
+import type { ChangePasswordFormInput } from '@/types/auth/auth.request.types'
+import {
+  avatarFileSchema,
 } from '@/types/user-settings/userSettings.schema'
-import type { ChangePasswordFormInput } from '@/types/user-settings/userSettings.request.types'
 
 const authStore = useAuthStore()
 const toast = useAppToast()
@@ -30,21 +36,30 @@ const avatarInput = ref<HTMLInputElement | null>(null)
 const avatarPreviewUrl = ref<string | null>(null)
 const avatarError = ref<string | null>(null)
 const passwordMessage = ref<string | null>(null)
+const isUploadingAvatar = ref(false)
+const isChangingPassword = ref(false)
 
-const accountMutationsReady = false
 const user = computed(() => authStore.user)
-const avatarImage = computed(() => avatarPreviewUrl.value ?? user.value?.avatar ?? undefined)
+const avatarImage = computed(() => avatarPreviewUrl.value ?? resolveBackendAssetUrl(user.value?.avatar))
 const userInitial = computed(() => user.value?.username.charAt(0).toUpperCase() ?? '?')
-const departmentLabel = computed(() => {
-  if (!user.value?.department) {
-    return 'Brak przypisanego działu'
+const departmentItems = computed(() => {
+  if (!user.value) {
+    return []
   }
 
   if (user.value.department === allDepartments) {
-    return 'Wszystkie działy'
+    return [{
+      id: allDepartments,
+      name: 'Wszystkie działy',
+      accessLevel: 'pełny dostęp',
+    }]
   }
 
-  return user.value.department
+  return user.value.access.departments.map((department) => ({
+    id: department.departmentId,
+    name: department.departmentName,
+    accessLevel: department.accessLevel,
+  }))
 })
 const accessSummary = computed(() => {
   const departmentCount = user.value?.access.departments.length ?? 0
@@ -63,7 +78,7 @@ function openAvatarPicker(): void {
   avatarInput.value?.click()
 }
 
-function handleAvatarChange(event: Event): void {
+async function handleAvatarChange(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
 
@@ -86,21 +101,55 @@ function handleAvatarChange(event: Event): void {
   }
 
   avatarPreviewUrl.value = URL.createObjectURL(file)
-  toast.info('Zdjęcie gotowe do wysłania', 'Endpoint uploadu avatara dopniemy po stronie backendu.')
+  isUploadingAvatar.value = true
+
+  try {
+    const response = await userSettingsApiClient.uploadAvatar(file)
+
+    if (authStore.user) {
+      authStore.setUser({
+        ...authStore.user,
+        avatar: response.avatarUrl,
+      })
+    }
+
+    if (avatarPreviewUrl.value) {
+      URL.revokeObjectURL(avatarPreviewUrl.value)
+    }
+
+    avatarPreviewUrl.value = null
+    toast.success('Zdjęcie zapisane', 'Avatar profilu został zaktualizowany.')
+  } catch (error) {
+    if (avatarPreviewUrl.value) {
+      URL.revokeObjectURL(avatarPreviewUrl.value)
+    }
+
+    avatarPreviewUrl.value = null
+    avatarError.value = error instanceof ApiError ? error.message : 'Nie udało się wysłać zdjęcia.'
+  } finally {
+    isUploadingAvatar.value = false
+    input.value = ''
+  }
 }
 
-function handlePasswordSubmit(event: FormSubmitEvent): void {
+async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   passwordMessage.value = null
 
-  if (!event.valid) {
+  if (!event.valid || isChangingPassword.value) {
     return
   }
 
   const input = changePasswordSchema.parse(event.values as ChangePasswordFormInput)
+  isChangingPassword.value = true
 
-  if (!accountMutationsReady) {
-    passwordMessage.value = 'Formularz jest gotowy. Endpoint zmiany hasła dopniemy po stronie backendu.'
-    console.info('Prepared change password payload:', input)
+  try {
+    await authApiClient.changePassword(input)
+    passwordMessage.value = 'Hasło zostało zmienione pomyślnie.'
+    toast.success('Hasło zmienione', 'Nowe hasło będzie wymagane przy kolejnym logowaniu.')
+  } catch (error) {
+    passwordMessage.value = error instanceof ApiError ? error.message : 'Nie udało się zmienić hasła.'
+  } finally {
+    isChangingPassword.value = false
   }
 }
 </script>
@@ -111,7 +160,7 @@ function handlePasswordSubmit(event: FormSubmitEvent): void {
       <div>
         <Tag class="settings-page__tag" value="Konto użytkownika" />
         <h1>Ustawienia konta</h1>
-        <p>Profil, zdjęcie użytkownika i bezpieczeństwo w jednym spokojnym widoku.</p>
+        <p>Zarządzaj danymi profilu, zdjęciem użytkownika oraz bezpieczeństwem konta.</p>
       </div>
     </section>
 
@@ -156,7 +205,10 @@ function handlePasswordSubmit(event: FormSubmitEvent): void {
               {{ avatarError }}
             </Message>
             <Message v-else severity="secondary" size="small">
-              Upload będzie aktywny po dodaniu endpointu backendowego.
+              JPG, PNG lub WEBP. Maksymalny rozmiar pliku: 2 MB.
+            </Message>
+            <Message v-if="isUploadingAvatar" severity="info" size="small">
+              Wysyłanie zdjęcia...
             </Message>
           </div>
 
@@ -166,8 +218,18 @@ function handlePasswordSubmit(event: FormSubmitEvent): void {
               <strong>{{ user?.username ?? '-' }}</strong>
             </div>
             <div>
-              <span>Dział</span>
-              <strong>{{ departmentLabel }}</strong>
+              <span>Działy</span>
+              <div v-if="departmentItems.length" class="settings-page__department-list">
+                <Tag
+                  v-for="department in departmentItems"
+                  :key="department.id"
+                  class="settings-page__department-tag"
+                >
+                  <strong>{{ department.name }}</strong>
+                  <small>{{ department.accessLevel }}</small>
+                </Tag>
+              </div>
+              <strong v-else>Brak przypisanych działów</strong>
             </div>
             <div>
               <span>Uprawnienia</span>
@@ -248,8 +310,9 @@ function handlePasswordSubmit(event: FormSubmitEvent): void {
           <div class="settings-page__actions">
             <Button
               type="submit"
-              label="Przygotuj zmianę"
-              :disabled="!$form.valid"
+              label="Zmień hasło"
+              :loading="isChangingPassword"
+              :disabled="!$form.valid || isChangingPassword"
             >
               <template #icon>
                 <KeyRound :size="17" />
@@ -446,6 +509,35 @@ function handlePasswordSubmit(event: FormSubmitEvent): void {
   font-size: 0.98rem;
   font-weight: 900;
   overflow-wrap: anywhere;
+}
+
+.settings-page__department-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-page__department-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  border: 1px solid rgba(18, 31, 104, 0.12);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.settings-page__department-tag strong {
+  color: inherit;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.settings-page__department-tag small {
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+  font-weight: 850;
+  text-transform: uppercase;
 }
 
 .settings-page__form {

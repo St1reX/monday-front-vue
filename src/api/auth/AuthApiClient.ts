@@ -1,6 +1,7 @@
 import { ApiClient } from '@/api/ApiClient'
 import { ApiError } from '@/api/errors'
 import type {
+  ChangePasswordInput,
   LoginInput,
   RegisterInput,
 } from '@/types/auth/auth.request.types'
@@ -18,6 +19,13 @@ export class AuthApiClient extends ApiClient {
 
   login(input: LoginInput): Promise<AuthUserResponse> {
     return this.post<AuthUserResponse, LoginInput>('/auth/login', input)
+  }
+
+  changePassword(input: ChangePasswordInput): Promise<AuthSuccessResponse> {
+    return this.post<AuthSuccessResponse, ChangePasswordInput>('/auth/change-password', input, {
+      redirectOnUnauthorized: false,
+      showErrorToast: false,
+    })
   }
 
   logout(): Promise<AuthSuccessResponse> {

@@ -5,7 +5,6 @@ import axios, {
 
 import { showApiErrorToast } from '@/composables/useAppToast'
 import { appConfig } from '@/config/app.config'
-import router from '@/router'
 import type { ApiRequestConfig } from './api.types'
 import { normalizeApiError } from './errors'
 
@@ -17,7 +16,6 @@ export class ApiClient {
       baseURL,
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
       },
       timeout: 30_000,
       withCredentials: true,
@@ -91,13 +89,19 @@ export class ApiClient {
   }
 
   private redirectUnauthorizedUser(status?: number): void {
-    if (status !== 401 || router.currentRoute.value.path === appConfig.loginRoute) {
+    if (status !== 401) {
       return
     }
 
-    void router.replace({
-      path: appConfig.loginRoute,
-      query: { redirect: router.currentRoute.value.fullPath },
+    void import('@/router').then(({ default: router }) => {
+      if (router.currentRoute.value.path === appConfig.loginRoute) {
+        return
+      }
+
+      void router.replace({
+        path: appConfig.loginRoute,
+        query: { redirect: router.currentRoute.value.fullPath },
+      })
     })
   }
 }

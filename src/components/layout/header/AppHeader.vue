@@ -12,7 +12,6 @@ import {
   LogOut,
   PackageSearch,
   RadioTower,
-  Settings,
   Warehouse,
   Zap,
   type LucideIcon,
@@ -23,6 +22,8 @@ import Dialog from 'primevue/dialog'
 
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import BackendHealthDialog from './BackendHealthDialog.vue'
 
 type NavigationItem = {
   key: AppNavigationKey
@@ -36,6 +37,7 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const logoutSuccessVisible = ref(false)
+const backendHealthVisible = ref(false)
 let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
 
 const navigationItems: NavigationItem[] = [
@@ -58,6 +60,7 @@ const disabledNavigationItems = computed(() =>
 const pageSubtitle = computed(() => route.meta.pageSubtitle ?? 'System zarządzania produkcją')
 const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
 const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
+const userAvatarUrl = computed(() => resolveBackendAssetUrl(authStore.user?.avatar))
 const userInitial = computed(() => authStore.user?.username.charAt(0).toUpperCase() ?? '?')
 
 onBeforeUnmount(() => {
@@ -162,23 +165,15 @@ async function logout(): Promise<void> {
 
         <Button
           class="app-header__control"
+          :class="{ 'is-active': backendHealthVisible }"
           type="button"
-          title="Socket status"
-          aria-label="Socket status"
+          title="Status usług"
+          aria-label="Status usług"
           text
+          @click="backendHealthVisible = true"
         >
           <RadioTower :size="18" />
         </Button>
-
-        <RouterLink
-          class="app-header__control"
-          :class="{ 'is-active': activeNavigationKey === 'settings' }"
-          to="/ustawienia/index.html"
-          title="Ustawienia konta"
-          aria-label="Ustawienia konta"
-        >
-          <Settings :size="18" />
-        </RouterLink>
 
         <RouterLink
           class="app-header__user"
@@ -188,8 +183,8 @@ async function logout(): Promise<void> {
         >
           <Avatar
             class="app-header__avatar"
-            :image="authStore.user?.avatar || undefined"
-            :label="authStore.user?.avatar ? undefined : userInitial"
+            :image="userAvatarUrl"
+            :label="userAvatarUrl ? undefined : userInitial"
             shape="square"
           />
           <span class="app-header__username">{{ authStore.user?.username ?? 'User' }}</span>
@@ -223,6 +218,8 @@ async function logout(): Promise<void> {
         <span>Za moment wrócisz do strony logowania.</span>
       </div>
     </Dialog>
+
+    <BackendHealthDialog v-model:visible="backendHealthVisible" />
   </header>
 </template>
 
