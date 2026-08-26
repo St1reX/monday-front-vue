@@ -4,6 +4,8 @@ import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useRequireAuth } from '@/composables/auth/useRequireAuth'
 import { useRequireGuest } from '@/composables/auth/useRequireGuest'
 import { appConfig } from '@/config/app.config'
+import { accessLevels } from '@/constants/accessLevels'
+import { modules } from '@/constants/modules'
 import './routeMeta.types'
 
 const router = createRouter({
@@ -73,6 +75,24 @@ const router = createRouter({
         pageSubtitle: 'Plan pracy działów produkcyjnych',
         navigationKey: 'schedule',
         requiresAuth: true,
+      },
+    },
+    {
+      path: '/ogloszenia',
+      name: 'announcements',
+      alias: ['/dzialy/ogloszenia.html', '/dzialy/ogloszenia/ogloszenia.html'],
+      component: () => import('@/pages/announcements/AnnouncementsPage.vue'),
+      meta: {
+        layout: 'app',
+        pageTitle: 'Ogłoszenia',
+        pageSubtitle: 'Tablica komunikatów systemowych',
+        navigationKey: 'announcements',
+        requiresAuth: true,
+        access: {
+          modules: {
+            [modules.announcements]: accessLevels.read,
+          },
+        },
       },
     },
     {

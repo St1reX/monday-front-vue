@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Pencil,
-  Plus,
-  Save,
-  Trash2,
-} from '@lucide/vue'
+import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Save, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
+import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
@@ -22,6 +15,7 @@ import { ApiError } from '@/api/errors'
 import { scheduleApiClient } from '@/api/schedule/ScheduleApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
+import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type {
   ScheduleDepartment,
   ScheduleEntry,
@@ -38,8 +32,13 @@ const departments = ref<ScheduleDepartment[]>([])
 const entries = ref<ScheduleEntry[]>([])
 const selectedDepartmentSlug = ref('')
 const currentRange = ref<{ from: string; to: string } | null>(null)
-const isLoadingInitialData = ref(false)
-const isLoadingEntries = ref(false)
+const initialDataLoader = useLoadSpinner()
+const entriesLoader = useLoadSpinner()
+const isLoadingInitialData = initialDataLoader.isLoading
+const isLoadingEntries = entriesLoader.isLoading
+const isScheduleLoadingVisible = computed(
+  () => initialDataLoader.isVisible.value || entriesLoader.isVisible.value,
+)
 const isSavingEntry = ref(false)
 const isDeletingEntry = ref(false)
 const entryDialogVisible = ref(false)
@@ -97,33 +96,27 @@ onMounted(() => {
 })
 
 async function loadInitialData(): Promise<void> {
-  isLoadingInitialData.value = true
-
-  try {
+  await initialDataLoader.run(async () => {
     departments.value = await scheduleApiClient.getDepartments()
     selectedDepartmentSlug.value = departments.value[0]?.slug ?? ''
     entryForm.departmentSlug = selectedDepartmentSlug.value
-  } finally {
-    isLoadingInitialData.value = false
-  }
+  })
 }
 
 async function loadEntries(): Promise<void> {
-  if (!selectedDepartmentSlug.value || !currentRange.value) {
+  const range = currentRange.value
+
+  if (!selectedDepartmentSlug.value || !range) {
     return
   }
 
-  isLoadingEntries.value = true
-
-  try {
+  await entriesLoader.run(async () => {
     entries.value = await scheduleApiClient.getEntries({
       departmentSlug: selectedDepartmentSlug.value,
-      from: currentRange.value.from,
-      to: currentRange.value.to,
+      from: range.from,
+      to: range.to,
     })
-  } finally {
-    isLoadingEntries.value = false
-  }
+  })
 }
 
 function handleRangeChange(range: { from: string; to: string }): void {
@@ -328,9 +321,7 @@ function formatDateLabel(dateKey: string): string {
           </span>
           <div>
             <strong>{{ selectedDepartment?.name ?? 'Grafik' }}</strong>
-            <small v-if="currentRange">
-              {{ currentRange.from }} - {{ currentRange.to }}
-            </small>
+            <small v-if="currentRange"> {{ currentRange.from }} - {{ currentRange.to }} </small>
             <small v-else>Wybierz dział i zakres pracy.</small>
           </div>
         </div>
@@ -357,12 +348,7 @@ function formatDateLabel(dateKey: string): string {
             >
               <ChevronLeft :size="17" />
             </Button>
-            <Button
-              type="button"
-              label="Dzisiaj"
-              outlined
-              @click="calendarRef?.today()"
-            />
+            <Button type="button" label="Dzisiaj" outlined @click="calendarRef?.today()" />
             <Button
               type="button"
               aria-label="Następny zakres"
@@ -374,18 +360,8 @@ function formatDateLabel(dateKey: string): string {
             </Button>
           </div>
 
-          <Button
-            type="button"
-            label="Tydzień"
-            text
-            @click="calendarRef?.changeView('week')"
-          />
-          <Button
-            type="button"
-            label="Miesiąc"
-            text
-            @click="calendarRef?.changeView('month')"
-          />
+          <Button type="button" label="Tydzień" text @click="calendarRef?.changeView('week')" />
+          <Button type="button" label="Miesiąc" text @click="calendarRef?.changeView('month')" />
           <Button
             type="button"
             label="Dodaj wpis"
@@ -403,7 +379,21 @@ function formatDateLabel(dateKey: string): string {
         Nie masz przypisanego działu, dla którego można wyświetlić grafik.
       </Message>
 
-      <div class="schedule-page__calendar-shell" :class="{ 'is-loading': isLoadingEntries }">
+      <div
+        class="schedule-page__calendar-shell"
+        :class="{
+          'is-loading': isLoadingInitialData || isLoadingEntries,
+          'is-initial-loading': isLoadingInitialData,
+        }"
+      >
+        <div v-if="isScheduleLoadingVisible" class="schedule-page__loading">
+          <ProgressSpinner
+            class="schedule-page__spinner"
+            :stroke-width="4"
+            aria-label="Ładowanie grafiku"
+          />
+        </div>
+
         <ScheduleCalendar
           v-if="canUseSchedule"
           ref="calendarRef"
@@ -444,23 +434,12 @@ function formatDateLabel(dateKey: string): string {
 
           <label>
             <span>Data</span>
-            <DatePicker
-              v-model="workDateModel"
-              date-format="yy-mm-dd"
-              show-icon
-              fluid
-            />
+            <DatePicker v-model="workDateModel" date-format="yy-mm-dd" show-icon fluid />
           </label>
 
           <label>
             <span>Godzina</span>
-            <DatePicker
-              v-model="timeModel"
-              time-only
-              hour-format="24"
-              show-icon
-              fluid
-            />
+            <DatePicker v-model="timeModel" time-only hour-format="24" show-icon fluid />
           </label>
 
           <label>
@@ -504,11 +483,7 @@ function formatDateLabel(dateKey: string): string {
             outlined
             @click="entryDialogVisible = false"
           />
-          <Button
-            type="submit"
-            label="Zapisz"
-            :loading="isSavingEntry"
-          >
+          <Button type="submit" label="Zapisz" :loading="isSavingEntry">
             <template #icon>
               <Save :size="17" />
             </template>
@@ -551,11 +526,7 @@ function formatDateLabel(dateKey: string): string {
             outlined
             @click="detailsDialogVisible = false"
           />
-          <Button
-            type="button"
-            label="Edytuj"
-            @click="openEditDialogFromDetails"
-          >
+          <Button type="button" label="Edytuj" @click="openEditDialogFromDetails">
             <template #icon>
               <Pencil :size="17" />
             </template>
@@ -580,7 +551,12 @@ function formatDateLabel(dateKey: string): string {
   border: 1px solid rgba(18, 31, 104, 0.12);
   border-radius: 10px;
   background:
-    linear-gradient(115deg, rgba(18, 31, 104, 0.96), rgba(18, 31, 104, 0.74) 56%, rgba(237, 28, 36, 0.78)),
+    linear-gradient(
+      115deg,
+      rgba(18, 31, 104, 0.96),
+      rgba(18, 31, 104, 0.74) 56%,
+      rgba(237, 28, 36, 0.78)
+    ),
     radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.25), transparent 22rem);
   color: var(--color-white);
   box-shadow: 0 24px 58px rgba(18, 31, 104, 0.18);
@@ -684,8 +660,27 @@ function formatDateLabel(dateKey: string): string {
 }
 
 .schedule-page__calendar-shell.is-loading {
-  opacity: 0.68;
   pointer-events: none;
+}
+
+.schedule-page__calendar-shell.is-initial-loading {
+  min-height: 320px;
+}
+
+.schedule-page__loading {
+  position: absolute;
+  inset: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(2px);
+}
+
+.schedule-page__spinner {
+  width: 46px;
+  height: 46px;
 }
 
 .schedule-page__form {

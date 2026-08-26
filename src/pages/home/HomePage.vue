@@ -87,7 +87,7 @@ const systemTiles: HomeTile[] = [
     description: 'Tablica komunikatów i informacji systemowych.',
     accent: 'red',
     icon: BellRing,
-    href: '/dzialy/ogloszenia.html',
+    href: '/ogloszenia',
     moduleSlug: modules.announcements,
     requiredLevel: 'read',
   },
@@ -229,7 +229,9 @@ function getTileHref(tile: HomeTile): string {
             <strong>{{ tile.title }}</strong>
             <small>{{ tile.description }}</small>
           </span>
-          <span class="home-page__tile-action">{{ tile.isAvailable ? 'Otwórz' : 'Brak dostępu' }}</span>
+          <span class="home-page__tile-action">{{
+            tile.isAvailable ? 'Otwórz' : 'Brak dostępu'
+          }}</span>
         </a>
       </div>
     </section>
@@ -259,7 +261,9 @@ function getTileHref(tile: HomeTile): string {
             <strong>{{ tile.title }}</strong>
             <small>{{ tile.description }}</small>
           </span>
-          <span class="home-page__tile-action">{{ tile.isAvailable ? 'Otwórz' : 'Zamknięte' }}</span>
+          <span class="home-page__tile-action">{{
+            tile.isAvailable ? 'Otwórz' : 'Zamknięte'
+          }}</span>
         </a>
       </div>
     </section>
@@ -283,7 +287,12 @@ function getTileHref(tile: HomeTile): string {
   border: 1px solid rgba(18, 31, 104, 0.12);
   border-radius: 10px;
   background:
-    linear-gradient(115deg, rgba(18, 31, 104, 0.96), rgba(18, 31, 104, 0.78) 48%, rgba(237, 28, 36, 0.86)),
+    linear-gradient(
+      115deg,
+      rgba(18, 31, 104, 0.96),
+      rgba(18, 31, 104, 0.78) 48%,
+      rgba(237, 28, 36, 0.86)
+    ),
     radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.32), transparent 22rem);
   color: var(--color-white);
   box-shadow: 0 26px 64px rgba(18, 31, 104, 0.2);

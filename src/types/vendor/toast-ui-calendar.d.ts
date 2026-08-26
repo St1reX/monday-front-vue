@@ -26,10 +26,12 @@ declare module '@toast-ui/calendar' {
     usageStatistics?: boolean
     useFormPopup?: boolean
     useDetailPopup?: boolean
-    gridSelection?: boolean | {
-      enableClick?: boolean
-      enableDblClick?: boolean
-    }
+    gridSelection?:
+      | boolean
+      | {
+          enableClick?: boolean
+          enableDblClick?: boolean
+        }
     calendars?: Array<{
       id: string
       name: string

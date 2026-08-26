@@ -195,7 +195,9 @@ function createPatchInputFromCalendarChanges(info: UpdatedEventInfo): Partial<Sc
   }
 }
 
-function findEntryByEvent(event: ToastCalendarRenderedEvent | ToastCalendarEvent): ScheduleEntry | undefined {
+function findEntryByEvent(
+  event: ToastCalendarRenderedEvent | ToastCalendarEvent,
+): ScheduleEntry | undefined {
   const rawEntry = event.raw as ScheduleEntry | undefined
 
   return rawEntry ?? props.entries.find((entry) => String(entry.id) === event.id)
@@ -216,7 +218,12 @@ function getDepartmentColor(index: number): string {
 }
 
 function toDate(value: unknown): Date {
-  if (value && typeof value === 'object' && 'toDate' in value && typeof value.toDate === 'function') {
+  if (
+    value &&
+    typeof value === 'object' &&
+    'toDate' in value &&
+    typeof value.toDate === 'function'
+  ) {
     return value.toDate() as Date
   }
 
@@ -335,7 +342,8 @@ defineExpose({
   line-height: 24px;
 }
 
-.schedule-calendar :deep(.toastui-calendar-weekday-event-dot + .toastui-calendar-weekday-event-title) {
+.schedule-calendar
+  :deep(.toastui-calendar-weekday-event-dot + .toastui-calendar-weekday-event-title) {
   color: var(--app-text);
 }
 
