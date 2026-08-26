@@ -1,6 +1,6 @@
 import 'vue-router'
 
-import type { AccessRequirement } from '@/composables/useRequireAccess'
+import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
 import type { RouteLocationRaw } from 'vue-router'
 
 export type AppRouteLayout = 'app' | 'blank'

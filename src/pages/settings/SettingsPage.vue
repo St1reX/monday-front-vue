@@ -8,6 +8,7 @@ import InputPassword from 'primevue/inputpassword'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import {
+  Building2,
   Camera,
   KeyRound,
   ShieldCheck,
@@ -18,6 +19,7 @@ import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
 import { userSettingsApiClient } from '@/api/user-settings/UserSettingsApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import type { AccessLevel } from '@/constants/accessLevels'
 import { allDepartments } from '@/constants/departments'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
@@ -29,6 +31,12 @@ import type { ChangePasswordFormInput } from '@/types/auth/auth.request.types'
 import {
   avatarFileSchema,
 } from '@/types/user-settings/userSettings.schema'
+
+type DepartmentAccessItem = {
+  id: string | number
+  name: string
+  accessLevel: AccessLevel | 'all'
+}
 
 const authStore = useAuthStore()
 const toast = useAppToast()
@@ -42,7 +50,7 @@ const isChangingPassword = ref(false)
 const user = computed(() => authStore.user)
 const avatarImage = computed(() => avatarPreviewUrl.value ?? resolveBackendAssetUrl(user.value?.avatar))
 const userInitial = computed(() => user.value?.username.charAt(0).toUpperCase() ?? '?')
-const departmentItems = computed(() => {
+const departmentItems = computed<DepartmentAccessItem[]>(() => {
   if (!user.value) {
     return []
   }
@@ -51,7 +59,7 @@ const departmentItems = computed(() => {
     return [{
       id: allDepartments,
       name: 'Wszystkie działy',
-      accessLevel: 'pełny dostęp',
+      accessLevel: 'all',
     }]
   }
 
@@ -76,6 +84,34 @@ const passwordInitialValues: ChangePasswordFormInput = {
 
 function openAvatarPicker(): void {
   avatarInput.value?.click()
+}
+
+function getAccessLevelLabel(accessLevel: AccessLevel | 'all'): string {
+  if (accessLevel === 'all') {
+    return 'Pełny dostęp'
+  }
+
+  if (accessLevel === 'manage') {
+    return 'Zarządzanie'
+  }
+
+  if (accessLevel === 'write') {
+    return 'Edycja'
+  }
+
+  return 'Podgląd'
+}
+
+function getAccessLevelSeverity(accessLevel: AccessLevel | 'all'): 'success' | 'info' | 'secondary' {
+  if (accessLevel === 'all' || accessLevel === 'manage') {
+    return 'success'
+  }
+
+  if (accessLevel === 'write') {
+    return 'info'
+  }
+
+  return 'secondary'
 }
 
 async function handleAvatarChange(event: Event): Promise<void> {
@@ -220,14 +256,21 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
             <div>
               <span>Działy</span>
               <div v-if="departmentItems.length" class="settings-page__department-list">
-                <Tag
+                <div
                   v-for="department in departmentItems"
                   :key="department.id"
-                  class="settings-page__department-tag"
+                  class="settings-page__department-card"
                 >
+                  <span class="settings-page__department-icon">
+                    <Building2 :size="18" />
+                  </span>
                   <strong>{{ department.name }}</strong>
-                  <small>{{ department.accessLevel }}</small>
-                </Tag>
+                  <Tag
+                    :value="getAccessLevelLabel(department.accessLevel)"
+                    :severity="getAccessLevelSeverity(department.accessLevel)"
+                    rounded
+                  />
+                </div>
               </div>
               <strong v-else>Brak przypisanych działów</strong>
             </div>
@@ -488,7 +531,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   gap: 10px;
 }
 
-.settings-page__info-grid div {
+.settings-page__info-grid > div {
   display: grid;
   gap: 5px;
   padding: 14px;
@@ -497,7 +540,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   background: var(--color-neutral-50);
 }
 
-.settings-page__info-grid span {
+.settings-page__info-grid > div > span {
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
@@ -512,32 +555,50 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
 }
 
 .settings-page__department-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  gap: 9px;
 }
 
-.settings-page__department-tag {
-  display: inline-flex;
+.settings-page__department-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 7px;
-  width: fit-content;
-  border: 1px solid rgba(18, 31, 104, 0.12);
-  background: var(--color-primary-50);
-  color: var(--app-primary);
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px 10px;
+  border: 1px solid rgba(18, 31, 104, 0.16);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(18, 31, 104, 0.06), rgba(255, 255, 255, 0.92)),
+    var(--color-white);
+  box-shadow: 0 10px 22px rgba(18, 31, 104, 0.06);
 }
 
-.settings-page__department-tag strong {
-  color: inherit;
-  font-size: 0.86rem;
+.settings-page__department-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--app-primary);
+  color: var(--color-white);
+  box-shadow: 0 10px 18px rgba(18, 31, 104, 0.16);
+}
+
+.settings-page__department-card strong {
+  min-width: 0;
+  color: var(--app-text);
+  font-size: 0.9rem;
   font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.settings-page__department-tag small {
-  color: var(--app-text-muted);
-  font-size: 0.7rem;
-  font-weight: 850;
-  text-transform: uppercase;
+.settings-page__department-card :deep(.p-tag) {
+  justify-self: end;
+  font-size: 0.68rem;
+  font-weight: 900;
 }
 
 .settings-page__form {

@@ -19,11 +19,13 @@ import {
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import OverlayBadge from 'primevue/overlaybadge'
 
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import BackendHealthDialog from './BackendHealthDialog.vue'
+import NotificationsDrawer from './NotificationsDrawer.vue'
 
 type NavigationItem = {
   key: AppNavigationKey
@@ -38,13 +40,15 @@ const router = useRouter()
 const authStore = useAuthStore()
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
+const notificationsVisible = ref(false)
 let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
+const unreadNotificationsCount = 0
 
 const navigationItems: NavigationItem[] = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
   { key: 'orders', label: 'Zamówienia', icon: ClipboardList, disabled: true },
   { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
-  { key: 'schedule', label: 'Grafik', icon: CalendarDays, disabled: true },
+  { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
   { key: 'archive', label: 'Archiwum', icon: Archive, disabled: true },
   { key: 'laser', label: 'Laser', icon: Zap, disabled: true },
   { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
@@ -153,15 +157,23 @@ async function logout(): Promise<void> {
       </nav>
 
       <div class="app-header__actions">
-        <Button
-          class="app-header__control"
-          type="button"
-          title="Powiadomienia"
-          aria-label="Powiadomienia"
-          text
+        <OverlayBadge
+          class="app-header__notification"
+          :value="unreadNotificationsCount"
+          severity="danger"
         >
-          <Bell :size="18" />
-        </Button>
+          <Button
+            class="app-header__control"
+            :class="{ 'is-active': notificationsVisible }"
+            type="button"
+            title="Powiadomienia"
+            aria-label="Powiadomienia"
+            text
+            @click="notificationsVisible = true"
+          >
+            <Bell :size="18" />
+          </Button>
+        </OverlayBadge>
 
         <Button
           class="app-header__control"
@@ -220,6 +232,7 @@ async function logout(): Promise<void> {
     </Dialog>
 
     <BackendHealthDialog v-model:visible="backendHealthVisible" />
+    <NotificationsDrawer v-model:visible="notificationsVisible" />
   </header>
 </template>
 
@@ -260,6 +273,7 @@ async function logout(): Promise<void> {
 }
 
 .app-header__control {
+  position: relative;
   width: 38px;
   height: 38px;
   display: inline-grid;
@@ -287,6 +301,23 @@ async function logout(): Promise<void> {
   border-color: rgba(18, 31, 104, 0.22);
   background: var(--color-primary-50);
   color: var(--app-primary);
+}
+
+.app-header__notification {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.app-header__notification :deep(.p-overlaybadge-badge) {
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--color-white);
+  font-size: 0.64rem;
+  font-weight: 950;
+  line-height: 14px;
 }
 
 .app-header__brand {

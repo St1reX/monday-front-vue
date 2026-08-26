@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { TriangleAlert } from '@lucide/vue'
+import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
 
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -10,9 +12,28 @@ const usesAppLayout = computed(() => route.meta.layout !== 'blank')
 </script>
 
 <template>
+  <ConfirmDialog>
+    <template #icon="{ class: iconClass }">
+      <span :class="iconClass" class="app-confirm-icon">
+        <TriangleAlert :size="24" />
+      </span>
+    </template>
+  </ConfirmDialog>
   <Toast />
   <AppLayout v-if="usesAppLayout">
     <RouterView />
   </AppLayout>
   <RouterView v-else />
 </template>
+
+<style scoped>
+.app-confirm-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-danger-50);
+  color: var(--app-danger);
+}
+</style>

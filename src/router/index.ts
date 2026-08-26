@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { useRequireAccess } from '@/composables/useRequireAccess'
-import { useRequireAuth } from '@/composables/useRequireAuth'
-import { useRequireGuest } from '@/composables/useRequireGuest'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { useRequireAuth } from '@/composables/auth/useRequireAuth'
+import { useRequireGuest } from '@/composables/auth/useRequireGuest'
 import { appConfig } from '@/config/app.config'
 import './routeMeta.types'
 
@@ -59,6 +59,19 @@ const router = createRouter({
         pageTitle: 'Ustawienia',
         pageSubtitle: 'Profil i bezpieczeństwo konta',
         navigationKey: 'settings',
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/grafik',
+      name: 'schedule',
+      alias: '/dzialy/grafik.html',
+      component: () => import('@/pages/schedule/SchedulePage.vue'),
+      meta: {
+        layout: 'app',
+        pageTitle: 'Grafik',
+        pageSubtitle: 'Plan pracy działów produkcyjnych',
+        navigationKey: 'schedule',
         requiresAuth: true,
       },
     },
