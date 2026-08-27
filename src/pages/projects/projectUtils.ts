@@ -1,4 +1,4 @@
-import { projectTaskStatusCodes } from '@/constants/projects/projects.const'
+import { projectStatusCodes } from '@/constants/projects/projects.const'
 import type { ProjectStatus } from '@/types/projects/types/projects.response.types'
 
 export function getStatusStyle(status: ProjectStatus): Record<string, string> {
@@ -18,11 +18,11 @@ export function getStatusTone(
     return 'success'
   }
 
-  if (status.code === projectTaskStatusCodes.blocked) {
+  if (status.code === projectStatusCodes.blocked) {
     return 'danger'
   }
 
-  if (status.code === projectTaskStatusCodes.inProgress) {
+  if (status.code === projectStatusCodes.inProgress) {
     return 'info'
   }
 

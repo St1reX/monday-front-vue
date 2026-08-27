@@ -1,8 +1,8 @@
-export const projectTaskStatusCodes = {
+export const projectStatusCodes = {
   todo: 'todo',
   inProgress: 'in_progress',
   done: 'done',
   blocked: 'blocked',
 } as const
 
-export const projectTaskStatusFilterAll = 'all'
+export const projectStatusFilterAll = 'all'

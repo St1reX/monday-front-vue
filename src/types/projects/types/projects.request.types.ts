@@ -1,19 +1,19 @@
 import type { z } from 'zod'
 
 import type {
-  assignProjectTaskSchema,
-  getProjectTasksQuerySchema,
+  assignProjectSchema,
+  getProjectsQuerySchema,
   projectCommentSchema,
-  projectTaskInputSchema,
-  projectTaskPatchInputSchema,
+  projectInputSchema,
+  projectPatchInputSchema,
 } from '@/types/projects/schemas/projects.schema'
 
-export type GetProjectTasksQuery = z.infer<typeof getProjectTasksQuerySchema>
+export type GetProjectsQuery = z.infer<typeof getProjectsQuerySchema>
 
-export type ProjectTaskInput = z.infer<typeof projectTaskInputSchema>
+export type ProjectInput = z.infer<typeof projectInputSchema>
 
-export type ProjectTaskPatchInput = z.infer<typeof projectTaskPatchInputSchema>
+export type ProjectPatchInput = z.infer<typeof projectPatchInputSchema>
 
 export type AddProjectCommentInput = z.infer<typeof projectCommentSchema>
 
-export type AssignProjectTaskInput = z.infer<typeof assignProjectTaskSchema>
+export type AssignProjectInput = z.infer<typeof assignProjectSchema>

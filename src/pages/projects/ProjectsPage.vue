@@ -14,43 +14,43 @@ import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import { accessLevels } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
-import { projectTaskStatusFilterAll } from '@/constants/projects/projects.const'
+import { projectStatusFilterAll } from '@/constants/projects/projects.const'
 import { useAuthStore } from '@/stores/auth.store'
 import {
   projectCommentSchema,
-  projectTaskFormSchema,
+  projectFormSchema,
 } from '@/types/projects/schemas/projects.schema'
-import type { ProjectTaskInput } from '@/types/projects/types/projects.request.types'
+import type { ProjectInput } from '@/types/projects/types/projects.request.types'
 import type {
   ProjectComment,
   ProjectStatus,
-  ProjectTask,
+  Project,
   ProjectUnreadCounts,
   ProjectUser,
 } from '@/types/projects/types/projects.response.types'
-import type { ProjectTaskFormValues } from '@/types/projects/types/projects.view.types'
-import ProjectTaskCard from './components/ProjectTaskCard.vue'
-import ProjectTaskDetail from './components/ProjectTaskDetail.vue'
-import ProjectTaskDialog from './components/ProjectTaskDialog.vue'
+import type { ProjectFormValues } from '@/types/projects/types/projects.view.types'
+import ProjectCard from './components/ProjectCard.vue'
+import ProjectDetail from './components/ProjectDetail.vue'
+import ProjectDialog from './components/ProjectDialog.vue'
 import ProjectStatusSidebar from './components/ProjectStatusSidebar.vue'
 
 const authStore = useAuthStore()
 const toast = useAppToast()
 const appConfirm = useAppConfirm()
 const pageLoader = useLoadSpinner()
-const taskLoader = useLoadSpinner()
+const projectLoader = useLoadSpinner()
 
-const tasks = ref<ProjectTask[]>([])
+const projects = ref<Project[]>([])
 const users = ref<ProjectUser[]>([])
 const statuses = ref<ProjectStatus[]>([])
 const unreadCounts = ref<ProjectUnreadCounts>({})
-const selectedTask = ref<ProjectTask | null>(null)
-const selectedStatus = ref(projectTaskStatusFilterAll)
+const selectedProject = ref<Project | null>(null)
+const selectedStatus = ref(projectStatusFilterAll)
 const search = ref('')
-const taskDialogVisible = ref(false)
-const editedTask = ref<ProjectTask | null>(null)
+const projectDialogVisible = ref(false)
+const editedProject = ref<Project | null>(null)
 const formError = ref<string | null>(null)
-const isSavingTask = ref(false)
+const isSavingProject = ref(false)
 const isSavingComment = ref(false)
 
 const canWriteProjects = computed(() =>
@@ -60,27 +60,30 @@ const canManageProjects = computed(() =>
   authStore.hasModuleAccess(modules.projects, accessLevels.manage),
 )
 const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
-const isTaskLoadingVisible = computed(() => taskLoader.isVisible.value)
-const openTasksCount = computed(() => tasks.value.filter((task) => !task.status.isTerminal).length)
+const isProjectLoadingVisible = computed(() => projectLoader.isVisible.value)
+const openProjectsCount = computed(() => projects.value.filter((project) => !project.status.isTerminal).length)
 const commentsCount = computed(() =>
-  tasks.value.reduce((sum, task) => sum + (task.comments?.length ?? 0), 0),
+  projects.value.reduce((sum, project) => sum + (project.comments?.length ?? 0), 0),
 )
-const filteredTasks = computed(() => {
+const filteredProjects = computed(() => {
   const normalizedSearch = search.value.trim().toLowerCase()
 
-  return tasks.value.filter((task) => {
+  return projects.value.filter((project) => {
     const matchesStatus =
-      selectedStatus.value === projectTaskStatusFilterAll ||
-      task.status.code === selectedStatus.value
+      selectedStatus.value === projectStatusFilterAll ||
+      project.status.code === selectedStatus.value
     const matchesSearch =
       !normalizedSearch ||
-      task.title.toLowerCase().includes(normalizedSearch) ||
-      (task.description ?? '').toLowerCase().includes(normalizedSearch) ||
-      (task.creatorName ?? '').toLowerCase().includes(normalizedSearch)
+      project.title.toLowerCase().includes(normalizedSearch) ||
+      (project.description ?? '').toLowerCase().includes(normalizedSearch) ||
+      (project.creatorName ?? '').toLowerCase().includes(normalizedSearch)
 
     return matchesStatus && matchesSearch
   })
 })
+const canManageEditedProject = computed(() =>
+  !editedProject.value || canManageProject(editedProject.value),
+)
 
 onMounted(() => {
   void loadPageData()
@@ -88,124 +91,132 @@ onMounted(() => {
 
 async function loadPageData(): Promise<void> {
   await pageLoader.run(async () => {
-    const [taskRows, userRows, statusRows, unreadRows] = await Promise.all([
-      projectsApiClient.getTasks(),
+    const [projectRows, userRows, statusRows, unreadRows] = await Promise.all([
+      projectsApiClient.getProjects(),
       projectsApiClient.getUsers(),
       projectsApiClient.getStatuses(),
       projectsApiClient.getUnreadCounts(),
     ])
 
-    tasks.value = taskRows
+    projects.value = projectRows
     users.value = userRows
     statuses.value = statusRows
     unreadCounts.value = unreadRows
 
-    if (selectedTask.value) {
-      selectedTask.value = taskRows.find((task) => task.id === selectedTask.value?.id) ?? null
+    if (selectedProject.value) {
+      selectedProject.value =
+        projectRows.find((project) => project.id === selectedProject.value?.id) ?? null
     }
   })
 }
 
 function openCreateDialog(): void {
   formError.value = null
-  editedTask.value = null
-  taskDialogVisible.value = true
+  editedProject.value = null
+  projectDialogVisible.value = true
 }
 
-function openEditDialog(task: ProjectTask): void {
+function openEditDialog(project: Project): void {
   formError.value = null
-  editedTask.value = task
-  taskDialogVisible.value = true
+  editedProject.value = project
+  projectDialogVisible.value = true
 }
 
-async function saveTask(values: ProjectTaskFormValues): Promise<void> {
+async function saveProject(values: ProjectFormValues): Promise<void> {
   formError.value = null
-  const validationResult = projectTaskFormSchema.safeParse(values)
+  const validationResult = projectFormSchema.safeParse(values)
 
   if (!validationResult.success) {
-    formError.value = validationResult.error.issues[0]?.message ?? 'Uzupełnij dane zadania.'
+    formError.value =
+      validationResult.error.issues[0]?.message ?? 'Uzupełnij dane projektu.'
     return
   }
 
-  const input: ProjectTaskInput = {
+  const input: ProjectInput = {
     title: validationResult.data.title,
     description: validationResult.data.description,
     status: validationResult.data.status ?? undefined,
-    assignees: validationResult.data.assignees,
+    assignees: canManageEditedProject.value
+      ? validationResult.data.assignees
+      : undefined,
   }
-  isSavingTask.value = true
+  isSavingProject.value = true
 
   try {
     if (values.id) {
-      const updatedTask = await projectsApiClient.patchTask(values.id, input)
-      upsertTask(updatedTask)
-      selectedTask.value = updatedTask
+      const updatedProject = await projectsApiClient.patchProject(values.id, input)
+      upsertProject(updatedProject)
+      selectedProject.value = updatedProject
     } else {
-      const createdTask = await projectsApiClient.createTask(input)
-      const fullTask = await projectsApiClient.getTask(createdTask.id)
-      tasks.value = [fullTask, ...tasks.value]
-      selectedTask.value = fullTask
+      const createdProject = await projectsApiClient.createProject(input)
+      const fullProject = await projectsApiClient.getProject(createdProject.id)
+      projects.value = [fullProject, ...projects.value]
+      selectedProject.value = fullProject
     }
 
-    taskDialogVisible.value = false
-    toast.success('Zadanie zapisane', 'Lista projektów została zaktualizowana.')
+    projectDialogVisible.value = false
+    toast.success('Projekt zapisany', 'Lista projektów została zaktualizowana.')
   } catch (error) {
-    formError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać zadania.'
+    formError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać projektu.'
   } finally {
-    isSavingTask.value = false
+    isSavingProject.value = false
   }
 }
 
-function confirmDeleteTask(task: ProjectTask): void {
+function confirmDeleteProject(project: Project): void {
   appConfirm.require({
-    header: 'Usunąć zadanie?',
-    message: `Czy na pewno chcesz usunąć „${task.title}”?`,
+    header: 'Usunąć projekt?',
+    message: `Czy na pewno chcesz usunąć „${project.title}”?`,
     acceptLabel: 'Usuń',
     accept: async () => {
-      await deleteTask(task)
+      await deleteProject(project)
     },
   })
 }
 
-async function deleteTask(task: ProjectTask): Promise<void> {
-  await projectsApiClient.deleteTask(task.id)
-  tasks.value = tasks.value.filter((item) => item.id !== task.id)
-
-  if (selectedTask.value?.id === task.id) {
-    selectedTask.value = null
-  }
-
-  toast.success('Zadanie usunięte', 'Projekt zniknął z listy.')
+function canManageProject(project: Project): boolean {
+  return canManageProjects.value || project.createdBy === authStore.user?.id
 }
 
-async function selectTask(task: ProjectTask): Promise<void> {
-  await taskLoader.run(async () => {
-    const fullTask = await projectsApiClient.getTask(task.id)
-    selectedTask.value = fullTask
-    upsertTask(fullTask)
+async function deleteProject(project: Project): Promise<void> {
+  await projectsApiClient.deleteProject(project.id)
+  projects.value = projects.value.filter((item) => item.id !== project.id)
 
-    if (unreadCounts.value[task.id]) {
-      await projectsApiClient.markTaskAsRead(task.id)
-      const { [task.id]: _removed, ...rest } = unreadCounts.value
+  if (selectedProject.value?.id === project.id) {
+    selectedProject.value = null
+  }
+
+  toast.success('Projekt usunięty', 'Projekt zniknął z listy.')
+}
+
+async function selectProject(project: Project): Promise<void> {
+  await projectLoader.run(async () => {
+    const fullProject = await projectsApiClient.getProject(project.id)
+    selectedProject.value = fullProject
+    upsertProject(fullProject)
+
+    if (unreadCounts.value[project.id]) {
+      await projectsApiClient.markProjectAsRead(project.id)
+      const { [project.id]: _removed, ...rest } = unreadCounts.value
       unreadCounts.value = rest
     }
   })
 }
 
-async function changeTaskStatus(task: ProjectTask, status: string): Promise<void> {
-  isSavingTask.value = true
+async function changeProjectStatus(project: Project, status: string): Promise<void> {
+  isSavingProject.value = true
 
   try {
-    const updatedTask = await projectsApiClient.patchTask(task.id, { status })
-    upsertTask(updatedTask)
-    selectedTask.value = updatedTask
-    toast.success('Status zmieniony', 'Zadanie ma nowy etap.')
+    const updatedProject = await projectsApiClient.patchProject(project.id, { status })
+    upsertProject(updatedProject)
+    selectedProject.value = updatedProject
+    toast.success('Status zmieniony', 'Projekt ma nowy etap.')
   } finally {
-    isSavingTask.value = false
+    isSavingProject.value = false
   }
 }
 
-async function addComment(task: ProjectTask, comment: string, image: File | null): Promise<void> {
+async function addComment(project: Project, comment: string, image: File | null): Promise<void> {
   const validationResult = projectCommentSchema.safeParse({ comment })
 
   if (!validationResult.success) {
@@ -215,47 +226,47 @@ async function addComment(task: ProjectTask, comment: string, image: File | null
   isSavingComment.value = true
 
   try {
-    const savedComment = await projectsApiClient.addComment(task.id, validationResult.data, image)
-    const comments = [...(task.comments ?? []), savedComment]
-    const updatedTask = { ...task, comments, updatedAt: savedComment.createdAt }
+    const savedComment = await projectsApiClient.addComment(project.id, validationResult.data, image)
+    const comments = [...(project.comments ?? []), savedComment]
+    const updatedProject = { ...project, comments, updatedAt: savedComment.createdAt }
 
-    upsertTask(updatedTask)
-    selectedTask.value = updatedTask
-    toast.success('Komentarz dodany', 'Dopisano aktualizację do zadania.')
+    upsertProject(updatedProject)
+    selectedProject.value = updatedProject
+    toast.success('Komentarz dodany', 'Dopisano aktualizację do projektu.')
   } finally {
     isSavingComment.value = false
   }
 }
 
-function confirmDeleteComment(task: ProjectTask, comment: ProjectComment): void {
+function confirmDeleteComment(project: Project, comment: ProjectComment): void {
   appConfirm.require({
     header: 'Usunąć komentarz?',
     message: 'Ta operacja usunie komentarz oraz załączony obraz.',
     acceptLabel: 'Usuń',
     accept: async () => {
-      await deleteComment(task, comment)
+      await deleteComment(project, comment)
     },
   })
 }
 
-async function deleteComment(task: ProjectTask, comment: ProjectComment): Promise<void> {
-  await projectsApiClient.deleteComment(task.id, comment.id)
-  const updatedTask = {
-    ...task,
-    comments: (task.comments ?? []).filter((item) => item.id !== comment.id),
+async function deleteComment(project: Project, comment: ProjectComment): Promise<void> {
+  await projectsApiClient.deleteComment(project.id, comment.id)
+  const updatedProject = {
+    ...project,
+    comments: (project.comments ?? []).filter((item) => item.id !== comment.id),
   }
 
-  upsertTask(updatedTask)
-  selectedTask.value = updatedTask
-  toast.success('Komentarz usunięty', 'Wątek zadania został uporządkowany.')
+  upsertProject(updatedProject)
+  selectedProject.value = updatedProject
+  toast.success('Komentarz usunięty', 'Wątek projektu został uporządkowany.')
 }
 
-function upsertTask(task: ProjectTask): void {
-  const exists = tasks.value.some((item) => item.id === task.id)
+function upsertProject(project: Project): void {
+  const exists = projects.value.some((item) => item.id === project.id)
 
-  tasks.value = exists
-    ? tasks.value.map((item) => (item.id === task.id ? task : item))
-    : [task, ...tasks.value]
+  projects.value = exists
+    ? projects.value.map((item) => (item.id === project.id ? project : item))
+    : [project, ...projects.value]
 }
 </script>
 
@@ -264,15 +275,15 @@ function upsertTask(task: ProjectTask): void {
     <section class="projects-page__hero">
       <div>
         <Tag class="projects-page__tag" value="Projekty" />
-        <h1>Zadania projektowe</h1>
-        <p>Planowanie, przypisania, statusy i komentarze w jednym spokojnym widoku roboczym.</p>
+        <h1>Projekty</h1>
+        <p>Planowanie, przypisania, statusy i komentarze w jednym widoku roboczym.</p>
       </div>
 
       <div class="projects-page__summary">
         <div>
           <ClipboardList :size="20" />
           <span>Otwarte</span>
-          <strong>{{ openTasksCount }}</strong>
+          <strong>{{ openProjectsCount }}</strong>
         </div>
         <div>
           <MessageCircle :size="20" />
@@ -297,7 +308,7 @@ function upsertTask(task: ProjectTask): void {
         <Button
           v-if="canWriteProjects"
           type="button"
-          label="Nowe zadanie"
+          label="Nowy projekt"
           @click="openCreateDialog"
         >
           <template #icon>
@@ -310,7 +321,7 @@ function upsertTask(task: ProjectTask): void {
     <section class="projects-page__workspace">
       <ProjectStatusSidebar
         :statuses="statuses"
-        :tasks="tasks"
+        :projects="projects"
         :selected-status="selectedStatus"
         :unread-counts="unreadCounts"
         @select="selectedStatus = $event"
@@ -320,61 +331,62 @@ function upsertTask(task: ProjectTask): void {
         <header class="projects-page__list-header">
           <div>
             <FolderKanban :size="18" />
-            <strong>Zadania</strong>
+            <strong>Projekty</strong>
           </div>
-          <small>{{ filteredTasks.length }} pozycji</small>
+          <small>{{ filteredProjects.length }} pozycji</small>
         </header>
 
         <div v-if="isPageLoadingVisible" class="projects-page__loading">
           <ProgressSpinner :stroke-width="4" aria-label="Ładowanie projektów" />
         </div>
 
-        <Message v-else-if="!filteredTasks.length" severity="info">
-          Brak zadań dla wybranych filtrów.
+        <Message v-else-if="!filteredProjects.length" severity="info">
+          Brak projektów dla wybranych filtrów.
         </Message>
 
-        <div v-else class="projects-page__tasks">
-          <ProjectTaskCard
-            v-for="task in filteredTasks"
-            :key="task.id"
-            :task="task"
-            :is-selected="selectedTask?.id === task.id"
-            :unread-count="unreadCounts[task.id] ?? 0"
-            @select="selectTask"
+        <div v-else class="projects-page__projects">
+          <ProjectCard
+            v-for="project in filteredProjects"
+            :key="project.id"
+            :project="project"
+            :is-selected="selectedProject?.id === project.id"
+            :unread-count="unreadCounts[project.id] ?? 0"
+            @select="selectProject"
           />
         </div>
       </section>
 
       <div class="projects-page__detail-shell">
-        <div v-if="isTaskLoadingVisible" class="projects-page__detail-loading">
-          <ProgressSpinner :stroke-width="4" aria-label="Ładowanie zadania" />
+        <div v-if="isProjectLoadingVisible" class="projects-page__detail-loading">
+          <ProgressSpinner :stroke-width="4" aria-label="Ładowanie projektu" />
         </div>
-        <ProjectTaskDetail
+        <ProjectDetail
           v-else
-          :task="selectedTask"
+          :project="selectedProject"
           :statuses="statuses"
           :can-write="canWriteProjects"
           :can-manage="canManageProjects"
           :current-user-id="authStore.user?.id"
-          :is-saving="isSavingTask"
+          :is-saving="isSavingProject"
           :is-comment-saving="isSavingComment"
           @edit="openEditDialog"
-          @delete="confirmDeleteTask"
-          @status-change="changeTaskStatus"
+          @delete="confirmDeleteProject"
+          @status-change="changeProjectStatus"
           @add-comment="addComment"
           @delete-comment="confirmDeleteComment"
         />
       </div>
     </section>
 
-    <ProjectTaskDialog
-      v-model:visible="taskDialogVisible"
-      :task="editedTask"
+    <ProjectDialog
+      v-model:visible="projectDialogVisible"
+      :project="editedProject"
       :statuses="statuses"
       :users="users"
+      :can-manage-assignments="canManageEditedProject"
       :error="formError"
-      :is-saving="isSavingTask"
-      @submit="saveTask"
+      :is-saving="isSavingProject"
+      @submit="saveProject"
     />
   </main>
 </template>
@@ -531,7 +543,7 @@ function upsertTask(task: ProjectTask): void {
   font-weight: 800;
 }
 
-.projects-page__tasks {
+.projects-page__projects {
   max-height: 760px;
   display: grid;
   gap: 10px;

@@ -12,54 +12,55 @@ import Textarea from 'primevue/textarea'
 
 import type {
   ProjectStatus,
-  ProjectTask,
+  Project,
   ProjectUser,
 } from '@/types/projects/types/projects.response.types'
-import type { ProjectTaskFormValues } from '@/types/projects/types/projects.view.types'
+import type { ProjectFormValues } from '@/types/projects/types/projects.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getUserInitial } from '@/utils/stringUtils'
 
 const props = defineProps<{
   visible: boolean
-  task: ProjectTask | null
+  project: Project | null
   statuses: ProjectStatus[]
   users: ProjectUser[]
+  canManageAssignments: boolean
   error: string | null
   isSaving: boolean
 }>()
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
-  submit: [values: ProjectTaskFormValues]
+  submit: [values: ProjectFormValues]
 }>()
 
-const form = reactive<ProjectTaskFormValues>({
+const form = reactive<ProjectFormValues>({
   title: '',
   description: '',
   status: null,
   assignees: [],
 })
 
-const dialogTitle = computed(() => (props.task ? 'Edytuj zadanie' : 'Nowe zadanie'))
+const dialogTitle = computed(() => (props.project ? 'Edytuj projekt' : 'Nowy projekt'))
 const visibleModel = computed({
   get: () => props.visible,
   set: (value) => emit('update:visible', value),
 })
 
 watch(
-  () => [props.visible, props.task] as const,
+  () => [props.visible, props.project] as const,
   () => {
     if (!props.visible) {
       return
     }
 
     Object.assign(form, {
-      id: props.task?.id,
-      title: props.task?.title ?? '',
-      description: props.task?.description ?? '',
+      id: props.project?.id,
+      title: props.project?.title ?? '',
+      description: props.project?.description ?? '',
       status:
-        props.task?.status.code ?? props.statuses.find((status) => status.isDefault)?.code ?? null,
-      assignees: props.task?.assignees.map((assignee) => assignee.id) ?? [],
+        props.project?.status.code ?? props.statuses.find((status) => status.isDefault)?.code ?? null,
+      assignees: props.project?.assignees.map((assignee) => assignee.id) ?? [],
     })
   },
   { immediate: true },
@@ -80,9 +81,9 @@ function getUserAvatar(user: ProjectUser): string | undefined {
     modal
     :draggable="false"
     :header="dialogTitle"
-    class="project-task-dialog"
+    class="project-dialog"
   >
-    <form class="project-task-dialog__form" @submit.prevent="submit">
+    <form class="project-dialog__form" @submit.prevent="submit">
       <Message v-if="error" severity="error">
         {{ error }}
       </Message>
@@ -124,10 +125,11 @@ function getUserAvatar(user: ProjectUser): string | undefined {
           display="chip"
           filter
           fluid
+          :disabled="!canManageAssignments"
           placeholder="Wybierz osoby"
         >
           <template #option="{ option }">
-            <div class="project-task-dialog__user-option">
+            <div class="project-dialog__user-option">
               <Avatar
                 :image="getUserAvatar(option)"
                 :label="getUserAvatar(option) ? undefined : getUserInitial(option.username)"
@@ -139,7 +141,7 @@ function getUserAvatar(user: ProjectUser): string | undefined {
         </MultiSelect>
       </label>
 
-      <div class="project-task-dialog__actions">
+      <div class="project-dialog__actions">
         <Button
           type="button"
           label="Anuluj"
@@ -162,30 +164,30 @@ function getUserAvatar(user: ProjectUser): string | undefined {
 </template>
 
 <style scoped>
-.project-task-dialog__form {
+.project-dialog__form {
   width: min(760px, 82vw);
   display: grid;
   gap: 16px;
 }
 
-.project-task-dialog__form label {
+.project-dialog__form label {
   display: grid;
   gap: 7px;
 }
 
-.project-task-dialog__form label > span {
+.project-dialog__form label > span {
   color: var(--app-text-soft);
   font-size: 0.82rem;
   font-weight: 850;
 }
 
-.project-task-dialog__user-option {
+.project-dialog__user-option {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.project-task-dialog__actions {
+.project-dialog__actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -193,7 +195,7 @@ function getUserAvatar(user: ProjectUser): string | undefined {
 }
 
 @media (max-width: 640px) {
-  .project-task-dialog__actions {
+  .project-dialog__actions {
     display: grid;
     grid-template-columns: 1fr;
   }

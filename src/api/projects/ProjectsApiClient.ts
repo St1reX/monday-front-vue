@@ -1,17 +1,17 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
   AddProjectCommentInput,
-  AssignProjectTaskInput,
-  GetProjectTasksQuery,
-  ProjectTaskInput,
-  ProjectTaskPatchInput,
+  AssignProjectInput,
+  GetProjectsQuery,
+  ProjectInput,
+  ProjectPatchInput,
 } from '@/types/projects/types/projects.request.types'
 import type {
-  CreateProjectTaskResult,
+  CreateProjectResult,
   ProjectActionResult,
   ProjectComment,
   ProjectStatus,
-  ProjectTask,
+  Project,
   ProjectUnreadCounts,
   ProjectUser,
 } from '@/types/projects/types/projects.response.types'
@@ -22,50 +22,50 @@ export class ProjectsApiClient extends ApiClient {
   }
 
   getStatuses(): Promise<ProjectStatus[]> {
-    return this.get<ProjectStatus[]>('/projects/task-statuses')
+    return this.get<ProjectStatus[]>('/projects/statuses')
   }
 
-  getTasks(query: GetProjectTasksQuery = {}): Promise<ProjectTask[]> {
-    return this.get<ProjectTask[]>('/projects/tasks', { params: query })
+  getProjects(query: GetProjectsQuery = {}): Promise<Project[]> {
+    return this.get<Project[]>('/projects', { params: query })
   }
 
   getUnreadCounts(): Promise<ProjectUnreadCounts> {
-    return this.get<ProjectUnreadCounts>('/projects/tasks/unread-counts')
+    return this.get<ProjectUnreadCounts>('/projects/unread-counts')
   }
 
-  getTask(id: string): Promise<ProjectTask> {
-    return this.get<ProjectTask>(`/projects/tasks/${id}`)
+  getProject(id: string): Promise<Project> {
+    return this.get<Project>(`/projects/${id}`)
   }
 
-  createTask(input: ProjectTaskInput): Promise<CreateProjectTaskResult> {
-    return this.post<CreateProjectTaskResult, ProjectTaskInput>('/projects/tasks', input)
+  createProject(input: ProjectInput): Promise<CreateProjectResult> {
+    return this.post<CreateProjectResult, ProjectInput>('/projects', input)
   }
 
-  patchTask(id: string, input: ProjectTaskPatchInput): Promise<ProjectTask> {
-    return this.patch<ProjectTask, ProjectTaskPatchInput>(`/projects/tasks/${id}`, input)
+  patchProject(id: string, input: ProjectPatchInput): Promise<Project> {
+    return this.patch<Project, ProjectPatchInput>(`/projects/${id}`, input)
   }
 
-  deleteTask(id: string): Promise<ProjectActionResult> {
-    return this.delete<ProjectActionResult>(`/projects/tasks/${id}`)
+  deleteProject(id: string): Promise<ProjectActionResult> {
+    return this.delete<ProjectActionResult>(`/projects/${id}`)
   }
 
-  assignUser(id: string, input: AssignProjectTaskInput): Promise<ProjectActionResult> {
-    return this.post<ProjectActionResult, AssignProjectTaskInput>(
-      `/projects/tasks/${id}/assign`,
+  assignUser(id: string, input: AssignProjectInput): Promise<ProjectActionResult> {
+    return this.post<ProjectActionResult, AssignProjectInput>(
+      `/projects/${id}/assign`,
       input,
     )
   }
 
   unassignUser(id: string, userId: number): Promise<ProjectActionResult> {
-    return this.delete<ProjectActionResult>(`/projects/tasks/${id}/assign/${userId}`)
+    return this.delete<ProjectActionResult>(`/projects/${id}/assign/${userId}`)
   }
 
-  markTaskAsRead(id: string): Promise<ProjectActionResult> {
-    return this.post<ProjectActionResult>(`/projects/tasks/${id}/read`)
+  markProjectAsRead(id: string): Promise<ProjectActionResult> {
+    return this.post<ProjectActionResult>(`/projects/${id}/read`)
   }
 
   getComments(id: string): Promise<ProjectComment[]> {
-    return this.get<ProjectComment[]>(`/projects/tasks/${id}/comments`)
+    return this.get<ProjectComment[]>(`/projects/${id}/comments`)
   }
 
   addComment(
@@ -75,7 +75,7 @@ export class ProjectsApiClient extends ApiClient {
   ): Promise<ProjectComment> {
     if (!image) {
       return this.post<ProjectComment, AddProjectCommentInput>(
-        `/projects/tasks/${id}/comments`,
+        `/projects/${id}/comments`,
         input,
       )
     }
@@ -84,11 +84,11 @@ export class ProjectsApiClient extends ApiClient {
     formData.append('comment', input.comment)
     formData.append('image', image)
 
-    return this.post<ProjectComment, FormData>(`/projects/tasks/${id}/comments`, formData)
+    return this.post<ProjectComment, FormData>(`/projects/${id}/comments`, formData)
   }
 
   deleteComment(id: string, commentId: number): Promise<ProjectActionResult> {
-    return this.delete<ProjectActionResult>(`/projects/tasks/${id}/comments/${commentId}`)
+    return this.delete<ProjectActionResult>(`/projects/${id}/comments/${commentId}`)
   }
 }
 

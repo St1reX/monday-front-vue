@@ -29,7 +29,7 @@ export type ProjectAssignee = {
 
 export type ProjectComment = {
   id: number
-  taskId: string
+  projectId: string
   userId: number
   comment: string
   image: string | null
@@ -38,7 +38,7 @@ export type ProjectComment = {
   createdAt: string
 }
 
-export type ProjectTask = {
+export type Project = {
   id: string
   title: string
   description: string | null
@@ -57,6 +57,6 @@ export type ProjectActionResult = {
   message: string
 }
 
-export type CreateProjectTaskResult = {
+export type CreateProjectResult = {
   id: string
 }

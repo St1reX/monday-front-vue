@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Inbox } from '@lucide/vue'
 
-import { projectTaskStatusFilterAll } from '@/constants/projects/projects.const'
-import type { ProjectStatus, ProjectTask } from '@/types/projects/types/projects.response.types'
+import { projectStatusFilterAll } from '@/constants/projects/projects.const'
+import type { ProjectStatus, Project } from '@/types/projects/types/projects.response.types'
 
 const props = defineProps<{
   statuses: ProjectStatus[]
-  tasks: ProjectTask[]
+  projects: Project[]
   selectedStatus: string
   unreadCounts: Record<string, number>
 }>()
@@ -16,13 +16,13 @@ const emit = defineEmits<{
 }>()
 
 function getStatusCount(status: string): number {
-  return props.tasks.filter((task) => task.status.code === status).length
+  return props.projects.filter((project) => project.status.code === status).length
 }
 
 function getStatusUnread(status: string): number {
-  return props.tasks
-    .filter((task) => task.status.code === status)
-    .reduce((sum, task) => sum + (props.unreadCounts[task.id] ?? 0), 0)
+  return props.projects
+    .filter((project) => project.status.code === status)
+    .reduce((sum, project) => sum + (props.unreadCounts[project.id] ?? 0), 0)
 }
 
 function getTotalUnread(): number {
@@ -36,16 +36,16 @@ function getTotalUnread(): number {
       type="button"
       class="project-status-sidebar__item"
       :class="{
-        'is-active': selectedStatus === projectTaskStatusFilterAll,
+        'is-active': selectedStatus === projectStatusFilterAll,
         'has-unread': getTotalUnread() > 0,
       }"
-      @click="emit('select', projectTaskStatusFilterAll)"
+      @click="emit('select', projectStatusFilterAll)"
     >
       <span class="project-status-sidebar__label">
         <Inbox :size="17" />
         Wszystkie
       </span>
-      <span class="project-status-sidebar__count">{{ tasks.length }}</span>
+      <span class="project-status-sidebar__count">{{ projects.length }}</span>
     </button>
 
     <button

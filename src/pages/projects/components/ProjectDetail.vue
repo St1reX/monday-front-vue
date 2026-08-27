@@ -23,14 +23,14 @@ import Textarea from 'primevue/textarea'
 import type {
   ProjectComment,
   ProjectStatus,
-  ProjectTask,
+  Project,
 } from '@/types/projects/types/projects.response.types'
 import { getUserInitial } from '@/utils/stringUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 const props = defineProps<{
-  task: ProjectTask | null
+  project: Project | null
   statuses: ProjectStatus[]
   canWrite: boolean
   canManage: boolean
@@ -40,11 +40,11 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  edit: [task: ProjectTask]
-  delete: [task: ProjectTask]
-  statusChange: [task: ProjectTask, status: string]
-  addComment: [task: ProjectTask, comment: string, image: File | null]
-  deleteComment: [task: ProjectTask, comment: ProjectComment]
+  edit: [project: Project]
+  delete: [project: Project]
+  statusChange: [project: Project, status: string]
+  addComment: [project: Project, comment: string, image: File | null]
+  deleteComment: [project: Project, comment: ProjectComment]
 }>()
 
 const comment = ref('')
@@ -55,22 +55,22 @@ const galleryVisible = ref(false)
 const galleryActiveIndex = ref(0)
 
 const selectedStatus = computed({
-  get: () => props.task?.status.code ?? null,
+  get: () => props.project?.status.code ?? null,
   set: (status) => {
-    if (!props.task || !status || status === props.task.status.code) {
+    if (!props.project || !status || status === props.project.status.code) {
       return
     }
 
-    emit('statusChange', props.task, status)
+    emit('statusChange', props.project, status)
   },
 })
 
 function submitComment(): void {
-  if (!props.task || !comment.value.trim()) {
+  if (!props.project || !comment.value.trim()) {
     return
   }
 
-  emit('addComment', props.task, comment.value, image.value)
+  emit('addComment', props.project, comment.value, image.value)
   comment.value = ''
   clearImage()
 }
@@ -100,8 +100,14 @@ function canDeleteComment(commentRow: ProjectComment): boolean {
   return props.canWrite && (props.canManage || commentRow.userId === props.currentUserId)
 }
 
+const canDeleteProject = computed(() =>
+  props.canWrite &&
+  Boolean(props.project) &&
+  (props.canManage || props.project?.createdBy === props.currentUserId),
+)
+
 const galleryImages = computed(() =>
-  (props.task?.comments ?? [])
+  (props.project?.comments ?? [])
     .filter((commentRow) => commentRow.image)
     .map((commentRow) => ({
       id: commentRow.id,
@@ -121,9 +127,9 @@ function openGallery(commentId: number): void {
 
 <template>
   <section class="project-detail">
-    <div v-if="!task" class="project-detail__empty">
+    <div v-if="!project" class="project-detail__empty">
       <MessageCircle :size="42" />
-      <strong>Wybierz zadanie</strong>
+      <strong>Wybierz projekt</strong>
       <span>Szczegóły, komentarze i przypisania pokażą się w tym panelu.</span>
     </div>
 
@@ -131,25 +137,26 @@ function openGallery(commentId: number): void {
       <header class="project-detail__header">
         <div>
           <Tag
-            :value="task.status.label"
-            :severity="getStatusTone(task.status)"
-            :style="getStatusStyle(task.status)"
+            :value="project.status.label"
+            :severity="getStatusTone(project.status)"
+            :style="getStatusStyle(project.status)"
           />
-          <h2>{{ task.title }}</h2>
-          <p>{{ task.description || 'Brak opisu.' }}</p>
+          <h2>{{ project.title }}</h2>
+          <p>{{ project.description || 'Brak opisu.' }}</p>
         </div>
 
         <div v-if="canWrite" class="project-detail__actions">
-          <Button type="button" aria-label="Edytuj" title="Edytuj" text @click="emit('edit', task)">
+          <Button type="button" aria-label="Edytuj" title="Edytuj" text @click="emit('edit', project)">
             <Pencil :size="17" />
           </Button>
           <Button
+            v-if="canDeleteProject"
             type="button"
             aria-label="Usuń"
             title="Usuń"
             severity="danger"
             text
-            @click="emit('delete', task)"
+            @click="emit('delete', project)"
           >
             <Trash2 :size="17" />
           </Button>
@@ -160,12 +167,12 @@ function openGallery(commentId: number): void {
         <div>
           <UserRound :size="17" />
           <span>Autor</span>
-          <strong>{{ task.creatorName ?? 'Użytkownik' }}</strong>
+          <strong>{{ project.creatorName ?? 'Użytkownik' }}</strong>
         </div>
         <div>
           <CalendarClock :size="17" />
           <span>Aktualizacja</span>
-          <strong>{{ moment(task.updatedAt).format('DD MMM YYYY, HH:mm') }}</strong>
+          <strong>{{ moment(project.updatedAt).format('DD MMM YYYY, HH:mm') }}</strong>
         </div>
       </div>
 
@@ -186,10 +193,10 @@ function openGallery(commentId: number): void {
       <section class="project-detail__section">
         <header>
           <strong>Przypisani</strong>
-          <small>{{ task.assignees.length }}</small>
+          <small>{{ project.assignees.length }}</small>
         </header>
-        <div v-if="task.assignees.length" class="project-detail__assignees">
-          <span v-for="assignee in task.assignees" :key="assignee.id">
+        <div v-if="project.assignees.length" class="project-detail__assignees">
+          <span v-for="assignee in project.assignees" :key="assignee.id">
             <Avatar
               class="project-detail__avatar"
               :image="resolveBackendAssetUrl(assignee.avatar)"
@@ -209,12 +216,12 @@ function openGallery(commentId: number): void {
       <section class="project-detail__section">
         <header>
           <strong>Komentarze</strong>
-          <small>{{ task.comments?.length ?? 0 }}</small>
+          <small>{{ project.comments?.length ?? 0 }}</small>
         </header>
 
-        <div v-if="task.comments?.length" class="project-detail__comments">
+        <div v-if="project.comments?.length" class="project-detail__comments">
           <article
-            v-for="commentRow in task.comments"
+            v-for="commentRow in project.comments"
             :key="commentRow.id"
             class="project-detail__comment"
           >
@@ -236,7 +243,7 @@ function openGallery(commentId: number): void {
                   severity="danger"
                   text
                   size="small"
-                  @click="emit('deleteComment', task, commentRow)"
+                  @click="emit('deleteComment', project, commentRow)"
                 >
                   <Trash2 :size="14" />
                 </Button>

@@ -1,5 +1,5 @@
 import type { z } from 'zod'
 
-import type { projectTaskFormSchema } from '@/types/projects/schemas/projects.schema'
+import type { projectFormSchema } from '@/types/projects/schemas/projects.schema'
 
-export type ProjectTaskFormValues = z.infer<typeof projectTaskFormSchema>
+export type ProjectFormValues = z.infer<typeof projectFormSchema>
