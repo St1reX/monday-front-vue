@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import moment from '@/utils/formatDate'
 import { BellRing, Check, CheckCheck, Plus, Users, X } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
@@ -32,6 +33,7 @@ import type {
   AnnouncementTarget,
 } from '@/types/announcements/types/announcements.response.types'
 import type { AnnouncementFormValues } from '@/types/announcements/types/announcements.view.types'
+import { getUserInitial } from '@/utils/stringUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getPlainTextFromHtml, sanitizeAnnouncementContent } from './announcementUtils.ts'
 import AnnouncementCard from './components/AnnouncementCard.vue'
@@ -336,20 +338,6 @@ function normalizeAnnouncement(announcement: Announcement): Announcement {
   }
 }
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
-}
-
-function getUserInitial(username: string | null | undefined): string {
-  return username?.charAt(0).toUpperCase() ?? '?'
-}
-
 function getTargetAvatar(target: AnnouncementTarget): string | undefined {
   return resolveBackendAssetUrl(target.avatar) || undefined
 }
@@ -554,7 +542,7 @@ function getTargetAvatar(target: AnnouncementTarget): string | undefined {
                     :severity="item.isRead ? 'success' : 'secondary'"
                   />
                 </td>
-                <td>{{ item.readAt ? formatDate(item.readAt) : '-' }}</td>
+                <td>{{ item.readAt ? moment(item.readAt).format('DD MMM YYYY, HH:mm') : '-' }}</td>
               </tr>
             </tbody>
           </table>

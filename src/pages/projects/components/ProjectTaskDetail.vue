@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import moment from '@/utils/formatDate'
 import {
   CalendarClock,
   Check,
@@ -24,14 +25,9 @@ import type {
   ProjectStatus,
   ProjectTask,
 } from '@/types/projects/types/projects.response.types'
+import { getUserInitial } from '@/utils/stringUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import {
-  formatProjectDate,
-  getAssigneeAvatar,
-  getStatusStyle,
-  getStatusTone,
-  getUserInitial,
-} from '../projectUtils'
+import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 const props = defineProps<{
   task: ProjectTask | null
@@ -121,7 +117,6 @@ function openGallery(commentId: number): void {
   galleryActiveIndex.value = Math.max(index, 0)
   galleryVisible.value = true
 }
-
 </script>
 
 <template>
@@ -170,7 +165,7 @@ function openGallery(commentId: number): void {
         <div>
           <CalendarClock :size="17" />
           <span>Aktualizacja</span>
-          <strong>{{ formatProjectDate(task.updatedAt) }}</strong>
+          <strong>{{ moment(task.updatedAt).format('DD MMM YYYY, HH:mm') }}</strong>
         </div>
       </div>
 
@@ -197,8 +192,12 @@ function openGallery(commentId: number): void {
           <span v-for="assignee in task.assignees" :key="assignee.id">
             <Avatar
               class="project-detail__avatar"
-              :image="getAssigneeAvatar(assignee)"
-              :label="getAssigneeAvatar(assignee) ? undefined : getUserInitial(assignee.username)"
+              :image="resolveBackendAssetUrl(assignee.avatar)"
+              :label="
+                resolveBackendAssetUrl(assignee.avatar)
+                  ? undefined
+                  : getUserInitial(assignee.username)
+              "
               shape="square"
             />
             {{ assignee.username ?? 'Użytkownik' }}
@@ -228,7 +227,7 @@ function openGallery(commentId: number): void {
             <div class="project-detail__comment-body">
               <div class="project-detail__comment-meta">
                 <strong>{{ commentRow.username ?? 'Użytkownik' }}</strong>
-                <span>{{ formatProjectDate(commentRow.createdAt) }}</span>
+                <span>{{ moment(commentRow.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
                 <Button
                   v-if="canDeleteComment(commentRow)"
                   type="button"

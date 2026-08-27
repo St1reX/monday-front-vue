@@ -17,7 +17,7 @@ import type {
 } from '@/types/projects/types/projects.response.types'
 import type { ProjectTaskFormValues } from '@/types/projects/types/projects.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import { getUserInitial } from '../projectUtils'
+import { getUserInitial } from '@/utils/stringUtils'
 
 const props = defineProps<{
   visible: boolean

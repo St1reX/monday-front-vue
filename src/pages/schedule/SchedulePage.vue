@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import moment from '@/utils/formatDate'
 import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Save, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -293,14 +294,6 @@ function timeToMinutes(time: string): number {
 
   return Number(hours) * 60 + Number(minutes)
 }
-
-function formatDateLabel(dateKey: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(`${dateKey}T00:00:00`))
-}
 </script>
 
 <template>
@@ -503,7 +496,7 @@ function formatDateLabel(dateKey: string): string {
         <div class="schedule-page__details-heading">
           <span>{{ minutesToTime(selectedEntryDetails.timeMinutes) }}</span>
           <strong>{{ selectedEntryDetails.personName }}</strong>
-          <small>{{ formatDateLabel(selectedEntryDetails.workDate) }}</small>
+          <small>{{ moment(selectedEntryDetails.workDate).format('DD MMM YYYY') }}</small>
         </div>
 
         <dl class="schedule-page__details-list">

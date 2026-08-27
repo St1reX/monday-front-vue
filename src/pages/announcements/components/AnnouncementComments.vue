@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import moment from '@/utils/formatDate'
 import { MessageCircle, Send } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
@@ -9,6 +10,7 @@ import type {
   Announcement,
   AnnouncementComment,
 } from '@/types/announcements/types/announcements.response.types'
+import { getUserInitial } from '@/utils/stringUtils'
 
 const props = defineProps<{
   announcement: Announcement
@@ -35,20 +37,6 @@ function repliesFor(parentCommentId: number): AnnouncementComment[] {
 
 function isPending(id: number): boolean {
   return props.pendingCommentIds.includes(id)
-}
-
-function getUserInitial(username: string | null | undefined): string {
-  return username?.charAt(0).toUpperCase() ?? '?'
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
 }
 
 function toggleReplyForm(commentId: number): void {
@@ -102,7 +90,7 @@ function submitReply(commentId: number): void {
           <div class="announcement-comments__bubble">
             <div class="announcement-comments__meta">
               <strong>{{ comment.username ?? 'Użytkownik' }}</strong>
-              <span>{{ formatDate(comment.createdAt) }}</span>
+              <span>{{ moment(comment.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
             </div>
             <p>{{ comment.comment }}</p>
             <Button
@@ -150,7 +138,7 @@ function submitReply(commentId: number): void {
             <div class="announcement-comments__bubble is-reply">
               <div class="announcement-comments__meta">
                 <strong>{{ reply.username ?? 'Użytkownik' }}</strong>
-                <span>{{ formatDate(reply.createdAt) }}</span>
+                <span>{{ moment(reply.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
               </div>
               <p>{{ reply.comment }}</p>
             </div>

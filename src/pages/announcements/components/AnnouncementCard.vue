@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import moment from '@/utils/formatDate'
 import { Check, MessageCircle, Pencil, Trash2, Users } from '@lucide/vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
@@ -47,16 +48,6 @@ const targetLabel = computed(() => {
     : visibleTargets.join(', ')
 })
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value))
-}
-
 function getReactionCounts(): AnnouncementReactionCounts {
   return props.announcement.reactions ?? defaultAnnouncementReactionCounts
 }
@@ -79,7 +70,7 @@ function forwardCommentSubmit(
     <header class="announcement-card__header">
       <div>
         <div class="announcement-card__meta">
-          <span>{{ formatDate(announcement.createdAt) }}</span>
+          <span>{{ moment(announcement.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
           <span>{{ announcement.creatorName ?? 'System' }}</span>
           <span>{{ targetLabel }}</span>
         </div>

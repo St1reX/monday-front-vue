@@ -3,7 +3,6 @@ import axios from 'axios'
 import type {
   ApiErrorDetails,
   BackendAppErrorResponse,
-  BackendMessageErrorResponse,
   BackendValidationErrorResponse,
 } from './api.types'
 
@@ -14,6 +13,7 @@ export class ApiError extends Error {
 
   constructor(message: string, status?: number, details?: ApiErrorDetails) {
     super(message)
+
     this.name = 'ApiError'
     this.status = status
     this.backendName = details?.name
@@ -33,10 +33,9 @@ export function normalizeApiError(error: unknown): ApiError {
     })
   }
 
-  const status = error.response.status
   const details = parseBackendError(error.response.data, error.message)
 
-  return new ApiError(details.message, status, details)
+  return new ApiError(details.message, error.response.status, details)
 }
 
 function parseBackendError(data: unknown, fallbackMessage: string): ApiErrorDetails {
@@ -57,11 +56,11 @@ function parseBackendError(data: unknown, fallbackMessage: string): ApiErrorDeta
     }
   }
 
-  if (isMessageErrorResponse(data)) {
+  if (isRecord(data) && typeof data.message === 'string') {
     return {
       message: data.message,
-      name: data.name,
-      code: data.code,
+      name: typeof data.name === 'string' ? data.name : undefined,
+      code: typeof data.code === 'string' ? data.code : undefined,
       raw: data,
     }
   }
@@ -73,11 +72,7 @@ function parseBackendError(data: unknown, fallbackMessage: string): ApiErrorDeta
 }
 
 function isAppErrorResponse(data: unknown): data is BackendAppErrorResponse {
-  return (
-    isRecord(data) &&
-    isRecord(data.error) &&
-    typeof data.error.message === 'string'
-  )
+  return isRecord(data) && isRecord(data.error) && typeof data.error.message === 'string'
 }
 
 function isValidationErrorResponse(data: unknown): data is BackendValidationErrorResponse {
@@ -92,10 +87,6 @@ function isValidationErrorResponse(data: unknown): data is BackendValidationErro
         typeof issue.code === 'string',
     )
   )
-}
-
-function isMessageErrorResponse(data: unknown): data is BackendMessageErrorResponse {
-  return isRecord(data) && typeof data.message === 'string'
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

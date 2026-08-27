@@ -1,16 +1,13 @@
 <script setup lang="ts">
+import moment from '@/utils/formatDate'
 import { MessageCircle, UserRound } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 
 import type { ProjectTask } from '@/types/projects/types/projects.response.types'
-import {
-  formatProjectDate,
-  getAssigneeAvatar,
-  getStatusStyle,
-  getStatusTone,
-  getUserInitial,
-} from '../projectUtils'
+import { getStatusStyle, getStatusTone } from '../projectUtils'
+import { getUserInitial } from '@/utils/stringUtils'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 defineProps<{
   task: ProjectTask
@@ -53,20 +50,22 @@ const emit = defineEmits<{
         <MessageCircle :size="15" />
         {{ task.comments?.length ?? 0 }}
       </span>
-      <span>{{ formatProjectDate(task.updatedAt) }}</span>
+      <span>{{ moment(task.updatedAt).format('DD MMM YYYY, HH:mm') }}</span>
     </span>
 
     <span class="project-task-card__footer">
       <span class="project-task-card__updated"
-        >Utworzono {{ formatProjectDate(task.createdAt) }}</span
+        >Utworzono {{ moment(task.createdAt).format('DD MMM YYYY, HH:mm') }}</span
       >
       <span class="project-task-card__assignees">
         <Avatar
           v-for="assignee in task.assignees.slice(0, 3)"
           :key="assignee.id"
           class="project-task-card__avatar"
-          :image="getAssigneeAvatar(assignee)"
-          :label="getAssigneeAvatar(assignee) ? undefined : getUserInitial(assignee.username)"
+          :image="resolveBackendAssetUrl(assignee.avatar)"
+          :label="
+            resolveBackendAssetUrl(assignee.avatar) ? undefined : getUserInitial(assignee.username)
+          "
           shape="square"
         />
         <span v-if="task.assignees.length > 3" class="project-task-card__more">
