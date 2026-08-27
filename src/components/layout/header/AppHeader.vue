@@ -21,6 +21,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import OverlayBadge from 'primevue/overlaybadge'
 
+import { allDepartments, departments } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
@@ -44,22 +45,33 @@ const notificationsVisible = ref(false)
 let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
 const unreadNotificationsCount = 0
 
-const navigationItems: NavigationItem[] = [
+const ordersRoute = computed<RouteLocationRaw>(() => ({
+  name: 'orders-menu',
+  params: {
+    department:
+      route.params.department ||
+      (authStore.user?.department && authStore.user.department !== allDepartments
+        ? authStore.user.department
+        : departments.progi),
+  },
+}))
+
+const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, disabled: true },
+  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, to: ordersRoute.value },
   { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
   { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
   { key: 'archive', label: 'Archiwum', icon: Archive, disabled: true },
   { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },
   { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
-]
+])
 
 const activeNavigationKey = computed(() => route.meta.navigationKey)
 const enabledNavigationItems = computed(() =>
-  navigationItems.filter((navigationItem) => navigationItem.to && !navigationItem.disabled),
+  navigationItems.value.filter((navigationItem) => navigationItem.to && !navigationItem.disabled),
 )
 const disabledNavigationItems = computed(() =>
-  navigationItems.filter((navigationItem) => navigationItem.disabled),
+  navigationItems.value.filter((navigationItem) => navigationItem.disabled),
 )
 const pageSubtitle = computed(() => route.meta.pageSubtitle ?? 'System zarządzania produkcją')
 const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')

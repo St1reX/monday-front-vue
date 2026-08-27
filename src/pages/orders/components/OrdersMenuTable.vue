@@ -1,0 +1,539 @@
+<script setup lang="ts">
+import { Info, MessageCircle, Pencil, Trash2 } from '@lucide/vue'
+import Button from 'primevue/button'
+import ProgressBar from 'primevue/progressbar'
+import Tag from 'primevue/tag'
+
+import type { ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
+import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
+import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+
+export type OrderProgressSummary = {
+  totalQuantity: number
+  finishedQuantity: number
+  percent: number
+  statusCounts: Array<{
+    code: string
+    label: string
+    color: string | null
+    quantity: number
+    percent: number
+  }>
+}
+
+defineProps<{
+  orders: Order[]
+  itemsByOrder: Record<number, OrderItem[]>
+  unreadCounts: ChatUnreadCounts
+  canUseChat: boolean
+  canEditOrders: boolean
+  canDeleteOrders: boolean
+  showStatusDetails: boolean
+}>()
+
+const emit = defineEmits<{
+  details: [order: Order]
+  edit: [order: Order]
+  delete: [order: Order]
+  chat: [order: Order]
+}>()
+
+function getOrderName(order: Order): string {
+  return order.name || `Zamówienie #${order.id}`
+}
+
+function getContractorName(order: Order): string {
+  return order.company || order.contractor?.name || 'Bez kontrahenta'
+}
+
+function getOrderProgress(order: Order, itemsByOrder: Record<number, OrderItem[]>): OrderProgressSummary {
+  const items = itemsByOrder[order.id] ?? []
+  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0)
+  const finishedQuantity = items
+    .filter((item) => item.finishedAt || item.status?.isTerminal)
+    .reduce((sum, item) => sum + item.quantity, 0)
+  const statuses = new Map<string, {
+    status: StatusResponse | null
+    quantity: number
+  }>()
+
+  items.forEach((item) => {
+    const code = item.status?.code ?? 'NO_STATUS'
+    const current = statuses.get(code)
+
+    statuses.set(code, {
+      status: item.status,
+      quantity: (current?.quantity ?? 0) + item.quantity,
+    })
+  })
+
+  return {
+    totalQuantity,
+    finishedQuantity,
+    percent: totalQuantity ? Math.round((finishedQuantity / totalQuantity) * 100) : 0,
+    statusCounts: [...statuses.entries()].map(([code, value]) => ({
+      code,
+      label: value.status?.label ?? 'Bez statusu',
+      color: value.status?.color ?? null,
+      quantity: value.quantity,
+      percent: totalQuantity ? Math.round((value.quantity / totalQuantity) * 100) : 0,
+    })),
+  }
+}
+
+function getDeadlineState(order: Order): {
+  date: string
+  label: string
+  severity: 'success' | 'warn' | 'danger' | 'secondary'
+} {
+  if (!order.dateTo) {
+    return { date: '-', label: 'Bez terminu', severity: 'secondary' }
+  }
+
+  const today = new Date()
+  const deadline = new Date(order.dateTo)
+  today.setHours(0, 0, 0, 0)
+  deadline.setHours(0, 0, 0, 0)
+
+  const remainingDays = Math.ceil((deadline.getTime() - today.getTime()) / 86_400_000)
+  const date = deadline.toLocaleDateString('pl-PL')
+
+  if (remainingDays < 0) return { date, label: `${Math.abs(remainingDays)} dni po terminie`, severity: 'danger' }
+  if (remainingDays === 0) return { date, label: 'Dzisiaj', severity: 'warn' }
+  if (remainingDays <= 2) return { date, label: `${remainingDays} dni`, severity: 'warn' }
+
+  return { date, label: `${remainingDays} dni`, severity: 'success' }
+}
+
+function getStatusStyle(status: StatusResponse | null): Record<string, string> {
+  if (!status?.color) return {}
+
+  return {
+    background: `${status.color}1f`,
+    color: status.color,
+  }
+}
+
+function getStatusSegmentStyle(status: OrderProgressSummary['statusCounts'][number]): Record<string, string> {
+  return {
+    width: `${status.percent}%`,
+    background: status.color || 'var(--color-neutral-300)',
+  }
+}
+
+function isOrderReady(order: Order): boolean {
+  return order.status?.code === 'SENT_TO_WAREHOUSE' || Boolean(order.status?.isTerminal)
+}
+</script>
+
+<template>
+  <table class="orders-table">
+    <thead>
+      <tr>
+        <th>Status</th>
+        <th>Zamówienie</th>
+        <th>Postęp</th>
+        <th>Termin</th>
+        <th>Uwagi</th>
+        <th>Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      <template v-for="order in orders" :key="order.id">
+        <tr>
+          <td>
+            <Tag
+              :value="order.status?.label ?? '-'"
+              :severity="isOrderReady(order) ? 'success' : 'warn'"
+              :style="getStatusStyle(order.status)"
+            />
+          </td>
+          <td>
+            <div class="orders-table__order">
+              <strong>{{ getContractorName(order) }}</strong>
+            </div>
+          </td>
+          <td>
+            <div class="orders-table__progress">
+              <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
+              <ProgressBar :value="getOrderProgress(order, itemsByOrder).percent" :show-value="false" />
+            </div>
+          </td>
+          <td>
+            <div
+              class="orders-table__deadline"
+              :class="`is-${getDeadlineState(order).severity}`"
+            >
+              <strong>{{ getDeadlineState(order).date }}</strong>
+              <span>{{ getDeadlineState(order).label }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="orders-table__notes">{{ order.notes || '-' }}</span>
+          </td>
+          <td>
+            <div class="orders-table__actions">
+              <Button
+                v-if="canUseChat"
+                class="orders-table__chat"
+                type="button"
+                text
+                rounded
+                title="Czat zamówienia"
+                aria-label="Czat zamówienia"
+                @click="emit('chat', order)"
+              >
+                <MessageCircle :size="17" />
+                <span v-if="unreadCounts[String(order.id)]" class="orders-table__badge">
+                  {{ unreadCounts[String(order.id)] }}
+                </span>
+              </Button>
+
+              <Button
+                v-if="canEditOrders"
+                type="button"
+                text
+                rounded
+                title="Edytuj termin i uwagi"
+                aria-label="Edytuj termin i uwagi"
+                @click="emit('edit', order)"
+              >
+                <Pencil :size="17" />
+              </Button>
+
+              <Button
+                type="button"
+                text
+                rounded
+                title="Szczegóły"
+                aria-label="Szczegóły zamówienia"
+                @click="emit('details', order)"
+              >
+                <Info :size="17" />
+              </Button>
+
+              <Button
+                v-if="canDeleteOrders"
+                type="button"
+                text
+                rounded
+                severity="danger"
+                title="Usuń zamówienie"
+                aria-label="Usuń zamówienie"
+                @click="emit('delete', order)"
+              >
+                <Trash2 :size="17" />
+              </Button>
+            </div>
+          </td>
+        </tr>
+
+        <tr v-if="showStatusDetails" class="orders-table__details-row">
+          <td colspan="6">
+            <div class="orders-table__details">
+              <div class="orders-table__details-head">
+                <div>
+                  <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
+                  <span>postępu statusów</span>
+                </div>
+                <small>{{ getOrderName(order) }}</small>
+              </div>
+
+              <div class="orders-table__segments" aria-hidden="true">
+                <span
+                  v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
+                  :key="status.code"
+                  :style="getStatusSegmentStyle(status)"
+                />
+              </div>
+
+              <div class="orders-table__status-grid">
+                <article
+                  v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
+                  :key="status.code"
+                >
+                  <i :style="{ background: status.color || 'var(--color-neutral-300)' }" />
+                  <div>
+                    <strong>{{ status.percent }}%</strong>
+                    <span>{{ status.label }}</span>
+                  </div>
+                  <small>{{ status.quantity }} szt.</small>
+                </article>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+</template>
+
+<style scoped>
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.orders-table th {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--color-neutral-50);
+  color: var(--app-text-muted);
+  font-size: 0.76rem;
+  font-weight: 950;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.orders-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--color-neutral-100);
+  vertical-align: middle;
+}
+
+.orders-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.orders-table__order,
+.orders-table__deadline,
+.orders-table__progress {
+  display: grid;
+  gap: 7px;
+}
+
+.orders-table__order strong {
+  color: var(--app-text);
+  font-size: 1.12rem;
+  font-weight: 950;
+  line-height: 1.1;
+}
+
+.orders-table__notes {
+  color: var(--app-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.orders-table__deadline {
+  width: max-content;
+  min-width: 132px;
+  gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid var(--app-border);
+  border-left: 4px solid var(--color-neutral-300);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+}
+
+.orders-table__deadline strong {
+  color: var(--app-text);
+  font-size: 0.96rem;
+  font-weight: 950;
+  line-height: 1.05;
+}
+
+.orders-table__deadline span {
+  color: var(--app-text-muted);
+  font-size: 0.74rem;
+  font-weight: 850;
+  line-height: 1.1;
+}
+
+.orders-table__deadline.is-success {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.orders-table__deadline.is-success span {
+  color: #15803d;
+}
+
+.orders-table__deadline.is-warn {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.orders-table__deadline.is-warn span {
+  color: #b45309;
+}
+
+.orders-table__deadline.is-danger {
+  border-left-color: var(--app-danger);
+  background: var(--color-danger-50);
+}
+
+.orders-table__deadline.is-danger span {
+  color: var(--app-danger-strong);
+}
+
+.orders-table__deadline.is-secondary {
+  background: var(--color-neutral-50);
+}
+
+.orders-table__progress {
+  min-width: 190px;
+  grid-template-columns: auto minmax(120px, 1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+
+.orders-table__progress strong {
+  color: var(--app-primary);
+  font-size: 1.32rem;
+  font-weight: 950;
+  line-height: 1;
+}
+
+.orders-table__progress :deep(.p-progressbar) {
+  height: 16px;
+  border-radius: 999px;
+}
+
+.orders-table__progress :deep(.p-progressbar-value) {
+  border-radius: 999px;
+}
+
+.orders-table__notes {
+  display: -webkit-box;
+  max-width: 300px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.orders-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orders-table__chat {
+  position: relative;
+}
+
+.orders-table__badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  border: 2px solid var(--color-white);
+  border-radius: 999px;
+  background: var(--app-danger);
+  color: var(--color-white);
+  font-size: 0.64rem;
+  font-weight: 950;
+}
+
+.orders-table__details-row td {
+  padding-top: 0;
+  background: var(--color-neutral-50);
+}
+
+.orders-table__details {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  box-shadow: inset 3px 0 0 var(--color-primary-300);
+}
+
+.orders-table__details-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.orders-table__details-head div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.orders-table__details-head strong {
+  color: var(--app-primary);
+  font-size: 1.22rem;
+  font-weight: 950;
+}
+
+.orders-table__details-head span,
+.orders-table__details-head small {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.orders-table__details-head small {
+  overflow: hidden;
+  max-width: 360px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orders-table__segments {
+  height: 16px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-neutral-100);
+}
+
+.orders-table__segments span {
+  min-width: 3px;
+}
+
+.orders-table__status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.orders-table__status-grid article {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-neutral-50);
+}
+
+.orders-table__status-grid i {
+  width: 8px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+}
+
+.orders-table__status-grid div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.orders-table__status-grid strong {
+  color: var(--app-text);
+  font-size: 1rem;
+  font-weight: 950;
+}
+
+.orders-table__status-grid span,
+.orders-table__status-grid small {
+  overflow: hidden;
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

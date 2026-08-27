@@ -1,0 +1,25 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+import { accessLevels } from '@/constants/accessLevels'
+import { modules } from '@/constants/modules'
+
+export const ordersRoutes: RouteRecordRaw[] = [
+  {
+    path: '/dzialy/:department/zamowienia',
+    name: 'orders-menu',
+    component: () => import('@/pages/orders/OrdersMenuPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Zamówienia',
+      pageSubtitle: 'Menu zamówień działu produkcyjnego',
+      navigationKey: 'orders',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.orders]: accessLevels.read,
+        },
+      },
+    },
+  },
+]
+
