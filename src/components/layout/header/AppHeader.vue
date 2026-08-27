@@ -10,7 +10,6 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
-  Megaphone,
   PackageSearch,
   RadioTower,
   Warehouse,
@@ -50,7 +49,6 @@ const navigationItems: NavigationItem[] = [
   { key: 'orders', label: 'Zamówienia', icon: ClipboardList, disabled: true },
   { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
   { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
-  { key: 'announcements', label: 'Ogłoszenia', icon: Megaphone, to: '/ogloszenia' },
   { key: 'archive', label: 'Archiwum', icon: Archive, disabled: true },
   { key: 'laser', label: 'Laser', icon: Zap, disabled: true },
   { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
@@ -364,6 +362,8 @@ async function logout(): Promise<void> {
   flex-wrap: nowrap;
   gap: 7px;
   justify-content: center;
+  overflow-x: auto;
+  scrollbar-width: thin;
   padding: 8px;
   border: 1px solid rgba(126, 131, 153, 0.16);
   border-radius: var(--app-radius);
@@ -375,7 +375,7 @@ async function logout(): Promise<void> {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  flex: 1 1 0;
+  flex: 0 0 auto;
   justify-content: center;
   min-width: 36px;
   padding: 0 9px;
@@ -393,6 +393,11 @@ async function logout(): Promise<void> {
     background 0.18s ease,
     border-color 0.18s ease,
     color 0.18s ease;
+}
+
+.app-header__nav-item svg {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .app-header__nav-item:not(.is-disabled):hover {
@@ -532,7 +537,7 @@ async function logout(): Promise<void> {
   }
 
   .app-header__nav-item {
-    flex: 1 1 0;
+    flex: 0 0 auto;
   }
 }
 

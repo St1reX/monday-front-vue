@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import Button from 'primevue/button'
 
-import ErrorIllustration from '@/components/errors/ErrorIllustration.vue'
+import ErrorIllustration from '@/pages/errors/components/ErrorIllustration.vue'
 
 type ErrorStatus = 403 | 404 | 500
 
@@ -23,7 +23,8 @@ const contentByStatus: Record<ErrorStatus, ErrorViewContent> = {
   403: {
     eyebrow: 'Błąd 403',
     title: 'Brak dostępu',
-    message: 'Nie masz uprawnień do tej części systemu. Jeśli to pomyłka, zgłoś to administratorowi.',
+    message:
+      'Nie masz uprawnień do tej części systemu. Jeśli to pomyłka, zgłoś to administratorowi.',
     actionLabel: 'Wróć do panelu',
     actionTo: '/',
   },
@@ -78,7 +79,12 @@ const errorContent = computed(() => {
   background:
     radial-gradient(circle at 18% 18%, rgba(18, 31, 104, 0.18), transparent 28rem),
     radial-gradient(circle at 82% 76%, rgba(237, 28, 36, 0.12), transparent 24rem),
-    linear-gradient(135deg, var(--color-neutral-100) 0%, var(--app-bg) 48%, var(--color-neutral-200) 100%);
+    linear-gradient(
+      135deg,
+      var(--color-neutral-100) 0%,
+      var(--app-bg) 48%,
+      var(--color-neutral-200) 100%
+    );
   color: var(--app-text);
 }
 
@@ -134,7 +140,12 @@ const errorContent = computed(() => {
   min-height: 48px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--color-primary-950), var(--app-primary) 58%, var(--color-danger-500));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-950),
+    var(--app-primary) 58%,
+    var(--color-danger-500)
+  );
   font-weight: 900;
   box-shadow: 0 16px 34px rgba(18, 31, 104, 0.24);
 }

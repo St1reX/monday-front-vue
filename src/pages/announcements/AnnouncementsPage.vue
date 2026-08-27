@@ -1,20 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  BellRing,
-  Check,
-  CheckCheck,
-  Frown,
-  Heart,
-  MessageCircle,
-  Pencil,
-  Plus,
-  Send,
-  ThumbsUp,
-  Trash2,
-  Users,
-  X,
-} from '@lucide/vue'
+import { BellRing, Check, CheckCheck, Plus, Users, X } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -23,41 +9,33 @@ import Message from 'primevue/message'
 import MultiSelect from 'primevue/multiselect'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
-import Textarea from 'primevue/textarea'
 
-import { ApiError } from '@/api/errors'
 import { announcementsApiClient } from '@/api/announcements/AnnouncementsApiClient'
-import { accessLevels } from '@/constants/accessLevels'
-import { allDepartments } from '@/constants/departments'
-import { modules } from '@/constants/modules'
+import { ApiError } from '@/api/errors'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { accessLevels } from '@/constants/accessLevels'
+import { allDepartments } from '@/constants/departments'
+import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
-import {
-  announcementReactions,
-  type Announcement,
-  type AnnouncementComment,
-  type AnnouncementReaction,
-  type AnnouncementReactionCounts,
-  type AnnouncementStats,
-  type AnnouncementTarget,
-} from '@/types/announcements/types/announcements.response.types'
-import type {
-  AnnouncementFormValues,
-  AnnouncementReactionOption,
-} from '@/types/announcements/types/announcements.view.types'
 import {
   announcementCommentSchema,
   announcementFormSchema,
 } from '@/types/announcements/schemas/announcements.schema'
+import type {
+  Announcement,
+  AnnouncementComment,
+  AnnouncementReaction,
+  AnnouncementReactionCounts,
+  AnnouncementStats,
+  AnnouncementTarget,
+} from '@/types/announcements/types/announcements.response.types'
+import type { AnnouncementFormValues } from '@/types/announcements/types/announcements.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-
-const reactionOptions: AnnouncementReactionOption[] = [
-  { key: announcementReactions.like, label: 'Lubię', icon: ThumbsUp },
-  { key: announcementReactions.heart, label: 'Serce', icon: Heart },
-  { key: announcementReactions.sad, label: 'Smutne', icon: Frown },
-]
+import { getPlainTextFromHtml, sanitizeAnnouncementContent } from './announcementContent'
+import AnnouncementCard from './components/AnnouncementCard.vue'
+import AnnouncementEditor from './components/AnnouncementEditor.vue'
 
 const emptyReactionCounts: AnnouncementReactionCounts = {
   like: 0,
@@ -83,9 +61,6 @@ const isMarkingAllRead = ref(false)
 const pendingReadIds = ref<number[]>([])
 const pendingReactionIds = ref<number[]>([])
 const pendingCommentIds = ref<number[]>([])
-const rootCommentForms = reactive<Record<number, string>>({})
-const replyCommentForms = reactive<Record<number, string>>({})
-const openReplyForms = ref<number[]>([])
 
 const form = reactive<AnnouncementFormValues>({
   title: '',
@@ -129,7 +104,7 @@ async function loadPageData(): Promise<void> {
     const announcementRows = await announcementsApiClient.getAnnouncements()
     const targetRows = canManageAnnouncements.value ? await announcementsApiClient.getTargets() : []
 
-    announcements.value = announcementRows
+    announcements.value = announcementRows.map(normalizeAnnouncement)
     targets.value = targetRows
   })
 }
@@ -144,7 +119,7 @@ function openEditDialog(announcement: Announcement): void {
   Object.assign(form, {
     id: announcement.id,
     title: announcement.title,
-    content: htmlToEditableText(announcement.content),
+    content: announcement.content,
     targetUserIds: announcement.targetUsers.map((target) => target.id),
   })
   formDialogVisible.value = true
@@ -162,24 +137,29 @@ function resetForm(): void {
 
 async function saveAnnouncement(): Promise<void> {
   formError.value = null
-  const validationResult = announcementFormSchema.safeParse(form)
+  const sanitizedContent = sanitizeAnnouncementContent(form.content)
+
+  if (!getPlainTextFromHtml(sanitizedContent)) {
+    formError.value = 'Podaj treść ogłoszenia.'
+    return
+  }
+
+  const validationResult = announcementFormSchema.safeParse({
+    ...form,
+    content: sanitizedContent,
+  })
 
   if (!validationResult.success) {
     formError.value = validationResult.error.issues[0]?.message ?? 'Uzupełnij dane ogłoszenia.'
     return
   }
 
-  const input = {
-    title: validationResult.data.title,
-    content: toAnnouncementHtml(validationResult.data.content),
-    targetUserIds: validationResult.data.targetUserIds,
-  }
   isSaving.value = true
 
   try {
     const savedAnnouncement = form.id
-      ? await announcementsApiClient.updateAnnouncement(form.id, input)
-      : await announcementsApiClient.createAnnouncement(input)
+      ? await announcementsApiClient.updateAnnouncement(form.id, validationResult.data)
+      : await announcementsApiClient.createAnnouncement(validationResult.data)
 
     upsertAnnouncement(savedAnnouncement)
     formDialogVisible.value = false
@@ -270,9 +250,12 @@ async function toggleReaction(
   }
 }
 
-async function submitComment(announcement: Announcement, parentCommentId?: number): Promise<void> {
+async function submitComment(
+  announcement: Announcement,
+  parentCommentId?: number,
+  value?: string,
+): Promise<void> {
   const formKey = parentCommentId ?? announcement.id
-  const value = parentCommentId ? replyCommentForms[formKey] : rootCommentForms[formKey]
   const validationResult = announcementCommentSchema.safeParse({
     comment: value,
     parentCommentId: parentCommentId ?? null,
@@ -287,22 +270,9 @@ async function submitComment(announcement: Announcement, parentCommentId?: numbe
   try {
     const comment = await announcementsApiClient.addComment(announcement.id, validationResult.data)
     addCommentToAnnouncement(announcement.id, comment)
-
-    if (parentCommentId) {
-      replyCommentForms[formKey] = ''
-      openReplyForms.value = openReplyForms.value.filter((id) => id !== parentCommentId)
-    } else {
-      rootCommentForms[formKey] = ''
-    }
   } finally {
     pendingCommentIds.value = pendingCommentIds.value.filter((id) => id !== formKey)
   }
-}
-
-function toggleReplyForm(commentId: number): void {
-  openReplyForms.value = openReplyForms.value.includes(commentId)
-    ? openReplyForms.value.filter((id) => id !== commentId)
-    : [...openReplyForms.value, commentId]
 }
 
 async function openStatsDialog(announcement: Announcement): Promise<void> {
@@ -364,32 +334,12 @@ function addCommentToAnnouncement(id: number, comment: AnnouncementComment): voi
 function normalizeAnnouncement(announcement: Announcement): Announcement {
   return {
     ...announcement,
+    content: sanitizeAnnouncementContent(announcement.content),
     reactions: announcement.reactions ?? { ...emptyReactionCounts },
     userReaction: announcement.userReaction ?? null,
     comments: announcement.comments ?? [],
     commentsCount: announcement.commentsCount ?? announcement.comments?.length ?? 0,
   }
-}
-
-function getReactionCounts(announcement: Announcement): AnnouncementReactionCounts {
-  return announcement.reactions ?? emptyReactionCounts
-}
-
-function getRootComments(announcement: Announcement): AnnouncementComment[] {
-  return (announcement.comments ?? []).filter((comment) => comment.parentCommentId === null)
-}
-
-function getCommentReplies(
-  announcement: Announcement,
-  parentCommentId: number,
-): AnnouncementComment[] {
-  return (announcement.comments ?? []).filter(
-    (comment) => comment.parentCommentId === parentCommentId,
-  )
-}
-
-function isPending(list: number[], id: number): boolean {
-  return list.includes(id)
 }
 
 function formatDate(value: string): string {
@@ -402,108 +352,12 @@ function formatDate(value: string): string {
   }).format(new Date(value))
 }
 
-function getAuthorName(announcement: Announcement): string {
-  return announcement.creatorName ?? 'System'
-}
-
-function getTargetLabel(announcement: Announcement): string {
-  return announcement.isForAll
-    ? 'Wszyscy'
-    : announcement.targetUsers.map((target) => target.username).join(', ')
-}
-
 function getUserInitial(username: string | null | undefined): string {
   return username?.charAt(0).toUpperCase() ?? '?'
 }
 
 function getTargetAvatar(target: AnnouncementTarget): string | undefined {
   return resolveBackendAssetUrl(target.avatar) || undefined
-}
-
-function sanitizeAnnouncementContent(content: string): string {
-  const template = document.createElement('template')
-  const allowedTags = new Set([
-    'A',
-    'B',
-    'BR',
-    'EM',
-    'I',
-    'LI',
-    'OL',
-    'P',
-    'S',
-    'STRONG',
-    'U',
-    'UL',
-  ])
-
-  template.innerHTML = content
-  sanitizeNode(template.content, allowedTags)
-
-  return template.innerHTML
-}
-
-function sanitizeNode(node: Node, allowedTags: Set<string>): void {
-  Array.from(node.childNodes).forEach((child) => {
-    if (child.nodeType === Node.TEXT_NODE) {
-      return
-    }
-
-    if (!(child instanceof HTMLElement)) {
-      child.remove()
-      return
-    }
-
-    if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE') {
-      child.remove()
-      return
-    }
-
-    if (!allowedTags.has(child.tagName)) {
-      sanitizeNode(child, allowedTags)
-      child.replaceWith(...Array.from(child.childNodes))
-      return
-    }
-
-    Array.from(child.attributes).forEach((attribute) => {
-      const isAllowedHref = child.tagName === 'A' && attribute.name === 'href'
-      if (!isAllowedHref) {
-        child.removeAttribute(attribute.name)
-      }
-    })
-
-    if (child.tagName === 'A') {
-      const href = child.getAttribute('href') ?? ''
-      if (!href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith('/')) {
-        child.removeAttribute('href')
-      }
-
-      child.setAttribute('target', '_blank')
-      child.setAttribute('rel', 'noopener noreferrer')
-    }
-
-    sanitizeNode(child, allowedTags)
-  })
-}
-
-function toAnnouncementHtml(content: string): string {
-  return escapeHtml(content.trim()).replace(/\r?\n/g, '<br>')
-}
-
-function htmlToEditableText(content: string): string {
-  const template = document.createElement('template')
-  template.innerHTML = content.replace(/<br\s*\/?>/gi, '\n')
-
-  return template.content.textContent ?? ''
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
 }
 </script>
 
@@ -578,211 +432,23 @@ function escapeHtml(value: string): string {
         Brak ogłoszeń na tablicy.
       </Message>
 
-      <article
+      <AnnouncementCard
         v-for="announcement in announcements"
         v-else
         :key="announcement.id"
-        class="announcements-page__card"
-        :class="{ 'is-unread': announcement.isRead === false }"
-      >
-        <header class="announcements-page__card-header">
-          <div>
-            <div class="announcements-page__card-meta">
-              <span>{{ formatDate(announcement.createdAt) }}</span>
-              <span>{{ getAuthorName(announcement) }}</span>
-              <span>{{ getTargetLabel(announcement) }}</span>
-            </div>
-            <h2>
-              {{ announcement.title }}
-              <Tag v-if="announcement.isRead === false" value="Nowe" severity="danger" />
-            </h2>
-          </div>
-
-          <div v-if="canManageAnnouncements" class="announcements-page__card-actions">
-            <Button
-              type="button"
-              aria-label="Statystyki"
-              title="Statystyki"
-              text
-              @click="openStatsDialog(announcement)"
-            >
-              <Users :size="17" />
-            </Button>
-            <Button
-              type="button"
-              aria-label="Edytuj"
-              title="Edytuj"
-              text
-              @click="openEditDialog(announcement)"
-            >
-              <Pencil :size="17" />
-            </Button>
-            <Button
-              type="button"
-              aria-label="Usuń"
-              title="Usuń"
-              severity="danger"
-              text
-              :loading="isDeleting"
-              @click="confirmDeleteAnnouncement(announcement)"
-            >
-              <Trash2 :size="17" />
-            </Button>
-          </div>
-        </header>
-
-        <div
-          class="announcements-page__body"
-          v-html="sanitizeAnnouncementContent(announcement.content)"
-        />
-
-        <footer class="announcements-page__footer">
-          <div class="announcements-page__reaction-bar">
-            <Button
-              v-for="reaction in reactionOptions"
-              :key="reaction.key"
-              type="button"
-              class="announcements-page__reaction"
-              :class="{ 'is-active': announcement.userReaction === reaction.key }"
-              severity="secondary"
-              outlined
-              :disabled="isPending(pendingReactionIds, announcement.id)"
-              @click="toggleReaction(announcement, reaction.key)"
-            >
-              <template #icon>
-                <component :is="reaction.icon" :size="16" />
-              </template>
-              <span>{{ getReactionCounts(announcement)[reaction.key] }}</span>
-            </Button>
-
-            <span class="announcements-page__comment-count">
-              <MessageCircle :size="16" />
-              {{ announcement.commentsCount ?? announcement.comments?.length ?? 0 }}
-            </span>
-
-            <Button
-              v-if="announcement.isRead === false"
-              type="button"
-              label="Przeczytane"
-              severity="secondary"
-              outlined
-              :loading="isPending(pendingReadIds, announcement.id)"
-              @click="markAsRead(announcement)"
-            >
-              <template #icon>
-                <Check :size="17" />
-              </template>
-            </Button>
-          </div>
-
-          <section class="announcements-page__comments">
-            <header>
-              <strong>Komentarze</strong>
-              <small>{{ announcement.commentsCount ?? announcement.comments?.length ?? 0 }}</small>
-            </header>
-
-            <div
-              v-if="getRootComments(announcement).length"
-              class="announcements-page__comment-list"
-            >
-              <div
-                v-for="comment in getRootComments(announcement)"
-                :key="comment.id"
-                class="announcements-page__comment-thread"
-              >
-                <div class="announcements-page__comment">
-                  <Avatar
-                    class="announcements-page__comment-avatar"
-                    :label="getUserInitial(comment.username)"
-                    shape="square"
-                  />
-                  <div>
-                    <div class="announcements-page__comment-meta">
-                      <strong>{{ comment.username ?? 'Użytkownik' }}</strong>
-                      <span>{{ formatDate(comment.createdAt) }}</span>
-                    </div>
-                    <p>{{ comment.comment }}</p>
-                    <Button
-                      type="button"
-                      label="Odpowiedz"
-                      size="small"
-                      text
-                      @click="toggleReplyForm(comment.id)"
-                    />
-                  </div>
-                </div>
-
-                <form
-                  v-if="openReplyForms.includes(comment.id)"
-                  class="announcements-page__comment-form announcements-page__reply-form"
-                  @submit.prevent="submitComment(announcement, comment.id)"
-                >
-                  <InputText
-                    v-model="replyCommentForms[comment.id]"
-                    maxlength="1000"
-                    placeholder="Odpowiedz..."
-                    fluid
-                  />
-                  <Button
-                    type="submit"
-                    aria-label="Dodaj odpowiedź"
-                    title="Dodaj odpowiedź"
-                    :loading="isPending(pendingCommentIds, comment.id)"
-                  >
-                    <Send :size="16" />
-                  </Button>
-                </form>
-
-                <div
-                  v-if="getCommentReplies(announcement, comment.id).length"
-                  class="announcements-page__replies"
-                >
-                  <div
-                    v-for="reply in getCommentReplies(announcement, comment.id)"
-                    :key="reply.id"
-                    class="announcements-page__comment"
-                  >
-                    <Avatar
-                      class="announcements-page__comment-avatar"
-                      :label="getUserInitial(reply.username)"
-                      shape="square"
-                    />
-                    <div>
-                      <div class="announcements-page__comment-meta">
-                        <strong>{{ reply.username ?? 'Użytkownik' }}</strong>
-                        <span>{{ formatDate(reply.createdAt) }}</span>
-                      </div>
-                      <p>{{ reply.comment }}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <p v-else class="announcements-page__comments-empty">Brak komentarzy.</p>
-
-            <form
-              class="announcements-page__comment-form"
-              @submit.prevent="submitComment(announcement)"
-            >
-              <InputText
-                v-model="rootCommentForms[announcement.id]"
-                maxlength="1000"
-                placeholder="Dodaj komentarz..."
-                fluid
-              />
-              <Button
-                type="submit"
-                aria-label="Dodaj komentarz"
-                title="Dodaj komentarz"
-                :loading="isPending(pendingCommentIds, announcement.id)"
-              >
-                <Send :size="16" />
-              </Button>
-            </form>
-          </section>
-        </footer>
-      </article>
+        :announcement="announcement"
+        :can-manage="canManageAnnouncements"
+        :is-deleting="isDeleting"
+        :pending-read-ids="pendingReadIds"
+        :pending-reaction-ids="pendingReactionIds"
+        :pending-comment-ids="pendingCommentIds"
+        @stats="openStatsDialog"
+        @edit="openEditDialog"
+        @delete="confirmDeleteAnnouncement"
+        @read="markAsRead"
+        @reaction="toggleReaction"
+        @comment="submitComment"
+      />
     </section>
 
     <Dialog
@@ -805,13 +471,7 @@ function escapeHtml(value: string): string {
 
         <label>
           <span>Treść</span>
-          <Textarea
-            v-model="form.content"
-            rows="8"
-            auto-resize
-            placeholder="Treść ogłoszenia"
-            fluid
-          />
+          <AnnouncementEditor v-model="form.content" />
         </label>
 
         <label>
@@ -887,7 +547,6 @@ function escapeHtml(value: string): string {
             <thead>
               <tr>
                 <th>Użytkownik</th>
-                <th>Dział</th>
                 <th>Status</th>
                 <th>Data odczytu</th>
               </tr>
@@ -895,7 +554,6 @@ function escapeHtml(value: string): string {
             <tbody>
               <tr v-for="item in stats" :key="item.username">
                 <td>{{ item.username }}</td>
-                <td>{{ item.department ?? '-' }}</td>
                 <td>
                   <Tag
                     :value="item.isRead ? 'Przeczytane' : 'Nieprzeczytane'"
@@ -908,7 +566,7 @@ function escapeHtml(value: string): string {
           </table>
         </div>
 
-        <Message v-else severity="info"> Brak danych o odbiorcach tego ogłoszenia. </Message>
+        <Message v-else severity="info">Brak danych o odbiorcach tego ogłoszenia.</Message>
       </section>
     </Dialog>
   </main>
@@ -1051,213 +709,8 @@ function escapeHtml(value: string): string {
   height: 46px;
 }
 
-.announcements-page__card {
-  display: grid;
-  gap: 18px;
-  padding: 20px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-left: 5px solid transparent;
-  border-radius: 10px;
-  background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-
-.announcements-page__card.is-unread {
-  border-left-color: var(--app-danger);
-}
-
-.announcements-page__card-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: start;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.14);
-}
-
-.announcements-page__card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--app-text-muted);
-  font-size: 0.78rem;
-  font-weight: 750;
-}
-
-.announcements-page__card-meta span:not(:last-child)::after {
-  content: '/';
-  margin-left: 8px;
-  opacity: 0.48;
-}
-
-.announcements-page__card h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: 1.22rem;
-  font-weight: 950;
-  line-height: 1.25;
-}
-
-.announcements-page__card-actions,
-.announcements-page__reaction-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.announcements-page__body {
-  color: var(--app-text-soft);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.7;
-  word-break: break-word;
-}
-
-.announcements-page__body :deep(p),
-.announcements-page__body :deep(ul),
-.announcements-page__body :deep(ol) {
-  margin: 0 0 12px;
-}
-
-.announcements-page__body :deep(a) {
-  color: var(--app-primary);
-  font-weight: 800;
-}
-
-.announcements-page__footer {
-  display: grid;
-  gap: 14px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(126, 131, 153, 0.14);
-}
-
-.announcements-page__reaction {
-  min-width: 64px;
-}
-
-.announcements-page__reaction.is-active {
-  border-color: rgba(18, 31, 104, 0.32);
-  background: var(--color-primary-50);
-  color: var(--app-primary);
-}
-
-.announcements-page__comment-count {
-  min-height: 38px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  color: var(--app-text-muted);
-  font-size: 0.82rem;
-  font-weight: 850;
-}
-
-.announcements-page__comments {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
-  background: var(--color-neutral-50);
-}
-
-.announcements-page__comments header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.announcements-page__comments header strong {
-  color: var(--app-text);
-  font-size: 0.92rem;
-  font-weight: 950;
-}
-
-.announcements-page__comments header small {
-  color: var(--app-text-muted);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-.announcements-page__comment-list,
-.announcements-page__comment-thread,
-.announcements-page__replies {
-  display: grid;
-  gap: 10px;
-}
-
-.announcements-page__replies {
-  margin-left: 34px;
-  padding-left: 14px;
-  border-left: 2px solid rgba(126, 131, 153, 0.18);
-}
-
-.announcements-page__comment {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-}
-
-.announcements-page__comment-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--app-primary);
-  color: var(--color-white);
-  font-size: 0.76rem;
-  font-weight: 900;
-}
-
-.announcements-page__comment-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--app-text-muted);
-  font-size: 0.76rem;
-  font-weight: 750;
-}
-
-.announcements-page__comment-meta strong {
-  color: var(--app-text);
-  font-weight: 900;
-}
-
-.announcements-page__comment p {
-  margin: 4px 0 0;
-  color: var(--app-text-soft);
-  font-size: 0.88rem;
-  font-weight: 650;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.announcements-page__comments-empty {
-  margin: 0;
-  color: var(--app-text-muted);
-  font-size: 0.86rem;
-  font-weight: 650;
-}
-
-.announcements-page__comment-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.announcements-page__reply-form {
-  margin-left: 38px;
-}
-
 .announcements-page__form {
-  width: min(680px, 82vw);
+  width: min(760px, 82vw);
   display: grid;
   gap: 16px;
 }
@@ -1351,36 +804,20 @@ function escapeHtml(value: string): string {
     min-height: auto;
   }
 
-  .announcements-page__toolbar,
-  .announcements-page__card-header {
-    grid-template-columns: 1fr;
-  }
-
   .announcements-page__toolbar {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .announcements-page__toolbar-actions,
-  .announcements-page__card-actions,
-  .announcements-page__reaction-bar {
+  .announcements-page__toolbar-actions {
     justify-content: flex-start;
   }
 }
 
 @media (max-width: 560px) {
-  .announcements-page__comment-form,
-  .announcements-page__dialog-actions {
-    grid-template-columns: 1fr;
-  }
-
   .announcements-page__dialog-actions {
     display: grid;
-  }
-
-  .announcements-page__replies,
-  .announcements-page__reply-form {
-    margin-left: 0;
+    grid-template-columns: 1fr;
   }
 }
 </style>
