@@ -1,0 +1,201 @@
+<script setup lang="ts">
+import { computed, reactive, watch } from 'vue'
+import { Check, X } from '@lucide/vue'
+import Avatar from 'primevue/avatar'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import MultiSelect from 'primevue/multiselect'
+import Select from 'primevue/select'
+import Textarea from 'primevue/textarea'
+
+import type {
+  ProjectStatus,
+  ProjectTask,
+  ProjectUser,
+} from '@/types/projects/types/projects.response.types'
+import type { ProjectTaskFormValues } from '@/types/projects/types/projects.view.types'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getUserInitial } from '../projectUtils'
+
+const props = defineProps<{
+  visible: boolean
+  task: ProjectTask | null
+  statuses: ProjectStatus[]
+  users: ProjectUser[]
+  error: string | null
+  isSaving: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:visible': [value: boolean]
+  submit: [values: ProjectTaskFormValues]
+}>()
+
+const form = reactive<ProjectTaskFormValues>({
+  title: '',
+  description: '',
+  status: null,
+  assignees: [],
+})
+
+const dialogTitle = computed(() => (props.task ? 'Edytuj zadanie' : 'Nowe zadanie'))
+const visibleModel = computed({
+  get: () => props.visible,
+  set: (value) => emit('update:visible', value),
+})
+
+watch(
+  () => [props.visible, props.task] as const,
+  () => {
+    if (!props.visible) {
+      return
+    }
+
+    Object.assign(form, {
+      id: props.task?.id,
+      title: props.task?.title ?? '',
+      description: props.task?.description ?? '',
+      status:
+        props.task?.status.code ?? props.statuses.find((status) => status.isDefault)?.code ?? null,
+      assignees: props.task?.assignees.map((assignee) => assignee.id) ?? [],
+    })
+  },
+  { immediate: true },
+)
+
+function submit(): void {
+  emit('submit', { ...form })
+}
+
+function getUserAvatar(user: ProjectUser): string | undefined {
+  return resolveBackendAssetUrl(user.avatar) || undefined
+}
+</script>
+
+<template>
+  <Dialog
+    v-model:visible="visibleModel"
+    modal
+    :draggable="false"
+    :header="dialogTitle"
+    class="project-task-dialog"
+  >
+    <form class="project-task-dialog__form" @submit.prevent="submit">
+      <Message v-if="error" severity="error">
+        {{ error }}
+      </Message>
+
+      <label>
+        <span>Tytuł</span>
+        <InputText v-model="form.title" placeholder="Co trzeba zrobić?" fluid />
+      </label>
+
+      <label>
+        <span>Opis</span>
+        <Textarea
+          v-model="form.description"
+          rows="5"
+          auto-resize
+          placeholder="Kontekst, ustalenia, linki albo kroki do wykonania"
+          fluid
+        />
+      </label>
+
+      <label>
+        <span>Status</span>
+        <Select
+          v-model="form.status"
+          :options="statuses"
+          option-label="label"
+          option-value="code"
+          fluid
+        />
+      </label>
+
+      <label>
+        <span>Przypisani</span>
+        <MultiSelect
+          v-model="form.assignees"
+          :options="users"
+          option-label="username"
+          option-value="id"
+          display="chip"
+          filter
+          fluid
+          placeholder="Wybierz osoby"
+        >
+          <template #option="{ option }">
+            <div class="project-task-dialog__user-option">
+              <Avatar
+                :image="getUserAvatar(option)"
+                :label="getUserAvatar(option) ? undefined : getUserInitial(option.username)"
+                shape="square"
+              />
+              <span>{{ option.username }}</span>
+            </div>
+          </template>
+        </MultiSelect>
+      </label>
+
+      <div class="project-task-dialog__actions">
+        <Button
+          type="button"
+          label="Anuluj"
+          severity="secondary"
+          outlined
+          @click="visibleModel = false"
+        >
+          <template #icon>
+            <X :size="17" />
+          </template>
+        </Button>
+        <Button type="submit" label="Zapisz" :loading="isSaving">
+          <template #icon>
+            <Check :size="17" />
+          </template>
+        </Button>
+      </div>
+    </form>
+  </Dialog>
+</template>
+
+<style scoped>
+.project-task-dialog__form {
+  width: min(760px, 82vw);
+  display: grid;
+  gap: 16px;
+}
+
+.project-task-dialog__form label {
+  display: grid;
+  gap: 7px;
+}
+
+.project-task-dialog__form label > span {
+  color: var(--app-text-soft);
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.project-task-dialog__user-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.project-task-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .project-task-dialog__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+</style>

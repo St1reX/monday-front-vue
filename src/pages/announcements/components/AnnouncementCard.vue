@@ -1,32 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import {
-  Check,
-  Frown,
-  Heart,
-  MessageCircle,
-  Pencil,
-  ThumbsUp,
-  Trash2,
-  Users,
-  type LucideIcon,
-} from '@lucide/vue'
+import { Check, MessageCircle, Pencil, Trash2, Users } from '@lucide/vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 
+import {
+  announcementReactionOptions,
+  defaultAnnouncementReactionCounts,
+} from '@/constants/announcements/announcements.const'
 import type {
   Announcement,
   AnnouncementReaction,
   AnnouncementReactionCounts,
 } from '@/types/announcements/types/announcements.response.types'
-import { sanitizeAnnouncementContent } from '../announcementContent'
+import { sanitizeAnnouncementContent } from '../announcementUtils.ts'
 import AnnouncementComments from './AnnouncementComments.vue'
-
-type ReactionOption = {
-  key: AnnouncementReaction
-  label: string
-  symbol: string
-}
 
 const props = defineProps<{
   announcement: Announcement
@@ -45,18 +33,6 @@ const emit = defineEmits<{
   reaction: [announcement: Announcement, reaction: AnnouncementReaction]
   comment: [announcement: Announcement, parentCommentId?: number, value?: string]
 }>()
-
-const reactionOptions: ReactionOption[] = [
-  { key: 'like', label: 'Lubię', symbol: '👍' },
-  { key: 'heart', label: 'Super', symbol: '❤️' },
-  { key: 'sad', label: 'Smutne', symbol: '😟' },
-]
-
-const emptyReactionCounts: AnnouncementReactionCounts = {
-  like: 0,
-  heart: 0,
-  sad: 0,
-}
 
 const targetLabel = computed(() => {
   if (props.announcement.isForAll) {
@@ -82,7 +58,7 @@ function formatDate(value: string): string {
 }
 
 function getReactionCounts(): AnnouncementReactionCounts {
-  return props.announcement.reactions ?? emptyReactionCounts
+  return props.announcement.reactions ?? defaultAnnouncementReactionCounts
 }
 
 function isPending(list: number[], id: number): boolean {
@@ -155,7 +131,7 @@ function forwardCommentSubmit(
       <div class="announcement-card__interaction-bar">
         <div class="announcement-card__reactions" aria-label="Reakcje">
           <Button
-            v-for="reaction in reactionOptions"
+            v-for="reaction in announcementReactionOptions"
             :key="reaction.key"
             type="button"
             class="announcement-card__reaction"

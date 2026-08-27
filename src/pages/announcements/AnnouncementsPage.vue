@@ -16,6 +16,7 @@ import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import { accessLevels } from '@/constants/accessLevels'
+import { defaultAnnouncementReactionCounts } from '@/constants/announcements/announcements.const'
 import { allDepartments } from '@/constants/departments'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
@@ -27,21 +28,14 @@ import type {
   Announcement,
   AnnouncementComment,
   AnnouncementReaction,
-  AnnouncementReactionCounts,
   AnnouncementStats,
   AnnouncementTarget,
 } from '@/types/announcements/types/announcements.response.types'
 import type { AnnouncementFormValues } from '@/types/announcements/types/announcements.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import { getPlainTextFromHtml, sanitizeAnnouncementContent } from './announcementContent'
+import { getPlainTextFromHtml, sanitizeAnnouncementContent } from './announcementUtils.ts'
 import AnnouncementCard from './components/AnnouncementCard.vue'
 import AnnouncementEditor from './components/AnnouncementEditor.vue'
-
-const emptyReactionCounts: AnnouncementReactionCounts = {
-  like: 0,
-  heart: 0,
-  sad: 0,
-}
 
 const authStore = useAuthStore()
 const toast = useAppToast()
@@ -335,7 +329,7 @@ function normalizeAnnouncement(announcement: Announcement): Announcement {
   return {
     ...announcement,
     content: sanitizeAnnouncementContent(announcement.content),
-    reactions: announcement.reactions ?? { ...emptyReactionCounts },
+    reactions: announcement.reactions ?? { ...defaultAnnouncementReactionCounts },
     userReaction: announcement.userReaction ?? null,
     comments: announcement.comments ?? [],
     commentsCount: announcement.commentsCount ?? announcement.comments?.length ?? 0,

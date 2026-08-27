@@ -1,11 +1,6 @@
-export const announcementReactions = {
-  like: 'like',
-  heart: 'heart',
-  sad: 'sad',
-} as const
+export type { AnnouncementReaction } from '@/constants/announcements/announcements.const'
 
-export type AnnouncementReaction =
-  (typeof announcementReactions)[keyof typeof announcementReactions]
+import type { AnnouncementReaction } from '@/constants/announcements/announcements.const'
 
 export type AnnouncementReactionCounts = Record<AnnouncementReaction, number>
 

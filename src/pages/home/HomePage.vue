@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Tag from 'primevue/tag'
+import { RouterLink } from 'vue-router'
 import {
   BellRing,
   Boxes,
@@ -16,6 +16,7 @@ import {
   Zap,
   type LucideIcon,
 } from '@lucide/vue'
+import Tag from 'primevue/tag'
 
 import type { AccessLevel } from '@/constants/accessLevels'
 import { allDepartments, departments, type DepartmentSlug } from '@/constants/departments'
@@ -29,6 +30,7 @@ type HomeTile = {
   accent: 'blue' | 'red' | 'steel'
   icon: LucideIcon
   href: string
+  isSpaRoute?: boolean
   departmentSlug?: DepartmentSlug
   departmentShortcut?: string
   moduleSlug?: ModuleSlug
@@ -88,6 +90,7 @@ const systemTiles: HomeTile[] = [
     accent: 'red',
     icon: BellRing,
     href: '/ogloszenia',
+    isSpaRoute: true,
     moduleSlug: modules.announcements,
     requiredLevel: 'read',
   },
@@ -117,7 +120,8 @@ const systemTiles: HomeTile[] = [
     description: 'Zadania, wdrożenia i zgłoszenia użytkownika.',
     accent: 'steel',
     icon: FolderKanban,
-    href: '/dzialy/projekty/projekty.html',
+    href: '/projekty',
+    isSpaRoute: true,
     moduleSlug: modules.projects,
     requiredLevel: 'read',
   },
@@ -184,6 +188,18 @@ function getTileHref(tile: HomeTile): string {
 
   return tile.href
 }
+
+function getTileComponent(tile: HomeTile & { isAvailable: boolean }) {
+  return tile.isSpaRoute && tile.isAvailable ? RouterLink : 'a'
+}
+
+function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
+  if (!tile.isAvailable) {
+    return {}
+  }
+
+  return tile.isSpaRoute ? { to: tile.href } : { href: tile.href }
+}
 </script>
 
 <template>
@@ -214,12 +230,13 @@ function getTileHref(tile: HomeTile): string {
       </div>
 
       <div class="home-page__tiles home-page__tiles--production">
-        <a
+        <component
+          :is="getTileComponent(tile)"
           v-for="tile in visibleProductionTiles"
           :key="tile.key"
+          v-bind="getTileNavigationProps(tile)"
           class="home-page__tile"
           :class="[`is-${tile.accent}`, { 'is-disabled': !tile.isAvailable }]"
-          :href="tile.isAvailable ? tile.href : undefined"
           :aria-disabled="!tile.isAvailable"
         >
           <span class="home-page__tile-icon">
@@ -232,7 +249,7 @@ function getTileHref(tile: HomeTile): string {
           <span class="home-page__tile-action">{{
             tile.isAvailable ? 'Otwórz' : 'Brak dostępu'
           }}</span>
-        </a>
+        </component>
       </div>
     </section>
 
@@ -246,12 +263,13 @@ function getTileHref(tile: HomeTile): string {
       </div>
 
       <div class="home-page__tiles">
-        <a
+        <component
+          :is="getTileComponent(tile)"
           v-for="tile in visibleSystemTiles"
           :key="tile.key"
+          v-bind="getTileNavigationProps(tile)"
           class="home-page__tile"
           :class="[`is-${tile.accent}`, { 'is-disabled': !tile.isAvailable }]"
-          :href="tile.isAvailable ? tile.href : undefined"
           :aria-disabled="!tile.isAvailable"
         >
           <span class="home-page__tile-icon">
@@ -264,7 +282,7 @@ function getTileHref(tile: HomeTile): string {
           <span class="home-page__tile-action">{{
             tile.isAvailable ? 'Otwórz' : 'Zamknięte'
           }}</span>
-        </a>
+        </component>
       </div>
     </section>
   </main>

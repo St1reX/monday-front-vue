@@ -1,16 +1,5 @@
-import type { LucideIcon } from '@lucide/vue'
+import type { z } from 'zod'
 
-import type { AnnouncementReaction } from './announcements.response.types'
+import type { announcementFormSchema } from '@/types/announcements/schemas/announcements.schema'
 
-export type AnnouncementFormValues = {
-  id?: number
-  title: string
-  content: string
-  targetUserIds: number[]
-}
-
-export type AnnouncementReactionOption = {
-  key: AnnouncementReaction
-  label: string
-  icon: LucideIcon
-}
+export type AnnouncementFormValues = z.infer<typeof announcementFormSchema>

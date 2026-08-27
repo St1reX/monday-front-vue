@@ -96,6 +96,24 @@ const router = createRouter({
       },
     },
     {
+      path: '/projekty',
+      name: 'projects',
+      alias: ['/dzialy/projekty/projekty.html'],
+      component: () => import('@/pages/projects/ProjectsPage.vue'),
+      meta: {
+        layout: 'app',
+        pageTitle: 'Projekty',
+        pageSubtitle: 'Zadania, wdrożenia i ustalenia zespołu',
+        navigationKey: 'projects',
+        requiresAuth: true,
+        access: {
+          modules: {
+            [modules.projects]: accessLevels.read,
+          },
+        },
+      },
+    },
+    {
       path: '/forbidden',
       name: 'forbidden',
       component: () => import('@/pages/errors/ErrorPage.vue'),

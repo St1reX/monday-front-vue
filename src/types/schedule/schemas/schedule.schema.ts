@@ -15,3 +15,19 @@ export const scheduleEntryFormSchema = z.object({
   personName: z.string().trim().min(1, 'Podaj osobę lub skład.'),
   time: scheduleTimeSchema,
 })
+
+export const scheduleEntriesQuerySchema = z.object({
+  departmentSlug: z.string().trim().optional(),
+  from: scheduleDateSchema.optional(),
+  to: scheduleDateSchema.optional(),
+})
+
+export const scheduleEntryInputSchema = z.object({
+  departmentSlug: z.string().trim().min(1, 'Wybierz dział.'),
+  workDate: scheduleDateSchema,
+  machineName: z.string().trim().min(1, 'Podaj maszynę.'),
+  personName: z.string().trim().min(1, 'Podaj osobę lub skład.'),
+  timeMinutes: z.number().int().min(0).max(1439),
+})
+
+export const scheduleEntryPatchInputSchema = scheduleEntryInputSchema.partial()

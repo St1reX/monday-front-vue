@@ -1,16 +1,13 @@
-import type { AnnouncementReaction } from './announcements.response.types'
+import type { z } from 'zod'
 
-export type AnnouncementInput = {
-  title: string
-  content: string
-  targetUserIds: number[]
-}
+import type {
+  announcementCommentSchema,
+  announcementInputSchema,
+  announcementReactionSchema,
+} from '@/types/announcements/schemas/announcements.schema'
 
-export type AnnouncementCommentInput = {
-  comment: string
-  parentCommentId?: number | null
-}
+export type AnnouncementInput = z.infer<typeof announcementInputSchema>
 
-export type AnnouncementReactionInput = {
-  reaction: AnnouncementReaction
-}
+export type AnnouncementCommentInput = z.infer<typeof announcementCommentSchema>
+
+export type AnnouncementReactionInput = z.infer<typeof announcementReactionSchema>

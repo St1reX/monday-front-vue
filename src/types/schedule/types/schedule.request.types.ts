@@ -1,15 +1,13 @@
-export type ScheduleEntryInput = {
-  departmentSlug: string
-  workDate: string
-  machineName: string
-  personName: string
-  timeMinutes: number
-}
+import type { z } from 'zod'
 
-export type ScheduleEntryPatchInput = Partial<ScheduleEntryInput>
+import type {
+  scheduleEntriesQuerySchema,
+  scheduleEntryInputSchema,
+  scheduleEntryPatchInputSchema,
+} from '@/types/schedule/schemas/schedule.schema'
 
-export type ScheduleEntriesQuery = {
-  departmentSlug?: string
-  from?: string
-  to?: string
-}
+export type ScheduleEntryInput = z.infer<typeof scheduleEntryInputSchema>
+
+export type ScheduleEntryPatchInput = z.infer<typeof scheduleEntryPatchInputSchema>
+
+export type ScheduleEntriesQuery = z.infer<typeof scheduleEntriesQuerySchema>
