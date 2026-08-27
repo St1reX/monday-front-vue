@@ -8,6 +8,7 @@ import { scheduleRoutes } from './routes/schedule.routes'
 import { userSettingsRoutes } from './routes/user-settings.routes'
 import { announcementsRoutes } from './routes/announcements.routes'
 import { projectsRoutes } from './routes/projects.routes'
+import { lasersRoutes } from './routes/lasers.routes'
 import { errorRoutes } from './routes/errors.routes'
 
 import { registerRouterGuards } from './guards'
@@ -24,6 +25,7 @@ const router = createRouter({
     ...userSettingsRoutes,
     ...announcementsRoutes,
     ...projectsRoutes,
+    ...lasersRoutes,
     ...errorRoutes,
   ],
 })

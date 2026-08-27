@@ -50,7 +50,7 @@ const navigationItems: NavigationItem[] = [
   { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
   { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
   { key: 'archive', label: 'Archiwum', icon: Archive, disabled: true },
-  { key: 'laser', label: 'Laser', icon: Zap, disabled: true },
+  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },
   { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
 ]
 

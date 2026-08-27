@@ -1,0 +1,492 @@
+<script setup lang="ts">
+import {
+  CalendarClock,
+  Clock3,
+  Copy,
+  FileCode2,
+  FileUp,
+  ImageIcon,
+} from '@lucide/vue'
+import Button from 'primevue/button'
+import Message from 'primevue/message'
+import ProgressSpinner from 'primevue/progressspinner'
+import Tag from 'primevue/tag'
+
+import {
+  defaultLaserDepartmentBadgeColor,
+  laserDepartmentBadgeColors,
+} from '@/constants/lasers/lasers.const'
+import type { LaserQueueItem } from '@/types/lasers/types/lasers.response.types'
+import type { LaserOrderGroup } from '@/types/lasers/types/lasers.view.types'
+import moment from '@/utils/formatDate'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+
+defineProps<{
+  groups: LaserOrderGroup[]
+  visibleCount: number
+  isLoading: boolean
+}>()
+
+const emit = defineEmits<{
+  copySku: [item: LaserQueueItem]
+  previewImage: [item: LaserQueueItem]
+  uploadDxf: [item: LaserQueueItem]
+  openOrder: [item: LaserQueueItem]
+}>()
+
+function getItemKey(item: LaserQueueItem): string {
+  return `${item.source}:${item.id}`
+}
+
+function getProductName(item: LaserQueueItem): string {
+  return item.product.model || 'Bez nazwy'
+}
+
+function getProductImage(item: LaserQueueItem): string | undefined {
+  return resolveBackendAssetUrl(item.product.thumbnailPath || item.product.imagePath)
+}
+
+function getDxfUrl(item: LaserQueueItem): string | undefined {
+  return resolveBackendAssetUrl(item.product.dxfFiles[0]?.filePath)
+}
+
+function getDepartmentBadgeStyle(item: LaserQueueItem): Record<string, string> {
+  const colors = laserDepartmentBadgeColors[item.department.slug] ?? defaultLaserDepartmentBadgeColor
+
+  return {
+    backgroundColor: colors.background,
+    color: colors.color,
+    borderColor: colors.border,
+  }
+}
+
+function getDepartmentBadgeLabel(item: LaserQueueItem): string {
+  return (item.department.shortcut || item.department.name).charAt(0).toLocaleUpperCase('pl-PL')
+}
+
+function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null {
+  if (!date) {
+    return null
+  }
+
+  const days = moment(date).startOf('day').diff(moment().startOf('day'), 'days')
+
+  if (days < 2) {
+    return 'danger'
+  }
+
+  if (days < 5) {
+    return 'warning'
+  }
+
+  return 'ok'
+}
+</script>
+
+<template>
+  <section class="laser-queue-panel">
+    <header class="laser-section-header">
+      <div>
+        <Clock3 :size="18" />
+        <strong>Kolejka</strong>
+      </div>
+      <small>{{ visibleCount }} pozycji</small>
+    </header>
+
+    <div v-if="isLoading" class="laser-loading laser-loading--compact">
+      <ProgressSpinner :stroke-width="4" aria-label="Ładowanie kolejki" />
+    </div>
+
+    <Message v-else-if="!visibleCount" severity="success">
+      Brak pozycji dla wybranego lasera i filtrów.
+    </Message>
+
+    <article v-for="group in groups" v-else :key="group.key" class="laser-order">
+      <header class="laser-order__header">
+        <div>
+          <h2>{{ group.label }}</h2>
+          <span v-if="group.meta" class="laser-order__meta">{{ group.meta }}</span>
+        </div>
+
+        <div class="laser-order__stats">
+          <Tag :value="`${group.items.length} poz.`" severity="secondary" />
+          <span
+            v-if="group.dateTo"
+            class="laser-order__date"
+            :class="`is-${getDueDateTone(group.dateTo)}`"
+          >
+            <CalendarClock :size="15" />
+            {{ moment(group.dateTo).format('DD MMM YYYY') }}
+          </span>
+        </div>
+      </header>
+
+      <div class="laser-order__items">
+        <div v-for="item in group.items" :key="getItemKey(item)" class="laser-item">
+          <button
+            type="button"
+            class="laser-item__image"
+            :disabled="!getProductImage(item)"
+            :title="getProductImage(item) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+            @click="emit('previewImage', item)"
+          >
+            <img
+              v-if="getProductImage(item)"
+              :src="getProductImage(item)"
+              :alt="getProductName(item)"
+            />
+            <ImageIcon v-else :size="22" />
+          </button>
+
+          <div class="laser-item__main">
+            <button type="button" @click="emit('openOrder', item)">
+              {{ getProductName(item) }}
+            </button>
+            <span>{{ item.product.manualDimensions || 'Brak wymiaru' }}</span>
+          </div>
+
+          <div class="laser-item__meta laser-item__meta--department">
+            <span>Dział</span>
+            <Tag
+              class="laser-item__department-tag"
+              :value="getDepartmentBadgeLabel(item)"
+              :style="getDepartmentBadgeStyle(item)"
+            />
+          </div>
+
+          <div class="laser-item__meta laser-item__meta--sku">
+            <span>SKU</span>
+            <button
+              type="button"
+              class="laser-item__sku"
+              :disabled="!item.product.skuCode"
+              @click="emit('copySku', item)"
+            >
+              <Copy :size="14" />
+              {{ item.product.skuCode || '-' }}
+            </button>
+          </div>
+
+          <div class="laser-item__meta laser-item__meta--dxf">
+            <span>DXF</span>
+            <a
+              v-if="getDxfUrl(item)"
+              class="laser-item__file"
+              :href="getDxfUrl(item)"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <FileCode2 :size="15" />
+              Otwórz
+            </a>
+            <Button
+              v-else
+              type="button"
+              label="Uzupełnij"
+              severity="warn"
+              size="small"
+              outlined
+              @click="emit('uploadDxf', item)"
+            >
+              <template #icon>
+                <FileUp :size="14" />
+              </template>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</template>
+
+<style scoped>
+.laser-queue-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+}
+
+.laser-section-header,
+.laser-section-header div,
+.laser-order__header,
+.laser-order__stats {
+  display: flex;
+  align-items: center;
+}
+
+.laser-section-header {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.laser-section-header div {
+  gap: 8px;
+  color: var(--app-text);
+}
+
+.laser-section-header strong {
+  font-size: 1rem;
+  font-weight: 950;
+}
+
+.laser-section-header small {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.laser-loading {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.laser-order {
+  overflow: hidden;
+  border: 1px solid rgba(126, 131, 153, 0.16);
+  border-radius: 8px;
+  background: var(--color-white);
+}
+
+.laser-order__header {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 14px;
+  border-bottom: 1px solid rgba(126, 131, 153, 0.14);
+  background: linear-gradient(135deg, var(--color-neutral-50), rgba(255, 255, 255, 0.8));
+}
+
+.laser-order__header h2 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 1rem;
+  font-weight: 950;
+}
+
+.laser-order__meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.laser-order__stats {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.laser-order__date {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #047857;
+  font-size: 0.78rem;
+  font-weight: 850;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.laser-order__date svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.laser-order__date.is-warning {
+  background: rgba(245, 158, 11, 0.13);
+  color: #b45309;
+}
+
+.laser-order__date.is-danger {
+  background: rgba(237, 28, 36, 0.12);
+  color: var(--app-danger);
+}
+
+.laser-order__items {
+  display: grid;
+}
+
+.laser-item {
+  display: grid;
+  grid-template-columns: 64px minmax(300px, 1fr) minmax(110px, 0.25fr) minmax(120px, 0.34fr) minmax(98px, 0.22fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
+  padding: 13px 14px;
+  border-bottom: 1px solid rgba(126, 131, 153, 0.12);
+}
+
+.laser-item:last-child {
+  border-bottom: 0;
+}
+
+.laser-item__image {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(126, 131, 153, 0.22);
+  border-radius: 8px;
+  background: var(--color-neutral-50);
+  color: var(--app-text-muted);
+  cursor: pointer;
+}
+
+.laser-item__image:disabled {
+  cursor: default;
+}
+
+.laser-item__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.laser-item__main,
+.laser-item__meta {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.laser-item__main {
+  padding-right: 24px;
+}
+
+.laser-item__main button {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 950;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  text-align: left;
+  transition:
+    color 0.18s ease,
+    text-decoration-color 0.18s ease;
+}
+
+.laser-item__main button:hover {
+  color: var(--app-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.laser-item__main span,
+.laser-item__meta > span {
+  color: var(--app-text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.laser-item__meta--department {
+  margin-left: 18px;
+}
+
+.laser-item__meta--dxf {
+  margin-left: -8px;
+}
+
+.laser-item__sku,
+.laser-item__file {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 9px;
+  border: 1px solid rgba(126, 131, 153, 0.2);
+  border-radius: 7px;
+  background: var(--color-neutral-50);
+  color: var(--app-text);
+  font-size: 0.8rem;
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.laser-item__sku {
+  cursor: pointer;
+}
+
+.laser-item__sku:disabled {
+  color: var(--app-text-muted);
+  cursor: default;
+}
+
+.laser-item__file {
+  color: var(--app-primary);
+}
+
+.laser-item__department-tag {
+  width: fit-content;
+  min-width: 34px;
+  justify-content: center;
+  border: 1px solid;
+  font-size: 0.8rem;
+  font-weight: 950;
+  line-height: 1;
+}
+
+@media (max-width: 1280px) {
+  .laser-item {
+    grid-template-columns: 64px minmax(240px, 1fr) minmax(96px, 0.32fr) minmax(112px, 0.36fr) minmax(98px, 0.28fr);
+  }
+
+  .laser-item__main {
+    padding-right: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .laser-item {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .laser-item__main {
+    padding-right: 0;
+  }
+
+  .laser-item__meta--department,
+  .laser-item__meta--dxf {
+    margin-left: 0;
+  }
+
+  .laser-item__meta {
+    grid-column: 1 / -1;
+  }
+
+  .laser-order__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .laser-order__stats {
+    justify-content: flex-start;
+  }
+}
+</style>
