@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import {
-  Database,
-  RadioTower,
-  Server,
-  type LucideIcon,
-} from '@lucide/vue'
+import { Database, RadioTower, Server, type LucideIcon } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
@@ -16,7 +11,7 @@ import { healthApiClient } from '@/api/health/HealthApiClient'
 import type {
   HealthComponentStatus,
   HealthReadyResponse,
-} from '@/types/health/health.response.types'
+} from '@/types/health/types/health.response.types'
 
 type BackendServiceRow = {
   key: 'api' | 'database' | 'redis'
@@ -41,9 +36,7 @@ const overallStatus = computed<HealthComponentStatus | 'unknown'>(() => {
     return 'unknown'
   }
 
-  return liveStatus.value === 'ok' && readyStatus.value?.status === 'ok'
-    ? 'ok'
-    : 'error'
+  return liveStatus.value === 'ok' && readyStatus.value?.status === 'ok' ? 'ok' : 'error'
 })
 
 const serviceRows = computed<BackendServiceRow[]>(() => [
@@ -109,7 +102,9 @@ function getHealthLabel(status: BackendServiceRow['status']): string {
   return 'Nieznany'
 }
 
-function getHealthSeverity(status: BackendServiceRow['status']): 'success' | 'danger' | 'secondary' {
+function getHealthSeverity(
+  status: BackendServiceRow['status'],
+): 'success' | 'danger' | 'secondary' {
   if (status === 'ok') {
     return 'success'
   }
@@ -139,10 +134,7 @@ function getHealthSeverity(status: BackendServiceRow['status']): 'success' | 'da
           <strong>Backend Monday</strong>
           <p>Aktualny stan API oraz zależnych usług.</p>
         </div>
-        <Tag
-          :value="getHealthLabel(overallStatus)"
-          :severity="getHealthSeverity(overallStatus)"
-        />
+        <Tag :value="getHealthLabel(overallStatus)" :severity="getHealthSeverity(overallStatus)" />
       </div>
 
       <div v-if="isLoading" class="backend-health-dialog__loading">
@@ -159,11 +151,7 @@ function getHealthSeverity(status: BackendServiceRow['status']): 'success' | 'da
       </Message>
 
       <div v-else class="backend-health-dialog__list">
-        <div
-          v-for="service in serviceRows"
-          :key="service.key"
-          class="backend-health-dialog__row"
-        >
+        <div v-for="service in serviceRows" :key="service.key" class="backend-health-dialog__row">
           <span class="backend-health-dialog__row-icon">
             <component :is="service.icon" :size="20" />
           </span>

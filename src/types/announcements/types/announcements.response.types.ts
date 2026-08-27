@@ -47,21 +47,6 @@ export type Announcement = {
   createdAt: string
 }
 
-export type AnnouncementInput = {
-  title: string
-  content: string
-  targetUserIds: number[]
-}
-
-export type AnnouncementCommentInput = {
-  comment: string
-  parentCommentId?: number | null
-}
-
-export type AnnouncementReactionInput = {
-  reaction: AnnouncementReaction
-}
-
 export type AnnouncementUnreadCount = {
   count: number
 }
@@ -84,11 +69,4 @@ export type AnnouncementStats = {
 
 export type AnnouncementActionResult = {
   message: string
-}
-
-export type AnnouncementFormValues = {
-  id?: number
-  title: string
-  content: string
-  targetUserIds: number[]
 }

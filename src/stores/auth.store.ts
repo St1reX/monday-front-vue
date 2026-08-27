@@ -6,7 +6,7 @@ import { allDepartments, type DepartmentSlug } from '@/constants/departments'
 import { hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import type { ModuleSlug } from '@/constants/modules'
 import { socketClient } from '@/sockets/SocketClient'
-import type { AppUser } from '@/types/globals/appUser.types'
+import type { AppUser } from '@/types/globals/types/appUser.types'
 
 interface AuthState {
   user: AppUser | null

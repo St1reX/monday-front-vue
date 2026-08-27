@@ -11,8 +11,8 @@ import '@toast-ui/calendar/toastui-calendar.css'
 import type {
   ScheduleDepartment,
   ScheduleEntry,
-  ScheduleEntryInput,
-} from '@/types/schedule/models/schedule.model'
+} from '@/types/schedule/types/schedule.response.types'
+import type { ScheduleEntryInput } from '@/types/schedule/types/schedule.request.types'
 
 type SelectDateTimeInfo = {
   start: Date

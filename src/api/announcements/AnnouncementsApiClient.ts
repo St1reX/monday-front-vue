@@ -1,17 +1,19 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
+  AnnouncementCommentInput,
+  AnnouncementInput,
+  AnnouncementReactionInput,
+} from '@/types/announcements/types/announcements.request.types'
+import type {
   Announcement,
   AnnouncementActionResult,
   AnnouncementComment,
-  AnnouncementCommentInput,
-  AnnouncementInput,
   AnnouncementMarkAllReadResult,
-  AnnouncementReactionInput,
   AnnouncementReactionResult,
   AnnouncementStats,
   AnnouncementTarget,
   AnnouncementUnreadCount,
-} from '@/types/announcements/announcements.model'
+} from '@/types/announcements/types/announcements.response.types'
 
 export class AnnouncementsApiClient extends ApiClient {
   getAnnouncements(): Promise<Announcement[]> {

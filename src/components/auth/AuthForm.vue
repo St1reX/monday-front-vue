@@ -11,8 +11,9 @@ import Message from 'primevue/message'
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
 import { useAuthStore } from '@/stores/auth.store'
-import { authCredentialsSchema, registerFormSchema } from '@/types/auth/auth.schema'
-import type { LoginInput, RegisterFormInput } from '@/types/auth/auth.request.types'
+import { authCredentialsSchema, registerFormSchema } from '@/types/auth/schemas/auth.schema'
+import type { LoginInput } from '@/types/auth/types/auth.request.types'
+import type { RegisterFormInput } from '@/types/auth/types/auth.view.types'
 
 type AuthMode = 'login' | 'register'
 
@@ -64,8 +65,7 @@ async function handleSubmit(event: FormSubmitEvent): Promise<void> {
       query: { redirect: introductionRedirectPath.value },
     })
   } catch (error) {
-    formError.value =
-      error instanceof ApiError ? error.message : 'Nie udało się wykonać akcji.'
+    formError.value = error instanceof ApiError ? error.message : 'Nie udało się wykonać akcji.'
   } finally {
     isSubmitting.value = false
   }
@@ -122,12 +122,7 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
       <small v-if="$field.invalid">{{ $field.error?.message }}</small>
     </FormField>
 
-    <FormField
-      v-if="isRegister"
-      v-slot="$field"
-      name="confirmPassword"
-      class="auth-form__field"
-    >
+    <FormField v-if="isRegister" v-slot="$field" name="confirmPassword" class="auth-form__field">
       <label for="confirmPassword">Potwierdź hasło</label>
       <InputPassword
         id="confirmPassword"
@@ -201,7 +196,12 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
   margin-top: 4px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--color-primary-950), var(--app-primary) 52%, var(--color-danger-500));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-950),
+    var(--app-primary) 52%,
+    var(--color-danger-500)
+  );
   font-weight: 900;
   box-shadow: 0 16px 34px rgba(18, 31, 104, 0.28);
 }

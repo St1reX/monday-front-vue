@@ -3,7 +3,7 @@ import { appConfig } from '@/config/app.config'
 import type {
   HealthLiveResponse,
   HealthReadyResponse,
-} from '@/types/health/health.response.types'
+} from '@/types/health/types/health.response.types'
 
 function getBackendBaseUrl(): string {
   return appConfig.apiBaseUrl.replace(/\/api\/?$/, '')

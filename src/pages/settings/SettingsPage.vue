@@ -7,13 +7,7 @@ import Button from 'primevue/button'
 import InputPassword from 'primevue/inputpassword'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
-import {
-  Building2,
-  Camera,
-  KeyRound,
-  ShieldCheck,
-  UserCircle,
-} from '@lucide/vue'
+import { Building2, Camera, KeyRound, ShieldCheck, UserCircle } from '@lucide/vue'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
@@ -23,14 +17,9 @@ import type { AccessLevel } from '@/constants/accessLevels'
 import { allDepartments } from '@/constants/departments'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import {
-  changePasswordFormSchema,
-  changePasswordSchema,
-} from '@/types/auth/auth.schema'
-import type { ChangePasswordFormInput } from '@/types/auth/auth.request.types'
-import {
-  avatarFileSchema,
-} from '@/types/user-settings/userSettings.schema'
+import { changePasswordFormSchema, changePasswordSchema } from '@/types/auth/schemas/auth.schema'
+import type { ChangePasswordFormInput } from '@/types/auth/types/auth.view.types'
+import { avatarFileSchema } from '@/types/user-settings/schemas/userSettings.schema'
 
 type DepartmentAccessItem = {
   id: string | number
@@ -48,7 +37,9 @@ const isUploadingAvatar = ref(false)
 const isChangingPassword = ref(false)
 
 const user = computed(() => authStore.user)
-const avatarImage = computed(() => avatarPreviewUrl.value ?? resolveBackendAssetUrl(user.value?.avatar))
+const avatarImage = computed(
+  () => avatarPreviewUrl.value ?? resolveBackendAssetUrl(user.value?.avatar),
+)
 const userInitial = computed(() => user.value?.username.charAt(0).toUpperCase() ?? '?')
 const departmentItems = computed<DepartmentAccessItem[]>(() => {
   if (!user.value) {
@@ -56,11 +47,13 @@ const departmentItems = computed<DepartmentAccessItem[]>(() => {
   }
 
   if (user.value.department === allDepartments) {
-    return [{
-      id: allDepartments,
-      name: 'Wszystkie działy',
-      accessLevel: 'all',
-    }]
+    return [
+      {
+        id: allDepartments,
+        name: 'Wszystkie działy',
+        accessLevel: 'all',
+      },
+    ]
   }
 
   return user.value.access.departments.map((department) => ({
@@ -102,7 +95,9 @@ function getAccessLevelLabel(accessLevel: AccessLevel | 'all'): string {
   return 'Podgląd'
 }
 
-function getAccessLevelSeverity(accessLevel: AccessLevel | 'all'): 'success' | 'info' | 'secondary' {
+function getAccessLevelSeverity(
+  accessLevel: AccessLevel | 'all',
+): 'success' | 'info' | 'secondary' {
   if (accessLevel === 'all' || accessLevel === 'manage') {
     return 'success'
   }
@@ -183,7 +178,8 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
     passwordMessage.value = 'Hasło zostało zmienione pomyślnie.'
     toast.success('Hasło zmienione', 'Nowe hasło będzie wymagane przy kolejnym logowaniu.')
   } catch (error) {
-    passwordMessage.value = error instanceof ApiError ? error.message : 'Nie udało się zmienić hasła.'
+    passwordMessage.value =
+      error instanceof ApiError ? error.message : 'Nie udało się zmienić hasła.'
   } finally {
     isChangingPassword.value = false
   }
@@ -382,7 +378,12 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   border: 1px solid rgba(18, 31, 104, 0.12);
   border-radius: 10px;
   background:
-    linear-gradient(115deg, rgba(18, 31, 104, 0.96), rgba(18, 31, 104, 0.72) 58%, rgba(237, 28, 36, 0.78)),
+    linear-gradient(
+      115deg,
+      rgba(18, 31, 104, 0.96),
+      rgba(18, 31, 104, 0.72) 58%,
+      rgba(237, 28, 36, 0.78)
+    ),
     radial-gradient(circle at 82% 15%, rgba(255, 255, 255, 0.26), transparent 22rem);
   color: var(--color-white);
   box-shadow: 0 24px 58px rgba(18, 31, 104, 0.18);
@@ -569,8 +570,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   border: 1px solid rgba(18, 31, 104, 0.16);
   border-radius: 8px;
   background:
-    linear-gradient(135deg, rgba(18, 31, 104, 0.06), rgba(255, 255, 255, 0.92)),
-    var(--color-white);
+    linear-gradient(135deg, rgba(18, 31, 104, 0.06), rgba(255, 255, 255, 0.92)), var(--color-white);
   box-shadow: 0 10px 22px rgba(18, 31, 104, 0.06);
 }
 

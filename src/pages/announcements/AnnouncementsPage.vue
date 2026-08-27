@@ -14,7 +14,6 @@ import {
   Trash2,
   Users,
   X,
-  type LucideIcon,
 } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
@@ -39,25 +38,22 @@ import {
   announcementReactions,
   type Announcement,
   type AnnouncementComment,
-  type AnnouncementFormValues,
   type AnnouncementReaction,
   type AnnouncementReactionCounts,
   type AnnouncementStats,
   type AnnouncementTarget,
-} from '@/types/announcements/announcements.model'
+} from '@/types/announcements/types/announcements.response.types'
+import type {
+  AnnouncementFormValues,
+  AnnouncementReactionOption,
+} from '@/types/announcements/types/announcements.view.types'
 import {
   announcementCommentSchema,
   announcementFormSchema,
 } from '@/types/announcements/schemas/announcements.schema'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
-type ReactionOption = {
-  key: AnnouncementReaction
-  label: string
-  icon: LucideIcon
-}
-
-const reactionOptions: ReactionOption[] = [
+const reactionOptions: AnnouncementReactionOption[] = [
   { key: announcementReactions.like, label: 'Lubię', icon: ThumbsUp },
   { key: announcementReactions.heart, label: 'Serce', icon: Heart },
   { key: announcementReactions.sad, label: 'Smutne', icon: Frown },

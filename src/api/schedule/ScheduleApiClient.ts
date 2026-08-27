@@ -1,11 +1,13 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
-  ScheduleDepartment,
   ScheduleEntriesQuery,
-  ScheduleEntry,
   ScheduleEntryInput,
   ScheduleEntryPatchInput,
-} from '@/types/schedule/models/schedule.model'
+} from '@/types/schedule/types/schedule.request.types'
+import type {
+  ScheduleDepartment,
+  ScheduleEntry,
+} from '@/types/schedule/types/schedule.response.types'
 
 export class ScheduleApiClient extends ApiClient {
   getDepartments(): Promise<ScheduleDepartment[]> {

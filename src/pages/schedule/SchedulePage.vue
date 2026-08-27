@@ -19,9 +19,9 @@ import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type {
   ScheduleDepartment,
   ScheduleEntry,
-  ScheduleEntryFormValues,
-  ScheduleEntryInput,
-} from '@/types/schedule/models/schedule.model'
+} from '@/types/schedule/types/schedule.response.types'
+import type { ScheduleEntryInput } from '@/types/schedule/types/schedule.request.types'
+import type { ScheduleEntryFormValues } from '@/types/schedule/types/schedule.view.types'
 import { scheduleEntryFormSchema } from '@/types/schedule/schemas/schedule.schema'
 import ScheduleCalendar from './components/ScheduleCalendar.vue'
 
