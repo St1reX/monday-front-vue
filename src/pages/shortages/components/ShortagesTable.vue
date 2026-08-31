@@ -1,0 +1,385 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import {
+  Archive,
+  Download,
+  FileUp,
+  Image,
+  Pencil,
+} from '@lucide/vue'
+import Button from 'primevue/button'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
+import Select from 'primevue/select'
+import Tag from 'primevue/tag'
+
+import type { Product } from '@/types/products/types/products.response.types'
+import type { Shortage } from '@/types/shortages/types/shortages.response.types'
+import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import moment from '@/utils/formatDate'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+
+const props = defineProps<{
+  shortages: Shortage[]
+  statuses: StatusResponse[]
+  productsById: Map<number, Product>
+  canEditShortages: boolean
+  uploadingDxfShortageId: number | null
+}>()
+
+const emit = defineEmits<{
+  archive: [shortage: Shortage]
+  edit: [shortage: Shortage]
+  openImage: [shortage: Shortage]
+  status: [shortage: Shortage, status: string]
+  uploadDxf: [shortage: Shortage]
+}>()
+
+const statusOptions = computed(() =>
+  props.statuses.map((status) => ({
+    label: status.label,
+    value: status.code,
+  })),
+)
+
+function getShortageName(shortage: Shortage): string {
+  return shortage.productName || shortage.product?.model || 'Brak ręczny'
+}
+
+function getShortageSku(shortage: Shortage): string {
+  return shortage.skuCode || shortage.product?.skuCode || 'Bez SKU'
+}
+
+function getProduct(shortage: Shortage): Product | null {
+  return shortage.productId ? props.productsById.get(shortage.productId) ?? null : null
+}
+
+function getDxfCount(shortage: Shortage): number {
+  return getProduct(shortage)?.dxfFiles.length ?? 0
+}
+
+function getFirstDxfUrl(shortage: Shortage): string | undefined {
+  return resolveBackendAssetUrl(getProduct(shortage)?.dxfFiles[0]?.filePath)
+}
+
+function getImagePath(shortage: Shortage): string | null {
+  return shortage.imagePath || shortage.product?.thumbnailPath || shortage.product?.imagePath || null
+}
+
+function getImageUrl(shortage: Shortage): string | undefined {
+  return resolveBackendAssetUrl(getImagePath(shortage))
+}
+
+function getStatusStyle(status: StatusResponse): Record<string, string> {
+  if (!status.color) return {}
+
+  return {
+    background: `${status.color}1f`,
+    color: status.color,
+  }
+}
+
+function getStatusGroupCount(statusCode: string): number {
+  return props.shortages.filter((shortage) => shortage.status.code === statusCode).length
+}
+
+function getStatusGroupQuantity(statusCode: string): number {
+  return props.shortages
+    .filter((shortage) => shortage.status.code === statusCode)
+    .reduce((sum, shortage) => sum + shortage.quantity, 0)
+}
+</script>
+
+<template>
+  <DataTable
+    class="shortages-table"
+    :value="shortages"
+    data-key="id"
+    row-hover
+    row-group-mode="subheader"
+    group-rows-by="status.code"
+  >
+    <Column field="status.code" hidden />
+
+    <template #groupheader="{ data: shortage }">
+      <div class="shortages-table__status-group" :style="getStatusStyle(shortage.status)">
+        <strong>{{ shortage.status.label }}</strong>
+        <span>{{ getStatusGroupCount(shortage.status.code) }} pozycji</span>
+        <span>{{ getStatusGroupQuantity(shortage.status.code) }} szt.</span>
+      </div>
+    </template>
+
+    <Column header="Produkt">
+      <template #body="{ data: shortage }">
+        <div class="shortages-table__product">
+          <button
+            class="shortages-table__thumb"
+            type="button"
+            :disabled="!getImageUrl(shortage)"
+            title="Otwórz zdjęcie"
+            @click="emit('openImage', shortage)"
+          >
+            <img v-if="getImageUrl(shortage)" :src="getImageUrl(shortage)" :alt="getShortageName(shortage)" />
+            <Image v-else :size="18" />
+          </button>
+          <div>
+            <strong>{{ getShortageName(shortage) }}</strong>
+            <span>{{ getShortageSku(shortage) }}</span>
+            <small v-if="shortage.dimension">{{ shortage.dimension }}</small>
+          </div>
+        </div>
+      </template>
+    </Column>
+
+    <Column header="Ilość">
+      <template #body="{ data: shortage }">
+        <strong class="shortages-table__quantity">{{ shortage.quantity }}</strong>
+      </template>
+    </Column>
+
+    <Column header="Status">
+      <template #body="{ data: shortage }">
+        <Select
+          v-if="canEditShortages"
+          :model-value="shortage.status.code"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+          class="shortages-table__status-select"
+          @update:model-value="emit('status', shortage, $event)"
+        />
+        <Tag v-else :value="shortage.status.label" :style="getStatusStyle(shortage.status)" />
+      </template>
+    </Column>
+
+    <Column header="Laser">
+      <template #body="{ data: shortage }">
+        <span class="shortages-table__muted">{{ shortage.laser?.name || 'Bez lasera' }}</span>
+      </template>
+    </Column>
+
+    <Column header="DXF">
+      <template #body="{ data: shortage }">
+        <a
+          v-if="getFirstDxfUrl(shortage)"
+          class="shortages-table__dxf"
+          :href="getFirstDxfUrl(shortage)"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Pobierz DXF"
+        >
+          <Download :size="17" />
+          <span v-if="getDxfCount(shortage) > 1">{{ getDxfCount(shortage) }}</span>
+        </a>
+        <Tag v-else value="Brak DXF" severity="secondary" />
+      </template>
+    </Column>
+
+    <Column header="Aktualizacja">
+      <template #body="{ data: shortage }">
+        <div class="shortages-table__date">
+          <strong>{{ moment(shortage.updatedAt).format('DD.MM.YYYY') }}</strong>
+          <span>{{ moment(shortage.updatedAt).format('HH:mm') }}</span>
+        </div>
+      </template>
+    </Column>
+
+    <Column header="Akcje">
+      <template #body="{ data: shortage }">
+        <div class="shortages-table__actions">
+          <Button
+            v-if="canEditShortages"
+            type="button"
+            text
+            rounded
+            title="Edytuj"
+            aria-label="Edytuj"
+            @click="emit('edit', shortage)"
+          >
+            <Pencil :size="17" />
+          </Button>
+
+          <Button
+            v-if="canEditShortages"
+            type="button"
+            text
+            rounded
+            title="Wgraj DXF do produktu"
+            aria-label="Wgraj DXF do produktu"
+            :disabled="!shortage.productId"
+            :loading="uploadingDxfShortageId === shortage.id"
+            @click="emit('uploadDxf', shortage)"
+          >
+            <FileUp :size="17" />
+          </Button>
+
+          <Button
+            v-if="canEditShortages"
+            type="button"
+            text
+            rounded
+            severity="danger"
+            title="Archiwizuj"
+            aria-label="Archiwizuj"
+            @click="emit('archive', shortage)"
+          >
+            <Archive :size="17" />
+          </Button>
+        </div>
+      </template>
+    </Column>
+  </DataTable>
+</template>
+
+<style scoped>
+.shortages-table {
+  width: 100%;
+}
+
+.shortages-table :deep(.p-datatable-header-cell) {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--color-neutral-50);
+  color: var(--app-text-muted);
+  font-size: 0.76rem;
+  font-weight: 950;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.shortages-table :deep(.p-datatable-tbody > tr > td) {
+  padding: 14px;
+  border-bottom: 1px solid var(--color-neutral-100);
+  vertical-align: middle;
+}
+
+.shortages-table :deep(.p-rowgroup-header td) {
+  padding: 8px 12px;
+  background: var(--color-white);
+}
+
+.shortages-table__status-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 9px 12px;
+  border-left: 4px solid currentColor;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.shortages-table__status-group strong {
+  margin-right: auto;
+  font-size: 0.84rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.shortages-table__product {
+  min-width: 250px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+}
+
+.shortages-table__product div,
+.shortages-table__date {
+  display: grid;
+  gap: 4px;
+}
+
+.shortages-table__product strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 0.98rem;
+  font-weight: 950;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortages-table__product span,
+.shortages-table__product small,
+.shortages-table__date span,
+.shortages-table__muted {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.shortages-table__thumb {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--color-neutral-50);
+  color: var(--app-text-muted);
+  cursor: pointer;
+}
+
+.shortages-table__thumb:disabled {
+  cursor: default;
+}
+
+.shortages-table__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shortages-table__quantity {
+  display: block;
+  color: var(--app-primary);
+  font-size: 1.35rem;
+  font-weight: 950;
+  line-height: 1;
+}
+
+.shortages-table__date strong {
+  color: var(--app-text);
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+
+.shortages-table__status-select {
+  min-width: 160px;
+}
+
+.shortages-table__dxf {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  border: 1px solid rgba(18, 31, 104, 0.18);
+  border-radius: 8px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.shortages-table__dxf span {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--app-danger);
+  color: var(--color-white);
+  font-size: 0.64rem;
+  font-weight: 950;
+}
+
+.shortages-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+</style>

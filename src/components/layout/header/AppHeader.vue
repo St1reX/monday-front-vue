@@ -34,7 +34,7 @@ type NavigationItem = {
   label: string
   icon: LucideIcon
   to?: RouteLocationRaw
-  departmentRouteName?: 'orders-menu' | 'orders-archive'
+  departmentRouteName?: 'orders-menu' | 'orders-archive' | 'shortages'
   disabled?: boolean
 }
 
@@ -56,7 +56,7 @@ const unreadNotificationsCount = 0
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
   { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu' },
-  { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
+  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages' },
   { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
   { key: 'archive', label: 'Archiwum', icon: Archive, departmentRouteName: 'orders-archive' },
   { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },

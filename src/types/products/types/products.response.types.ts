@@ -5,3 +5,42 @@ export type ProductFile = {
   mimeType?: string | null
   createdAt: string
 }
+
+export type Product = {
+  id: number
+  departmentId: number
+  skuCode: string
+  model: string
+  manualDimensions: string | null
+  manufacturing: string | null
+  heightCm: number | null
+  lengthCm: number | null
+  widthCm: number | null
+  warehousePosition: string | null
+  moq: number | null
+  minStock: number | null
+  maxStock: number | null
+  thumbnailPath: string | null
+  imagePath: string | null
+  weightKg: number | null
+  assignedToId: number | null
+  department: {
+    id: number
+    slug: string
+    name: string
+    shortcut: string | null
+  }
+  assignedTo: {
+    id: number
+    username: string
+    avatar: string | null
+  } | null
+  stats: {
+    totalFromShortages: number
+    totalFromWholesale: number
+  } | null
+  dxfFiles: ProductFile[]
+  manufacturingFiles: ProductFile[]
+  createdAt: string
+  updatedAt: string
+}

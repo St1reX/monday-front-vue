@@ -1,0 +1,360 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { ImagePlus } from '@lucide/vue'
+import AutoComplete from 'primevue/autocomplete'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import InputNumber from 'primevue/inputnumber'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import Select from 'primevue/select'
+import Textarea from 'primevue/textarea'
+
+import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
+import type { Laser } from '@/types/lasers/types/lasers.response.types'
+import type { Product } from '@/types/products/types/products.response.types'
+import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { ShortageFormState } from '../composables/useShortagesPage'
+
+type ProductOption = {
+  label: string
+  value: number
+}
+
+const visible = defineModel<boolean>('visible', { required: true })
+
+const props = defineProps<{
+  form: ShortageFormState
+  products: Product[]
+  statuses: StatusResponse[]
+  lasers: Laser[]
+  departments: DepartmentResponse[]
+  error: string | null
+  isSaving: boolean
+}>()
+
+const emit = defineEmits<{
+  save: []
+}>()
+
+const selectedProduct = ref<ProductOption | string | null>(null)
+const filteredProductOptions = ref<ProductOption[]>([])
+let productSearchTimeout: ReturnType<typeof window.setTimeout> | undefined
+
+const title = computed(() => (props.form.id ? 'Edytuj brak' : 'Dodaj brak'))
+const productOptions = computed(() =>
+  props.products.map((product) => ({
+    label: `${product.skuCode} - ${product.model}`,
+    value: product.id,
+  })),
+)
+const statusOptions = computed(() =>
+  props.statuses.map((status) => ({
+    label: status.label,
+    value: status.code,
+  })),
+)
+const laserOptions = computed(() =>
+  props.lasers
+    .filter((laser) => laser.active)
+    .map((laser) => ({
+      label: laser.name,
+      value: laser.id,
+    })),
+)
+const departmentOptions = computed(() =>
+  props.departments.map((department) => ({
+    label: department.name,
+    value: department.slug,
+  })),
+)
+
+watch(
+  () => [props.form.productId, props.products.length] as const,
+  () => {
+    selectedProduct.value = productOptions.value.find((option) => option.value === props.form.productId) ?? null
+  },
+  { immediate: true },
+)
+
+function searchProducts(event: { query: string }): void {
+  if (productSearchTimeout) {
+    window.clearTimeout(productSearchTimeout)
+  }
+
+  productSearchTimeout = window.setTimeout(() => {
+    const query = normalizeSearch(event.query)
+
+    filteredProductOptions.value = productOptions.value
+      .filter((product) => !query || normalizeSearch(product.label).includes(query))
+      .slice(0, 40)
+  }, 250)
+}
+
+function selectProduct(option: ProductOption | string | null): void {
+  if (typeof option === 'string') {
+    if (!option.trim()) props.form.productId = null
+    return
+  }
+
+  props.form.productId = option?.value ?? null
+  props.form.imageFile = null
+
+  const product = props.products.find((entry) => entry.id === option?.value)
+  if (!product) return
+
+  props.form.skuCode = product.skuCode
+  props.form.productName = product.model
+  props.form.dimension = product.manualDimensions ?? props.form.dimension
+}
+
+function selectImage(event: Event): void {
+  const input = event.target as HTMLInputElement
+  props.form.imageFile = input.files?.[0] ?? null
+}
+
+function normalizeSearch(value: string): string {
+  return value
+    .toLocaleLowerCase('pl-PL')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+}
+</script>
+
+<template>
+  <Dialog
+    v-model:visible="visible"
+    modal
+    :draggable="false"
+    :style="{ width: 'min(760px, calc(100vw - 24px))' }"
+  >
+    <template #header>
+      <strong>{{ title }}</strong>
+    </template>
+
+    <form class="shortage-form" @submit.prevent="emit('save')">
+      <Message v-if="error" severity="error">{{ error }}</Message>
+
+      <section class="shortage-form__grid">
+        <label>
+          <span>Produkt z katalogu</span>
+          <AutoComplete
+            v-model="selectedProduct"
+            :suggestions="filteredProductOptions"
+            option-label="label"
+            dropdown
+            fluid
+            append-to="self"
+            class="shortage-form__product-select"
+            placeholder="Wybierz SKU albo zostaw ręcznie"
+            @complete="searchProducts"
+            @update:model-value="selectProduct"
+          />
+        </label>
+
+        <label>
+          <span>Dział</span>
+          <Select
+            v-model="form.departmentSlug"
+            :options="departmentOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Dział"
+          />
+        </label>
+
+        <label>
+          <span>SKU</span>
+          <InputText v-model="form.skuCode" placeholder="Opcjonalnie" />
+        </label>
+
+        <label>
+          <span>Nazwa / opis</span>
+          <InputText v-model="form.productName" placeholder="Nazwa elementu" />
+        </label>
+
+        <label>
+          <span>Wymiar</span>
+          <InputText v-model="form.dimension" placeholder="np. 1200 x 300" />
+        </label>
+
+        <label>
+          <span>Ilość</span>
+          <InputNumber v-model="form.quantity" :min="1" show-buttons button-layout="horizontal" />
+        </label>
+
+        <label>
+          <span>Status</span>
+          <Select
+            v-model="form.status"
+            :options="statusOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Status"
+          />
+        </label>
+
+        <label>
+          <span>Laser</span>
+          <Select
+            v-model="form.laserId"
+            :options="laserOptions"
+            option-label="label"
+            option-value="value"
+            show-clear
+            placeholder="Bez lasera"
+          />
+        </label>
+
+        <label>
+          <span>Źródło</span>
+          <InputText v-model="form.source" placeholder="np. CMR, magazyn, ręcznie" />
+        </label>
+
+        <label>
+          <span>Zamówienie</span>
+          <InputText
+            v-model="form.orderId"
+            placeholder="Opcjonalnie"
+            :disabled="Boolean(form.id)"
+          />
+        </label>
+      </section>
+
+      <label>
+        <span>Powód / uwagi</span>
+        <Textarea v-model="form.reason" rows="3" auto-resize placeholder="Krótki opis braku" />
+      </label>
+
+      <label
+        class="shortage-form__image"
+        :class="{ 'is-disabled': Boolean(form.productId) }"
+      >
+        <span>Zdjęcie</span>
+        <div>
+          <ImagePlus :size="19" />
+          <strong>{{ form.imageFile?.name || 'Wybierz obraz' }}</strong>
+          <small>
+            {{ form.productId ? 'Zdjęcie produktu jest zarządzane w katalogu' : 'PNG, JPG, JPEG albo WEBP' }}
+          </small>
+        </div>
+        <input
+          type="file"
+          accept="image/*"
+          :disabled="Boolean(form.productId)"
+          @change="selectImage"
+        />
+      </label>
+
+      <footer class="shortage-form__actions">
+        <Button
+          type="button"
+          label="Anuluj"
+          severity="secondary"
+          outlined
+          @click="visible = false"
+        />
+        <Button type="submit" label="Zapisz" :loading="isSaving" />
+      </footer>
+    </form>
+  </Dialog>
+</template>
+
+<style scoped>
+.shortage-form {
+  display: grid;
+  gap: 14px;
+}
+
+.shortage-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shortage-form label {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--app-text-soft);
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.shortage-form__product-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.shortage-form__product-select :deep(.p-autocomplete-overlay),
+.shortage-form__product-select :deep(.p-autocomplete-list-container) {
+  max-width: 100%;
+}
+
+.shortage-form__image {
+  position: relative;
+}
+
+.shortage-form__image div {
+  min-height: 82px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 14px;
+  border: 1px dashed rgba(126, 131, 153, 0.34);
+  border-radius: var(--app-radius);
+  background: var(--color-neutral-50);
+  color: var(--app-text-soft);
+  cursor: pointer;
+}
+
+.shortage-form__image svg {
+  grid-row: span 2;
+  color: var(--app-danger);
+}
+
+.shortage-form__image strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortage-form__image small {
+  color: var(--app-text-muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.shortage-form__image input {
+  position: absolute;
+  inset: 22px 0 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.shortage-form__image.is-disabled div,
+.shortage-form__image.is-disabled input {
+  cursor: not-allowed;
+}
+
+.shortage-form__image.is-disabled div {
+  opacity: 0.64;
+}
+
+.shortage-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .shortage-form__grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

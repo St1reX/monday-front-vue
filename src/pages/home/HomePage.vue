@@ -188,7 +188,7 @@ function getTileHref(tile: HomeTile): string {
   }
 
   if (authStore.hasModuleAccess(modules.shortages, 'read')) {
-    return `/dzialy/${tile.departmentSlug}/braki.html?dept=${tile.departmentShortcut}`
+    return `/dzialy/${tile.departmentSlug}/braki`
   }
 
   return tile.href

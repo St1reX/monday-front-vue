@@ -22,6 +22,23 @@ export const ordersRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/dzialy/:department/braki',
+    name: 'shortages',
+    component: () => import('@/pages/shortages/ShortagesPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Braki',
+      pageSubtitle: 'Aktywne braki działu produkcyjnego',
+      navigationKey: 'shortages',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.shortages]: accessLevels.read,
+        },
+      },
+    },
+  },
+  {
     path: '/dzialy/:department/archiwum',
     name: 'orders-archive',
     component: () => import('@/pages/orders-archive/OrdersArchivePage.vue'),
