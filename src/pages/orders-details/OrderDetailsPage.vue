@@ -1,0 +1,546 @@
+<script setup lang="ts">
+import {
+  ArrowLeft,
+  Boxes,
+  CheckCircle2,
+  ClipboardList,
+  ClipboardCheck,
+  CopyCheck,
+  FilterX,
+  PackagePlus,
+  RefreshCw,
+  Search,
+  Truck,
+} from '@lucide/vue'
+import { ref } from 'vue'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import ProgressBar from 'primevue/progressbar'
+import ProgressSpinner from 'primevue/progressspinner'
+import Select from 'primevue/select'
+import Tag from 'primevue/tag'
+import { useRouter } from 'vue-router'
+
+import OrderItemDuplicatesDialog from './components/OrderItemDuplicatesDialog.vue'
+import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
+import OrderItemsTable from './components/OrderItemsTable.vue'
+import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
+
+const router = useRouter()
+const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
+
+const {
+  canSaveForm,
+  canSendToWarehouse,
+  changeItemLaser,
+  changeItemPallet,
+  changeItemStatus,
+  changeProductAssignee,
+  clearFilters,
+  confirmDeleteItem,
+  confirmReadyForWarehouse,
+  dialogVisible,
+  duplicateDialogVisible,
+  duplicateGroups,
+  duplicateSkuSet,
+  filteredItems,
+  filters,
+  form,
+  formError,
+  formatDate,
+  goToPallets,
+  isPageLoadingVisible,
+  isSaving,
+  laserOptions,
+  loadPageData,
+  openAddDialog,
+  openEditDialog,
+  order,
+  palletOptions,
+  productSuggestions,
+  saveItem,
+  searchProducts,
+  statusOptions,
+  summary,
+  userOptions,
+} = useOrderDetailsPage()
+</script>
+
+<template>
+  <main class="order-details-page">
+    <section class="order-details-page__toolbar">
+      <div class="order-details-page__title">
+        <span class="order-details-page__title-mark">
+          <ClipboardList :size="23" />
+        </span>
+        <div>
+          <Tag :value="order?.department.name ?? 'Zamówienie'" />
+          <h1>{{ order?.name || `Zamówienie #${order?.id ?? ''}` }}</h1>
+          <p>{{ order?.company || order?.contractor?.name || 'Bez kontrahenta' }}</p>
+        </div>
+      </div>
+
+      <div class="order-details-page__actions">
+        <Button type="button" severity="secondary" outlined title="Wróć" aria-label="Wróć" @click="router.back()">
+          <ArrowLeft :size="18" />
+        </Button>
+        <Button type="button" severity="secondary" outlined title="Odśwież" aria-label="Odśwież" @click="loadPageData">
+          <RefreshCw :size="18" />
+        </Button>
+      </div>
+    </section>
+
+    <div v-if="isPageLoadingVisible" class="order-details-page__state">
+      <ProgressSpinner />
+      <span>Ładuję szczegóły zamówienia...</span>
+    </div>
+
+    <Message v-else-if="!order" severity="error">
+      Nie znaleziono zamówienia.
+    </Message>
+
+    <template v-else>
+      <section class="order-details-page__summary" aria-label="Podsumowanie zamówienia">
+        <div>
+          <ClipboardList :size="18" />
+          <span>Pozycje</span>
+          <strong>{{ summary.totalItems }}</strong>
+        </div>
+        <div>
+          <CheckCircle2 :size="18" />
+          <span>Postęp</span>
+          <strong>{{ summary.progress }}%</strong>
+        </div>
+        <div>
+          <Boxes :size="18" />
+          <span>Palety</span>
+          <strong>{{ summary.palletCount }}</strong>
+        </div>
+        <div>
+          <CopyCheck :size="18" />
+          <span>Duplikaty</span>
+          <strong>{{ summary.duplicateCount }}</strong>
+        </div>
+      </section>
+
+      <section class="order-details-page__meta">
+        <div>
+          <span>Termin</span>
+          <strong>{{ formatDate(order.dateTo) }}</strong>
+        </div>
+        <div>
+          <span>Ilość łącznie</span>
+          <strong>{{ summary.totalQuantity }} szt.</strong>
+        </div>
+        <div>
+          <span>Gotowe</span>
+          <strong>{{ summary.finishedQuantity }} szt.</strong>
+        </div>
+        <div class="order-details-page__progress">
+          <span>Status zamówienia</span>
+          <ProgressBar :value="summary.progress" :show-value="false" />
+        </div>
+      </section>
+
+      <section class="order-details-page__workbench">
+        <nav class="order-details-page__segments" aria-label="Narzędzia zamówienia">
+          <button
+            type="button"
+            :class="{ 'is-active': activePanel === 'filters' }"
+            @click="activePanel = 'filters'"
+          >
+            <Search :size="16" />
+            <span>Filtry</span>
+          </button>
+          <button
+            type="button"
+            :class="{ 'is-active': activePanel === 'actions' }"
+            @click="activePanel = 'actions'"
+          >
+            <PackagePlus :size="16" />
+            <span>Akcje</span>
+          </button>
+          <button
+            type="button"
+            :class="{ 'is-active': activePanel === 'control' }"
+            @click="activePanel = 'control'"
+          >
+            <ClipboardCheck :size="16" />
+            <span>Kontrola</span>
+          </button>
+        </nav>
+
+        <div v-if="activePanel === 'filters'" class="order-details-page__filters">
+          <span class="order-details-page__search">
+            <Search :size="17" />
+            <InputText v-model="filters.search" placeholder="Szukaj po SKU, modelu, osobie, palecie, laserze lub uwagach" />
+          </span>
+          <Select
+            v-model="filters.status"
+            :options="statusOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Status"
+            show-clear
+          />
+          <Select
+            v-model="filters.laserId"
+            :options="laserOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Laser"
+          />
+          <Select
+            v-model="filters.palletId"
+            :options="palletOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Paleta"
+          />
+          <Button type="button" severity="secondary" outlined label="Wyczyść" @click="clearFilters">
+            <FilterX :size="17" />
+          </Button>
+        </div>
+
+        <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
+          <Button type="button" label="Dodaj pozycję" @click="openAddDialog">
+            <PackagePlus :size="17" />
+          </Button>
+          <Button type="button" severity="secondary" outlined label="Palety" @click="goToPallets">
+            <Boxes :size="17" />
+          </Button>
+          <Button
+            type="button"
+            severity="success"
+            label="Do magazynu"
+            :disabled="!canSendToWarehouse"
+            @click="confirmReadyForWarehouse"
+          >
+            <Truck :size="17" />
+          </Button>
+        </div>
+
+        <div v-else class="order-details-page__panel-actions">
+          <Button type="button" severity="secondary" outlined label="Odśwież dane" @click="loadPageData">
+            <RefreshCw :size="17" />
+          </Button>
+          <Button type="button" severity="secondary" outlined label="Sprawdź duplikaty" @click="duplicateDialogVisible = true">
+            <CopyCheck :size="17" />
+          </Button>
+        </div>
+      </section>
+
+      <section class="order-details-page__table-wrap">
+        <div class="order-details-page__table-head">
+          <div>
+            <strong>Pozycje zamówienia</strong>
+            <span>{{ filteredItems.length }} z {{ summary.totalItems }} pozycji</span>
+          </div>
+        </div>
+
+        <OrderItemsTable
+          :items="filteredItems"
+          :duplicate-skus="duplicateSkuSet"
+          :laser-options="laserOptions"
+          :pallet-options="palletOptions"
+          :status-options="statusOptions"
+          :user-options="userOptions"
+          @delete="confirmDeleteItem"
+          @edit="openEditDialog"
+          @update-assignee="changeProductAssignee"
+          @update-laser="changeItemLaser"
+          @update-pallet="changeItemPallet"
+          @update-status="changeItemStatus"
+        />
+      </section>
+    </template>
+
+    <OrderItemFormDialog
+      v-model:visible="dialogVisible"
+      :can-save="canSaveForm"
+      :error="formError"
+      :form="form"
+      :is-saving="isSaving"
+      :laser-options="laserOptions"
+      :pallet-options="palletOptions"
+      :product-suggestions="productSuggestions"
+      :status-options="statusOptions"
+      @save="saveItem"
+      @search-products="searchProducts"
+    />
+
+    <OrderItemDuplicatesDialog v-model:visible="duplicateDialogVisible" :groups="duplicateGroups" />
+  </main>
+</template>
+
+<style scoped>
+.order-details-page {
+  display: grid;
+  gap: 16px;
+}
+
+.order-details-page__toolbar,
+.order-details-page__table-wrap,
+.order-details-page__workbench,
+.order-details-page__meta,
+.order-details-page__summary > div {
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
+}
+
+.order-details-page__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+}
+
+.order-details-page__title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.order-details-page__title-mark {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
+  color: var(--color-white);
+}
+
+.order-details-page__title h1 {
+  margin: 7px 0 0;
+  color: var(--app-text);
+  font-size: 1.7rem;
+  font-weight: 950;
+  line-height: 1.08;
+}
+
+.order-details-page__title p {
+  margin: 5px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.order-details-page__actions,
+.order-details-page__table-head div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.order-details-page__summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.order-details-page__summary > div {
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 9px;
+  padding: 13px;
+}
+
+.order-details-page__summary span,
+.order-details-page__meta span {
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.order-details-page__summary strong {
+  grid-column: 2;
+  color: var(--app-text);
+  font-size: 1.2rem;
+  font-weight: 950;
+}
+
+.order-details-page__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, auto)) minmax(220px, 1fr);
+  gap: 12px;
+  padding: 14px;
+}
+
+.order-details-page__meta > div {
+  display: grid;
+  gap: 5px;
+}
+
+.order-details-page__meta strong {
+  color: var(--app-text);
+  font-weight: 900;
+}
+
+.order-details-page__progress :deep(.p-progressbar) {
+  height: 10px;
+}
+
+.order-details-page__workbench {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.order-details-page__segments {
+  width: max-content;
+  max-width: 100%;
+  display: inline-flex;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-neutral-50);
+  overflow-x: auto;
+}
+
+.order-details-page__segments button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.order-details-page__segments button:hover,
+.order-details-page__segments button.is-active {
+  border-color: rgba(18, 31, 104, 0.18);
+  background: var(--color-white);
+  color: var(--app-primary);
+}
+
+.order-details-page__filters,
+.order-details-page__panel-actions {
+  min-height: 44px;
+}
+
+.order-details-page__filters {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 190px)) auto;
+  gap: 9px;
+}
+
+.order-details-page__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.order-details-page__search svg {
+  position: absolute;
+  left: 12px;
+  z-index: 1;
+  color: var(--app-text-muted);
+}
+
+.order-details-page__search :deep(input) {
+  width: 100%;
+  padding-left: 38px;
+}
+
+.order-details-page__panel-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-details-page__table-wrap {
+  overflow: hidden;
+}
+
+.order-details-page__table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.order-details-page__table-head div:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.order-details-page__table-head strong {
+  color: var(--app-text);
+  font-weight: 950;
+}
+
+.order-details-page__table-head span {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.order-details-page__state {
+  min-height: 340px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  color: var(--app-text-muted);
+}
+
+@media (max-width: 1120px) {
+  .order-details-page__toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-details-page__actions {
+    justify-content: flex-start;
+  }
+
+  .order-details-page__summary,
+  .order-details-page__meta,
+  .order-details-page__filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .order-details-page__table-wrap {
+    overflow-x: auto;
+  }
+
+  .order-details-page__table-wrap :deep(.order-items-table) {
+    min-width: 1180px;
+  }
+}
+
+@media (max-width: 640px) {
+  .order-details-page__summary,
+  .order-details-page__meta,
+  .order-details-page__filters {
+    grid-template-columns: 1fr;
+  }
+
+  .order-details-page__table-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>

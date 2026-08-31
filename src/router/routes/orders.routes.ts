@@ -22,6 +22,40 @@ export const ordersRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/dzialy/:department/zamowienia/:id',
+    name: 'orders-details',
+    component: () => import('@/pages/orders-details/OrderDetailsPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Szczegóły zamówienia',
+      pageSubtitle: 'Pozycje, statusy, lasery i przypisania',
+      navigationKey: 'orders',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.orders]: accessLevels.read,
+        },
+      },
+    },
+  },
+  {
+    path: '/dzialy/:department/zamowienia/:id/palety',
+    name: 'orders-pallets',
+    component: () => import('@/pages/orders-pallets/OrderPalletsPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Palety zamówienia',
+      pageSubtitle: 'Osobny widok palet dla zamówienia',
+      navigationKey: 'orders',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.orders]: accessLevels.read,
+        },
+      },
+    },
+  },
+  {
     path: '/dzialy/:department/braki',
     name: 'shortages',
     component: () => import('@/pages/shortages/ShortagesPage.vue'),

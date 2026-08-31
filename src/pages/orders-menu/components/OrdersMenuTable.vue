@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Info, MessageCircle, Pencil, Trash2 } from '@lucide/vue'
+import { MessageCircle, Pencil, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -151,7 +151,10 @@ function isOrderReady(order: Order): boolean {
     <Column header="Zamówienie">
       <template #body="{ data: order }">
         <div class="orders-table__order">
-          <strong>{{ getContractorName(order) }}</strong>
+          <button type="button" @click="emit('details', order)">
+            {{ getContractorName(order) }}
+          </button>
+          <span>{{ getOrderName(order) }}</span>
         </div>
       </template>
     </Column>
@@ -212,17 +215,6 @@ function isOrderReady(order: Order): boolean {
             @click="emit('edit', order)"
           >
             <Pencil :size="17" />
-          </Button>
-
-          <Button
-            type="button"
-            text
-            rounded
-            title="Szczegóły"
-            aria-label="Szczegóły zamówienia"
-            @click="emit('details', order)"
-          >
-            <Info :size="17" />
           </Button>
 
           <Button
@@ -315,11 +307,38 @@ function isOrderReady(order: Order): boolean {
   gap: 7px;
 }
 
-.orders-table__order strong {
+.orders-table__order button {
+  width: max-content;
+  max-width: 280px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--app-text);
   font-size: 1.12rem;
   font-weight: 950;
   line-height: 1.1;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.orders-table__order button:hover {
+  color: var(--app-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.orders-table__order span {
+  overflow: hidden;
+  max-width: 280px;
+  color: var(--app-text-muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .orders-table__notes {

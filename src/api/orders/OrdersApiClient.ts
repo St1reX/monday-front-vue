@@ -5,11 +5,16 @@ import type {
   Order,
   OrderContractor,
   OrderItem,
+  Pallet,
 } from '@/types/orders/types/orders.response.types'
 import type {
+  OrderItemInput,
+  OrderItemPatchInput,
   OrderInput,
   OrderPatchInput,
   OrdersQuery,
+  PalletInput,
+  PalletPatchInput,
 } from '@/types/orders/types/orders.request.types'
 
 export class OrdersApiClient extends ApiClient {
@@ -63,6 +68,50 @@ export class OrdersApiClient extends ApiClient {
 
   getItems(orderId: number): Promise<OrderItem[]> {
     return this.get<OrderItem[]>(`/orders/${orderId}/items`)
+  }
+
+  addItem(orderId: number, input: OrderItemInput): Promise<OrderItem> {
+    return this.post<OrderItem, OrderItemInput>(`/orders/${orderId}/items`, input)
+  }
+
+  patchItem(orderId: number, itemId: number, input: OrderItemPatchInput): Promise<OrderItem> {
+    return this.patch<OrderItem, OrderItemPatchInput>(`/orders/${orderId}/items/${itemId}`, input)
+  }
+
+  patchItemStatus(orderId: number, itemId: number, status: string): Promise<OrderItem> {
+    return this.patch<OrderItem, { status: string }>(`/orders/${orderId}/items/${itemId}/status`, { status })
+  }
+
+  deleteItem(orderId: number, itemId: number): Promise<DeleteOrderResult> {
+    return this.delete<DeleteOrderResult>(`/orders/${orderId}/items/${itemId}`)
+  }
+
+  getPallets(orderId: number): Promise<Pallet[]> {
+    return this.get<Pallet[]>(`/orders/${orderId}/pallets`)
+  }
+
+  addPallet(orderId: number, input: PalletInput): Promise<Pallet> {
+    return this.post<Pallet, PalletInput>(`/orders/${orderId}/pallets`, input)
+  }
+
+  patchPallet(orderId: number, palletId: number, input: PalletPatchInput): Promise<Pallet> {
+    return this.patch<Pallet, PalletPatchInput>(`/orders/${orderId}/pallets/${palletId}`, input)
+  }
+
+  patchPalletStatus(orderId: number, palletId: number, status: string): Promise<Pallet> {
+    return this.patch<Pallet, { status: string }>(`/orders/${orderId}/pallets/${palletId}/status`, { status })
+  }
+
+  markPalletReady(orderId: number, palletId: number): Promise<Pallet> {
+    return this.post<Pallet>(`/orders/${orderId}/pallets/${palletId}/ready`)
+  }
+
+  deletePallet(orderId: number, palletId: number): Promise<DeleteOrderResult> {
+    return this.delete<DeleteOrderResult>(`/orders/${orderId}/pallets/${palletId}`)
+  }
+
+  assignItemPallet(orderId: number, itemId: number, palletId: number | null): Promise<void> {
+    return this.put<void, { palletId: number | null }>(`/orders/${orderId}/items/${itemId}/pallet`, { palletId })
   }
 }
 

@@ -61,15 +61,12 @@ export function useOrdersMenuPage() {
     chatVisible,
     clearUnread,
     confirmDeleteOrder,
-    detailsOrder,
-    detailsVisible,
     duplicateDialogVisible,
     form,
     formDialogVisible,
     formError,
     isSavingOrder,
     openChat,
-    openDetails,
     openEditDialog,
     saveOrder,
   } = useOrdersMenuDialogs({
@@ -141,6 +138,16 @@ export function useOrdersMenuPage() {
     void router.push({ name: 'orders-menu', params: { department: slug } })
   }
 
+  function goToOrderDetails(order: Order): void {
+    void router.push({
+      name: 'orders-details',
+      params: {
+        department: order.department.slug,
+        id: order.id,
+      },
+    })
+  }
+
   return {
     activeOrders,
     accessibleDepartments,
@@ -156,21 +163,19 @@ export function useOrdersMenuPage() {
     confirmDeleteOrder,
     currentDepartment,
     departmentSlug,
-    detailsOrder,
-    detailsVisible,
     duplicateDialogVisible,
     filteredOrders,
     form,
     formDialogVisible,
     formError,
     goToDepartment,
+    goToOrderDetails,
     isPageLoadingVisible,
     isSavingOrder,
     itemsByOrder,
     lateOrdersCount,
     loadPageData,
     openChat,
-    openDetails,
     openEditDialog,
     overallProgressPercent,
     requestedDepartmentExists,

@@ -6,6 +6,12 @@ export type ProductFile = {
   createdAt: string
 }
 
+export type ProductAssignee = {
+  id: number
+  username: string
+  avatar: string | null
+}
+
 export type Product = {
   id: number
   departmentId: number
@@ -30,11 +36,7 @@ export type Product = {
     name: string
     shortcut: string | null
   }
-  assignedTo: {
-    id: number
-    username: string
-    avatar: string | null
-  } | null
+  assignedTo: ProductAssignee | null
   stats: {
     totalFromShortages: number
     totalFromWholesale: number
@@ -43,4 +45,9 @@ export type Product = {
   manufacturingFiles: ProductFile[]
   createdAt: string
   updatedAt: string
+}
+
+export type ProductAssignment = {
+  productId: number
+  assignedTo: ProductAssignee | null
 }

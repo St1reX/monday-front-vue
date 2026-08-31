@@ -34,8 +34,6 @@ export function useOrdersMenuDialogs({
   const duplicateDialogVisible = ref(false)
   const formError = ref<string | null>(null)
   const isSavingOrder = ref(false)
-  const detailsOrder = ref<Order | null>(null)
-  const detailsVisible = ref(false)
   const chatOrder = ref<Order | null>(null)
   const chatVisible = ref(false)
 
@@ -110,11 +108,6 @@ export function useOrdersMenuDialogs({
     chatVisible.value = true
   }
 
-  function openDetails(order: Order): void {
-    detailsOrder.value = order
-    detailsVisible.value = true
-  }
-
   function clearUnread(orderId: string): void {
     const { [orderId]: _removed, ...rest } = unreadCounts.value
     unreadCounts.value = rest
@@ -130,15 +123,12 @@ export function useOrdersMenuDialogs({
     chatVisible,
     clearUnread,
     confirmDeleteOrder,
-    detailsOrder,
-    detailsVisible,
     duplicateDialogVisible,
     form,
     formDialogVisible,
     formError,
     isSavingOrder,
     openChat,
-    openDetails,
     openEditDialog,
     saveOrder,
   }

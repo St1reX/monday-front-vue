@@ -19,7 +19,6 @@ import Textarea from 'primevue/textarea'
 
 import { useOrdersMenuPage } from './composables/useOrdersMenuPage'
 import OrderChatDialog from './components/OrderChatDialog.vue'
-import OrderDetailsDialog from './components/OrderDetailsDialog.vue'
 import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
 import OrdersMenuTable from './components/OrdersMenuTable.vue'
 
@@ -38,21 +37,19 @@ const {
   confirmDeleteOrder,
   currentDepartment,
   departmentSlug,
-  detailsOrder,
-  detailsVisible,
   duplicateDialogVisible,
   filteredOrders,
   form,
   formDialogVisible,
   formError,
   goToDepartment,
+  goToOrderDetails,
   isPageLoadingVisible,
   isSavingOrder,
   itemsByOrder,
   lateOrdersCount,
   loadPageData,
   openChat,
-  openDetails,
   openEditDialog,
   overallProgressPercent,
   requestedDepartmentExists,
@@ -192,7 +189,7 @@ const {
           :can-edit-orders="canEditOrders"
           :can-delete-orders="canDeleteOrders"
           :show-status-details="showStatusDetails"
-          @details="openDetails"
+          @details="goToOrderDetails"
           @edit="openEditDialog"
           @delete="confirmDeleteOrder"
           @chat="openChat"
@@ -247,8 +244,6 @@ const {
       :orders="activeOrders"
       :items-by-order="itemsByOrder"
     />
-
-    <OrderDetailsDialog v-model:visible="detailsVisible" :order="detailsOrder" />
 
     <OrderChatDialog
       v-model:visible="chatVisible"

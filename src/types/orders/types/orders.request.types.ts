@@ -1,3 +1,5 @@
+import type { PalletType } from '@/constants/orders/orders.const'
+
 export type OrdersQuery = {
   departmentId?: number
   contractorId?: number
@@ -20,3 +22,27 @@ export type OrderInput = {
 
 export type OrderPatchInput = Partial<OrderInput>
 
+export type OrderItemInput = {
+  productId: number
+  laserId?: number | null
+  status: string
+  laserStatus: string
+  quantity: number
+  notes: string | null
+  sortOrder?: number | null
+  cutAt: string | null
+  finishedAt: string | null
+}
+
+export type OrderItemPatchInput = Partial<OrderItemInput>
+
+export type PalletInput = {
+  name: string
+  type?: PalletType | null
+  weight?: number | null
+  extraWeight?: number | null
+  manualWeightKg?: number | null
+  sortOrder?: number | null
+}
+
+export type PalletPatchInput = Partial<PalletInput>

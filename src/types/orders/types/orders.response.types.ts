@@ -1,4 +1,5 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { PalletType } from '@/constants/orders/orders.const'
 
 export type OrderDepartment = {
   id: number
@@ -48,6 +49,12 @@ export type OrderItemProduct = {
   model: string
   imagePath: string | null
   thumbnailPath: string | null
+  assignedToId: number | null
+  assignedTo: {
+    id: number
+    username: string
+    avatar: string | null
+  } | null
 }
 
 export type OrderItem = {
@@ -77,7 +84,74 @@ export type OrderItem = {
   updatedAt: string
 }
 
+export type PalletItemSourceType = 'order' | 'warehouse'
+
+export type PalletItem = {
+  id: number
+  sourceType: PalletItemSourceType
+  orderId: number | null
+  warehouseOrderId: number | null
+  productId: number | null
+  skuCode: string | null
+  model: string | null
+  quantity: number
+  weightKg: number | null
+  totalWeightKg: number
+  status: StatusResponse | null
+  sortOrder: number | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type Pallet = {
+  id: number
+  warehouseOrderId: number | null
+  ownerDepartmentId: number | null
+  name: string
+  type: PalletType | null
+  weight: number | null
+  extraWeight: number | null
+  manualWeightKg: number | null
+  ready: boolean
+  locked: boolean
+  status: StatusResponse
+  readyForTransportAt: string | null
+  pickedUpAt: string | null
+  deliveredAt: string | null
+  finishedAt: string | null
+  sortOrder: number | null
+  ownerUser: {
+    id: number
+    username: string
+  } | null
+  pickedUpBy: {
+    id: number
+    username: string
+  } | null
+  deliveredBy: {
+    id: number
+    username: string
+  } | null
+  assignments: Array<{
+    orderId: number
+    assignedAt: string
+    assignedBy: {
+      id: number
+      username: string
+    } | null
+  }>
+  items: PalletItem[]
+  availableItems: PalletItem[]
+  summary: {
+    itemCount: number
+    quantity: number
+    productsWeightKg: number
+    manualWeightKg: number | null
+    totalWeightKg: number
+    isManualWeight: boolean
+  }
+}
+
 export type DeleteOrderResult = {
   message: string
 }
-
