@@ -21,4 +21,21 @@ export const ordersRoutes: RouteRecordRaw[] = [
       },
     },
   },
+  {
+    path: '/dzialy/:department/archiwum',
+    name: 'orders-archive',
+    component: () => import('@/pages/orders-archive/OrdersArchivePage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Archiwum',
+      pageSubtitle: 'Archiwum zamówień działu produkcyjnego',
+      navigationKey: 'archive',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.orders]: accessLevels.read,
+        },
+      },
+    },
+  },
 ]

@@ -1,0 +1,53 @@
+import { computed, type Ref } from 'vue'
+
+import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
+import { allDepartments } from '@/constants/departments'
+import { useAuthStore } from '@/stores/auth.store'
+import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
+
+type UseOrdersArchiveAccessOptions = {
+  departments: Ref<DepartmentResponse[]>
+  departmentSlug: Ref<string>
+}
+
+export function useOrdersArchiveAccess({
+  departments,
+  departmentSlug,
+}: UseOrdersArchiveAccessOptions) {
+  const authStore = useAuthStore()
+
+  const accessibleDepartments = computed(() =>
+    departments.value.filter((department) => canAccessDepartment(department.slug, accessLevels.read)),
+  )
+  const currentDepartment = computed(
+    () =>
+      accessibleDepartments.value.find((department) => department.slug === departmentSlug.value) ??
+      null,
+  )
+  const requestedDepartmentExists = computed(() =>
+    departments.value.some((department) => department.slug === departmentSlug.value),
+  )
+  const canUseDepartment = computed(() => Boolean(currentDepartment.value))
+
+  function canAccessDepartment(
+    departmentSlugValue: string | null | undefined,
+    level: AccessLevel,
+  ): boolean {
+    if (!departmentSlugValue || !authStore.user) return false
+    if (authStore.user.department === allDepartments) return true
+
+    return authStore.user.access.departments.some(
+      (access) =>
+        access.departmentSlug === departmentSlugValue &&
+        hasRequiredAccessLevel(access.accessLevel, level),
+    )
+  }
+
+  return {
+    accessibleDepartments,
+    canAccessDepartment,
+    canUseDepartment,
+    currentDepartment,
+    requestedDepartmentExists,
+  }
+}

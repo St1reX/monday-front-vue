@@ -21,7 +21,8 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import OverlayBadge from 'primevue/overlaybadge'
 
-import { allDepartments, departments } from '@/constants/departments'
+import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
+import { allDepartments, departments, type DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
@@ -33,7 +34,14 @@ type NavigationItem = {
   label: string
   icon: LucideIcon
   to?: RouteLocationRaw
+  departmentRouteName?: 'orders-menu' | 'orders-archive'
   disabled?: boolean
+}
+
+type DepartmentNavigationOption = {
+  slug: DepartmentSlug
+  name: string
+  shortcut: string
 }
 
 const route = useRoute()
@@ -45,30 +53,59 @@ const notificationsVisible = ref(false)
 let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
 const unreadNotificationsCount = 0
 
-const ordersRoute = computed<RouteLocationRaw>(() => ({
-  name: 'orders-menu',
-  params: {
-    department:
-      route.params.department ||
-      (authStore.user?.department && authStore.user.department !== allDepartments
-        ? authStore.user.department
-        : departments.progi),
-  },
-}))
-
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, to: ordersRoute.value },
+  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu' },
   { key: 'shortages', label: 'Braki', icon: PackageSearch, disabled: true },
   { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
-  { key: 'archive', label: 'Archiwum', icon: Archive, disabled: true },
+  { key: 'archive', label: 'Archiwum', icon: Archive, departmentRouteName: 'orders-archive' },
   { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },
   { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
 ])
 
+const departmentNavigationOptions = computed<DepartmentNavigationOption[]>(() => {
+  const user = authStore.user
+  if (!user) return []
+
+  const departmentMap = new Map<DepartmentSlug, DepartmentNavigationOption>()
+
+  user.access.departments.forEach((access) => {
+    if (!hasRequiredAccessLevel(access.accessLevel, accessLevels.read)) return
+
+    departmentMap.set(access.departmentSlug, {
+      slug: access.departmentSlug,
+      name: access.departmentName,
+      shortcut: access.departmentName.charAt(0).toLocaleUpperCase('pl-PL'),
+    })
+  })
+
+  if (departmentMap.size === 0 && user.department && user.department !== allDepartments) {
+    departmentMap.set(user.department, {
+      slug: user.department,
+      name: user.department,
+      shortcut: getDepartmentShortcut(user.department),
+    })
+  }
+
+  if (departmentMap.size === 0 && user.department === allDepartments) {
+    Object.values(departments).forEach((slug: DepartmentSlug) => {
+      departmentMap.set(slug, {
+        slug,
+        name: slug,
+        shortcut: getDepartmentShortcut(slug),
+      })
+    })
+  }
+
+  return [...departmentMap.values()].sort((left, right) => left.name.localeCompare(right.name, 'pl'))
+})
+
 const activeNavigationKey = computed(() => route.meta.navigationKey)
 const enabledNavigationItems = computed(() =>
-  navigationItems.value.filter((navigationItem) => navigationItem.to && !navigationItem.disabled),
+  navigationItems.value.filter(
+    (navigationItem) =>
+      (navigationItem.to || navigationItem.departmentRouteName) && !navigationItem.disabled,
+  ),
 )
 const disabledNavigationItems = computed(() =>
   navigationItems.value.filter((navigationItem) => navigationItem.disabled),
@@ -106,6 +143,20 @@ async function logout(): Promise<void> {
     window.location.assign('/login')
   }, 900)
 }
+
+function getDepartmentRoute(
+  item: NavigationItem,
+  departmentSlug: DepartmentSlug,
+): RouteLocationRaw {
+  return {
+    name: item.departmentRouteName,
+    params: { department: departmentSlug },
+  }
+}
+
+function getDepartmentShortcut(departmentSlug: DepartmentSlug): string {
+  return departmentSlug.charAt(0).toLocaleUpperCase('pl-PL')
+}
 </script>
 
 <template>
@@ -135,24 +186,55 @@ async function logout(): Promise<void> {
       </div>
 
       <nav class="app-header__nav" aria-label="Główna nawigacja">
-        <RouterLink
-          v-for="item in enabledNavigationItems"
-          :key="item.key"
-          v-slot="{ href, navigate }"
-          :to="item.to as RouteLocationRaw"
-          custom
-        >
-          <a
-            :href="href"
-            class="app-header__nav-item"
-            :class="{ 'is-active': activeNavigationKey === item.key }"
-            :title="item.label"
-            @click="navigate"
+        <template v-for="item in enabledNavigationItems" :key="item.key">
+          <div v-if="item.departmentRouteName" class="app-header__nav-menu">
+            <button
+              class="app-header__nav-item"
+              :class="{ 'is-active': activeNavigationKey === item.key }"
+              type="button"
+              :title="item.label"
+              aria-haspopup="true"
+            >
+              <component :is="item.icon" :size="16" />
+              <span>{{ item.label }}</span>
+            </button>
+
+            <div class="app-header__nav-dropdown" role="menu">
+              <RouterLink
+                v-for="department in departmentNavigationOptions"
+                :key="department.slug"
+                class="app-header__nav-department"
+                :class="{
+                  'is-active':
+                    activeNavigationKey === item.key && route.params.department === department.slug,
+                }"
+                :to="getDepartmentRoute(item, department.slug)"
+                role="menuitem"
+              >
+                <strong>{{ department.shortcut }}</strong>
+                <span>{{ department.name }}</span>
+              </RouterLink>
+            </div>
+          </div>
+
+          <RouterLink
+            v-else
+            v-slot="{ href, navigate }"
+            :to="item.to as RouteLocationRaw"
+            custom
           >
-            <component :is="item.icon" :size="16" />
-            <span>{{ item.label }}</span>
-          </a>
-        </RouterLink>
+            <a
+              :href="href"
+              class="app-header__nav-item"
+              :class="{ 'is-active': activeNavigationKey === item.key }"
+              :title="item.label"
+              @click="navigate"
+            >
+              <component :is="item.icon" :size="16" />
+              <span>{{ item.label }}</span>
+            </a>
+          </RouterLink>
+        </template>
 
         <button
           v-for="item in disabledNavigationItems"
@@ -370,16 +452,23 @@ async function logout(): Promise<void> {
 }
 
 .app-header__nav {
+  position: relative;
   min-width: 0;
   flex-wrap: nowrap;
   gap: 7px;
   justify-content: center;
-  overflow-x: auto;
+  overflow: visible;
   scrollbar-width: thin;
   padding: 8px;
   border: 1px solid rgba(126, 131, 153, 0.16);
   border-radius: var(--app-radius);
   background: rgba(255, 255, 255, 0.52);
+}
+
+.app-header__nav-menu {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
 }
 
 .app-header__nav-item {
@@ -427,6 +516,74 @@ async function logout(): Promise<void> {
 .app-header__nav-item.is-disabled {
   opacity: 0.44;
   cursor: not-allowed;
+}
+
+.app-header__nav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 80;
+  min-width: 210px;
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid rgba(126, 131, 153, 0.22);
+  border-radius: var(--app-radius);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 18px 40px rgba(18, 31, 104, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.app-header__nav-menu:hover .app-header__nav-dropdown,
+.app-header__nav-menu:focus-within .app-header__nav-dropdown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.app-header__nav-department {
+  min-height: 38px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--app-text-soft);
+  font-size: 0.82rem;
+  font-weight: 850;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-header__nav-department:hover,
+.app-header__nav-department.is-active {
+  border-color: rgba(18, 31, 104, 0.18);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-header__nav-department strong {
+  width: 30px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--color-neutral-100);
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 950;
+}
+
+.app-header__nav-department span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .app-header__actions {
@@ -546,6 +703,7 @@ async function logout(): Promise<void> {
   .app-header__nav {
     grid-row: 2;
     justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   .app-header__nav-item {
