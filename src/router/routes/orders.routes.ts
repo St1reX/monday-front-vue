@@ -7,7 +7,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
   {
     path: '/dzialy/:department/zamowienia',
     name: 'orders-menu',
-    component: () => import('@/pages/orders/OrdersMenuPage.vue'),
+    component: () => import('@/pages/orders-menu/OrdersMenuPage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Zamówienia',
@@ -22,4 +22,3 @@ export const ordersRoutes: RouteRecordRaw[] = [
     },
   },
 ]
-

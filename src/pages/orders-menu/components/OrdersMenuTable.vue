@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Info, MessageCircle, Pencil, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
 import ProgressBar from 'primevue/progressbar'
 import Tag from 'primevue/tag'
 
 import type { ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import moment from '@/utils/formatDate'
 
 export type OrderProgressSummary = {
   totalQuantity: number
@@ -21,7 +25,7 @@ export type OrderProgressSummary = {
   }>
 }
 
-defineProps<{
+const props = defineProps<{
   orders: Order[]
   itemsByOrder: Record<number, OrderItem[]>
   unreadCounts: ChatUnreadCounts
@@ -30,6 +34,12 @@ defineProps<{
   canDeleteOrders: boolean
   showStatusDetails: boolean
 }>()
+
+const expandedRows = computed<Record<number, boolean>>(() =>
+  props.showStatusDetails
+    ? Object.fromEntries(props.orders.map((order) => [order.id, true]))
+    : {},
+)
 
 const emit = defineEmits<{
   details: [order: Order]
@@ -90,13 +100,8 @@ function getDeadlineState(order: Order): {
     return { date: '-', label: 'Bez terminu', severity: 'secondary' }
   }
 
-  const today = new Date()
-  const deadline = new Date(order.dateTo)
-  today.setHours(0, 0, 0, 0)
-  deadline.setHours(0, 0, 0, 0)
-
-  const remainingDays = Math.ceil((deadline.getTime() - today.getTime()) / 86_400_000)
-  const date = deadline.toLocaleDateString('pl-PL')
+  const remainingDays = moment(order.dateTo).startOf('day').diff(moment().startOf('day'), 'days')
+  const date = moment(order.dateTo).format('DD.MM.YYYY')
 
   if (remainingDays < 0) return { date, label: `${Math.abs(remainingDays)} dni po terminie`, severity: 'danger' }
   if (remainingDays === 0) return { date, label: 'Dzisiaj', severity: 'warn' }
@@ -127,154 +132,157 @@ function isOrderReady(order: Order): boolean {
 </script>
 
 <template>
-  <table class="orders-table">
-    <thead>
-      <tr>
-        <th>Status</th>
-        <th>Zamówienie</th>
-        <th>Postęp</th>
-        <th>Termin</th>
-        <th>Uwagi</th>
-        <th>Akcje</th>
-      </tr>
-    </thead>
-    <tbody>
-      <template v-for="order in orders" :key="order.id">
-        <tr>
-          <td>
-            <Tag
-              :value="order.status?.label ?? '-'"
-              :severity="isOrderReady(order) ? 'success' : 'warn'"
-              :style="getStatusStyle(order.status)"
-            />
-          </td>
-          <td>
-            <div class="orders-table__order">
-              <strong>{{ getContractorName(order) }}</strong>
-            </div>
-          </td>
-          <td>
-            <div class="orders-table__progress">
-              <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
-              <ProgressBar :value="getOrderProgress(order, itemsByOrder).percent" :show-value="false" />
-            </div>
-          </td>
-          <td>
-            <div
-              class="orders-table__deadline"
-              :class="`is-${getDeadlineState(order).severity}`"
-            >
-              <strong>{{ getDeadlineState(order).date }}</strong>
-              <span>{{ getDeadlineState(order).label }}</span>
-            </div>
-          </td>
-          <td>
-            <span class="orders-table__notes">{{ order.notes || '-' }}</span>
-          </td>
-          <td>
-            <div class="orders-table__actions">
-              <Button
-                v-if="canUseChat"
-                class="orders-table__chat"
-                type="button"
-                text
-                rounded
-                title="Czat zamówienia"
-                aria-label="Czat zamówienia"
-                @click="emit('chat', order)"
-              >
-                <MessageCircle :size="17" />
-                <span v-if="unreadCounts[String(order.id)]" class="orders-table__badge">
-                  {{ unreadCounts[String(order.id)] }}
-                </span>
-              </Button>
-
-              <Button
-                v-if="canEditOrders"
-                type="button"
-                text
-                rounded
-                title="Edytuj termin i uwagi"
-                aria-label="Edytuj termin i uwagi"
-                @click="emit('edit', order)"
-              >
-                <Pencil :size="17" />
-              </Button>
-
-              <Button
-                type="button"
-                text
-                rounded
-                title="Szczegóły"
-                aria-label="Szczegóły zamówienia"
-                @click="emit('details', order)"
-              >
-                <Info :size="17" />
-              </Button>
-
-              <Button
-                v-if="canDeleteOrders"
-                type="button"
-                text
-                rounded
-                severity="danger"
-                title="Usuń zamówienie"
-                aria-label="Usuń zamówienie"
-                @click="emit('delete', order)"
-              >
-                <Trash2 :size="17" />
-              </Button>
-            </div>
-          </td>
-        </tr>
-
-        <tr v-if="showStatusDetails" class="orders-table__details-row">
-          <td colspan="6">
-            <div class="orders-table__details">
-              <div class="orders-table__details-head">
-                <div>
-                  <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
-                  <span>postępu statusów</span>
-                </div>
-                <small>{{ getOrderName(order) }}</small>
-              </div>
-
-              <div class="orders-table__segments" aria-hidden="true">
-                <span
-                  v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
-                  :key="status.code"
-                  :style="getStatusSegmentStyle(status)"
-                />
-              </div>
-
-              <div class="orders-table__status-grid">
-                <article
-                  v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
-                  :key="status.code"
-                >
-                  <i :style="{ background: status.color || 'var(--color-neutral-300)' }" />
-                  <div>
-                    <strong>{{ status.percent }}%</strong>
-                    <span>{{ status.label }}</span>
-                  </div>
-                  <small>{{ status.quantity }} szt.</small>
-                </article>
-              </div>
-            </div>
-          </td>
-        </tr>
+  <DataTable
+    class="orders-table"
+    :value="orders"
+    data-key="id"
+    :expanded-rows="expandedRows"
+  >
+    <Column header="Status">
+      <template #body="{ data: order }">
+        <Tag
+          :value="order.status?.label ?? '-'"
+          :severity="isOrderReady(order) ? 'success' : 'warn'"
+          :style="getStatusStyle(order.status)"
+        />
       </template>
-    </tbody>
-  </table>
+    </Column>
+
+    <Column header="Zamówienie">
+      <template #body="{ data: order }">
+        <div class="orders-table__order">
+          <strong>{{ getContractorName(order) }}</strong>
+        </div>
+      </template>
+    </Column>
+
+    <Column header="Postęp">
+      <template #body="{ data: order }">
+        <div class="orders-table__progress">
+          <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
+          <ProgressBar :value="getOrderProgress(order, itemsByOrder).percent" :show-value="false" />
+        </div>
+      </template>
+    </Column>
+
+    <Column header="Termin">
+      <template #body="{ data: order }">
+        <div
+          class="orders-table__deadline"
+          :class="`is-${getDeadlineState(order).severity}`"
+        >
+          <strong>{{ getDeadlineState(order).date }}</strong>
+          <span>{{ getDeadlineState(order).label }}</span>
+        </div>
+      </template>
+    </Column>
+
+    <Column header="Uwagi">
+      <template #body="{ data: order }">
+        <span class="orders-table__notes">{{ order.notes || '-' }}</span>
+      </template>
+    </Column>
+
+    <Column header="Akcje">
+      <template #body="{ data: order }">
+        <div class="orders-table__actions">
+          <Button
+            v-if="canUseChat"
+            class="orders-table__chat"
+            type="button"
+            text
+            rounded
+            title="Czat zamówienia"
+            aria-label="Czat zamówienia"
+            @click="emit('chat', order)"
+          >
+            <MessageCircle :size="17" />
+            <span v-if="unreadCounts[String(order.id)]" class="orders-table__badge">
+              {{ unreadCounts[String(order.id)] }}
+            </span>
+          </Button>
+
+          <Button
+            v-if="canEditOrders"
+            type="button"
+            text
+            rounded
+            title="Edytuj termin i uwagi"
+            aria-label="Edytuj termin i uwagi"
+            @click="emit('edit', order)"
+          >
+            <Pencil :size="17" />
+          </Button>
+
+          <Button
+            type="button"
+            text
+            rounded
+            title="Szczegóły"
+            aria-label="Szczegóły zamówienia"
+            @click="emit('details', order)"
+          >
+            <Info :size="17" />
+          </Button>
+
+          <Button
+            v-if="canDeleteOrders"
+            type="button"
+            text
+            rounded
+            severity="danger"
+            title="Usuń zamówienie"
+            aria-label="Usuń zamówienie"
+            @click="emit('delete', order)"
+          >
+            <Trash2 :size="17" />
+          </Button>
+        </div>
+      </template>
+    </Column>
+
+    <template #expansion="{ data: order }">
+      <div class="orders-table__details">
+        <div class="orders-table__details-head">
+          <div>
+            <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
+            <span>postępu statusów</span>
+          </div>
+          <small>{{ getOrderName(order) }}</small>
+        </div>
+
+        <div class="orders-table__segments" aria-hidden="true">
+          <span
+            v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
+            :key="status.code"
+            :style="getStatusSegmentStyle(status)"
+          />
+        </div>
+
+        <div class="orders-table__status-grid">
+          <article
+            v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
+            :key="status.code"
+          >
+            <i :style="{ background: status.color || 'var(--color-neutral-300)' }" />
+            <div>
+              <strong>{{ status.percent }}%</strong>
+              <span>{{ status.label }}</span>
+            </div>
+            <small>{{ status.quantity }} szt.</small>
+          </article>
+        </div>
+      </div>
+    </template>
+  </DataTable>
 </template>
 
 <style scoped>
 .orders-table {
   width: 100%;
-  border-collapse: collapse;
 }
 
-.orders-table th {
+.orders-table :deep(.p-datatable-header-cell) {
   padding: 13px 14px;
   border-bottom: 1px solid var(--app-border);
   background: var(--color-neutral-50);
@@ -285,14 +293,19 @@ function isOrderReady(order: Order): boolean {
   text-transform: uppercase;
 }
 
-.orders-table td {
+.orders-table :deep(.p-datatable-tbody > tr > td) {
   padding: 14px;
   border-bottom: 1px solid var(--color-neutral-100);
   vertical-align: middle;
 }
 
-.orders-table tr:last-child td {
+.orders-table :deep(.p-datatable-tbody > tr:last-child > td) {
   border-bottom: 0;
+}
+
+.orders-table :deep(.p-datatable-row-expansion > td) {
+  padding-top: 0;
+  background: var(--color-neutral-50);
 }
 
 .orders-table__order,
@@ -427,11 +440,6 @@ function isOrderReady(order: Order): boolean {
   color: var(--color-white);
   font-size: 0.64rem;
   font-weight: 950;
-}
-
-.orders-table__details-row td {
-  padding-top: 0;
-  background: var(--color-neutral-50);
 }
 
 .orders-table__details {

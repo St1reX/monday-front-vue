@@ -170,7 +170,7 @@ function upsertMessage(message: ChatOrderMessage): void {
   }
 
   messages.value = [...messages.value, message].sort(
-    (left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
+    (left, right) => moment(left.createdAt).valueOf() - moment(right.createdAt).valueOf(),
   )
 }
 

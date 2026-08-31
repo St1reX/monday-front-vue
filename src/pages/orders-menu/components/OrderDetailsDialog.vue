@@ -285,4 +285,3 @@ function getStatusStyle(status: StatusResponse | null): Record<string, string> {
   }
 }
 </style>
-
