@@ -7,6 +7,7 @@ import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
 import type { Laser } from '@/types/lasers/types/lasers.response.types'
 import type { Product } from '@/types/products/types/products.response.types'
@@ -26,8 +27,7 @@ export type ShortageFormState = {
   dimension: string
   quantity: number
   reason: string
-  source: string
-  orderId: string
+  source: ShortageSourceCode | null
   laserId: number | null
   status: string
   imageFile: File | null
@@ -42,8 +42,7 @@ const emptyForm: ShortageFormState = {
   dimension: '',
   quantity: 1,
   reason: '',
-  source: '',
-  orderId: '',
+  source: null,
   laserId: null,
   status: '',
   imageFile: null,
@@ -152,8 +151,7 @@ export function useShortagesPage() {
       dimension: shortage.dimension ?? '',
       quantity: shortage.quantity,
       reason: shortage.reason ?? '',
-      source: shortage.source ?? '',
-      orderId: shortage.orderId ?? '',
+      source: shortage.source,
       laserId: shortage.laserId,
       status: shortage.status.code,
       imageFile: null,
@@ -290,8 +288,7 @@ export function useShortagesPage() {
       quantity: Number(form.quantity) || 1,
       reason: normalizeText(form.reason) ?? null,
       imagePath: null,
-      source: normalizeText(form.source) ?? null,
-      orderId: normalizeText(form.orderId) ?? null,
+      source: form.source,
       laserId: form.laserId,
       status: form.status || statuses.value[0]?.code || 'TODO',
       allowDuplicate,
@@ -299,11 +296,10 @@ export function useShortagesPage() {
   }
 
   function buildShortagePatchInput(input: ShortageInput): ShortagePatchInput {
-    const { allowDuplicate, imagePath, orderId, ...patchInput } = input
+    const { allowDuplicate, imagePath, ...patchInput } = input
 
     void allowDuplicate
     void imagePath
-    void orderId
 
     return patchInput
   }

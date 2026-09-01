@@ -165,7 +165,7 @@ const {
       <section class="shortages-page__filters">
         <span class="shortages-page__search">
           <Search :size="17" />
-          <InputText v-model="search" placeholder="Szukaj po SKU, nazwie, źródle, zamówieniu lub autorze" />
+          <InputText v-model="search" placeholder="Szukaj po SKU, nazwie, źródle lub autorze" />
         </span>
 
         <Select

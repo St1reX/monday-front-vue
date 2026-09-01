@@ -26,6 +26,16 @@ function getContractorName(order: Order): string {
   return order.company || order.contractor?.name || 'Bez kontrahenta'
 }
 
+function getOrderDetailsLocation(order: Order): { name: string; params: { department: string; id: number } } {
+  return {
+    name: 'orders-details',
+    params: {
+      department: order.department.slug,
+      id: order.id,
+    },
+  }
+}
+
 function getOrderQuantity(order: Order, itemsByOrder: Record<number, OrderItem[]>): number {
   return (itemsByOrder[order.id] ?? []).reduce((sum, item) => sum + item.quantity, 0)
 }
@@ -61,7 +71,9 @@ function getStatusStyle(status: StatusResponse | null): Record<string, string> {
     <Column header="Kontrahent">
       <template #body="{ data: order }">
         <div class="orders-archive-table__order">
-          <strong>{{ getContractorName(order) }}</strong>
+          <RouterLink :to="getOrderDetailsLocation(order)">
+            {{ getContractorName(order) }}
+          </RouterLink>
           <span>{{ getOrderName(order) }}</span>
         </div>
       </template>
@@ -137,10 +149,26 @@ function getStatusStyle(status: StatusResponse | null): Record<string, string> {
 
 .orders-archive-table__date strong,
 .orders-archive-table__items strong,
-.orders-archive-table__order strong {
+.orders-archive-table__order a {
   color: var(--app-text);
   font-weight: 950;
   line-height: 1.1;
+}
+
+.orders-archive-table__order a {
+  width: max-content;
+  max-width: 280px;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.orders-archive-table__order a:hover {
+  color: var(--app-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .orders-archive-table__date span,

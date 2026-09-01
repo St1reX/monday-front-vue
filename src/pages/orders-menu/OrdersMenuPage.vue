@@ -43,7 +43,6 @@ const {
   formDialogVisible,
   formError,
   goToDepartment,
-  goToOrderDetails,
   isPageLoadingVisible,
   isSavingOrder,
   itemsByOrder,
@@ -189,7 +188,6 @@ const {
           :can-edit-orders="canEditOrders"
           :can-delete-orders="canDeleteOrders"
           :show-status-details="showStatusDetails"
-          @details="goToOrderDetails"
           @edit="openEditDialog"
           @delete="confirmDeleteOrder"
           @chat="openChat"

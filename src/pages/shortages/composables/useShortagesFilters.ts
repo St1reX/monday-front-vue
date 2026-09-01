@@ -59,7 +59,6 @@ export function useShortagesFilters({
           normalizeSearch(shortage.dimension).includes(normalizedSearch) ||
           normalizeSearch(shortage.reason).includes(normalizedSearch) ||
           normalizeSearch(shortage.source).includes(normalizedSearch) ||
-          normalizeSearch(shortage.orderId).includes(normalizedSearch) ||
           normalizeSearch(shortage.createdByNick || shortage.createdBy).includes(normalizedSearch) ||
           normalizeSearch(product?.model).includes(normalizedSearch)
 

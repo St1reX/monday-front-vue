@@ -70,6 +70,12 @@ export class OrdersApiClient extends ApiClient {
     return this.get<OrderItem[]>(`/orders/${orderId}/items`)
   }
 
+  getItemsBatch(orderIds: number[]): Promise<Record<number, OrderItem[]>> {
+    return this.get<Record<number, OrderItem[]>>('/orders/items/batch', {
+      params: { orderIds: orderIds.join(',') },
+    })
+  }
+
   addItem(orderId: number, input: OrderItemInput): Promise<OrderItem> {
     return this.post<OrderItem, OrderItemInput>(`/orders/${orderId}/items`, input)
   }

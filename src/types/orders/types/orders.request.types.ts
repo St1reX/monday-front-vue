@@ -1,4 +1,4 @@
-import type { PalletType } from '@/constants/orders/orders.const'
+import type { PalletType } from '@/constants/pallets/pallets.const'
 
 export type OrdersQuery = {
   departmentId?: number

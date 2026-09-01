@@ -18,7 +18,7 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
-import { palletStatusCodes, palletTypes, type PalletType } from '@/constants/orders/orders.const'
+import { palletStatusCodes, palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
 import type { Order, Pallet } from '@/types/orders/types/orders.response.types'
 import moment from '@/utils/formatDate'
 

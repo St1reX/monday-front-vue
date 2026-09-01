@@ -1,3 +1,5 @@
+import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
+
 export type ShortagesQuery = {
   departmentId?: number
   departmentSlug?: string
@@ -17,14 +19,13 @@ export type ShortageInput = {
   quantity: number
   reason: string | null
   imagePath: string | null
-  source: string | null
-  orderId: string | null
+  source: ShortageSourceCode | null
   laserId?: number | null
   status: string
   allowDuplicate?: boolean
 }
 
-export type ShortagePatchInput = Partial<Omit<ShortageInput, 'allowDuplicate' | 'orderId'>>
+export type ShortagePatchInput = Partial<Omit<ShortageInput, 'allowDuplicate'>>
 
 export type MoveShortageDepartmentInput = {
   departmentId?: number

@@ -1,5 +1,5 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
-import type { PalletType } from '@/constants/orders/orders.const'
+import type { PalletType } from '@/constants/pallets/pallets.const'
 
 export type OrderDepartment = {
   id: number

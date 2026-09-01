@@ -1,8 +1,8 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 
 export type Shortage = {
   id: number
-  shortageId: string | null
   departmentId: number
   department: {
     id: number
@@ -32,8 +32,7 @@ export type Shortage = {
   quantity: number
   reason: string | null
   imagePath: string | null
-  source: string | null
-  orderId: string | null
+  source: ShortageSourceCode | null
   timestamp: string | null
   createdBy: string | null
   createdByNick: string | null

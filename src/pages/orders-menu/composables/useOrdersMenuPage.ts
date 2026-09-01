@@ -138,16 +138,6 @@ export function useOrdersMenuPage() {
     void router.push({ name: 'orders-menu', params: { department: slug } })
   }
 
-  function goToOrderDetails(order: Order): void {
-    void router.push({
-      name: 'orders-details',
-      params: {
-        department: order.department.slug,
-        id: order.id,
-      },
-    })
-  }
-
   return {
     activeOrders,
     accessibleDepartments,
@@ -169,7 +159,6 @@ export function useOrdersMenuPage() {
     formDialogVisible,
     formError,
     goToDepartment,
-    goToOrderDetails,
     isPageLoadingVisible,
     isSavingOrder,
     itemsByOrder,

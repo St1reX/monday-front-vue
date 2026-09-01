@@ -42,7 +42,6 @@ const expandedRows = computed<Record<number, boolean>>(() =>
 )
 
 const emit = defineEmits<{
-  details: [order: Order]
   edit: [order: Order]
   delete: [order: Order]
   chat: [order: Order]
@@ -54,6 +53,16 @@ function getOrderName(order: Order): string {
 
 function getContractorName(order: Order): string {
   return order.company || order.contractor?.name || 'Bez kontrahenta'
+}
+
+function getOrderDetailsLocation(order: Order): { name: string; params: { department: string; id: number } } {
+  return {
+    name: 'orders-details',
+    params: {
+      department: order.department.slug,
+      id: order.id,
+    },
+  }
 }
 
 function getOrderProgress(order: Order, itemsByOrder: Record<number, OrderItem[]>): OrderProgressSummary {
@@ -151,9 +160,9 @@ function isOrderReady(order: Order): boolean {
     <Column header="Zamówienie">
       <template #body="{ data: order }">
         <div class="orders-table__order">
-          <button type="button" @click="emit('details', order)">
+          <RouterLink :to="getOrderDetailsLocation(order)">
             {{ getContractorName(order) }}
-          </button>
+          </RouterLink>
           <span>{{ getOrderName(order) }}</span>
         </div>
       </template>
@@ -307,25 +316,22 @@ function isOrderReady(order: Order): boolean {
   gap: 7px;
 }
 
-.orders-table__order button {
+.orders-table__order a {
   width: max-content;
   max-width: 280px;
   overflow: hidden;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--app-text);
   font-size: 1.12rem;
   font-weight: 950;
   line-height: 1.1;
   text-align: left;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
   transition: color 0.18s ease;
 }
 
-.orders-table__order button:hover {
+.orders-table__order a:hover {
   color: var(--app-primary);
   text-decoration: underline;
   text-underline-offset: 4px;

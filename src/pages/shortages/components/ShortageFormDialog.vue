@@ -10,6 +10,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
+import { shortageSourceCodes } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
 import type { Laser } from '@/types/lasers/types/lasers.response.types'
 import type { Product } from '@/types/products/types/products.response.types'
@@ -62,6 +63,10 @@ const laserOptions = computed(() =>
       value: laser.id,
     })),
 )
+const sourceOptions = [
+  { label: 'Browser app', value: shortageSourceCodes.browserApp },
+  { label: 'Mobile app', value: shortageSourceCodes.mobileApp },
+]
 const departmentOptions = computed(() =>
   props.departments.map((department) => ({
     label: department.name,
@@ -209,15 +214,13 @@ function normalizeSearch(value: string): string {
 
         <label>
           <span>Źródło</span>
-          <InputText v-model="form.source" placeholder="np. CMR, magazyn, ręcznie" />
-        </label>
-
-        <label>
-          <span>Zamówienie</span>
-          <InputText
-            v-model="form.orderId"
-            placeholder="Opcjonalnie"
-            :disabled="Boolean(form.id)"
+          <Select
+            v-model="form.source"
+            :options="sourceOptions"
+            option-label="label"
+            option-value="value"
+            show-clear
+            placeholder="Źródło"
           />
         </label>
       </section>

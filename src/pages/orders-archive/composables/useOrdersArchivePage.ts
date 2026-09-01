@@ -94,11 +94,7 @@ export function useOrdersArchivePage() {
   }
 
   async function loadOrderItems(orderRows: Order[]): Promise<void> {
-    const entries = await Promise.all(
-      orderRows.map(async (order) => [order.id, await ordersApiClient.getItems(order.id)] as const),
-    )
-
-    itemsByOrder.value = Object.fromEntries(entries)
+    itemsByOrder.value = await ordersApiClient.getItemsBatch(orderRows.map((order) => order.id))
   }
 
   function goToDepartment(slug: string): void {
