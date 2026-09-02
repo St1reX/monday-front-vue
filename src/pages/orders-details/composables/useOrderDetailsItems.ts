@@ -1,4 +1,4 @@
-import { computed, reactive, ref, type Ref } from 'vue'
+import { computed, reactive, ref, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
@@ -62,8 +62,10 @@ export function useOrderDetailsItems({
   const dialogVisible = ref(false)
   const readyForWarehouseDialogVisible = ref(false)
   const readyForWarehouseConfirmed = ref(false)
+  const lockedOrderDialogVisible = ref(false)
   const isSaving = ref(false)
   const formError = ref<string | null>(null)
+  const lockedOrderDialogShownFor = ref<number | null>(null)
 
   const filters = reactive<OrderItemFilters>({
     search: '',
@@ -83,7 +85,22 @@ export function useOrderDetailsItems({
   })
 
   const canSaveForm = computed(() => Boolean(form.product && form.status && form.quantity > 0))
-  const canSendToWarehouse = computed(() => order.value?.status?.code !== orderStatusCodes.sentToWarehouse)
+  const isOrderLocked = computed(() =>
+    Boolean(order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse),
+  )
+  const canSendToWarehouse = computed(() =>
+    Boolean(order.value && !isOrderLocked.value && order.value.status?.code !== orderStatusCodes.sentToWarehouse),
+  )
+
+  watch(
+    () => order.value?.id,
+    () => {
+      if (!order.value || !isOrderLocked.value || lockedOrderDialogShownFor.value === order.value.id) return
+
+      lockedOrderDialogShownFor.value = order.value.id
+      lockedOrderDialogVisible.value = true
+    },
+  )
 
   const palletOptions = computed(() => [
     { label: 'Bez palety', value: null },
@@ -139,6 +156,8 @@ export function useOrderDetailsItems({
   })
 
   function openAddDialog(): void {
+    if (isOrderLocked.value) return
+
     formError.value = null
     Object.assign(form, {
       id: null,
@@ -153,6 +172,8 @@ export function useOrderDetailsItems({
   }
 
   function openEditDialog(item: OrderItem): void {
+    if (isOrderLocked.value) return
+
     formError.value = null
     Object.assign(form, {
       id: item.id,
@@ -167,6 +188,8 @@ export function useOrderDetailsItems({
   }
 
   async function saveItem(): Promise<void> {
+    if (isOrderLocked.value) return
+
     if (!order.value || !canSaveForm.value || !form.product || !form.status) {
       formError.value = 'Uzupełnij produkt, ilość oraz status.'
       return
@@ -205,21 +228,21 @@ export function useOrderDetailsItems({
   }
 
   async function changeItemStatus(item: OrderItem, statusCode: string): Promise<void> {
-    if (!order.value) return
+    if (!order.value || isOrderLocked.value) return
 
     upsertItem(await ordersApiClient.patchItemStatus(order.value.id, item.id, statusCode))
     toast.success('Status zmieniony', item.product.skuCode)
   }
 
   async function changeItemLaser(item: OrderItem, laserId: number | null): Promise<void> {
-    if (!order.value) return
+    if (!order.value || isOrderLocked.value) return
 
     upsertItem(await ordersApiClient.patchItem(order.value.id, item.id, { laserId }))
     toast.success('Laser zmieniony', item.product.skuCode)
   }
 
   async function changeItemPallet(item: OrderItem, palletId: number | null): Promise<void> {
-    if (!order.value) return
+    if (!order.value || isOrderLocked.value) return
 
     await ordersApiClient.assignItemPallet(order.value.id, item.id, palletId)
     await refreshItemsAndPallets(order.value.id)
@@ -227,6 +250,8 @@ export function useOrderDetailsItems({
   }
 
   async function changeProductAssignee(item: OrderItem, userId: number | null): Promise<void> {
+    if (isOrderLocked.value) return
+
     const assignment = await productsApiClient.setProductAssignment(item.productId, userId)
 
     setItems(items.value.map((candidate) => {
@@ -245,7 +270,7 @@ export function useOrderDetailsItems({
   }
 
   function confirmDeleteItem(item: OrderItem): void {
-    if (!order.value) return
+    if (!order.value || isOrderLocked.value) return
 
     confirm.require({
       header: 'Usunąć pozycję?',
@@ -336,8 +361,10 @@ export function useOrderDetailsItems({
     formError,
     getPalletName,
     goToPallets,
+    isOrderLocked,
     isSaving,
     laserOptions,
+    lockedOrderDialogVisible,
     openAddDialog,
     openEditDialog,
     palletOptions,

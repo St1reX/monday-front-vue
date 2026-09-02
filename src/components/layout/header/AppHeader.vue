@@ -469,6 +469,17 @@ function getDepartmentShortcut(departmentSlug: DepartmentSlug): string {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
+  padding-bottom: 12px;
+  margin-bottom: -12px;
+}
+
+.app-header__nav-menu::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -10px;
+  right: -10px;
+  height: 14px;
 }
 
 .app-header__nav-item {
@@ -520,7 +531,7 @@ function getDepartmentShortcut(departmentSlug: DepartmentSlug): string {
 
 .app-header__nav-dropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 2px);
   left: 50%;
   z-index: 80;
   min-width: 210px;

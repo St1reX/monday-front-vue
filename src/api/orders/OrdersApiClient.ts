@@ -13,6 +13,8 @@ import type {
   OrderInput,
   OrderPatchInput,
   OrdersQuery,
+  ImportPalletInput,
+  PalletItemsInput,
   PalletInput,
   PalletPatchInput,
 } from '@/types/orders/types/orders.request.types'
@@ -96,6 +98,10 @@ export class OrdersApiClient extends ApiClient {
     return this.get<Pallet[]>(`/orders/${orderId}/pallets`)
   }
 
+  getImportablePallets(orderId: number): Promise<Pallet[]> {
+    return this.get<Pallet[]>(`/orders/${orderId}/pallets/importable`)
+  }
+
   addPallet(orderId: number, input: PalletInput): Promise<Pallet> {
     return this.post<Pallet, PalletInput>(`/orders/${orderId}/pallets`, input)
   }
@@ -110,6 +116,14 @@ export class OrdersApiClient extends ApiClient {
 
   markPalletReady(orderId: number, palletId: number): Promise<Pallet> {
     return this.post<Pallet>(`/orders/${orderId}/pallets/${palletId}/ready`)
+  }
+
+  setPalletItems(orderId: number, palletId: number, itemIds: number[]): Promise<Pallet> {
+    return this.put<Pallet, PalletItemsInput>(`/orders/${orderId}/pallets/${palletId}/items`, { itemIds })
+  }
+
+  importPallet(orderId: number, palletId: number): Promise<Pallet> {
+    return this.post<Pallet, ImportPalletInput>(`/orders/${orderId}/pallets/import`, { palletId })
   }
 
   deletePallet(orderId: number, palletId: number): Promise<DeleteOrderResult> {

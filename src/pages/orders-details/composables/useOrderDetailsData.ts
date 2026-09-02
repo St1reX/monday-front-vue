@@ -28,9 +28,13 @@ export function useOrderDetailsData() {
   const orderId = computed(() => Number(route.params.id))
   const isPageLoadingVisible = computed(() => isLoadingPage.value)
 
-  watch(orderId, () => {
-    void loadPageData()
-  }, { immediate: true })
+  watch(
+    orderId,
+    () => {
+      void loadPageData()
+    },
+    { immediate: true },
+  )
 
   async function loadPageData(): Promise<void> {
     if (!Number.isFinite(orderId.value)) return
@@ -41,13 +45,14 @@ export function useOrderDetailsData() {
       const loadedOrder = await loader.run(() => ordersApiClient.getOrder(orderId.value))
       order.value = loadedOrder
 
-      const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] = await Promise.all([
-        ordersApiClient.getItems(loadedOrder.id),
-        ordersApiClient.getPallets(loadedOrder.id),
-        ordersApiClient.getItemStatuses(loadedOrder.departmentId),
-        lasersApiClient.getLasers(),
-        productsApiClient.getAssignees(),
-      ])
+      const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] =
+        await Promise.all([
+          ordersApiClient.getItems(loadedOrder.id),
+          ordersApiClient.getPallets(loadedOrder.id),
+          ordersApiClient.getItemStatuses(loadedOrder.departmentId),
+          lasersApiClient.getLasers(),
+          productsApiClient.getAssignees(),
+        ])
 
       items.value = loadedItems
       pallets.value = loadedPallets
@@ -86,14 +91,16 @@ export function useOrderDetailsData() {
     const departmentId = order.value.departmentId
 
     productSearchTimeout = window.setTimeout(() => {
-      void productsApiClient.getProducts({
-        departmentId,
-        search: query,
-      }).then((products) => {
-        if (requestId === productSearchRequestId) {
-          productSuggestions.value = products
-        }
-      })
+      void productsApiClient
+        .getProducts({
+          departmentId,
+          search: query,
+        })
+        .then((products) => {
+          if (requestId === productSearchRequestId) {
+            productSuggestions.value = products
+          }
+        })
     }, 250)
   }
 

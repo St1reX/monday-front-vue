@@ -12,6 +12,7 @@ import {
 } from '@lucide/vue'
 import { ref } from 'vue'
 import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressBar from 'primevue/progressbar'
@@ -44,11 +45,13 @@ const {
   formatDate,
   goToPallets,
   isPageLoadingVisible,
+  isOrderLocked,
   readyForWarehouseConfirmed,
   readyForWarehouseDialogVisible,
   isSaving,
   laserOptions,
   loadPageData,
+  lockedOrderDialogVisible,
   openAddDialog,
   openEditDialog,
   order,
@@ -77,7 +80,15 @@ const {
       </div>
 
       <div class="order-details-page__actions">
-        <Button type="button" severity="secondary" outlined title="Odśwież" aria-label="Odśwież" @click="loadPageData">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Odśwież"
+          aria-label="Odśwież"
+          :disabled="isOrderLocked"
+          @click="loadPageData"
+        >
           <RefreshCw :size="18" />
         </Button>
       </div>
@@ -186,13 +197,13 @@ const {
             option-value="value"
             placeholder="Paleta"
           />
-          <Button type="button" severity="secondary" outlined label="Wyczyść" @click="clearFilters">
+          <Button type="button" severity="secondary" outlined label="Wyczyść" :disabled="isOrderLocked" @click="clearFilters">
             <FilterX :size="17" />
           </Button>
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <button type="button" class="order-details-page__action-card" @click="openAddDialog">
+          <button type="button" class="order-details-page__action-card" :disabled="isOrderLocked" @click="openAddDialog">
             <PackagePlus :size="18" />
             <strong>Dodaj pozycję</strong>
           </button>
@@ -212,7 +223,7 @@ const {
         </div>
 
         <div v-else class="order-details-page__panel-actions">
-          <button type="button" class="order-details-page__action-card" @click="loadPageData">
+          <button type="button" class="order-details-page__action-card" :disabled="isOrderLocked" @click="loadPageData">
             <RefreshCw :size="18" />
             <strong>Odśwież dane</strong>
           </button>
@@ -228,6 +239,7 @@ const {
         </div>
 
         <OrderItemsTable
+          :disabled="isOrderLocked"
           :items="filteredItems"
           :laser-options="laserOptions"
           :pallet-options="palletOptions"
@@ -245,7 +257,7 @@ const {
 
     <OrderItemFormDialog
       v-model:visible="dialogVisible"
-      :can-save="canSaveForm"
+      :can-save="canSaveForm && !isOrderLocked"
       :error="formError"
       :form="form"
       :is-saving="isSaving"
@@ -271,6 +283,29 @@ const {
       ]"
       @confirm="confirmReadyForWarehouse"
     />
+
+    <Dialog
+      v-model:visible="lockedOrderDialogVisible"
+      modal
+      :draggable="false"
+      class="order-details-page__locked-dialog"
+      :style="{ width: 'min(620px, calc(100vw - 24px))' }"
+    >
+      <div class="order-details-page__locked-content">
+        <div class="order-details-page__locked-icon">
+          <Truck :size="34" />
+        </div>
+        <Tag :value="order?.isArchived ? 'Archiwum' : 'Magazyn'" severity="warn" />
+        <h2>Zamówienie jest zablokowane</h2>
+        <p>
+          To zamówienie zostało zgłoszone na magazyn albo jest archiwalne. Edycja pozycji,
+          statusów i przypisań jest już niedostępna.
+        </p>
+        <Button type="button" label="Przejdź do palet" @click="goToPallets">
+          <Boxes :size="17" />
+        </Button>
+      </div>
+    </Dialog>
   </main>
 </template>
 
@@ -540,6 +575,59 @@ const {
   align-content: center;
   gap: 10px;
   color: var(--app-text-muted);
+}
+
+.order-details-page__locked-content {
+  position: relative;
+  min-height: 310px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  padding: 20px 22px 26px;
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  border-radius: var(--app-radius);
+  background:
+    linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(255, 255, 255, 0) 42%),
+    var(--color-white);
+  color: var(--app-text);
+  text-align: center;
+  overflow: hidden;
+}
+
+.order-details-page__locked-content::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--app-primary), #f59e0b);
+}
+
+.order-details-page__locked-icon {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--app-primary);
+  color: var(--color-white);
+  box-shadow: 0 18px 40px rgba(18, 31, 104, 0.2);
+}
+
+.order-details-page__locked-content h2 {
+  margin: 4px 0 0;
+  color: var(--app-text);
+  font-size: 1.35rem;
+  font-weight: 950;
+  line-height: 1.15;
+}
+
+.order-details-page__locked-content p {
+  margin: 0;
+  max-width: 460px;
+  color: var(--app-text-muted);
+  font-weight: 750;
+  line-height: 1.45;
 }
 
 @media (max-width: 1120px) {

@@ -76,18 +76,18 @@ function confirmAction(): void {
 }
 
 .blocking-action-dialog__shell {
-  border: 4px solid #facc15;
+  border: 1px solid rgba(245, 158, 11, 0.42);
   border-radius: var(--app-radius);
-  background: #450a0a;
-  color: #fff7ed;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42), 0 0 0 8px rgba(250, 204, 21, 0.2);
+  background: var(--color-white);
+  color: var(--app-text);
+  box-shadow: 0 26px 70px rgba(18, 31, 104, 0.22), 0 0 0 8px rgba(245, 158, 11, 0.1);
   overflow: hidden;
 }
 
 .blocking-action-dialog__stripe {
   padding: 12px 16px;
-  background: #facc15;
-  color: #450a0a;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(239, 68, 68, 0.1));
+  color: #92400e;
   font-size: 0.95rem;
   font-weight: 950;
   text-align: center;
@@ -113,13 +113,13 @@ function confirmAction(): void {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius);
-  background: #7f1d1d;
-  color: #facc15;
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
 }
 
 .blocking-action-dialog__title h2 {
   margin: 0;
-  color: #ffffff;
+  color: var(--app-text);
   font-size: 1.55rem;
   font-weight: 950;
   line-height: 1.12;
@@ -132,10 +132,10 @@ function confirmAction(): void {
 
 .blocking-action-dialog__warnings strong {
   padding: 12px;
-  border: 2px solid #f97316;
+  border: 1px solid rgba(245, 158, 11, 0.28);
   border-radius: var(--app-radius);
-  background: #7f1d1d;
-  color: #ffffff;
+  background: rgba(255, 251, 235, 0.78);
+  color: #78350f;
   font-size: 0.95rem;
   line-height: 1.35;
 }
@@ -145,10 +145,10 @@ function confirmAction(): void {
   align-items: flex-start;
   gap: 10px;
   padding: 13px;
-  border: 2px dashed #facc15;
+  border: 1px dashed rgba(245, 158, 11, 0.5);
   border-radius: var(--app-radius);
-  background: #581c0c;
-  color: #ffffff;
+  background: var(--color-neutral-50);
+  color: var(--app-text);
   font-weight: 850;
   line-height: 1.35;
 }

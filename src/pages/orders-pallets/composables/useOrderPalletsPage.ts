@@ -9,9 +9,10 @@ import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
 import { allDepartments } from '@/constants/departments'
 import { modules } from '@/constants/modules'
+import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
 import { useAuthStore } from '@/stores/auth.store'
-import type { Order, Pallet } from '@/types/orders/types/orders.response.types'
+import type { Order, Pallet, PalletItem } from '@/types/orders/types/orders.response.types'
 
 export type PalletForm = {
   id: number | null
@@ -31,6 +32,12 @@ export function useOrderPalletsPage() {
   const order = ref<Order | null>(null)
   const pallets = ref<Pallet[]>([])
   const dialogVisible = ref(false)
+  const workspaceDialogVisible = ref(false)
+  const workspacePallet = ref<Pallet | null>(null)
+  const workspaceError = ref<string | null>(null)
+  const importablePallets = ref<Pallet[]>([])
+  const importPalletId = ref<number | null>(null)
+  const isLoadingImportablePallets = ref(false)
   const palletReadyDialogVisible = ref(false)
   const palletReadyConfirmed = ref(false)
   const palletReadyCandidate = ref<Pallet | null>(null)
@@ -70,12 +77,28 @@ export function useOrderPalletsPage() {
 
     return hasOrderManageAccess && hasDepartmentManageAccess
   })
+  const isOrderLocked = computed(() =>
+    Boolean(order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse),
+  )
+  const isWorkspaceReadonly = computed(() =>
+    Boolean(
+      isOrderLocked.value ||
+      workspacePallet.value?.locked ||
+      workspacePallet.value?.ready,
+    ),
+  )
   const summary = computed(() => ({
     count: pallets.value.length,
     ready: pallets.value.filter((pallet) => pallet.ready).length,
     quantity: pallets.value.reduce((sum, pallet) => sum + pallet.summary.quantity, 0),
     weight: pallets.value.reduce((sum, pallet) => sum + pallet.summary.totalWeightKg, 0),
   }))
+  const importablePalletOptions = computed(() =>
+    importablePallets.value.map((pallet) => ({
+      label: `${pallet.name} - ${pallet.summary.quantity} szt. - ${pallet.status.label}`,
+      value: pallet.id,
+    })),
+  )
 
   watch(orderId, () => {
     void loadPageData()
@@ -94,12 +117,16 @@ export function useOrderPalletsPage() {
 
       order.value = loadedOrder
       pallets.value = loadedPallets
+      importablePallets.value = []
+      importPalletId.value = null
     } finally {
       isLoadingPage.value = false
     }
   }
 
   function openAddDialog(): void {
+    if (isOrderLocked.value) return
+
     formError.value = null
     Object.assign(form, {
       id: null,
@@ -112,18 +139,14 @@ export function useOrderPalletsPage() {
   }
 
   function openEditDialog(pallet: Pallet): void {
-    formError.value = null
-    Object.assign(form, {
-      id: pallet.id,
-      name: pallet.name,
-      type: pallet.type,
-      extraWeight: pallet.extraWeight,
-      manualWeightKg: pallet.manualWeightKg,
-    })
-    dialogVisible.value = true
+    workspaceError.value = null
+    workspacePallet.value = pallet
+    workspaceDialogVisible.value = true
   }
 
   async function savePallet(): Promise<void> {
+    if (isOrderLocked.value) return
+
     if (!order.value || !form.name.trim()) {
       formError.value = 'Podaj nazwę palety.'
       return
@@ -154,7 +177,7 @@ export function useOrderPalletsPage() {
   }
 
   function confirmPalletReady(pallet: Pallet): void {
-    if (!order.value) return
+    if (!order.value || isOrderLocked.value) return
 
     palletReadyCandidate.value = pallet
     palletReadyConfirmed.value = false
@@ -162,7 +185,7 @@ export function useOrderPalletsPage() {
   }
 
   async function markPalletReady(): Promise<void> {
-    if (!order.value || !palletReadyCandidate.value || !palletReadyConfirmed.value) return
+    if (!order.value || isOrderLocked.value || !palletReadyCandidate.value || !palletReadyConfirmed.value) return
 
     const pallet = palletReadyCandidate.value
     upsertPallet(await ordersApiClient.markPalletReady(order.value.id, pallet.id))
@@ -172,7 +195,7 @@ export function useOrderPalletsPage() {
   }
 
   function confirmDeletePallet(pallet: Pallet): void {
-    if (!order.value) return
+    if (!order.value || isOrderLocked.value) return
 
     confirm.require({
       header: 'Usunąć paletę?',
@@ -186,6 +209,92 @@ export function useOrderPalletsPage() {
         toast.success('Paleta usunięta', pallet.name)
       },
     })
+  }
+
+  async function saveWorkspacePalletParams(
+    pallet: Pallet,
+    input: Omit<PalletForm, 'id'>,
+  ): Promise<void> {
+    if (!order.value || isWorkspaceReadonly.value || !input.name.trim()) {
+      workspaceError.value = !input.name.trim() ? 'Podaj nazwę palety.' : null
+      return
+    }
+
+    isSaving.value = true
+    workspaceError.value = null
+
+    try {
+      const savedPallet = await ordersApiClient.patchPallet(order.value.id, pallet.id, {
+        name: input.name.trim(),
+        type: input.type,
+        extraWeight: input.extraWeight,
+        manualWeightKg: input.manualWeightKg,
+      })
+
+      upsertPallet(savedPallet)
+      workspacePallet.value = savedPallet
+      toast.success('Parametry palety zapisane', savedPallet.name)
+    } catch (error) {
+      workspaceError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać palety.'
+    } finally {
+      isSaving.value = false
+    }
+  }
+
+  async function saveWorkspacePalletItems(pallet: Pallet, selectedItems: PalletItem[]): Promise<void> {
+    if (!order.value || isWorkspaceReadonly.value) return
+
+    const itemIds = selectedItems.map((item) => item.id)
+
+    isSaving.value = true
+    workspaceError.value = null
+
+    try {
+      const updatedPallet = await ordersApiClient.setPalletItems(order.value.id, pallet.id, itemIds)
+      const refreshedPallets = await ordersApiClient.getPallets(order.value.id)
+      pallets.value = refreshedPallets
+      workspacePallet.value = refreshedPallets.find((candidate) => candidate.id === updatedPallet.id) ?? updatedPallet
+      toast.success('Zawartość palety zapisana', pallet.name)
+    } catch (error) {
+      workspaceError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać zawartości palety.'
+    } finally {
+      isSaving.value = false
+    }
+  }
+
+  async function loadImportablePallets(): Promise<void> {
+    if (!order.value || isOrderLocked.value) return
+
+    isLoadingImportablePallets.value = true
+    workspaceError.value = null
+
+    try {
+      importablePallets.value = await ordersApiClient.getImportablePallets(order.value.id)
+      importPalletId.value = importablePallets.value[0]?.id ?? null
+    } catch (error) {
+      workspaceError.value = error instanceof ApiError ? error.message : 'Nie udało się pobrać palet do importu.'
+    } finally {
+      isLoadingImportablePallets.value = false
+    }
+  }
+
+  async function importPallet(): Promise<void> {
+    if (!order.value || isOrderLocked.value || !importPalletId.value) return
+
+    isSaving.value = true
+    workspaceError.value = null
+
+    try {
+      const importedPallet = await ordersApiClient.importPallet(order.value.id, importPalletId.value)
+      upsertPallet(importedPallet)
+      importablePallets.value = importablePallets.value.filter((pallet) => pallet.id !== importedPallet.id)
+      importPalletId.value = importablePallets.value[0]?.id ?? null
+      toast.success('Paleta zaimportowana', importedPallet.name)
+    } catch (error) {
+      workspaceError.value = error instanceof ApiError ? error.message : 'Nie udało się zaimportować palety.'
+    } finally {
+      isSaving.value = false
+    }
   }
 
   function upsertPallet(pallet: Pallet): void {
@@ -206,9 +315,16 @@ export function useOrderPalletsPage() {
     dialogVisible,
     form,
     formError,
+    importablePalletOptions,
+    importPallet,
+    importPalletId,
     isPageLoadingVisible,
+    isOrderLocked,
+    isLoadingImportablePallets,
     isSaving,
+    isWorkspaceReadonly,
     loadPageData,
+    loadImportablePallets,
     markPalletReady,
     openAddDialog,
     openEditDialog,
@@ -218,7 +334,12 @@ export function useOrderPalletsPage() {
     palletReadyDialogVisible,
     pallets,
     savePallet,
+    saveWorkspacePalletItems,
+    saveWorkspacePalletParams,
     summary,
     typeOptions,
+    workspaceDialogVisible,
+    workspaceError,
+    workspacePallet,
   }
 }

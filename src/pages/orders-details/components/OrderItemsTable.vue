@@ -17,6 +17,7 @@ type Option<TValue> = {
 }
 
 const props = defineProps<{
+  disabled?: boolean
   items: OrderItem[]
   laserOptions: Array<Option<number | null>>
   palletOptions: Array<Option<number | null>>
@@ -84,6 +85,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
+          :disabled="disabled"
           @update:model-value="emit('updateStatus', item, $event)"
         >
           <template #value>
@@ -101,6 +103,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
+          :disabled="disabled"
           @update:model-value="emit('updateLaser', item, $event)"
         />
       </template>
@@ -114,6 +117,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
+          :disabled="disabled"
           @update:model-value="emit('updateAssignee', item, $event)"
         />
       </template>
@@ -127,6 +131,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
+          :disabled="disabled"
           @update:model-value="emit('updatePallet', item, $event)"
         />
       </template>
@@ -141,7 +146,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
     <Column header="Akcje">
       <template #body="{ data: item }">
         <div class="order-items-table__actions">
-          <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" @click="emit('edit', item)">
+          <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="disabled" @click="emit('edit', item)">
             <Pencil :size="16" />
           </Button>
           <Button
@@ -151,6 +156,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
             severity="danger"
             title="Usuń"
             aria-label="Usuń"
+            :disabled="disabled"
             @click="emit('delete', item)"
           >
             <Trash2 :size="16" />

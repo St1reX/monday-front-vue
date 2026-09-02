@@ -46,3 +46,11 @@ export type PalletInput = {
 }
 
 export type PalletPatchInput = Partial<PalletInput>
+
+export type PalletItemsInput = {
+  itemIds: number[]
+}
+
+export type ImportPalletInput = {
+  palletId: number
+}

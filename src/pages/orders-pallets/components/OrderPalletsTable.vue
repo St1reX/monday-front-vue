@@ -11,6 +11,7 @@ import moment from '@/utils/formatDate'
 
 defineProps<{
   canManagePallets: boolean
+  isOrderLocked: boolean
   pallets: Pallet[]
 }>()
 
@@ -81,6 +82,7 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
         <template #body="{ data: pallet }">
           <div class="order-pallets-table__actions">
             <Button
+              v-if="!isOrderLocked"
               type="button"
               outlined
               severity="success"
@@ -98,13 +100,12 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
               rounded
               title="Edytuj"
               aria-label="Edytuj"
-              :disabled="pallet.status.code !== palletStatusCodes.inProgress"
               @click="emit('edit', pallet)"
             >
               <Pencil :size="16" />
             </Button>
             <Button
-              v-if="canManagePallets"
+              v-if="canManagePallets && !isOrderLocked"
               type="button"
               text
               rounded

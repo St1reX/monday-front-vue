@@ -8,6 +8,7 @@ import Tag from 'primevue/tag'
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import OrderPalletFormDialog from './components/OrderPalletFormDialog.vue'
 import OrderPalletsTable from './components/OrderPalletsTable.vue'
+import OrderPalletWorkspaceDialog from './components/OrderPalletWorkspaceDialog.vue'
 import { useOrderPalletsPage } from './composables/useOrderPalletsPage'
 
 const {
@@ -17,8 +18,15 @@ const {
   dialogVisible,
   form,
   formError,
+  importablePalletOptions,
+  importPallet,
+  importPalletId,
   isPageLoadingVisible,
+  isOrderLocked,
+  isLoadingImportablePallets,
   isSaving,
+  isWorkspaceReadonly,
+  loadImportablePallets,
   loadPageData,
   markPalletReady,
   openAddDialog,
@@ -29,8 +37,13 @@ const {
   palletReadyDialogVisible,
   pallets,
   savePallet,
+  saveWorkspacePalletItems,
+  saveWorkspacePalletParams,
   summary,
   typeOptions,
+  workspaceDialogVisible,
+  workspaceError,
+  workspacePallet,
 } = useOrderPalletsPage()
 </script>
 
@@ -50,7 +63,7 @@ const {
         <Button type="button" severity="secondary" outlined title="Odśwież" aria-label="Odśwież" @click="loadPageData">
           <RefreshCw :size="18" />
         </Button>
-        <Button type="button" label="Dodaj paletę" @click="openAddDialog">
+        <Button v-if="!isOrderLocked" type="button" label="Dodaj paletę" @click="openAddDialog">
           <Plus :size="18" />
         </Button>
       </div>
@@ -87,6 +100,7 @@ const {
 
       <OrderPalletsTable
         :can-manage-pallets="canManagePallets"
+        :is-order-locked="isOrderLocked"
         :pallets="pallets"
         @delete="confirmDeletePallet"
         @edit="openEditDialog"
@@ -101,6 +115,25 @@ const {
       :is-saving="isSaving"
       :type-options="typeOptions"
       @save="savePallet"
+    />
+
+    <OrderPalletWorkspaceDialog
+      v-if="order"
+      v-model:visible="workspaceDialogVisible"
+      v-model:import-pallet-id="importPalletId"
+      :error="workspaceError"
+      :importable-pallet-options="importablePalletOptions"
+      :is-loading-importable-pallets="isLoadingImportablePallets"
+      :is-saving="isSaving"
+      :order="order"
+      :order-locked="isOrderLocked"
+      :pallet="workspacePallet"
+      :readonly="isWorkspaceReadonly"
+      :type-options="typeOptions"
+      @import-pallet="importPallet"
+      @load-importable-pallets="loadImportablePallets"
+      @save-items="saveWorkspacePalletItems"
+      @save-params="saveWorkspacePalletParams"
     />
 
     <BlockingActionDialog
