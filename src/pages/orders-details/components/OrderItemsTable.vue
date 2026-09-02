@@ -34,7 +34,12 @@ const emit = defineEmits<{
   updateAssignee: [item: OrderItem, userId: number | null]
 }>()
 
-const visibleItems = computed(() => props.items)
+const rowHeightPx = 54
+const virtualScrollerOptions = {
+  itemSize: rowHeightPx,
+  numToleratedItems: 12,
+}
+const tableRenderKey = computed(() => props.items.map((item) => item.id).join('-'))
 
 function getStatusStyle(status: StatusResponse | null): Record<string, string> {
   if (!status?.color) return {}
@@ -49,7 +54,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
   if (!item.status?.color) return {}
 
   return {
-    background: `${item.status.color}10`,
+    background: `linear-gradient(90deg, ${item.status.color}30 0, ${item.status.color}30 5px, ${item.status.color}18 5px, ${item.status.color}18 100%)`,
   }
 }
 
@@ -57,10 +62,14 @@ function getRowStyle(item: OrderItem): Record<string, string> {
 
 <template>
   <DataTable
+    :key="tableRenderKey"
     class="order-items-table"
-    :value="visibleItems"
+    :value="items"
     data-key="id"
+    scrollable
+    scroll-height="calc(100vh - 482px)"
     :row-style="getRowStyle"
+    :virtual-scroller-options="virtualScrollerOptions"
   >
     <Column header="Produkt">
       <template #body="{ data: item }">
@@ -180,6 +189,11 @@ function getRowStyle(item: OrderItem): Record<string, string> {
   width: 100%;
 }
 
+.order-items-table :deep(.p-datatable-wrapper) {
+  min-height: 280px;
+  max-height: calc(100vh - 482px);
+}
+
 .order-items-table :deep(.p-datatable-header-cell) {
   padding: 9px 10px;
   border-bottom: 1px solid var(--app-border);
@@ -191,14 +205,15 @@ function getRowStyle(item: OrderItem): Record<string, string> {
 }
 
 .order-items-table :deep(.p-datatable-tbody > tr > td) {
-  padding: 7px 10px;
+  height: 54px;
+  padding: 5px 10px;
   border-bottom: 1px solid var(--color-neutral-100);
   background: transparent;
   vertical-align: middle;
 }
 
 .order-items-table :deep(.p-datatable-tbody > tr:hover > td) {
-  background: var(--color-primary-50);
+  background-color: rgba(246, 249, 255, 0.94);
 }
 
 .order-items-table__product {
@@ -236,12 +251,15 @@ function getRowStyle(item: OrderItem): Record<string, string> {
 }
 
 .order-items-table__select {
+  height: 40px;
   width: 150px;
 }
 
 .order-items-table__select :deep(.p-select-label) {
-  padding-top: 0.4rem;
-  padding-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 .order-items-table__notes {

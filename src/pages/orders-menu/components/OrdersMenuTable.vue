@@ -198,21 +198,22 @@ function isOrderReady(order: Order): boolean {
     <Column header="Akcje">
       <template #body="{ data: order }">
         <div class="orders-table__actions">
-          <Button
-            v-if="canUseChat"
-            class="orders-table__chat"
-            type="button"
-            text
-            rounded
-            title="Czat zamówienia"
-            aria-label="Czat zamówienia"
-            @click="emit('chat', order)"
-          >
-            <MessageCircle :size="17" />
+          <span v-if="canUseChat" class="orders-table__chat-wrap">
+            <Button
+              class="orders-table__chat"
+              type="button"
+              text
+              rounded
+              title="Czat zamówienia"
+              aria-label="Czat zamówienia"
+              @click="emit('chat', order)"
+            >
+              <MessageCircle :size="17" />
+            </Button>
             <span v-if="unreadCounts[String(order.id)]" class="orders-table__badge">
               {{ unreadCounts[String(order.id)] }}
             </span>
-          </Button>
+          </span>
 
           <Button
             v-if="canEditOrders"
@@ -298,6 +299,10 @@ function isOrderReady(order: Order): boolean {
   padding: 14px;
   border-bottom: 1px solid var(--color-neutral-100);
   vertical-align: middle;
+}
+
+.orders-table :deep(.p-datatable-tbody > tr > td:last-child) {
+  overflow: visible;
 }
 
 .orders-table :deep(.p-datatable-tbody > tr:last-child > td) {
@@ -444,16 +449,20 @@ function isOrderReady(order: Order): boolean {
   display: flex;
   align-items: center;
   gap: 8px;
+  overflow: visible;
 }
 
-.orders-table__chat {
+.orders-table__chat-wrap {
   position: relative;
+  display: inline-flex;
+  overflow: visible;
 }
 
 .orders-table__badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: -7px;
+  right: -7px;
+  z-index: 2;
   min-width: 18px;
   height: 18px;
   display: grid;

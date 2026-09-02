@@ -101,7 +101,7 @@ export function useOrderDetailsData() {
             productSuggestions.value = products
           }
         })
-    }, 250)
+    }, 500)
   }
 
   onBeforeUnmount(() => {

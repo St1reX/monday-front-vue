@@ -8,7 +8,6 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import PickList from 'primevue/picklist'
 import Select from 'primevue/select'
-import Tag from 'primevue/tag'
 
 import type { PalletType } from '@/constants/pallets/pallets.const'
 import type { Order, Pallet, PalletItem } from '@/types/orders/types/orders.response.types'
@@ -135,48 +134,37 @@ function saveItems(): void {
       <Message v-if="readonlyMessage" severity="info">{{ readonlyMessage }}</Message>
       <Message v-if="error" severity="error">{{ error }}</Message>
 
-      <section class="order-pallet-workspace__grid">
-        <form class="order-pallet-workspace__form" @submit.prevent="saveParams">
-          <header>
-            <strong>Parametry palety</strong>
-            <Button type="submit" label="Zapisz" :disabled="readonly" :loading="isSaving">
-              <Save :size="16" />
-            </Button>
-          </header>
+      <form class="order-pallet-workspace__form" @submit.prevent="saveParams">
+        <header>
+          <strong>Parametry palety</strong>
+          <Button type="submit" label="Zapisz" :disabled="readonly" :loading="isSaving">
+            <Save :size="16" />
+          </Button>
+        </header>
 
-          <label>
-            <span>Nazwa</span>
-            <InputText v-model="form.name" :disabled="readonly" />
-          </label>
-          <label>
-            <span>Typ</span>
-            <Select
-              v-model="form.type"
-              :options="typeOptions"
-              option-label="label"
-              option-value="value"
-              :disabled="readonly"
-            />
-          </label>
-          <label>
-            <span>Dodatkowa waga</span>
-            <InputNumber v-model="form.extraWeight" :min="0" suffix=" kg" :disabled="readonly" />
-          </label>
-          <label>
-            <span>Waga ręczna</span>
-            <InputNumber v-model="form.manualWeightKg" :min="0" suffix=" kg" :disabled="readonly" />
-          </label>
-        </form>
-
-        <section class="order-pallet-workspace__status">
-          <span>Status</span>
-          <Tag :value="pallet.status.label" />
-          <strong
-            >{{ pallet.summary.quantity }} szt. /
-            {{ pallet.summary.totalWeightKg.toFixed(2) }} kg</strong
-          >
-        </section>
-      </section>
+        <label>
+          <span>Nazwa</span>
+          <InputText v-model="form.name" :disabled="readonly" />
+        </label>
+        <label>
+          <span>Typ</span>
+          <Select
+            v-model="form.type"
+            :options="typeOptions"
+            option-label="label"
+            option-value="value"
+            :disabled="readonly"
+          />
+        </label>
+        <label>
+          <span>Dodatkowa waga</span>
+          <InputNumber v-model="form.extraWeight" :min="0" suffix=" kg" :disabled="readonly" />
+        </label>
+        <label>
+          <span>Waga ręczna</span>
+          <InputNumber v-model="form.manualWeightKg" :min="0" suffix=" kg" :disabled="readonly" />
+        </label>
+      </form>
 
       <section v-if="!readonly" class="order-pallet-workspace__items">
         <header>
@@ -201,7 +189,7 @@ function saveItems(): void {
           target-filter-placeholder="Szukaj na palecie"
           :show-source-controls="false"
           :show-target-controls="false"
-          :list-style="{ height: '520px' }"
+          :list-style="{ height: '680px' }"
         >
           <template #sourceempty>Brak dostępnych pozycji.</template>
           <template #targetempty>Brak pozycji na palecie.</template>
@@ -251,7 +239,6 @@ function saveItems(): void {
 
 .order-pallet-workspace__header div,
 .order-pallet-workspace__form,
-.order-pallet-workspace__status,
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse {
   display: grid;
@@ -282,16 +269,9 @@ function saveItems(): void {
   row-gap: 10px;
 }
 
-.order-pallet-workspace__grid {
-  display: grid;
-  grid-template-columns: minmax(360px, 520px) minmax(460px, 1fr);
-  gap: 16px;
-}
-
 .order-pallet-workspace__form,
 .order-pallet-workspace__items,
-.order-pallet-workspace__warehouse,
-.order-pallet-workspace__status {
+.order-pallet-workspace__warehouse {
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
   background: var(--color-white);
@@ -299,8 +279,14 @@ function saveItems(): void {
 }
 
 .order-pallet-workspace__form {
+  max-width: 760px;
   gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 16px;
+}
+
+.order-pallet-workspace__form header {
+  grid-column: 1 / -1;
 }
 
 .order-pallet-workspace__form label {
@@ -308,20 +294,13 @@ function saveItems(): void {
   gap: 6px;
 }
 
-.order-pallet-workspace__form label span,
-.order-pallet-workspace__status span {
+.order-pallet-workspace__form label span {
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 950;
   text-transform: uppercase;
 }
 
-.order-pallet-workspace__status strong {
-  color: var(--app-text);
-  font-weight: 950;
-}
-
-.order-pallet-workspace__status,
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse {
   gap: 14px;
@@ -383,8 +362,12 @@ function saveItems(): void {
 }
 
 @media (max-width: 980px) {
-  .order-pallet-workspace__grid {
+  .order-pallet-workspace__form {
     grid-template-columns: 1fr;
+  }
+
+  .order-pallet-workspace__form header {
+    grid-column: auto;
   }
 }
 </style>

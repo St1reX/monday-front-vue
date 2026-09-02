@@ -210,6 +210,7 @@ const {
           />
           <Button
             type="button"
+            class="order-details-page__clear-filters"
             severity="secondary"
             outlined
             label="Wyczyść"
@@ -492,6 +493,7 @@ const {
 
 .order-details-page__filters {
   display: grid;
+  align-items: center;
   grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 190px)) auto;
   gap: 9px;
 }
@@ -500,6 +502,7 @@ const {
   position: relative;
   display: flex;
   align-items: center;
+  height: 38px;
 }
 
 .order-details-page__search svg {
@@ -512,6 +515,34 @@ const {
 .order-details-page__search :deep(input) {
   width: 100%;
   padding-left: 38px;
+}
+
+.order-details-page__filters :deep(.p-inputtext),
+.order-details-page__filters :deep(.p-select) {
+  height: 38px;
+  min-height: 38px;
+}
+
+.order-details-page__filters :deep(.p-inputtext),
+.order-details-page__filters :deep(.p-select-label) {
+  line-height: 1;
+}
+
+.order-details-page__filters :deep(.p-select-label) {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.order-details-page__clear-filters {
+  height: 38px;
+  min-height: 38px;
+  align-self: center;
+}
+
+.order-details-page__clear-filters :deep(.p-button-label) {
+  line-height: 1;
 }
 
 .order-details-page__panel-actions {

@@ -2,14 +2,19 @@ import { computed, reactive, ref, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
-import type { ReadyForWarehouseErrorDetails } from '@/api/api.types'
+import type { ReadyForWarehouseErrorDetails } from '@/types/orders/types/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { laserStatusCodes, orderStatusCodes } from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/types/lasers.response.types'
-import type { Order, OrderItem, OrderItemProduct, Pallet } from '@/types/orders/types/orders.response.types'
+import type {
+  Order,
+  OrderItem,
+  OrderItemProduct,
+  Pallet,
+} from '@/types/orders/types/orders.response.types'
 import type { Product, ProductAssignee } from '@/types/products/types/products.response.types'
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
 
@@ -88,16 +93,27 @@ export function useOrderDetailsItems({
 
   const canSaveForm = computed(() => Boolean(form.product && form.status && form.quantity > 0))
   const isOrderLocked = computed(() =>
-    Boolean(order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse),
+    Boolean(
+      order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse,
+    ),
   )
   const canSendToWarehouse = computed(() =>
-    Boolean(order.value && !isOrderLocked.value && order.value.status?.code !== orderStatusCodes.sentToWarehouse),
+    Boolean(
+      order.value &&
+      !isOrderLocked.value &&
+      order.value.status?.code !== orderStatusCodes.sentToWarehouse,
+    ),
   )
 
   watch(
     () => order.value?.id,
     () => {
-      if (!order.value || !isOrderLocked.value || lockedOrderDialogShownFor.value === order.value.id) return
+      if (
+        !order.value ||
+        !isOrderLocked.value ||
+        lockedOrderDialogShownFor.value === order.value.id
+      )
+        return
 
       lockedOrderDialogShownFor.value = order.value.id
       lockedOrderDialogVisible.value = true
@@ -112,10 +128,14 @@ export function useOrderDetailsItems({
       locked: pallet.locked,
     })),
   ])
-  const statusOptions = computed(() => statuses.value.map((status) => ({ label: status.label, value: status.code })))
+  const statusOptions = computed(() =>
+    statuses.value.map((status) => ({ label: status.label, value: status.code })),
+  )
   const laserOptions = computed(() => [
     { label: 'Bez lasera', value: null },
-    ...lasers.value.filter((laser) => laser.active).map((laser) => ({ label: laser.name, value: laser.id })),
+    ...lasers.value
+      .filter((laser) => laser.active)
+      .map((laser) => ({ label: laser.name, value: laser.id })),
   ])
   const userOptions = computed(() => [
     { label: 'Bez osoby', value: null },
@@ -146,7 +166,9 @@ export function useOrderDetailsItems({
 
   const summary = computed(() => {
     const totalQuantity = items.value.reduce((sum, item) => sum + item.quantity, 0)
-    const finishedQuantity = items.value.filter(isItemFinished).reduce((sum, item) => sum + item.quantity, 0)
+    const finishedQuantity = items.value
+      .filter(isItemFinished)
+      .reduce((sum, item) => sum + item.quantity, 0)
 
     return {
       totalItems: items.value.length,
@@ -256,18 +278,20 @@ export function useOrderDetailsItems({
 
     const assignment = await productsApiClient.setProductAssignment(item.productId, userId)
 
-    setItems(items.value.map((candidate) => {
-      if (candidate.productId !== item.productId) return candidate
+    setItems(
+      items.value.map((candidate) => {
+        if (candidate.productId !== item.productId) return candidate
 
-      return {
-        ...candidate,
-        product: {
-          ...candidate.product,
-          assignedToId: assignment.assignedTo?.id ?? null,
-          assignedTo: assignment.assignedTo,
-        },
-      }
-    }))
+        return {
+          ...candidate,
+          product: {
+            ...candidate.product,
+            assignedToId: assignment.assignedTo?.id ?? null,
+            assignedTo: assignment.assignedTo,
+          },
+        }
+      }),
+    )
     toast.success('Przypisanie zmienione', item.product.skuCode)
   }
 
@@ -353,7 +377,9 @@ export function useOrderDetailsItems({
   }
 
   function normalize(value: unknown): string {
-    return String(value ?? '').trim().toLowerCase()
+    return String(value ?? '')
+      .trim()
+      .toLowerCase()
   }
 
   function toDialogErrors(error: unknown, fallbackMessage: string): string[] {
@@ -386,27 +412,33 @@ export function useOrderDetailsItems({
     }
 
     if (details.notReadyItems > 0) {
-      errors.push(`${details.notReadyItems} ${
-        details.notReadyItems === 1
-          ? 'pozycja nie ma statusu końcowego'
-          : 'pozycji nie ma statusu końcowego'
-      }.`)
+      errors.push(
+        `${details.notReadyItems} ${
+          details.notReadyItems === 1
+            ? 'pozycja nie ma statusu końcowego'
+            : 'pozycji nie ma statusu końcowego'
+        }.`,
+      )
     }
 
     if (details.unassignedItems > 0) {
-      errors.push(`${details.unassignedItems} ${
-        details.unassignedItems === 1
-          ? 'pozycja nie jest przypisana do palety'
-          : 'pozycji nie jest przypisanych do palety'
-      }.`)
+      errors.push(
+        `${details.unassignedItems} ${
+          details.unassignedItems === 1
+            ? 'pozycja nie jest przypisana do palety'
+            : 'pozycji nie jest przypisanych do palety'
+        }.`,
+      )
     }
 
     if (details.notReadyPallets > 0) {
-      errors.push(`${details.notReadyPallets} ${
-        details.notReadyPallets === 1
-          ? 'paleta nie jest zgłoszona do odbioru'
-          : 'palet nie jest zgłoszonych do odbioru'
-      }.`)
+      errors.push(
+        `${details.notReadyPallets} ${
+          details.notReadyPallets === 1
+            ? 'paleta nie jest zgłoszona do odbioru'
+            : 'palet nie jest zgłoszonych do odbioru'
+        }.`,
+      )
     }
 
     return errors
