@@ -55,7 +55,12 @@ function getRowStyle(item: OrderItem): Record<string, string> {
 </script>
 
 <template>
-  <DataTable class="order-items-table" :value="visibleItems" data-key="id" :row-style="getRowStyle">
+  <DataTable
+    class="order-items-table"
+    :value="visibleItems"
+    data-key="id"
+    :row-style="getRowStyle"
+  >
     <Column header="Produkt">
       <template #body="{ data: item }">
         <div class="order-items-table__product">

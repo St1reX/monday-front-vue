@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
@@ -22,9 +22,11 @@ export function useOrderDetailsData() {
   const users = ref<ProductAssignee[]>([])
   const productSuggestions = ref<Product[]>([])
   const isLoadingPage = ref(false)
+  let productSearchTimeout: ReturnType<typeof window.setTimeout> | undefined
+  let productSearchRequestId = 0
 
   const orderId = computed(() => Number(route.params.id))
-  const isPageLoadingVisible = computed(() => isLoadingPage.value || loader.isVisible.value)
+  const isPageLoadingVisible = computed(() => isLoadingPage.value)
 
   watch(orderId, () => {
     void loadPageData()
@@ -33,26 +35,25 @@ export function useOrderDetailsData() {
   async function loadPageData(): Promise<void> {
     if (!Number.isFinite(orderId.value)) return
 
+    isLoadingPage.value = true
+
     try {
-      isLoadingPage.value = true
-      await loader.run(async () => {
-        const loadedOrder = await ordersApiClient.getOrder(orderId.value)
-        order.value = loadedOrder
+      const loadedOrder = await loader.run(() => ordersApiClient.getOrder(orderId.value))
+      order.value = loadedOrder
 
-        const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] = await Promise.all([
-          ordersApiClient.getItems(loadedOrder.id),
-          ordersApiClient.getPallets(loadedOrder.id),
-          ordersApiClient.getItemStatuses(loadedOrder.departmentId),
-          lasersApiClient.getLasers(),
-          productsApiClient.getAssignees(),
-        ])
+      const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] = await Promise.all([
+        ordersApiClient.getItems(loadedOrder.id),
+        ordersApiClient.getPallets(loadedOrder.id),
+        ordersApiClient.getItemStatuses(loadedOrder.departmentId),
+        lasersApiClient.getLasers(),
+        productsApiClient.getAssignees(),
+      ])
 
-        items.value = loadedItems
-        pallets.value = loadedPallets
-        statuses.value = loadedStatuses
-        lasers.value = loadedLasers
-        users.value = loadedUsers
-      })
+      items.value = loadedItems
+      pallets.value = loadedPallets
+      statuses.value = loadedStatuses
+      lasers.value = loadedLasers
+      users.value = loadedUsers
     } finally {
       isLoadingPage.value = false
     }
@@ -68,18 +69,39 @@ export function useOrderDetailsData() {
     pallets.value = loadedPallets
   }
 
-  async function searchProducts(event: { query: string }): Promise<void> {
+  function searchProducts(event: { query: string }): void {
     const query = event.query.trim()
+    productSearchRequestId += 1
+
+    if (productSearchTimeout) {
+      window.clearTimeout(productSearchTimeout)
+    }
+
     if (!order.value || query.length < 2) {
       productSuggestions.value = []
       return
     }
 
-    productSuggestions.value = await productsApiClient.getProducts({
-      departmentId: order.value.departmentId,
-      search: query,
-    })
+    const requestId = productSearchRequestId
+    const departmentId = order.value.departmentId
+
+    productSearchTimeout = window.setTimeout(() => {
+      void productsApiClient.getProducts({
+        departmentId,
+        search: query,
+      }).then((products) => {
+        if (requestId === productSearchRequestId) {
+          productSuggestions.value = products
+        }
+      })
+    }, 250)
   }
+
+  onBeforeUnmount(() => {
+    if (productSearchTimeout) {
+      window.clearTimeout(productSearchTimeout)
+    }
+  })
 
   function upsertItem(item: OrderItem): void {
     const index = items.value.findIndex((candidate) => candidate.id === item.id)

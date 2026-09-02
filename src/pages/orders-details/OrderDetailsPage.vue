@@ -19,6 +19,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
@@ -43,6 +44,8 @@ const {
   formatDate,
   goToPallets,
   isPageLoadingVisible,
+  readyForWarehouseConfirmed,
+  readyForWarehouseDialogVisible,
   isSaving,
   laserOptions,
   loadPageData,
@@ -192,12 +195,10 @@ const {
           <button type="button" class="order-details-page__action-card" @click="openAddDialog">
             <PackagePlus :size="18" />
             <strong>Dodaj pozycję</strong>
-            <span>Dopisz kolejny produkt do zamówienia.</span>
           </button>
           <button type="button" class="order-details-page__action-card" @click="goToPallets">
             <Boxes :size="18" />
             <strong>Palety</strong>
-            <span>Przejdź do pakowania i zgłoszeń dla kierowcy.</span>
           </button>
           <button
             type="button"
@@ -207,7 +208,6 @@ const {
           >
             <Truck :size="18" />
             <strong>Do magazynu</strong>
-            <span>Oznacz zamówienie jako gotowe do przekazania.</span>
           </button>
         </div>
 
@@ -215,7 +215,6 @@ const {
           <button type="button" class="order-details-page__action-card" @click="loadPageData">
             <RefreshCw :size="18" />
             <strong>Odśwież dane</strong>
-            <span>Pobierz aktualne pozycje, palety, lasery i statusy.</span>
           </button>
         </div>
       </section>
@@ -256,6 +255,21 @@ const {
       :status-options="statusOptions"
       @save="saveItem"
       @search-products="searchProducts"
+    />
+
+    <BlockingActionDialog
+      v-model:visible="readyForWarehouseDialogVisible"
+      v-model:confirmed="readyForWarehouseConfirmed"
+      eyebrow="Uwaga: to zgłosi zamówienie na magazyn"
+      title="Zamówienie zostanie przekazane do magazynu"
+      confirm-label="Zgłoś do magazynu"
+      confirmation-label="Potwierdzam, że wszystkie pozycje są skończone, przypisane do palet, a palety są zgłoszone do odbioru."
+      :warnings="[
+        'Po zatwierdzeniu zamówienie przejdzie w status wysłany na magazyn.',
+        'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma terminalnego statusu.',
+        'Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.',
+      ]"
+      @confirm="confirmReadyForWarehouse"
     />
   </main>
 </template>
@@ -455,37 +469,25 @@ const {
 }
 
 .order-details-page__action-card {
-  min-height: 74px;
-  width: min(100%, 260px);
-  display: grid;
-  grid-template-columns: auto 1fr;
+  min-height: 44px;
+  display: inline-flex;
   align-items: center;
-  gap: 4px 10px;
-  padding: 12px;
+  gap: 8px;
+  padding: 0 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
   background: var(--color-white);
   color: var(--app-text);
   cursor: pointer;
-  text-align: left;
 }
 
 .order-details-page__action-card svg {
-  grid-row: span 2;
   color: var(--app-primary);
 }
 
 .order-details-page__action-card strong {
   font-size: 0.9rem;
   font-weight: 950;
-}
-
-.order-details-page__action-card span {
-  color: var(--app-text-muted);
-  font-size: 0.74rem;
-  font-weight: 750;
-  line-height: 1.25;
-  text-transform: none;
 }
 
 .order-details-page__action-card:hover {

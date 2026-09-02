@@ -60,6 +60,8 @@ export function useOrderDetailsItems({
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const dialogVisible = ref(false)
+  const readyForWarehouseDialogVisible = ref(false)
+  const readyForWarehouseConfirmed = ref(false)
   const isSaving = ref(false)
   const formError = ref<string | null>(null)
 
@@ -259,20 +261,22 @@ export function useOrderDetailsItems({
     })
   }
 
-  function confirmReadyForWarehouse(): void {
+  async function confirmReadyForWarehouse(): Promise<void> {
     if (!order.value || !canSendToWarehouse.value) return
 
-    confirm.require({
-      header: 'Zgłosić zamówienie?',
-      message: 'Zamówienie zostanie oznaczone jako gotowe do magazynu.',
-      acceptLabel: 'Zgłoś',
-      accept: async () => {
-        if (!order.value) return
+    if (!readyForWarehouseDialogVisible.value) {
+      readyForWarehouseConfirmed.value = false
+      readyForWarehouseDialogVisible.value = true
+      return
+    }
 
-        setOrder(await ordersApiClient.markReadyForWarehouse(order.value.id))
-        toast.success('Zamówienie zgłoszone', order.value.name ?? `#${order.value.id}`)
-      },
-    })
+    if (!readyForWarehouseConfirmed.value) return
+
+    readyForWarehouseDialogVisible.value = false
+    readyForWarehouseConfirmed.value = false
+
+    setOrder(await ordersApiClient.markReadyForWarehouse(order.value.id))
+    toast.success('Zamówienie zgłoszone', order.value.name ?? `#${order.value.id}`)
   }
 
   function goToPallets(): void {
@@ -337,6 +341,8 @@ export function useOrderDetailsItems({
     openAddDialog,
     openEditDialog,
     palletOptions,
+    readyForWarehouseConfirmed,
+    readyForWarehouseDialogVisible,
     saveItem,
     statusOptions,
     summary,
