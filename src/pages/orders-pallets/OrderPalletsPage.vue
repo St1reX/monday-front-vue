@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Boxes, CheckCircle2, Pencil, Plus, RefreshCw, Trash2 } from '@lucide/vue'
+import { useRoute } from 'vue-router'
+import { Boxes, CheckCircle2, Pencil, Plus, RefreshCw, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -18,7 +18,11 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
+import { allDepartments } from '@/constants/departments'
+import { modules } from '@/constants/modules'
 import { palletStatusCodes, palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
+import { useAuthStore } from '@/stores/auth.store'
 import type { Order, Pallet } from '@/types/orders/types/orders.response.types'
 import moment from '@/utils/formatDate'
 
@@ -31,15 +35,16 @@ type PalletForm = {
 }
 
 const route = useRoute()
-const router = useRouter()
 const loader = useLoadSpinner()
 const toast = useAppToast()
 const confirm = useAppConfirm()
+const authStore = useAuthStore()
 
 const order = ref<Order | null>(null)
 const pallets = ref<Pallet[]>([])
 const dialogVisible = ref(false)
 const isSaving = ref(false)
+const isLoadingPage = ref(false)
 const formError = ref<string | null>(null)
 const form = reactive<PalletForm>({
   id: null,
@@ -50,18 +55,30 @@ const form = reactive<PalletForm>({
 })
 
 const orderId = computed(() => Number(route.params.id))
-const isPageLoadingVisible = computed(() => loader.isVisible.value)
+const isPageLoadingVisible = computed(() => isLoadingPage.value || loader.isVisible.value)
 const typeOptions = [
   { label: 'Bez typu', value: null },
   { label: 'Europaleta', value: palletTypes.euroPallet },
   { label: 'Skrzynia', value: palletTypes.crate },
 ]
-const statusOptions = computed(() =>
-  pallets.value
-    .map((pallet) => pallet.status)
-    .filter((status, index, list) => list.findIndex((item) => item.code === status.code) === index)
-    .map((status) => ({ label: status.label, value: status.code })),
-)
+const canManagePallets = computed(() => {
+  if (!authStore.user || !order.value) return false
+  if (authStore.user.department === allDepartments) return true
+
+  const hasOrderManageAccess = authStore.user.access.modules.some(
+    (access) =>
+      access.moduleSlug === modules.orders &&
+      hasRequiredAccessLevel(access.accessLevel, accessLevels.manage) &&
+      (!access.departmentSlug || access.departmentSlug === order.value?.department.slug),
+  )
+  const hasDepartmentManageAccess = authStore.user.access.departments.some(
+    (access) =>
+      access.departmentSlug === order.value?.department.slug &&
+      hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
+  )
+
+  return hasOrderManageAccess && hasDepartmentManageAccess
+})
 const summary = computed(() => ({
   count: pallets.value.length,
   ready: pallets.value.filter((pallet) => pallet.ready).length,
@@ -76,15 +93,20 @@ watch(orderId, () => {
 async function loadPageData(): Promise<void> {
   if (!Number.isFinite(orderId.value)) return
 
-  await loader.run(async () => {
-    const [loadedOrder, loadedPallets] = await Promise.all([
-      ordersApiClient.getOrder(orderId.value),
-      ordersApiClient.getPallets(orderId.value),
-    ])
+  try {
+    isLoadingPage.value = true
+    await loader.run(async () => {
+      const [loadedOrder, loadedPallets] = await Promise.all([
+        ordersApiClient.getOrder(orderId.value),
+        ordersApiClient.getPallets(orderId.value),
+      ])
 
-    order.value = loadedOrder
-    pallets.value = loadedPallets
-  })
+      order.value = loadedOrder
+      pallets.value = loadedPallets
+    })
+  } finally {
+    isLoadingPage.value = false
+  }
 }
 
 function openAddDialog(): void {
@@ -139,13 +161,6 @@ async function savePallet(): Promise<void> {
   } finally {
     isSaving.value = false
   }
-}
-
-async function changePalletStatus(pallet: Pallet, status: string): Promise<void> {
-  if (!order.value) return
-
-  upsertPallet(await ordersApiClient.patchPalletStatus(order.value.id, pallet.id, status))
-  toast.success('Status palety zmieniony', pallet.name)
 }
 
 function confirmPalletReady(pallet: Pallet): void {
@@ -219,9 +234,6 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
       </div>
 
       <div class="order-pallets-page__actions">
-        <Button type="button" severity="secondary" outlined title="Wróć" aria-label="Wróć" @click="router.back()">
-          <ArrowLeft :size="18" />
-        </Button>
         <Button type="button" severity="secondary" outlined title="Odśwież" aria-label="Odśwież" @click="loadPageData">
           <RefreshCw :size="18" />
         </Button>
@@ -261,7 +273,13 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
       </section>
 
       <section class="order-pallets-page__table-wrap">
-        <DataTable class="order-pallets-page__table" :value="pallets" data-key="id">
+        <div v-if="pallets.length === 0" class="order-pallets-page__empty">
+          <Boxes :size="42" />
+          <strong>Brak palet</strong>
+          <span>Dodaj pierwszą paletę dla tego zamówienia, żeby rozpocząć pakowanie.</span>
+        </div>
+
+        <DataTable v-else class="order-pallets-page__table" :value="pallets" data-key="id">
           <Column header="Paleta">
             <template #body="{ data: pallet }">
               <div class="order-pallets-page__name">
@@ -273,19 +291,7 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
 
           <Column header="Status">
             <template #body="{ data: pallet }">
-              <Select
-                :model-value="pallet.status.code"
-                :options="statusOptions"
-                option-label="label"
-                option-value="value"
-                class="order-pallets-page__status"
-                :disabled="pallet.status.code !== palletStatusCodes.inProgress"
-                @update:model-value="changePalletStatus(pallet, $event)"
-              >
-                <template #value>
-                  <Tag :value="pallet.status.label" :style="getStatusStyle(pallet)" />
-                </template>
-              </Select>
+              <Tag :value="pallet.status.label" :style="getStatusStyle(pallet)" />
             </template>
           </Column>
 
@@ -313,8 +319,9 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
               <div class="order-pallets-page__row-actions">
                 <Button
                   type="button"
-                  text
-                  rounded
+                  outlined
+                  severity="success"
+                  label="Zgłoś gotowość"
                   title="Zgłoś do odbioru"
                   aria-label="Zgłoś do odbioru"
                   :disabled="pallet.status.code !== palletStatusCodes.inProgress"
@@ -334,6 +341,7 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
                   <Pencil :size="16" />
                 </Button>
                 <Button
+                  v-if="canManagePallets"
                   type="button"
                   text
                   rounded
@@ -511,17 +519,25 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
   font-weight: 750;
 }
 
-.order-pallets-page__status {
-  width: 190px;
-}
-
-.order-pallets-page__state {
+.order-pallets-page__state,
+.order-pallets-page__empty {
   min-height: 320px;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 10px;
   color: var(--app-text-muted);
+}
+
+.order-pallets-page__empty strong {
+  color: var(--app-text);
+  font-size: 1rem;
+  font-weight: 950;
+}
+
+.order-pallets-page__empty span {
+  max-width: 360px;
+  line-height: 1.45;
 }
 
 .order-pallets-page__form {

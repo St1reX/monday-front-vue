@@ -21,9 +21,10 @@ export function useOrderDetailsData() {
   const lasers = ref<Laser[]>([])
   const users = ref<ProductAssignee[]>([])
   const productSuggestions = ref<Product[]>([])
+  const isLoadingPage = ref(false)
 
   const orderId = computed(() => Number(route.params.id))
-  const isPageLoadingVisible = computed(() => loader.isVisible.value)
+  const isPageLoadingVisible = computed(() => isLoadingPage.value || loader.isVisible.value)
 
   watch(orderId, () => {
     void loadPageData()
@@ -32,24 +33,29 @@ export function useOrderDetailsData() {
   async function loadPageData(): Promise<void> {
     if (!Number.isFinite(orderId.value)) return
 
-    await loader.run(async () => {
-      const loadedOrder = await ordersApiClient.getOrder(orderId.value)
-      order.value = loadedOrder
+    try {
+      isLoadingPage.value = true
+      await loader.run(async () => {
+        const loadedOrder = await ordersApiClient.getOrder(orderId.value)
+        order.value = loadedOrder
 
-      const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] = await Promise.all([
-        ordersApiClient.getItems(loadedOrder.id),
-        ordersApiClient.getPallets(loadedOrder.id),
-        ordersApiClient.getItemStatuses(loadedOrder.departmentId),
-        lasersApiClient.getLasers(),
-        productsApiClient.getAssignees(),
-      ])
+        const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] = await Promise.all([
+          ordersApiClient.getItems(loadedOrder.id),
+          ordersApiClient.getPallets(loadedOrder.id),
+          ordersApiClient.getItemStatuses(loadedOrder.departmentId),
+          lasersApiClient.getLasers(),
+          productsApiClient.getAssignees(),
+        ])
 
-      items.value = loadedItems
-      pallets.value = loadedPallets
-      statuses.value = loadedStatuses
-      lasers.value = loadedLasers
-      users.value = loadedUsers
-    })
+        items.value = loadedItems
+        pallets.value = loadedPallets
+        statuses.value = loadedStatuses
+        lasers.value = loadedLasers
+        users.value = loadedUsers
+      })
+    } finally {
+      isLoadingPage.value = false
+    }
   }
 
   async function refreshItemsAndPallets(id: number): Promise<void> {

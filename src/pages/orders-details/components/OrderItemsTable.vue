@@ -18,7 +18,6 @@ type Option<TValue> = {
 
 const props = defineProps<{
   items: OrderItem[]
-  duplicateSkus: Set<string>
   laserOptions: Array<Option<number | null>>
   palletOptions: Array<Option<number | null>>
   statusOptions: Array<Option<string>>
@@ -53,16 +52,13 @@ function getRowStyle(item: OrderItem): Record<string, string> {
   }
 }
 
-function isDuplicate(item: OrderItem): boolean {
-  return props.duplicateSkus.has(item.product.skuCode)
-}
 </script>
 
 <template>
   <DataTable class="order-items-table" :value="visibleItems" data-key="id" :row-style="getRowStyle">
     <Column header="Produkt">
       <template #body="{ data: item }">
-        <div class="order-items-table__product" :class="{ 'is-duplicate': isDuplicate(item) }">
+        <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
           <span>{{ item.product.skuCode }}</span>
         </div>
@@ -200,10 +196,6 @@ function isDuplicate(item: OrderItem): boolean {
   gap: 2px;
   padding-left: 8px;
   border-left: 3px solid transparent;
-}
-
-.order-items-table__product.is-duplicate {
-  border-left-color: var(--app-danger);
 }
 
 .order-items-table__product strong,

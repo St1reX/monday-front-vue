@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import {
-  ArrowLeft,
   Boxes,
   CheckCircle2,
   ClipboardList,
   ClipboardCheck,
-  CopyCheck,
   FilterX,
   PackagePlus,
   RefreshCw,
@@ -20,14 +18,11 @@ import ProgressBar from 'primevue/progressbar'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
-import { useRouter } from 'vue-router'
 
-import OrderItemDuplicatesDialog from './components/OrderItemDuplicatesDialog.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 
-const router = useRouter()
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 
 const {
@@ -41,9 +36,6 @@ const {
   confirmDeleteItem,
   confirmReadyForWarehouse,
   dialogVisible,
-  duplicateDialogVisible,
-  duplicateGroups,
-  duplicateSkuSet,
   filteredItems,
   filters,
   form,
@@ -82,9 +74,6 @@ const {
       </div>
 
       <div class="order-details-page__actions">
-        <Button type="button" severity="secondary" outlined title="Wróć" aria-label="Wróć" @click="router.back()">
-          <ArrowLeft :size="18" />
-        </Button>
         <Button type="button" severity="secondary" outlined title="Odśwież" aria-label="Odśwież" @click="loadPageData">
           <RefreshCw :size="18" />
         </Button>
@@ -117,11 +106,6 @@ const {
           <span>Palety</span>
           <strong>{{ summary.palletCount }}</strong>
         </div>
-        <div>
-          <CopyCheck :size="18" />
-          <span>Duplikaty</span>
-          <strong>{{ summary.duplicateCount }}</strong>
-        </div>
       </section>
 
       <section class="order-details-page__meta">
@@ -138,7 +122,8 @@ const {
           <strong>{{ summary.finishedQuantity }} szt.</strong>
         </div>
         <div class="order-details-page__progress">
-          <span>Status zamówienia</span>
+          <span>Postęp zamówienia</span>
+          <strong>{{ summary.progress }}%</strong>
           <ProgressBar :value="summary.progress" :show-value="false" />
         </div>
       </section>
@@ -204,30 +189,34 @@ const {
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <Button type="button" label="Dodaj pozycję" @click="openAddDialog">
-            <PackagePlus :size="17" />
-          </Button>
-          <Button type="button" severity="secondary" outlined label="Palety" @click="goToPallets">
-            <Boxes :size="17" />
-          </Button>
-          <Button
+          <button type="button" class="order-details-page__action-card" @click="openAddDialog">
+            <PackagePlus :size="18" />
+            <strong>Dodaj pozycję</strong>
+            <span>Dopisz kolejny produkt do zamówienia.</span>
+          </button>
+          <button type="button" class="order-details-page__action-card" @click="goToPallets">
+            <Boxes :size="18" />
+            <strong>Palety</strong>
+            <span>Przejdź do pakowania i zgłoszeń dla kierowcy.</span>
+          </button>
+          <button
             type="button"
-            severity="success"
-            label="Do magazynu"
+            class="order-details-page__action-card is-success"
             :disabled="!canSendToWarehouse"
             @click="confirmReadyForWarehouse"
           >
-            <Truck :size="17" />
-          </Button>
+            <Truck :size="18" />
+            <strong>Do magazynu</strong>
+            <span>Oznacz zamówienie jako gotowe do przekazania.</span>
+          </button>
         </div>
 
         <div v-else class="order-details-page__panel-actions">
-          <Button type="button" severity="secondary" outlined label="Odśwież dane" @click="loadPageData">
-            <RefreshCw :size="17" />
-          </Button>
-          <Button type="button" severity="secondary" outlined label="Sprawdź duplikaty" @click="duplicateDialogVisible = true">
-            <CopyCheck :size="17" />
-          </Button>
+          <button type="button" class="order-details-page__action-card" @click="loadPageData">
+            <RefreshCw :size="18" />
+            <strong>Odśwież dane</strong>
+            <span>Pobierz aktualne pozycje, palety, lasery i statusy.</span>
+          </button>
         </div>
       </section>
 
@@ -241,7 +230,6 @@ const {
 
         <OrderItemsTable
           :items="filteredItems"
-          :duplicate-skus="duplicateSkuSet"
           :laser-options="laserOptions"
           :pallet-options="palletOptions"
           :status-options="statusOptions"
@@ -269,8 +257,6 @@ const {
       @save="saveItem"
       @search-products="searchProducts"
     />
-
-    <OrderItemDuplicatesDialog v-model:visible="duplicateDialogVisible" :groups="duplicateGroups" />
   </main>
 </template>
 
@@ -342,7 +328,7 @@ const {
 
 .order-details-page__summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -466,6 +452,54 @@ const {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.order-details-page__action-card {
+  min-height: 74px;
+  width: min(100%, 260px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  color: var(--app-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.order-details-page__action-card svg {
+  grid-row: span 2;
+  color: var(--app-primary);
+}
+
+.order-details-page__action-card strong {
+  font-size: 0.9rem;
+  font-weight: 950;
+}
+
+.order-details-page__action-card span {
+  color: var(--app-text-muted);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.order-details-page__action-card:hover {
+  border-color: rgba(18, 31, 104, 0.2);
+  background: var(--color-primary-50);
+}
+
+.order-details-page__action-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.order-details-page__action-card.is-success svg {
+  color: var(--app-success);
 }
 
 .order-details-page__table-wrap {

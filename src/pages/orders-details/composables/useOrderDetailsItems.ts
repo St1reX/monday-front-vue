@@ -60,7 +60,6 @@ export function useOrderDetailsItems({
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const dialogVisible = ref(false)
-  const duplicateDialogVisible = ref(false)
   const isSaving = ref(false)
   const formError = ref<string | null>(null)
 
@@ -102,28 +101,6 @@ export function useOrderDetailsItems({
     ...users.value.map((user) => ({ label: user.username, value: user.id })),
   ])
 
-  const duplicateGroups = computed(() => {
-    const groups = new Map<string, OrderItem[]>()
-
-    items.value.forEach((item) => {
-      const sku = item.product.skuCode.trim()
-      if (!sku) return
-
-      groups.set(sku, [...(groups.get(sku) ?? []), item])
-    })
-
-    return [...groups.entries()]
-      .map(([sku, groupItems]) => ({
-        sku,
-        model: groupItems[0]?.product.model ?? '',
-        quantity: groupItems.reduce((sum, item) => sum + item.quantity, 0),
-        items: groupItems,
-      }))
-      .filter((group) => group.items.length > 1)
-      .sort((left, right) => right.items.length - left.items.length || right.quantity - left.quantity)
-  })
-  const duplicateSkuSet = computed(() => new Set(duplicateGroups.value.map((group) => group.sku)))
-
   const filteredItems = computed(() => {
     const query = normalize(filters.search)
 
@@ -155,7 +132,6 @@ export function useOrderDetailsItems({
       totalQuantity,
       finishedQuantity,
       progress: totalQuantity ? Math.round((finishedQuantity / totalQuantity) * 100) : 0,
-      duplicateCount: duplicateGroups.value.length,
       palletCount: pallets.value.length,
     }
   })
@@ -350,9 +326,6 @@ export function useOrderDetailsItems({
     confirmDeleteItem,
     confirmReadyForWarehouse,
     dialogVisible,
-    duplicateDialogVisible,
-    duplicateGroups,
-    duplicateSkuSet,
     filteredItems,
     filters,
     form,
