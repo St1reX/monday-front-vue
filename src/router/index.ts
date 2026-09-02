@@ -38,4 +38,8 @@ router.onError((error) => {
   console.error('Router navigation error:', error)
 })
 
+router.afterEach((to) => {
+  document.title = to.meta.pageTitle ? `${to.meta.pageTitle} | Monday` : 'Monday'
+})
+
 export default router

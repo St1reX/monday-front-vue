@@ -99,6 +99,7 @@ const {
           @click="confirmReadyForWarehouse"
         >
           <Truck :size="18" />
+          Zgłoś gotowość
         </Button>
       </div>
     </section>
@@ -108,9 +109,7 @@ const {
       <span>Ładuję szczegóły zamówienia...</span>
     </div>
 
-    <Message v-else-if="!order" severity="error">
-      Nie znaleziono zamówienia.
-    </Message>
+    <Message v-else-if="!order" severity="error"> Nie znaleziono zamówienia. </Message>
 
     <template v-else>
       <section class="order-details-page__summary" aria-label="Podsumowanie zamówienia">
@@ -182,7 +181,10 @@ const {
         <div v-if="activePanel === 'filters'" class="order-details-page__filters">
           <span class="order-details-page__search">
             <Search :size="17" />
-            <InputText v-model="filters.search" placeholder="Szukaj po SKU, modelu, osobie, palecie, laserze lub uwagach" />
+            <InputText
+              v-model="filters.search"
+              placeholder="Szukaj po SKU, modelu, osobie, palecie, laserze lub uwagach"
+            />
           </span>
           <Select
             v-model="filters.status"
@@ -206,13 +208,25 @@ const {
             option-value="value"
             placeholder="Paleta"
           />
-          <Button type="button" severity="secondary" outlined label="Wyczyść" :disabled="isOrderLocked" @click="clearFilters">
+          <Button
+            type="button"
+            severity="secondary"
+            outlined
+            label="Wyczyść"
+            :disabled="isOrderLocked"
+            @click="clearFilters"
+          >
             <FilterX :size="17" />
           </Button>
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <button type="button" class="order-details-page__action-card" :disabled="isOrderLocked" @click="openAddDialog">
+          <button
+            type="button"
+            class="order-details-page__action-card"
+            :disabled="isOrderLocked"
+            @click="openAddDialog"
+          >
             <PackagePlus :size="18" />
             <strong>Dodaj pozycję</strong>
           </button>
@@ -223,7 +237,12 @@ const {
         </div>
 
         <div v-else class="order-details-page__panel-actions">
-          <button type="button" class="order-details-page__action-card" :disabled="isOrderLocked" @click="loadPageData">
+          <button
+            type="button"
+            class="order-details-page__action-card"
+            :disabled="isOrderLocked"
+            @click="loadPageData"
+          >
             <RefreshCw :size="18" />
             <strong>Odśwież dane</strong>
           </button>
@@ -298,7 +317,10 @@ const {
       </template>
 
       <div class="order-details-page__locked-content">
-        <p>To zamówienie zostało zgłoszone na magazyn albo jest archiwalne. Edycja jest już niedostępna.</p>
+        <p>
+          To zamówienie zostało zgłoszone na magazyn albo jest archiwalne. Edycja jest już
+          niedostępna.
+        </p>
         <Button type="button" label="Rozumiem" @click="lockedOrderDialogVisible = false" />
       </div>
     </Dialog>
