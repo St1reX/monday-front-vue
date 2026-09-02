@@ -29,9 +29,6 @@ const visible = defineModel<boolean>('visible', { required: true })
 
 const props = defineProps<{
   error: string | null
-  importablePalletOptions: Array<Option<number>>
-  importPalletId: number | null
-  isLoadingImportablePallets: boolean
   isSaving: boolean
   orderLocked: boolean
   order: Order
@@ -41,9 +38,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  importPallet: []
-  'load-importable-pallets': []
-  'update:importPalletId': [value: number | null]
   saveItems: [pallet: Pallet, items: PalletItem[]]
   saveParams: [pallet: Pallet, input: PalletFormInput]
 }>()
@@ -56,14 +50,21 @@ const form = reactive<PalletFormInput>({
 })
 const pickedItems = ref<[PalletItem[], PalletItem[]]>([[], []])
 
-const orderItems = computed(() => props.pallet?.items.filter((item) => item.sourceType === 'order') ?? [])
+const orderItems = computed(
+  () => props.pallet?.items.filter((item) => item.sourceType === 'order') ?? [],
+)
 const availableOrderItems = computed(() => {
   const selectedIds = new Set(orderItems.value.map((item) => item.id))
 
-  return props.pallet?.availableItems
-    .filter((item) => item.sourceType === 'order' && !selectedIds.has(item.id)) ?? []
+  return (
+    props.pallet?.availableItems.filter(
+      (item) => item.sourceType === 'order' && !selectedIds.has(item.id),
+    ) ?? []
+  )
 })
-const warehouseItems = computed(() => props.pallet?.items.filter((item) => item.sourceType === 'warehouse') ?? [])
+const warehouseItems = computed(
+  () => props.pallet?.items.filter((item) => item.sourceType === 'warehouse') ?? [],
+)
 const targetItems = computed(() => pickedItems.value[1])
 const readonlyMessage = computed(() => {
   if (!props.readonly) return null
@@ -73,8 +74,14 @@ const readonlyMessage = computed(() => {
     : 'Ta paleta jest już zgłoszona. Parametry i zawartość palety są tylko do podglądu.'
 })
 const hasItemChanges = computed(() => {
-  const initialIds = orderItems.value.map((item) => item.id).sort().join(',')
-  const currentIds = targetItems.value.map((item) => item.id).sort().join(',')
+  const initialIds = orderItems.value
+    .map((item) => item.id)
+    .sort()
+    .join(',')
+  const currentIds = targetItems.value
+    .map((item) => item.id)
+    .sort()
+    .join(',')
 
   return initialIds !== currentIds
 })
@@ -143,7 +150,13 @@ function saveItems(): void {
           </label>
           <label>
             <span>Typ</span>
-            <Select v-model="form.type" :options="typeOptions" option-label="label" option-value="value" :disabled="readonly" />
+            <Select
+              v-model="form.type"
+              :options="typeOptions"
+              option-label="label"
+              option-value="value"
+              :disabled="readonly"
+            />
           </label>
           <label>
             <span>Dodatkowa waga</span>
@@ -155,56 +168,13 @@ function saveItems(): void {
           </label>
         </form>
 
-        <section v-if="!orderLocked" class="order-pallet-workspace__import">
-          <header>
-            <div>
-              <strong>Import palety</strong>
-              <span>Podłącz gotową paletę z magazynu albo innego działu.</span>
-            </div>
-            <Tag :value="pallet.status.label" />
-          </header>
-
-          <p class="order-pallet-workspace__import-copy">
-            Import nie kopiuje danych. Wybrana paleta zostanie przypisana do tego zamówienia i pojawi się na liście palet.
-          </p>
-
-          <div class="order-pallet-workspace__import-controls">
-            <Select
-              :model-value="importPalletId"
-              :options="importablePalletOptions"
-              option-label="label"
-              option-value="value"
-              placeholder="Wybierz paletę"
-              :disabled="readonly || isLoadingImportablePallets || importablePalletOptions.length === 0"
-              @update:model-value="emit('update:importPalletId', $event)"
-              @show="emit('load-importable-pallets')"
-            />
-            <Button
-              type="button"
-              label="Pobierz"
-              severity="secondary"
-              outlined
-              :disabled="readonly"
-              :loading="isLoadingImportablePallets"
-              @click="emit('load-importable-pallets')"
-            />
-            <Button
-              type="button"
-              label="Importuj"
-              :disabled="readonly || !importPalletId"
-              :loading="isSaving"
-              @click="emit('importPallet')"
-            />
-          </div>
-          <div v-if="!readonly && importablePalletOptions.length === 0" class="order-pallet-workspace__import-empty">
-            Pobierz listę, żeby zobaczyć palety dostępne do importu.
-          </div>
-        </section>
-
-        <section v-else class="order-pallet-workspace__status">
+        <section class="order-pallet-workspace__status">
           <span>Status</span>
           <Tag :value="pallet.status.label" />
-          <strong>{{ pallet.summary.quantity }} szt. / {{ pallet.summary.totalWeightKg.toFixed(2) }} kg</strong>
+          <strong
+            >{{ pallet.summary.quantity }} szt. /
+            {{ pallet.summary.totalWeightKg.toFixed(2) }} kg</strong
+          >
         </section>
       </section>
 
@@ -214,7 +184,13 @@ function saveItems(): void {
             <strong>Zawartość palety</strong>
             <span>Przenieś pozycje między listami i zapisz zmiany.</span>
           </div>
-          <Button type="button" label="Zapisz zawartość" :disabled="!hasItemChanges" :loading="isSaving" @click="saveItems" />
+          <Button
+            type="button"
+            label="Zapisz zawartość"
+            :disabled="!hasItemChanges"
+            :loading="isSaving"
+            @click="saveItems"
+          />
         </header>
 
         <PickList
@@ -227,6 +203,9 @@ function saveItems(): void {
           :show-target-controls="false"
           :list-style="{ height: '520px' }"
         >
+          <template #sourceempty>Brak dostępnych pozycji.</template>
+          <template #targetempty>Brak pozycji na palecie.</template>
+
           <template #option="{ option }">
             <div class="order-pallet-workspace__item">
               <strong>{{ option.skuCode || '-' }}</strong>
@@ -272,7 +251,6 @@ function saveItems(): void {
 
 .order-pallet-workspace__header div,
 .order-pallet-workspace__form,
-.order-pallet-workspace__import,
 .order-pallet-workspace__status,
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse {
@@ -313,7 +291,6 @@ function saveItems(): void {
 .order-pallet-workspace__form,
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse,
-.order-pallet-workspace__import,
 .order-pallet-workspace__status {
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
@@ -344,7 +321,6 @@ function saveItems(): void {
   font-weight: 950;
 }
 
-.order-pallet-workspace__import,
 .order-pallet-workspace__status,
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse {
@@ -352,65 +328,21 @@ function saveItems(): void {
   padding: 16px;
 }
 
-.order-pallet-workspace__import header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--app-border);
-}
-
-.order-pallet-workspace__import header div,
 .order-pallet-workspace__items header div {
   display: grid;
   gap: 5px;
 }
 
-.order-pallet-workspace__import header strong,
 .order-pallet-workspace__items header strong {
   color: var(--app-text);
   font-weight: 950;
 }
 
-.order-pallet-workspace__import header span,
 .order-pallet-workspace__items header span {
   color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 750;
   line-height: 1.35;
-}
-
-.order-pallet-workspace__import-controls {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto auto;
-  align-items: center;
-  gap: 10px;
-}
-
-.order-pallet-workspace__import-copy,
-.order-pallet-workspace__import-empty {
-  margin: 0;
-  color: var(--app-text-muted);
-  line-height: 1.35;
-}
-
-.order-pallet-workspace__import-copy {
-  padding: 12px;
-  border: 1px solid rgba(18, 31, 104, 0.1);
-  border-radius: var(--app-radius);
-  background: var(--color-primary-50);
-  font-size: 0.86rem;
-  font-weight: 750;
-}
-
-.order-pallet-workspace__import-empty {
-  padding: 10px 12px;
-  border: 1px dashed var(--app-border);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  font-size: 0.8rem;
-  font-weight: 750;
 }
 
 .order-pallet-workspace__items :deep(.p-picklist) {
@@ -452,10 +384,6 @@ function saveItems(): void {
 
 @media (max-width: 980px) {
   .order-pallet-workspace__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .order-pallet-workspace__import-controls {
     grid-template-columns: 1fr;
   }
 }
