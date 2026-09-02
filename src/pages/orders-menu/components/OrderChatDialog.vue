@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { MessageCircle, Send, Trash2 } from '@lucide/vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { EllipsisVertical, MessageCircle, Send } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
+import ContextMenu from 'primevue/contextmenu'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
-import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
+import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { accessLevels } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
-import { socketClient } from '@/sockets/SocketClient'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ChatOrderMessage } from '@/types/chat/types/chat.response.types'
 import moment from '@/utils/formatDate'
 import { getUserInitial } from '@/utils/stringUtils'
+import {
+  markOrderChatAsRead,
+  normalizeMessage,
+  upsertMessage,
+  useOrderChatDialogSocket,
+} from '../sockets/orderChat.socket'
 
 const visible = defineModel<boolean>('visible', { required: true })
 
@@ -41,34 +48,52 @@ const isLoading = ref(false)
 const isSending = ref(false)
 const error = ref<string | null>(null)
 const messagesContainer = ref<HTMLElement | null>(null)
-let cleanupSocketListeners: (() => void) | null = null
+const messageContextMenu = ref<InstanceType<typeof ContextMenu> | null>(null)
+const contextMessage = ref<ChatOrderMessage | null>(null)
+const { user } = storeToRefs(authStore)
 
 const canManageChat = computed(() =>
   authStore.hasModuleAccess(modules.chat, accessLevels.manage),
 )
 const canSendMessage = computed(() => Boolean(draft.value.trim()) && !isSending.value)
+const activePresenceOrderId = computed(() => (visible.value ? props.orderId : null))
+const messageMenuItems = computed(() => [
+  {
+    label: 'Usuń wiadomość',
+    icon: 'pi pi-trash',
+    visible: Boolean(
+      contextMessage.value &&
+        canManageChat.value &&
+        !contextMessage.value.deleted,
+    ),
+    command: () => {
+      if (contextMessage.value) {
+        confirmDeleteMessage(contextMessage.value)
+      }
+    },
+  },
+])
 
 watch(
   () => [visible.value, props.orderId] as const,
   ([isVisible, orderId]) => {
-    if (!isVisible || !orderId) {
-      cleanupSocket()
-      return
-    }
+    if (!isVisible || !orderId) return
 
     void openChat(orderId)
   },
   { immediate: true },
 )
 
-onBeforeUnmount(() => {
-  cleanupSocket()
+useSocketPresence('orders-menu', activePresenceOrderId)
+useOrderChatDialogSocket({
+  orderId: computed(() => props.orderId),
+  messages,
+  user,
+  markAsRead,
+  scrollToBottom,
 })
 
 async function openChat(orderId: string): Promise<void> {
-  cleanupSocket()
-  registerSocket(orderId)
-  await socketClient.enterPresence('orders-menu', orderId)
   await loadMessages(orderId)
   await markAsRead(orderId)
 }
@@ -79,6 +104,7 @@ async function loadMessages(orderId: string): Promise<void> {
 
   try {
     messages.value = await chatApiClient.getOrderMessages(orderId, 150)
+    messages.value = messages.value.map((message) => normalizeMessage(message, user.value))
     await scrollToBottom()
   } catch {
     error.value = 'Nie udało się pobrać historii czatu.'
@@ -99,7 +125,7 @@ async function sendMessage(): Promise<void> {
 
   try {
     const message = await chatApiClient.createOrderMessage(orderId, { text })
-    upsertMessage(message)
+    upsertMessage(messages, normalizeMessage(message, user.value))
     draft.value = ''
     await markAsRead(orderId)
     await scrollToBottom()
@@ -127,55 +153,19 @@ async function deleteMessage(message: ChatOrderMessage): Promise<void> {
   if (!props.orderId) return
 
   const deletedMessage = await chatApiClient.deleteOrderMessage(props.orderId, message.id)
-  upsertMessage(deletedMessage)
+  upsertMessage(messages, normalizeMessage(deletedMessage, user.value))
   toast.success('Wiadomość usunięta')
 }
 
-function registerSocket(orderId: string): void {
-  const socket = socketClient.getSocket()
-  const onMessage = (message: ChatOrderMessage) => {
-    if (String(message.orderId) !== String(orderId)) return
+function openMessageMenu(event: MouseEvent, message: ChatOrderMessage): void {
+  if (!canManageChat.value || message.deleted) return
 
-    upsertMessage(message)
-    void markAsRead(orderId)
-    void scrollToBottom()
-  }
-  const onMessageDeleted = (message: ChatOrderMessage) => {
-    if (String(message.orderId) !== String(orderId)) return
-
-    upsertMessage(message)
-  }
-
-  socket.on('chat:order_message', onMessage)
-  socket.on('chat:order_message_deleted', onMessageDeleted)
-
-  cleanupSocketListeners = () => {
-    socket.off('chat:order_message', onMessage)
-    socket.off('chat:order_message_deleted', onMessageDeleted)
-    void socketClient.leavePresence('orders-menu', orderId)
-  }
-}
-
-function cleanupSocket(): void {
-  cleanupSocketListeners?.()
-  cleanupSocketListeners = null
-}
-
-function upsertMessage(message: ChatOrderMessage): void {
-  const messageIndex = messages.value.findIndex((item) => item.id === message.id)
-
-  if (messageIndex >= 0) {
-    messages.value = messages.value.map((item) => (item.id === message.id ? message : item))
-    return
-  }
-
-  messages.value = [...messages.value, message].sort(
-    (left, right) => moment(left.createdAt).valueOf() - moment(right.createdAt).valueOf(),
-  )
+  contextMessage.value = message
+  messageContextMenu.value?.show(event)
 }
 
 async function markAsRead(orderId: string): Promise<void> {
-  await chatApiClient.markOrderAsRead(orderId)
+  await markOrderChatAsRead(orderId)
   emit('read', orderId)
 }
 
@@ -213,6 +203,7 @@ function getMessageTime(message: ChatOrderMessage): string {
 
     <div class="order-chat-dialog__body">
       <Message v-if="error" severity="error">{{ error }}</Message>
+      <ContextMenu ref="messageContextMenu" :model="messageMenuItems" />
 
       <div ref="messagesContainer" class="order-chat-dialog__messages">
         <div v-if="isLoading" class="order-chat-dialog__state">
@@ -232,6 +223,7 @@ function getMessageTime(message: ChatOrderMessage): string {
             :key="message.id"
             class="order-chat-message"
             :class="{ 'is-mine': message.isMine, 'is-deleted': message.deleted }"
+            @contextmenu.prevent="openMessageMenu($event, message)"
           >
             <Avatar
               class="order-chat-message__avatar"
@@ -242,7 +234,6 @@ function getMessageTime(message: ChatOrderMessage): string {
             <div class="order-chat-message__content">
               <div class="order-chat-message__meta">
                 <strong>{{ message.username || 'Użytkownik' }}</strong>
-                <Tag v-if="message.userDept" :value="message.userDept" severity="secondary" />
                 <span>{{ getMessageTime(message) }}</span>
 
                 <Button
@@ -250,12 +241,11 @@ function getMessageTime(message: ChatOrderMessage): string {
                   type="button"
                   text
                   rounded
-                  severity="danger"
-                  title="Usuń wiadomość"
-                  aria-label="Usuń wiadomość"
-                  @click="confirmDeleteMessage(message)"
+                  title="Opcje wiadomości"
+                  aria-label="Opcje wiadomości"
+                  @click="openMessageMenu($event, message)"
                 >
-                  <Trash2 :size="15" />
+                  <EllipsisVertical :size="15" />
                 </Button>
               </div>
 

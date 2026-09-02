@@ -285,6 +285,7 @@ const {
       :pallet-options="palletOptions"
       :product-suggestions="productSuggestions"
       :status-options="statusOptions"
+      :user-options="userOptions"
       @save="saveItem"
       @search-products="searchProducts"
     />

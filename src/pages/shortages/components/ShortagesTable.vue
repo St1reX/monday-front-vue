@@ -171,7 +171,7 @@ function getStatusGroupQuantity(statusCode: string): number {
           <Download :size="17" />
           <span v-if="getDxfCount(shortage) > 1">{{ getDxfCount(shortage) }}</span>
         </a>
-        <Tag v-else value="Brak DXF" severity="secondary" />
+        <Tag v-else value="Brak" severity="secondary" />
       </template>
     </Column>
 
@@ -204,9 +204,9 @@ function getStatusGroupQuantity(statusCode: string): number {
             type="button"
             text
             rounded
-            title="Wgraj DXF do produktu"
-            aria-label="Wgraj DXF do produktu"
-            :disabled="!shortage.productId"
+            :title="getDxfCount(shortage) > 0 ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
+            :aria-label="getDxfCount(shortage) > 0 ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
+            :disabled="!shortage.productId || getDxfCount(shortage) > 0"
             :loading="uploadingDxfShortageId === shortage.id"
             @click="emit('uploadDxf', shortage)"
           >

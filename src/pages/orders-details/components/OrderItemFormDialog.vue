@@ -26,6 +26,7 @@ defineProps<{
   palletOptions: Array<Option<number | null>>
   productSuggestions: Product[]
   statusOptions: Array<Option<string>>
+  userOptions: Array<Option<number | null>>
 }>()
 
 const emit = defineEmits<{
@@ -57,6 +58,7 @@ const emit = defineEmits<{
           :suggestions="productSuggestions"
           option-label="model"
           force-selection
+          dropdown
           placeholder="Wpisz SKU albo model"
           @complete="emit('searchProducts', $event)"
         >
@@ -87,6 +89,11 @@ const emit = defineEmits<{
       <label>
         <span>Paleta</span>
         <Select v-model="form.palletId" :options="palletOptions" option-label="label" option-value="value" />
+      </label>
+
+      <label>
+        <span>Osoba</span>
+        <Select v-model="form.assignedToId" :options="userOptions" option-label="label" option-value="value" />
       </label>
 
       <label class="order-item-form-dialog__wide">
@@ -120,6 +127,11 @@ const emit = defineEmits<{
 
 .order-item-form-dialog__wide {
   grid-column: 1 / -1;
+}
+
+.order-item-form-dialog__wide :deep(.p-autocomplete),
+.order-item-form-dialog__wide :deep(input) {
+  width: 100%;
 }
 
 .order-item-form-dialog__product {

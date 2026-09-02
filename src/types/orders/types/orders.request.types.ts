@@ -28,6 +28,7 @@ export type OrderItemInput = {
   status: string
   laserStatus: string
   quantity: number
+  assignedToId?: number | null
   notes: string | null
   sortOrder?: number | null
   cutAt: string | null

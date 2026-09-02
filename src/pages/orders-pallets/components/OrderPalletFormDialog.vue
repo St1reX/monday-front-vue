@@ -49,7 +49,13 @@ watch(visible, (isVisible) => {
 </script>
 
 <template>
-  <Dialog v-model:visible="visible" modal maximized :draggable="false">
+  <Dialog
+    v-model:visible="visible"
+    modal
+    maximized
+    :draggable="false"
+    class="order-pallet-form-dialog"
+  >
     <template #header>
       <div class="order-pallet-form-dialog__header">
         <span><PackagePlus :size="22" /></span>
@@ -142,9 +148,9 @@ watch(visible, (isVisible) => {
           option-label="label"
           option-value="value"
           placeholder="Wybierz paletę"
+          append-to="body"
           :disabled="props.isLoadingImportablePallets"
           @update:model-value="emit('update:importPalletId', $event)"
-          @show="emit('load-importable-pallets')"
         />
         <Button
           type="button"
@@ -187,6 +193,10 @@ watch(visible, (isVisible) => {
 </template>
 
 <style scoped>
+:global(.order-pallet-form-dialog .p-dialog-content) {
+  overflow: hidden auto;
+}
+
 .order-pallet-form-dialog__header,
 .order-pallet-form-dialog__mode,
 .order-pallet-form-dialog__import-intro {
@@ -283,6 +293,7 @@ watch(visible, (isVisible) => {
 .order-pallet-form-dialog__import {
   display: grid;
   gap: 16px;
+  min-height: 270px;
   padding: 18px;
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
@@ -313,8 +324,18 @@ watch(visible, (isVisible) => {
 
 .order-pallet-form-dialog__import-controls {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
+}
+
+.order-pallet-form-dialog__import-controls :deep(.p-select) {
+  width: 100%;
+}
+
+.order-pallet-form-dialog__import-empty,
+.order-pallet-form-dialog__import-loading {
+  min-height: 40px;
 }
 
 .order-pallet-form-dialog__import-empty {

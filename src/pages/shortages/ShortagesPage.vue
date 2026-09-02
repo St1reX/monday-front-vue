@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
-  Eraser,
   FileWarning,
+  FilterX,
   ImagePlus,
   PackageSearch,
   Plus,
@@ -85,16 +85,6 @@ const {
       </div>
 
       <div class="shortages-page__actions">
-        <Button
-          type="button"
-          severity="secondary"
-          outlined
-          title="Wyczyść filtry"
-          aria-label="Wyczyść filtry"
-          @click="clearFilters"
-        >
-          <Eraser :size="18" />
-        </Button>
         <Button
           type="button"
           severity="secondary"
@@ -193,6 +183,16 @@ const {
           :show-clear="Boolean(selectedSource)"
         />
 
+        <Button
+          type="button"
+          class="shortages-page__clear-filters"
+          severity="secondary"
+          outlined
+          label="Wyczyść"
+          @click="clearFilters"
+        >
+          <FilterX :size="17" />
+        </Button>
       </section>
 
       <section class="shortages-page__table-wrap">
@@ -444,7 +444,8 @@ const {
 
 .shortages-page__filters {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 220px));
+  align-items: center;
+  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 220px)) auto;
   gap: 10px;
 }
 
@@ -452,6 +453,7 @@ const {
   position: relative;
   display: flex;
   align-items: center;
+  height: 38px;
 }
 
 .shortages-page__search svg {
@@ -464,6 +466,30 @@ const {
 .shortages-page__search :deep(input) {
   width: 100%;
   padding-left: 38px;
+}
+
+.shortages-page__filters :deep(.p-inputtext),
+.shortages-page__filters :deep(.p-select),
+.shortages-page__clear-filters {
+  height: 38px;
+  min-height: 38px;
+}
+
+.shortages-page__filters :deep(.p-inputtext),
+.shortages-page__filters :deep(.p-select-label),
+.shortages-page__clear-filters :deep(.p-button-label) {
+  line-height: 1;
+}
+
+.shortages-page__filters :deep(.p-select-label) {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.shortages-page__clear-filters {
+  align-self: center;
 }
 
 .shortages-page__table-wrap {

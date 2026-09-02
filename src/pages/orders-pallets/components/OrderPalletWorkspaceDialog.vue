@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { PackageCheck, Save } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, PackageCheck, Save, Search } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
-import PickList from 'primevue/picklist'
 import Select from 'primevue/select'
 
 import type { PalletType } from '@/constants/pallets/pallets.const'
@@ -48,6 +47,8 @@ const form = reactive<PalletFormInput>({
   manualWeightKg: null,
 })
 const pickedItems = ref<[PalletItem[], PalletItem[]]>([[], []])
+const sourceFilter = ref('')
+const targetFilter = ref('')
 
 const orderItems = computed(
   () => props.pallet?.items.filter((item) => item.sourceType === 'order') ?? [],
@@ -65,6 +66,8 @@ const warehouseItems = computed(
   () => props.pallet?.items.filter((item) => item.sourceType === 'warehouse') ?? [],
 )
 const targetItems = computed(() => pickedItems.value[1])
+const visibleSourceItems = computed(() => filterPalletItems(pickedItems.value[0], sourceFilter.value))
+const visibleTargetItems = computed(() => filterPalletItems(pickedItems.value[1], targetFilter.value))
 const readonlyMessage = computed(() => {
   if (!props.readonly) return null
 
@@ -95,6 +98,8 @@ watch(
     form.extraWeight = props.pallet.extraWeight
     form.manualWeightKg = props.pallet.manualWeightKg
     pickedItems.value = [[...availableOrderItems.value], [...orderItems.value]]
+    sourceFilter.value = ''
+    targetFilter.value = ''
   },
   { immediate: true },
 )
@@ -109,6 +114,31 @@ function saveItems(): void {
   if (!props.pallet || props.readonly || !hasItemChanges.value) return
 
   emit('saveItems', props.pallet, targetItems.value)
+}
+
+function moveToTarget(item: PalletItem): void {
+  pickedItems.value = [
+    pickedItems.value[0].filter((sourceItem) => sourceItem.id !== item.id),
+    [...pickedItems.value[1], item],
+  ]
+}
+
+function moveToSource(item: PalletItem): void {
+  pickedItems.value = [
+    [...pickedItems.value[0], item],
+    pickedItems.value[1].filter((targetItem) => targetItem.id !== item.id),
+  ]
+}
+
+function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
+  const query = filter.trim().toLowerCase()
+  if (!query) return items
+
+  return items.filter((item) =>
+    [item.skuCode, item.model, String(item.quantity)]
+      .filter(Boolean)
+      .some((value) => value.toLowerCase().includes(query)),
+  )
 }
 </script>
 
@@ -181,27 +211,67 @@ function saveItems(): void {
           />
         </header>
 
-        <PickList
-          v-model="pickedItems"
-          data-key="id"
-          filter-by="skuCode,model"
-          source-filter-placeholder="Szukaj poza paletą"
-          target-filter-placeholder="Szukaj na palecie"
-          :show-source-controls="false"
-          :show-target-controls="false"
-          :list-style="{ height: '680px' }"
-        >
-          <template #sourceempty>Brak dostępnych pozycji.</template>
-          <template #targetempty>Brak pozycji na palecie.</template>
-
-          <template #option="{ option }">
-            <div class="order-pallet-workspace__item">
-              <strong>{{ option.skuCode || '-' }}</strong>
-              <span>{{ option.model || '-' }}</span>
-              <small>{{ option.quantity }} szt. · {{ option.totalWeightKg.toFixed(2) }} kg</small>
+        <div class="order-pallet-workspace__transfer">
+          <section class="order-pallet-workspace__list-panel">
+            <header>
+              <strong>Poza paletą</strong>
+              <span>{{ pickedItems[0].length }} pozycji</span>
+            </header>
+            <label class="order-pallet-workspace__list-search">
+              <Search :size="16" />
+              <InputText v-model="sourceFilter" placeholder="Szukaj poza paletą" />
+            </label>
+            <div class="order-pallet-workspace__list">
+              <button
+                v-for="item in visibleSourceItems"
+                :key="item.id"
+                type="button"
+                class="order-pallet-workspace__transfer-item"
+                @click="moveToTarget(item)"
+              >
+                <span class="order-pallet-workspace__item">
+                  <strong>{{ item.skuCode || '-' }}</strong>
+                  <span>{{ item.model || '-' }}</span>
+                  <small>{{ item.quantity }} szt. · {{ item.totalWeightKg.toFixed(2) }} kg</small>
+                </span>
+                <ArrowRight :size="17" />
+              </button>
+              <p v-if="visibleSourceItems.length === 0" class="order-pallet-workspace__empty">
+                Brak dostępnych pozycji.
+              </p>
             </div>
-          </template>
-        </PickList>
+          </section>
+
+          <section class="order-pallet-workspace__list-panel">
+            <header>
+              <strong>Na palecie</strong>
+              <span>{{ pickedItems[1].length }} pozycji</span>
+            </header>
+            <label class="order-pallet-workspace__list-search">
+              <Search :size="16" />
+              <InputText v-model="targetFilter" placeholder="Szukaj na palecie" />
+            </label>
+            <div class="order-pallet-workspace__list">
+              <button
+                v-for="item in visibleTargetItems"
+                :key="item.id"
+                type="button"
+                class="order-pallet-workspace__transfer-item"
+                @click="moveToSource(item)"
+              >
+                <ArrowLeft :size="17" />
+                <span class="order-pallet-workspace__item">
+                  <strong>{{ item.skuCode || '-' }}</strong>
+                  <span>{{ item.model || '-' }}</span>
+                  <small>{{ item.quantity }} szt. · {{ item.totalWeightKg.toFixed(2) }} kg</small>
+                </span>
+              </button>
+              <p v-if="visibleTargetItems.length === 0" class="order-pallet-workspace__empty">
+                Brak pozycji na palecie.
+              </p>
+            </div>
+          </section>
+        </div>
       </section>
 
       <section v-if="warehouseItems.length" class="order-pallet-workspace__warehouse">
@@ -217,6 +287,7 @@ function saveItems(): void {
 
 <style scoped>
 :global(.order-pallet-workspace .p-dialog-content) {
+  overflow: hidden auto;
   padding: 18px 22px 24px;
   background: var(--color-neutral-50);
 }
@@ -324,33 +395,131 @@ function saveItems(): void {
   line-height: 1.35;
 }
 
-.order-pallet-workspace__items :deep(.p-picklist) {
+.order-pallet-workspace__transfer {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-.order-pallet-workspace__items :deep(.p-picklist-list-container) {
+.order-pallet-workspace__list-panel {
   min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-neutral-50);
 }
 
-.order-pallet-workspace__items :deep(.p-picklist-list) {
+.order-pallet-workspace__list-panel header {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.order-pallet-workspace__list-panel header span {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.order-pallet-workspace__list-search {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+.order-pallet-workspace__list-search svg {
+  position: absolute;
+  left: 12px;
+  z-index: 1;
+  color: var(--app-text-muted);
+}
+
+.order-pallet-workspace__list-search :deep(.p-inputtext) {
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  padding-left: 38px;
+}
+
+.order-pallet-workspace__list {
+  height: 680px;
+  min-width: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 6px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
+  background: var(--color-white);
+}
+
+.order-pallet-workspace__transfer-item {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.order-pallet-workspace__list-panel:last-child .order-pallet-workspace__transfer-item {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.order-pallet-workspace__transfer-item:hover {
+  border-color: rgba(18, 31, 104, 0.16);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
 }
 
 .order-pallet-workspace__item {
+  min-width: 0;
   display: grid;
   gap: 4px;
   padding: 4px 2px;
 }
 
 .order-pallet-workspace__item strong {
+  overflow: hidden;
   color: var(--app-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .order-pallet-workspace__item span,
 .order-pallet-workspace__item small,
 .order-pallet-workspace__warehouse small {
+  overflow: hidden;
   color: var(--app-text-muted);
   font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-pallet-workspace__empty {
+  margin: 0;
+  padding: 22px 10px;
+  color: var(--app-text-muted);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
 }
 
 .order-pallet-workspace__warehouse div {
@@ -363,6 +532,10 @@ function saveItems(): void {
 
 @media (max-width: 980px) {
   .order-pallet-workspace__form {
+    grid-template-columns: 1fr;
+  }
+
+  .order-pallet-workspace__transfer {
     grid-template-columns: 1fr;
   }
 

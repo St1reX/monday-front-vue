@@ -7,7 +7,11 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import { laserStatusCodes, orderStatusCodes } from '@/constants/orders/orders.const'
+import {
+  laserStatusCodes,
+  orderItemStatusCodes,
+  orderStatusCodes,
+} from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/types/lasers.response.types'
 import type {
   Order,
@@ -32,6 +36,7 @@ export type OrderItemForm = {
   status: string | null
   laserId: number | null
   palletId: number | null
+  assignedToId: number | null
   notes: string
 }
 
@@ -88,6 +93,7 @@ export function useOrderDetailsItems({
     status: null,
     laserId: null,
     palletId: null,
+    assignedToId: null,
     notes: '',
   })
 
@@ -103,6 +109,13 @@ export function useOrderDetailsItems({
       !isOrderLocked.value &&
       order.value.status?.code !== orderStatusCodes.sentToWarehouse,
     ),
+  )
+
+  watch(
+    () => form.product?.id,
+    () => {
+      form.assignedToId = form.product?.assignedToId ?? null
+    },
   )
 
   watch(
@@ -190,6 +203,7 @@ export function useOrderDetailsItems({
       status: statuses.value[0]?.code ?? null,
       laserId: null,
       palletId: null,
+      assignedToId: null,
       notes: '',
     })
     dialogVisible.value = true
@@ -206,6 +220,7 @@ export function useOrderDetailsItems({
       status: item.status?.code ?? null,
       laserId: item.laserId,
       palletId: item.palletId,
+      assignedToId: item.product.assignedToId,
       notes: item.notes ?? '',
     })
     dialogVisible.value = true
@@ -229,6 +244,7 @@ export function useOrderDetailsItems({
         status: form.status,
         laserStatus: laserStatusCodes.waiting,
         laserId: form.laserId,
+        assignedToId: form.assignedToId,
         notes: form.notes.trim() || null,
         cutAt: null,
         finishedAt: null,
@@ -366,10 +382,16 @@ export function useOrderDetailsItems({
   }
 
   function sortItems(left: OrderItem, right: OrderItem): number {
-    const doneDiff = Number(isItemFinished(left)) - Number(isItemFinished(right))
-    if (doneDiff !== 0) return doneDiff
+    const statusDiff = getItemStatusSortOrder(left) - getItemStatusSortOrder(right)
+    if (statusDiff !== 0) return statusDiff
 
     return (left.sortOrder ?? left.id) - (right.sortOrder ?? right.id)
+  }
+
+  function getItemStatusSortOrder(item: OrderItem): number {
+    if (item.status?.code === orderItemStatusCodes.packed) return Number.MAX_SAFE_INTEGER
+
+    return item.status?.sortOrder ?? Number.MAX_SAFE_INTEGER - 1
   }
 
   function isItemFinished(item: OrderItem): boolean {

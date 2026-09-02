@@ -1,11 +1,14 @@
 import { computed, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { accessLevels } from '@/constants/accessLevels'
+import { useAuthStore } from '@/stores/auth.store'
 import type { ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
 import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
 import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
@@ -13,11 +16,14 @@ import type { StatusResponse } from '@/types/statuses/types/statuses.response.ty
 import { useOrdersMenuAccess } from './useOrdersMenuAccess'
 import { useOrdersMenuDialogs } from './useOrdersMenuDialogs'
 import { useOrdersMenuFilters } from './useOrdersMenuFilters'
+import { useOrdersMenuChatBadgesSocket } from '../sockets/orderChat.socket'
 
 export function useOrdersMenuPage() {
   const route = useRoute()
   const router = useRouter()
   const pageLoader = useLoadSpinner()
+  const authStore = useAuthStore()
+  const { user } = storeToRefs(authStore)
 
   const departments = ref<DepartmentResponse[]>([])
   const orders = ref<Order[]>([])
@@ -77,6 +83,14 @@ export function useOrdersMenuPage() {
   })
 
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
+
+  useSocketPresence('orders-menu')
+  useOrdersMenuChatBadgesSocket({
+    chatOrder,
+    chatVisible,
+    unreadCounts,
+    user,
+  })
 
   watch(
     () => departmentSlug.value,
