@@ -48,6 +48,7 @@ const {
   isOrderLocked,
   readyForWarehouseConfirmed,
   readyForWarehouseDialogVisible,
+  readyForWarehouseErrors,
   isSaving,
   laserOptions,
   loadPageData,
@@ -90,6 +91,14 @@ const {
           @click="loadPageData"
         >
           <RefreshCw :size="18" />
+        </Button>
+        <Button
+          type="button"
+          label="Zgłoś gotowość"
+          :disabled="!canSendToWarehouse"
+          @click="confirmReadyForWarehouse"
+        >
+          <Truck :size="18" />
         </Button>
       </div>
     </section>
@@ -211,15 +220,6 @@ const {
             <Boxes :size="18" />
             <strong>Palety</strong>
           </button>
-          <button
-            type="button"
-            class="order-details-page__action-card is-success"
-            :disabled="!canSendToWarehouse"
-            @click="confirmReadyForWarehouse"
-          >
-            <Truck :size="18" />
-            <strong>Do magazynu</strong>
-          </button>
         </div>
 
         <div v-else class="order-details-page__panel-actions">
@@ -281,6 +281,8 @@ const {
         'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma terminalnego statusu.',
         'Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.',
       ]"
+      :errors="readyForWarehouseErrors"
+      :is-loading="isSaving"
       @confirm="confirmReadyForWarehouse"
     />
 
@@ -291,19 +293,13 @@ const {
       class="order-details-page__locked-dialog"
       :style="{ width: 'min(620px, calc(100vw - 24px))' }"
     >
+      <template #header>
+        <strong>Zamówienie zablokowane</strong>
+      </template>
+
       <div class="order-details-page__locked-content">
-        <div class="order-details-page__locked-icon">
-          <Truck :size="34" />
-        </div>
-        <Tag :value="order?.isArchived ? 'Archiwum' : 'Magazyn'" severity="warn" />
-        <h2>Zamówienie jest zablokowane</h2>
-        <p>
-          To zamówienie zostało zgłoszone na magazyn albo jest archiwalne. Edycja pozycji,
-          statusów i przypisań jest już niedostępna.
-        </p>
-        <Button type="button" label="Przejdź do palet" @click="goToPallets">
-          <Boxes :size="17" />
-        </Button>
+        <p>To zamówienie zostało zgłoszone na magazyn albo jest archiwalne. Edycja jest już niedostępna.</p>
+        <Button type="button" label="Rozumiem" @click="lockedOrderDialogVisible = false" />
       </div>
     </Dialog>
   </main>
@@ -578,53 +574,14 @@ const {
 }
 
 .order-details-page__locked-content {
-  position: relative;
-  min-height: 310px;
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 12px;
-  padding: 20px 22px 26px;
-  border: 1px solid rgba(245, 158, 11, 0.22);
-  border-radius: var(--app-radius);
-  background:
-    linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(255, 255, 255, 0) 42%),
-    var(--color-white);
+  justify-items: start;
+  gap: 14px;
   color: var(--app-text);
-  text-align: center;
-  overflow: hidden;
-}
-
-.order-details-page__locked-content::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  background: linear-gradient(90deg, var(--app-primary), #f59e0b);
-}
-
-.order-details-page__locked-icon {
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  border-radius: 18px;
-  background: var(--app-primary);
-  color: var(--color-white);
-  box-shadow: 0 18px 40px rgba(18, 31, 104, 0.2);
-}
-
-.order-details-page__locked-content h2 {
-  margin: 4px 0 0;
-  color: var(--app-text);
-  font-size: 1.35rem;
-  font-weight: 950;
-  line-height: 1.15;
 }
 
 .order-details-page__locked-content p {
   margin: 0;
-  max-width: 460px;
   color: var(--app-text-muted);
   font-weight: 750;
   line-height: 1.45;

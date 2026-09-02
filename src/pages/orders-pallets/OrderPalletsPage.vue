@@ -10,6 +10,7 @@ import OrderPalletFormDialog from './components/OrderPalletFormDialog.vue'
 import OrderPalletsTable from './components/OrderPalletsTable.vue'
 import OrderPalletWorkspaceDialog from './components/OrderPalletWorkspaceDialog.vue'
 import { useOrderPalletsPage } from './composables/useOrderPalletsPage'
+import { printPackingList } from './utils/palletDocuments'
 
 const {
   canManagePallets,
@@ -35,6 +36,7 @@ const {
   palletReadyCandidate,
   palletReadyConfirmed,
   palletReadyDialogVisible,
+  palletReadyErrors,
   pallets,
   savePallet,
   saveWorkspacePalletItems,
@@ -104,6 +106,7 @@ const {
         :pallets="pallets"
         @delete="confirmDeletePallet"
         @edit="openEditDialog"
+        @packing-list="(pallet) => order && printPackingList(order, pallet)"
         @ready="confirmPalletReady"
       />
     </template>
@@ -142,12 +145,14 @@ const {
       eyebrow="Uwaga: to zablokuje paletę"
       :title="`${palletReadyCandidate?.name ?? 'Paleta'} idzie do odbioru przez kierowcę`"
       confirm-label="Zgłoś i blokuj"
-      confirmation-label="Potwierdzam, że paleta jest sprawdzona, a karta paletowa A4 zostanie wydrukowana i dołączona do palety."
+      confirmation-label="Potwierdzam, że paleta jest sprawdzona, a wszystkie pozycje mają status końcowy."
       :warnings="[
         'Po kliknięciu nie da się już edytować danych tej palety.',
         'Nie da się przenosić ani zmieniać pozycji przypisanych do tej palety.',
-        'Przed przekazaniem wydrukuj kartę paletową A4 i dołącz ją do palety.',
+        'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma statusu końcowego.',
       ]"
+      :errors="palletReadyErrors"
+      :is-loading="isSaving"
       @confirm="markPalletReady"
     />
   </main>

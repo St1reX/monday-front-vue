@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Boxes, CheckCircle2, Pencil, Trash2 } from '@lucide/vue'
+import { Boxes, CheckCircle2, FileText, Pencil, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -18,6 +18,7 @@ defineProps<{
 const emit = defineEmits<{
   delete: [pallet: Pallet]
   edit: [pallet: Pallet]
+  packingList: [pallet: Pallet]
   ready: [pallet: Pallet]
 }>()
 
@@ -32,6 +33,12 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
     background: `${pallet.status.color}1f`,
     color: pallet.status.color,
   }
+}
+
+function getReadyButtonTitle(pallet: Pallet): string {
+  if (pallet.status.code !== palletStatusCodes.inProgress) return 'Paleta jest już zgłoszona'
+
+  return 'Zgłoś gotowość palety'
 }
 </script>
 
@@ -82,17 +89,14 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
         <template #body="{ data: pallet }">
           <div class="order-pallets-table__actions">
             <Button
-              v-if="!isOrderLocked"
               type="button"
-              outlined
-              severity="success"
-              label="Zgłoś gotowość"
-              title="Zgłoś do odbioru"
-              aria-label="Zgłoś do odbioru"
-              :disabled="pallet.status.code !== palletStatusCodes.inProgress"
-              @click="emit('ready', pallet)"
+              text
+              rounded
+              title="Packing list"
+              aria-label="Packing list"
+              @click="emit('packingList', pallet)"
             >
-              <CheckCircle2 :size="16" />
+              <FileText :size="16" />
             </Button>
             <Button
               type="button"
@@ -103,6 +107,19 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
               @click="emit('edit', pallet)"
             >
               <Pencil :size="16" />
+            </Button>
+            <Button
+              v-if="!isOrderLocked"
+              type="button"
+              text
+              rounded
+              severity="success"
+              :title="getReadyButtonTitle(pallet)"
+              aria-label="Zgłoś do odbioru"
+              :disabled="pallet.status.code !== palletStatusCodes.inProgress"
+              @click="emit('ready', pallet)"
+            >
+              <CheckCircle2 :size="16" />
             </Button>
             <Button
               v-if="canManagePallets && !isOrderLocked"

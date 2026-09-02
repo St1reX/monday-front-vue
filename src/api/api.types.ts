@@ -1,4 +1,8 @@
 import type { AxiosRequestConfig } from 'axios'
+import type {
+  ReadyForWarehouseErrorDetails,
+  PalletReadyErrorDetails,
+} from '@/types/orders/types/orders.response.types'
 
 export type ApiRequestConfig = AxiosRequestConfig & {
   redirectOnUnauthorized?: boolean
@@ -6,14 +10,13 @@ export type ApiRequestConfig = AxiosRequestConfig & {
 }
 
 export type BackendErrorResponse =
-  | BackendAppErrorResponse
-  | BackendValidationErrorResponse
-  | BackendMessageErrorResponse
+  BackendAppErrorResponse | BackendValidationErrorResponse | BackendMessageErrorResponse
 
 export interface BackendAppErrorResponse {
   error: {
     message: string
     name?: string
+    details?: ReadyForWarehouseErrorDetails | PalletReadyErrorDetails
   }
 }
 
@@ -38,6 +41,7 @@ export interface ApiErrorDetails {
   message: string
   name?: string
   code?: string
+  details?: ReadyForWarehouseErrorDetails | PalletReadyErrorDetails
   validationIssues?: BackendValidationIssue[]
   raw?: unknown
 }

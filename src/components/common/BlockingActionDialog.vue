@@ -7,7 +7,9 @@ const visible = defineModel<boolean>('visible', { required: true })
 const confirmed = defineModel<boolean>('confirmed', { default: false })
 
 defineProps<{
+  errors?: string[]
   eyebrow: string
+  isLoading?: boolean
   title: string
   warnings: string[]
   confirmationLabel: string
@@ -51,6 +53,13 @@ function confirmAction(): void {
           <strong v-for="warning in warnings" :key="warning">{{ warning }}</strong>
         </div>
 
+        <div v-if="errors?.length" class="blocking-action-dialog__errors">
+          <strong>Nie można wykonać akcji:</strong>
+          <ul>
+            <li v-for="error in errors" :key="error">{{ error }}</li>
+          </ul>
+        </div>
+
         <label class="blocking-action-dialog__check">
           <input v-model="confirmed" type="checkbox">
           <span>{{ confirmationLabel }}</span>
@@ -58,7 +67,14 @@ function confirmAction(): void {
 
         <div class="blocking-action-dialog__actions">
           <Button type="button" severity="secondary" outlined label="Wróć, sprawdzę" @click="close" />
-          <Button type="button" severity="danger" :label="confirmLabel" :disabled="!confirmed" @click="confirmAction" />
+          <Button
+            type="button"
+            severity="danger"
+            :label="confirmLabel"
+            :disabled="!confirmed"
+            :loading="isLoading"
+            @click="confirmAction"
+          />
         </div>
       </div>
     </div>
@@ -137,6 +153,32 @@ function confirmAction(): void {
   background: rgba(255, 251, 235, 0.78);
   color: #78350f;
   font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.blocking-action-dialog__errors {
+  display: grid;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--app-radius);
+  background: rgba(254, 242, 242, 0.9);
+  color: #991b1b;
+}
+
+.blocking-action-dialog__errors strong {
+  font-size: 0.9rem;
+  font-weight: 950;
+}
+
+.blocking-action-dialog__errors ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.blocking-action-dialog__errors li {
   line-height: 1.35;
 }
 

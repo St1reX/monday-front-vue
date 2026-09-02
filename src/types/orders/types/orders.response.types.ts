@@ -155,3 +155,17 @@ export type Pallet = {
 export type DeleteOrderResult = {
   message: string
 }
+
+export type ReadyForWarehouseErrorDetails = {
+  type: 'READY_FOR_WAREHOUSE_VALIDATION'
+  hasItems: boolean
+  notReadyItems: number
+  unassignedItems: number
+  notReadyPallets: number
+}
+
+export type PalletReadyErrorDetails = {
+  type: 'PALLET_READY_VALIDATION'
+  hasItems: boolean
+  notReadyItems: number
+}

@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
+import type { PalletReadyErrorDetails } from '@/api/api.types'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
@@ -40,6 +41,7 @@ export function useOrderPalletsPage() {
   const isLoadingImportablePallets = ref(false)
   const palletReadyDialogVisible = ref(false)
   const palletReadyConfirmed = ref(false)
+  const palletReadyErrors = ref<string[]>([])
   const palletReadyCandidate = ref<Pallet | null>(null)
   const isSaving = ref(false)
   const isLoadingPage = ref(false)
@@ -181,6 +183,7 @@ export function useOrderPalletsPage() {
 
     palletReadyCandidate.value = pallet
     palletReadyConfirmed.value = false
+    palletReadyErrors.value = []
     palletReadyDialogVisible.value = true
   }
 
@@ -188,10 +191,21 @@ export function useOrderPalletsPage() {
     if (!order.value || isOrderLocked.value || !palletReadyCandidate.value || !palletReadyConfirmed.value) return
 
     const pallet = palletReadyCandidate.value
-    upsertPallet(await ordersApiClient.markPalletReady(order.value.id, pallet.id))
-    palletReadyDialogVisible.value = false
-    palletReadyCandidate.value = null
-    toast.success('Paleta zgłoszona', pallet.name)
+    isSaving.value = true
+    palletReadyErrors.value = []
+
+    try {
+      upsertPallet(await ordersApiClient.markPalletReady(order.value.id, pallet.id))
+      palletReadyDialogVisible.value = false
+      palletReadyCandidate.value = null
+      palletReadyConfirmed.value = false
+      toast.success('Paleta zgłoszona', pallet.name)
+    } catch (error) {
+      palletReadyErrors.value = toDialogErrors(error, 'Sprawdź, czy wszystkie pozycje mają status końcowy.')
+      palletReadyConfirmed.value = false
+    } finally {
+      isSaving.value = false
+    }
   }
 
   function confirmDeletePallet(pallet: Pallet): void {
@@ -230,10 +244,11 @@ export function useOrderPalletsPage() {
         extraWeight: input.extraWeight,
         manualWeightKg: input.manualWeightKg,
       })
+      const palletWithCurrentLists = keepPalletLists(savedPallet, workspacePallet.value)
 
-      upsertPallet(savedPallet)
-      workspacePallet.value = savedPallet
-      toast.success('Parametry palety zapisane', savedPallet.name)
+      upsertPallet(palletWithCurrentLists)
+      workspacePallet.value = palletWithCurrentLists
+      toast.success('Parametry palety zapisane', palletWithCurrentLists.name)
     } catch (error) {
       workspaceError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać palety.'
     } finally {
@@ -308,6 +323,56 @@ export function useOrderPalletsPage() {
     return `Paleta ${pallets.value.length + 1}`
   }
 
+  function keepPalletLists(savedPallet: Pallet, currentPallet: Pallet | null): Pallet {
+    if (!currentPallet || savedPallet.id !== currentPallet.id) return savedPallet
+
+    return {
+      ...savedPallet,
+      items: savedPallet.items.length ? savedPallet.items : currentPallet.items,
+      availableItems: savedPallet.availableItems.length ? savedPallet.availableItems : currentPallet.availableItems,
+    }
+  }
+
+  function toDialogErrors(error: unknown, fallbackMessage: string): string[] {
+    if (error instanceof ApiError && isPalletReadyErrorDetails(error.details?.details)) {
+      return toPalletReadyErrorMessages(error.details.details)
+    }
+
+    const message = error instanceof ApiError ? error.message : fallbackMessage
+
+    return message
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+  }
+
+  function isPalletReadyErrorDetails(value: unknown): value is PalletReadyErrorDetails {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'type' in value &&
+      value.type === 'PALLET_READY_VALIDATION'
+    )
+  }
+
+  function toPalletReadyErrorMessages(details: PalletReadyErrorDetails): string[] {
+    const errors: string[] = []
+
+    if (!details.hasItems) {
+      errors.push('Paleta jest pusta.')
+    }
+
+    if (details.notReadyItems > 0) {
+      errors.push(`${details.notReadyItems} ${
+        details.notReadyItems === 1
+          ? 'pozycja nie ma statusu końcowego'
+          : 'pozycji nie ma statusu końcowego'
+      }.`)
+    }
+
+    return errors
+  }
+
   return {
     canManagePallets,
     confirmDeletePallet,
@@ -332,6 +397,7 @@ export function useOrderPalletsPage() {
     palletReadyCandidate,
     palletReadyConfirmed,
     palletReadyDialogVisible,
+    palletReadyErrors,
     pallets,
     savePallet,
     saveWorkspacePalletItems,

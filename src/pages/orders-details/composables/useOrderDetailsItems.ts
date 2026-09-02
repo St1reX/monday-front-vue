@@ -2,6 +2,7 @@ import { computed, reactive, ref, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
+import type { ReadyForWarehouseErrorDetails } from '@/api/api.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
@@ -62,6 +63,7 @@ export function useOrderDetailsItems({
   const dialogVisible = ref(false)
   const readyForWarehouseDialogVisible = ref(false)
   const readyForWarehouseConfirmed = ref(false)
+  const readyForWarehouseErrors = ref<string[]>([])
   const lockedOrderDialogVisible = ref(false)
   const isSaving = ref(false)
   const formError = ref<string | null>(null)
@@ -291,17 +293,27 @@ export function useOrderDetailsItems({
 
     if (!readyForWarehouseDialogVisible.value) {
       readyForWarehouseConfirmed.value = false
+      readyForWarehouseErrors.value = []
       readyForWarehouseDialogVisible.value = true
       return
     }
 
     if (!readyForWarehouseConfirmed.value) return
 
-    readyForWarehouseDialogVisible.value = false
-    readyForWarehouseConfirmed.value = false
+    isSaving.value = true
+    readyForWarehouseErrors.value = []
 
-    setOrder(await ordersApiClient.markReadyForWarehouse(order.value.id))
-    toast.success('Zamówienie zgłoszone', order.value.name ?? `#${order.value.id}`)
+    try {
+      setOrder(await ordersApiClient.markReadyForWarehouse(order.value.id))
+      readyForWarehouseDialogVisible.value = false
+      readyForWarehouseConfirmed.value = false
+      toast.success('Zamówienie zgłoszone', order.value.name ?? `#${order.value.id}`)
+    } catch (error) {
+      readyForWarehouseErrors.value = toDialogErrors(error, 'Nie udało się zgłosić zamówienia.')
+      readyForWarehouseConfirmed.value = false
+    } finally {
+      isSaving.value = false
+    }
   }
 
   function goToPallets(): void {
@@ -344,6 +356,62 @@ export function useOrderDetailsItems({
     return String(value ?? '').trim().toLowerCase()
   }
 
+  function toDialogErrors(error: unknown, fallbackMessage: string): string[] {
+    if (error instanceof ApiError && isReadyForWarehouseErrorDetails(error.details?.details)) {
+      return toReadyForWarehouseErrorMessages(error.details.details)
+    }
+
+    const message = error instanceof ApiError ? error.message : fallbackMessage
+
+    return message
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+  }
+
+  function isReadyForWarehouseErrorDetails(value: unknown): value is ReadyForWarehouseErrorDetails {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'type' in value &&
+      value.type === 'READY_FOR_WAREHOUSE_VALIDATION'
+    )
+  }
+
+  function toReadyForWarehouseErrorMessages(details: ReadyForWarehouseErrorDetails): string[] {
+    const errors: string[] = []
+
+    if (!details.hasItems) {
+      errors.push('Zamówienie nie ma pozycji.')
+    }
+
+    if (details.notReadyItems > 0) {
+      errors.push(`${details.notReadyItems} ${
+        details.notReadyItems === 1
+          ? 'pozycja nie ma statusu końcowego'
+          : 'pozycji nie ma statusu końcowego'
+      }.`)
+    }
+
+    if (details.unassignedItems > 0) {
+      errors.push(`${details.unassignedItems} ${
+        details.unassignedItems === 1
+          ? 'pozycja nie jest przypisana do palety'
+          : 'pozycji nie jest przypisanych do palety'
+      }.`)
+    }
+
+    if (details.notReadyPallets > 0) {
+      errors.push(`${details.notReadyPallets} ${
+        details.notReadyPallets === 1
+          ? 'paleta nie jest zgłoszona do odbioru'
+          : 'palet nie jest zgłoszonych do odbioru'
+      }.`)
+    }
+
+    return errors
+  }
+
   return {
     canSaveForm,
     canSendToWarehouse,
@@ -370,6 +438,7 @@ export function useOrderDetailsItems({
     palletOptions,
     readyForWarehouseConfirmed,
     readyForWarehouseDialogVisible,
+    readyForWarehouseErrors,
     saveItem,
     statusOptions,
     summary,

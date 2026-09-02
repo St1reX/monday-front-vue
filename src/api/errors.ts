@@ -52,6 +52,7 @@ function parseBackendError(data: unknown, fallbackMessage: string): ApiErrorDeta
     return {
       message: data.error.message,
       name: data.error.name,
+      details: data.error.details,
       raw: data,
     }
   }

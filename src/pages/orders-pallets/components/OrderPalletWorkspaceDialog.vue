@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { FileText, PackageCheck, Save } from '@lucide/vue'
+import { PackageCheck, Save } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
@@ -69,8 +69,8 @@ const readonlyMessage = computed(() => {
   if (!props.readonly) return null
 
   return props.orderLocked
-    ? 'Zamówienie jest już zablokowane. W tym widoku możesz tylko wygenerować packing list.'
-    : 'Ta paleta jest już zgłoszona. W tym widoku możesz tylko wygenerować packing list.'
+    ? 'Zamówienie jest już zablokowane. Parametry i zawartość palety są tylko do podglądu.'
+    : 'Ta paleta jest już zgłoszona. Parametry i zawartość palety są tylko do podglądu.'
 })
 const hasItemChanges = computed(() => {
   const initialIds = orderItems.value.map((item) => item.id).sort().join(',')
@@ -104,84 +104,6 @@ function saveItems(): void {
 
   emit('saveItems', props.pallet, targetItems.value)
 }
-
-function printPackingList(): void {
-  if (!props.pallet) return
-
-  openPrintDocument('Packing list', buildPackingListHtml(props.order, props.pallet))
-}
-
-function openPrintDocument(title: string, body: string): void {
-  const printWindow = window.open('', '_blank')
-  if (!printWindow) return
-
-  printWindow.document.write(`
-    <!doctype html>
-    <html lang="pl">
-      <head>
-        <meta charset="utf-8">
-        <title>${escapeHtml(title)}</title>
-        <style>
-          body { font-family: Arial, sans-serif; margin: 28px; color: #111827; }
-          h1 { margin: 0 0 8px; font-size: 24px; }
-          h2 { margin: 24px 0 8px; font-size: 16px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 14px; }
-          th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; font-size: 12px; }
-          th { background: #f3f4f6; }
-          .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-          .meta div { border: 1px solid #d1d5db; padding: 10px; }
-          .label { display: block; color: #6b7280; font-size: 11px; text-transform: uppercase; }
-          .value { display: block; margin-top: 4px; font-weight: 700; }
-        </style>
-      </head>
-      <body>${body}</body>
-    </html>
-  `)
-  printWindow.document.close()
-  printWindow.focus()
-  printWindow.print()
-}
-
-function buildPackingListHtml(order: Order, pallet: Pallet): string {
-  return `
-    <h1>Packing list</h1>
-    <div class="meta">
-      <div><span class="label">Zamówienie</span><span class="value">${escapeHtml(order.name || `#${order.id}`)}</span></div>
-      <div><span class="label">Paleta</span><span class="value">${escapeHtml(pallet.name)}</span></div>
-      <div><span class="label">Pozycje</span><span class="value">${pallet.summary.itemCount}</span></div>
-      <div><span class="label">Ilość</span><span class="value">${pallet.summary.quantity} szt.</span></div>
-    </div>
-    ${buildItemsTable(pallet.items)}
-  `
-}
-
-function buildItemsTable(items: PalletItem[]): string {
-  const rows = items.map((item) => `
-    <tr>
-      <td>${escapeHtml(item.skuCode || '-')}</td>
-      <td>${escapeHtml(item.model || '-')}</td>
-      <td>${item.quantity}</td>
-      <td>${item.totalWeightKg.toFixed(2)} kg</td>
-    </tr>
-  `).join('')
-
-  return `
-    <h2>Pozycje</h2>
-    <table>
-      <thead><tr><th>SKU</th><th>Model</th><th>Ilość</th><th>Waga</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="4">Brak pozycji</td></tr>'}</tbody>
-    </table>
-  `
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;')
-}
 </script>
 
 <template>
@@ -203,12 +125,6 @@ function escapeHtml(value: unknown): string {
     </template>
 
     <div v-if="pallet" class="order-pallet-workspace__content">
-      <section class="order-pallet-workspace__tools">
-        <Button type="button" label="Packing list" severity="secondary" outlined @click="printPackingList">
-          <FileText :size="17" />
-        </Button>
-      </section>
-
       <Message v-if="readonlyMessage" severity="info">{{ readonlyMessage }}</Message>
       <Message v-if="error" severity="error">{{ error }}</Message>
 
@@ -243,10 +159,14 @@ function escapeHtml(value: unknown): string {
           <header>
             <div>
               <strong>Import palety</strong>
-              <span>Podłącz paletę z magazynu albo innego działu tego zamówienia.</span>
+              <span>Podłącz gotową paletę z magazynu albo innego działu.</span>
             </div>
             <Tag :value="pallet.status.label" />
           </header>
+
+          <p class="order-pallet-workspace__import-copy">
+            Import nie kopiuje danych. Wybrana paleta zostanie przypisana do tego zamówienia i pojawi się na liście palet.
+          </p>
 
           <div class="order-pallet-workspace__import-controls">
             <Select
@@ -261,7 +181,7 @@ function escapeHtml(value: unknown): string {
             />
             <Button
               type="button"
-              label="Odśwież"
+              label="Pobierz"
               severity="secondary"
               outlined
               :disabled="readonly"
@@ -276,9 +196,9 @@ function escapeHtml(value: unknown): string {
               @click="emit('importPallet')"
             />
           </div>
-          <small v-if="!readonly && importablePalletOptions.length === 0">
-            Otwórz listę albo odśwież, żeby pobrać dostępne palety.
-          </small>
+          <div v-if="!readonly && importablePalletOptions.length === 0" class="order-pallet-workspace__import-empty">
+            Pobierz listę, żeby zobaczyć palety dostępne do importu.
+          </div>
         </section>
 
         <section v-else class="order-pallet-workspace__status">
@@ -305,7 +225,7 @@ function escapeHtml(value: unknown): string {
           target-filter-placeholder="Szukaj na palecie"
           :show-source-controls="false"
           :show-target-controls="false"
-          :list-style="{ height: '360px' }"
+          :list-style="{ height: '520px' }"
         >
           <template #option="{ option }">
             <div class="order-pallet-workspace__item">
@@ -329,6 +249,11 @@ function escapeHtml(value: unknown): string {
 </template>
 
 <style scoped>
+:global(.order-pallet-workspace .p-dialog-content) {
+  padding: 18px 22px 24px;
+  background: var(--color-neutral-50);
+}
+
 .order-pallet-workspace__header {
   display: flex;
   align-items: center;
@@ -366,10 +291,9 @@ function escapeHtml(value: unknown): string {
 
 .order-pallet-workspace__content {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
-.order-pallet-workspace__tools,
 .order-pallet-workspace__form header,
 .order-pallet-workspace__items header {
   display: flex;
@@ -377,16 +301,13 @@ function escapeHtml(value: unknown): string {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.order-pallet-workspace__tools {
-  justify-content: flex-start;
+  row-gap: 10px;
 }
 
 .order-pallet-workspace__grid {
   display: grid;
-  grid-template-columns: minmax(280px, 520px) 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(360px, 520px) minmax(460px, 1fr);
+  gap: 16px;
 }
 
 .order-pallet-workspace__form,
@@ -401,8 +322,8 @@ function escapeHtml(value: unknown): string {
 }
 
 .order-pallet-workspace__form {
-  gap: 12px;
-  padding: 14px;
+  gap: 14px;
+  padding: 16px;
 }
 
 .order-pallet-workspace__form label {
@@ -427,8 +348,8 @@ function escapeHtml(value: unknown): string {
 .order-pallet-workspace__status,
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse {
-  gap: 12px;
-  padding: 14px;
+  gap: 14px;
+  padding: 16px;
 }
 
 .order-pallet-workspace__import header {
@@ -436,6 +357,8 @@ function escapeHtml(value: unknown): string {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .order-pallet-workspace__import header div,
@@ -460,18 +383,52 @@ function escapeHtml(value: unknown): string {
 
 .order-pallet-workspace__import-controls {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) auto auto;
-  gap: 8px;
+  grid-template-columns: minmax(260px, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
 }
 
-.order-pallet-workspace__import small {
+.order-pallet-workspace__import-copy,
+.order-pallet-workspace__import-empty {
+  margin: 0;
   color: var(--app-text-muted);
   line-height: 1.35;
 }
 
+.order-pallet-workspace__import-copy {
+  padding: 12px;
+  border: 1px solid rgba(18, 31, 104, 0.1);
+  border-radius: var(--app-radius);
+  background: var(--color-primary-50);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.order-pallet-workspace__import-empty {
+  padding: 10px 12px;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.order-pallet-workspace__items :deep(.p-picklist) {
+  gap: 14px;
+}
+
+.order-pallet-workspace__items :deep(.p-picklist-list-container) {
+  min-width: 0;
+}
+
+.order-pallet-workspace__items :deep(.p-picklist-list) {
+  border-radius: var(--app-radius);
+}
+
 .order-pallet-workspace__item {
   display: grid;
-  gap: 2px;
+  gap: 4px;
+  padding: 4px 2px;
 }
 
 .order-pallet-workspace__item strong {
