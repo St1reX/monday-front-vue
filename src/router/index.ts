@@ -10,6 +10,7 @@ import { announcementsRoutes } from './routes/announcements.routes'
 import { projectsRoutes } from './routes/projects.routes'
 import { lasersRoutes } from './routes/lasers.routes'
 import { ordersRoutes } from './routes/orders.routes'
+import { adminRoutes } from './routes/admin.routes'
 import { errorRoutes } from './routes/errors.routes'
 
 import { registerRouterGuards } from './guards'
@@ -28,6 +29,7 @@ const router = createRouter({
     ...projectsRoutes,
     ...lasersRoutes,
     ...ordersRoutes,
+    ...adminRoutes,
     ...errorRoutes,
   ],
 })

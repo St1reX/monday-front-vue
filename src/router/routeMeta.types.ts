@@ -15,6 +15,7 @@ export type AppNavigationKey =
   | 'projects'
   | 'warehouse'
   | 'laser'
+  | 'admin'
   | 'settings'
 
 declare module 'vue-router' {
