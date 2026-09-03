@@ -1,5 +1,43 @@
 export type ChatOrderType = 'hurt' | 'braki'
 
+export type ChatUser = {
+  id: number
+  username: string
+  department: string | null
+  avatar: string | null
+}
+
+export type PrivateChatMessage = {
+  id: number
+  senderId: number
+  recipientId: number
+  senderName: string | null
+  recipientName: string | null
+  text: string
+  isMine: boolean
+  createdAt: string
+}
+
+export type ChatGroup = {
+  id: string
+  name: string
+  createdById: number | null
+  createdByName: string | null
+  members: ChatUser[]
+  createdAt: string
+  updatedAt: string
+}
+
+export type ChatGroupMessage = {
+  id: number
+  groupId: string
+  userId: number
+  username: string | null
+  text: string
+  isMine: boolean
+  createdAt: string
+}
+
 export type ChatOrder = {
   id: string
   name: string | null
@@ -29,4 +67,3 @@ export type ChatUnreadCounts = Record<string, number>
 export type ChatActionResult = {
   message: string
 }
-
