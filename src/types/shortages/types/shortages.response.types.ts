@@ -34,8 +34,8 @@ export type Shortage = {
   imagePath: string | null
   source: ShortageSourceCode | null
   timestamp: string | null
-  createdBy: string | null
-  createdByNick: string | null
+  createdBy: number | null
+  creatorName: string | null
   status: StatusResponse
   isArchived: boolean
   cutAt: string | null

@@ -26,7 +26,10 @@ const detailGroups = computed(() => {
         { label: 'Nazwa', value: order.name || '-' },
         { label: 'Typ', value: order.type || '-' },
         { label: 'ID', value: `#${order.id}` },
-        { label: 'Z magazynu', value: order.sourceWarehouseOrderId ? `#${order.sourceWarehouseOrderId}` : '-' },
+        {
+          label: 'Z magazynu',
+          value: order.sourceWarehouseOrderId ? `#${order.sourceWarehouseOrderId}` : '-',
+        },
       ],
     },
     {
@@ -55,7 +58,6 @@ const detailGroups = computed(() => {
       items: [
         { label: 'Dział', value: order.department.name },
         { label: 'Skrót', value: order.department.shortcut || '-' },
-        { label: 'Utworzył', value: order.createdBy || '-' },
         { label: 'Pozycji', value: String(order.itemsCount) },
       ],
     },
@@ -118,7 +120,11 @@ function getStatusStyle(status: StatusResponse | null): Record<string, string> {
       </section>
 
       <section class="order-details-dialog__grid">
-        <article v-for="group in detailGroups" :key="group.title" class="order-details-dialog__group">
+        <article
+          v-for="group in detailGroups"
+          :key="group.title"
+          class="order-details-dialog__group"
+        >
           <header>
             <component :is="group.icon" :size="18" />
             <strong>{{ group.title }}</strong>

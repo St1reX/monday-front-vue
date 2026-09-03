@@ -42,14 +42,14 @@ export function useOrdersArchiveFilters({
         const archiveDate = moment(order.updatedAt)
         const matchesCompany = !selectedCompany.value || order.company === selectedCompany.value
         const matchesStatus = !selectedStatus.value || order.status?.code === selectedStatus.value
-        const matchesDateFrom = !dateFrom || archiveDate.isSameOrAfter(moment(dateFrom).startOf('day'))
+        const matchesDateFrom =
+          !dateFrom || archiveDate.isSameOrAfter(moment(dateFrom).startOf('day'))
         const matchesDateTo = !dateTo || archiveDate.isSameOrBefore(moment(dateTo).endOf('day'))
         const matchesSearch =
           !normalizedSearch ||
           normalizeSearch(order.name).includes(normalizedSearch) ||
           normalizeSearch(order.company).includes(normalizedSearch) ||
           normalizeSearch(order.notes).includes(normalizedSearch) ||
-          normalizeSearch(order.createdBy).includes(normalizedSearch) ||
           items.some((item) =>
             normalizeSearch(
               `${item.product.model} ${item.product.skuCode} ${item.notes ?? ''}`,
@@ -93,7 +93,9 @@ export function useOrdersArchiveFilters({
   }
 
   function normalizeSearch(value: unknown): string {
-    return String(value ?? '').trim().toLowerCase()
+    return String(value ?? '')
+      .trim()
+      .toLowerCase()
   }
 
   return {

@@ -40,8 +40,11 @@ export function useShortagesFilters({
       })),
   )
   const sourceOptions = computed(() =>
-    [...new Set(activeShortages.value.map((shortage) => shortage.source).filter(Boolean) as string[])]
-      .sort((left, right) => left.localeCompare(right, 'pl')),
+    [
+      ...new Set(
+        activeShortages.value.map((shortage) => shortage.source).filter(Boolean) as string[],
+      ),
+    ].sort((left, right) => left.localeCompare(right, 'pl')),
   )
   const filteredShortages = computed(() => {
     const normalizedSearch = normalizeSearch(search.value)
@@ -59,7 +62,7 @@ export function useShortagesFilters({
           normalizeSearch(shortage.dimension).includes(normalizedSearch) ||
           normalizeSearch(shortage.reason).includes(normalizedSearch) ||
           normalizeSearch(shortage.source).includes(normalizedSearch) ||
-          normalizeSearch(shortage.createdByNick || shortage.createdBy).includes(normalizedSearch) ||
+          normalizeSearch(shortage.creatorName).includes(normalizedSearch) ||
           normalizeSearch(product?.model).includes(normalizedSearch)
 
         return matchesStatus && matchesLaser && matchesSource && matchesSearch
@@ -74,7 +77,9 @@ export function useShortagesFilters({
       .filter((shortage) => shortage.cutAt || shortage.status.code === 'CUT')
       .reduce((sum, shortage) => sum + shortage.quantity, 0),
   )
-  const manualCount = computed(() => activeShortages.value.filter((shortage) => !shortage.productId).length)
+  const manualCount = computed(
+    () => activeShortages.value.filter((shortage) => !shortage.productId).length,
+  )
 
   function clearFilters(): void {
     search.value = ''
@@ -92,7 +97,9 @@ export function useShortagesFilters({
   }
 
   function normalizeSearch(value: unknown): string {
-    return String(value ?? '').trim().toLowerCase()
+    return String(value ?? '')
+      .trim()
+      .toLowerCase()
   }
 
   return {
