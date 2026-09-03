@@ -1,0 +1,661 @@
+<script setup lang="ts">
+import {
+  Boxes,
+  CheckCircle2,
+  FileArchive,
+  ImageIcon,
+  ImageOff,
+  Images,
+  PackagePlus,
+  Pencil,
+  Search,
+  Trash2,
+  UserRoundCheck,
+  XCircle,
+} from '@lucide/vue'
+import Button from 'primevue/button'
+import Column from 'primevue/column'
+import ContextMenu from 'primevue/contextmenu'
+import DataTable from 'primevue/datatable'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
+import Tag from 'primevue/tag'
+
+import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
+import { useAdminProducts } from './composables/useAdminProducts'
+
+const {
+  assignees,
+  contextMenu,
+  contextMenuItems,
+  contextMenuProduct,
+  departmentId,
+  departmentOptions,
+  departments,
+  editedProduct,
+  getProductImageUrl,
+  hasProductImage,
+  imagePreviewTitle,
+  imagePreviewUrl,
+  imagePreviewVisible,
+  isManagingAsset,
+  isLoading,
+  isSaving,
+  openCreateDialog,
+  openContextMenu,
+  openImagePreview,
+  markProductImageAsFailed,
+  page,
+  pageSize,
+  products,
+  productsWithAssignee,
+  productsWithDxf,
+  productsWithoutPhoto,
+  search,
+  selectedProduct,
+  removeDxfFile,
+  removeManufacturingFile,
+  removeProductImage,
+  saveProduct,
+  stepperDialogVisible,
+  stepperMode,
+  totalRecords,
+  totalProducts,
+  changePage,
+} = useAdminProducts()
+
+function formatNumber(value: number | null | undefined): string {
+  return value === null || value === undefined ? '-' : new Intl.NumberFormat('pl-PL').format(value)
+}
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat('pl-PL', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date(value))
+}
+
+function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles: unknown[] }): number {
+  return product.dxfFiles.length + product.manufacturingFiles.length
+}
+</script>
+
+<template>
+  <main class="products-admin">
+    <header class="products-admin__header">
+      <div>
+        <p>Katalog</p>
+        <h1>Produkty</h1>
+      </div>
+
+      <Button type="button" label="Dodaj produkt" @click="openCreateDialog">
+        <template #icon>
+          <PackagePlus :size="17" />
+        </template>
+      </Button>
+    </header>
+
+    <section class="products-metrics" aria-label="Podsumowanie produktów">
+      <article>
+        <Boxes :size="18" />
+        <span>Produkty</span>
+        <strong>{{ totalProducts }}</strong>
+      </article>
+      <article>
+        <FileArchive :size="18" />
+        <span>Z DXF</span>
+        <strong>{{ productsWithDxf }}</strong>
+      </article>
+      <article>
+        <UserRoundCheck :size="18" />
+        <span>Z opiekunem</span>
+        <strong>{{ productsWithAssignee }}</strong>
+      </article>
+      <article>
+        <Images :size="18" />
+        <span>Bez zdjęcia</span>
+        <strong>{{ productsWithoutPhoto }}</strong>
+      </article>
+    </section>
+
+    <section class="products-workspace">
+      <div class="products-list-panel">
+        <div class="products-toolbar">
+          <label class="products-search">
+            <Search :size="16" />
+            <InputText v-model="search" placeholder="Szukaj SKU albo modelu" />
+          </label>
+
+          <Select
+            v-model="departmentId"
+            :options="departmentOptions"
+            option-label="label"
+            option-value="value"
+            class="products-department-filter"
+          />
+        </div>
+
+        <DataTable
+          v-model:selection="selectedProduct"
+          v-model:context-menu-selection="contextMenuProduct"
+          :value="products"
+          data-key="id"
+          selection-mode="single"
+          :loading="isLoading"
+          lazy
+          paginator
+          :first="(page - 1) * pageSize"
+          :rows="pageSize"
+          :rows-per-page-options="[20, 30, 40]"
+          :total-records="totalRecords"
+          scrollable
+          scroll-height="calc(100vh - 360px)"
+          class="products-table"
+          @page="changePage"
+          @row-contextmenu="openContextMenu"
+        >
+          <Column field="model" header="Produkt">
+            <template #body="{ data }">
+              <div class="product-cell">
+                <img
+                  v-if="hasProductImage(data)"
+                  :src="getProductImageUrl(data)"
+                  alt=""
+                  @error="markProductImageAsFailed(data)"
+                />
+                <span v-else class="product-cell__placeholder">
+                  <ImageIcon :size="16" />
+                </span>
+                <div>
+                  <strong>{{ data.model }}</strong>
+                  <span>{{ data.skuCode }}</span>
+                </div>
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Dział">
+            <template #body="{ data }">
+              <Tag :value="data.department.name" severity="info" />
+            </template>
+          </Column>
+
+          <Column header="Wymiary">
+            <template #body="{ data }">
+              {{ data.manualDimensions || '-' }}
+            </template>
+          </Column>
+
+          <Column header="Pliki">
+            <template #body="{ data }">
+              <div class="file-count">
+                <FileArchive :size="15" />
+                {{ getProductFilesCount(data) }}
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Opiekun">
+            <template #body="{ data }">
+              {{ data.assignedTo?.username || '-' }}
+            </template>
+          </Column>
+        </DataTable>
+      </div>
+
+      <aside class="product-details" aria-label="Szczegóły produktu">
+        <template v-if="selectedProduct">
+          <button
+            type="button"
+            class="product-details__media"
+            :disabled="!hasProductImage(selectedProduct)"
+            :title="hasProductImage(selectedProduct) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+            @click="openImagePreview(selectedProduct)"
+          >
+            <img
+              v-if="hasProductImage(selectedProduct)"
+              :src="getProductImageUrl(selectedProduct)"
+              alt=""
+              @error="markProductImageAsFailed(selectedProduct)"
+            />
+            <ImageIcon v-else :size="34" />
+          </button>
+
+          <div class="product-details__title">
+            <Tag :value="selectedProduct.department.name" />
+            <h2>{{ selectedProduct.model }}</h2>
+            <p>{{ selectedProduct.skuCode }}</p>
+          </div>
+
+          <dl class="product-details__grid">
+            <div>
+              <dt>Wymiar</dt>
+              <dd>{{ selectedProduct.manualDimensions || '-' }}</dd>
+            </div>
+            <div>
+              <dt>Waga</dt>
+              <dd>{{ selectedProduct.weightKg ? `${formatNumber(selectedProduct.weightKg)} kg` : '-' }}</dd>
+            </div>
+            <div>
+              <dt>Magazyn</dt>
+              <dd>{{ selectedProduct.warehousePosition || '-' }}</dd>
+            </div>
+            <div>
+              <dt>MOQ</dt>
+              <dd>{{ formatNumber(selectedProduct.moq) }}</dd>
+            </div>
+            <div>
+              <dt>Min / Max</dt>
+              <dd>{{ formatNumber(selectedProduct.minStock) }} / {{ formatNumber(selectedProduct.maxStock) }}</dd>
+            </div>
+            <div>
+              <dt>Opiekun</dt>
+              <dd>{{ selectedProduct.assignedTo?.username || '-' }}</dd>
+            </div>
+          </dl>
+
+          <section class="product-details__section">
+            <h3>Załączniki</h3>
+            <div class="asset-row" :class="{ 'is-missing': selectedProduct.dxfFiles.length === 0 }">
+              <CheckCircle2 v-if="selectedProduct.dxfFiles.length > 0" :size="15" />
+              <XCircle v-else :size="15" />
+              <span>DXF: {{ selectedProduct.dxfFiles.length }}</span>
+            </div>
+            <div class="asset-row" :class="{ 'is-missing': selectedProduct.manufacturingFiles.length === 0 }">
+              <CheckCircle2 v-if="selectedProduct.manufacturingFiles.length > 0" :size="15" />
+              <XCircle v-else :size="15" />
+              <span>Produkcja: {{ selectedProduct.manufacturingFiles.length }}</span>
+            </div>
+          </section>
+
+          <section class="product-details__section">
+            <h3>Statystyki</h3>
+            <div class="asset-row">
+              <span>Braki</span>
+              <strong>{{ formatNumber(selectedProduct.stats?.totalFromShortages) }}</strong>
+            </div>
+            <div class="asset-row">
+              <span>Hurt</span>
+              <strong>{{ formatNumber(selectedProduct.stats?.totalFromWholesale) }}</strong>
+            </div>
+          </section>
+
+          <p class="product-details__date">Aktualizacja: {{ formatDate(selectedProduct.updatedAt) }}</p>
+        </template>
+
+        <div v-else class="product-details__empty">
+          <ImageOff :size="26" />
+          <span>Wybierz produkt z listy.</span>
+        </div>
+      </aside>
+    </section>
+
+    <ProductCreateStepperDialog
+      v-model:visible="stepperDialogVisible"
+      :mode="stepperMode"
+      :product="editedProduct"
+      :departments="departments"
+      :assignees="assignees"
+      :saving="isSaving"
+      :managing-asset="isManagingAsset"
+      @save="saveProduct"
+      @delete-product-image="removeProductImage"
+      @delete-dxf-file="removeDxfFile"
+      @delete-manufacturing-file="removeManufacturingFile"
+    />
+
+    <ContextMenu ref="contextMenu" :model="contextMenuItems" class="products-context-menu">
+      <template #item="{ item, props }">
+        <a
+          v-bind="props.action"
+          class="products-context-menu__item"
+          :class="{ 'is-danger': item.label === 'Usuń produkt' }"
+        >
+          <Pencil v-if="item.label === 'Edytuj produkt'" :size="15" />
+          <Trash2 v-else :size="15" />
+          <span>{{ item.label }}</span>
+        </a>
+      </template>
+    </ContextMenu>
+
+    <Dialog
+      v-model:visible="imagePreviewVisible"
+      modal
+      :draggable="false"
+      :header="imagePreviewTitle"
+      class="products-image-dialog"
+    >
+      <img v-if="imagePreviewUrl" :src="imagePreviewUrl" :alt="imagePreviewTitle" />
+    </Dialog>
+  </main>
+</template>
+
+<style scoped>
+.products-admin {
+  min-width: 0;
+  min-height: 100vh;
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  padding: 28px;
+  background: #f6f8fb;
+}
+
+.products-admin__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.products-admin__header p {
+  margin: 0 0 4px;
+  color: #6c7a91;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.products-admin__header h1 {
+  margin: 0;
+  color: #121926;
+  font-size: 1.72rem;
+  font-weight: 850;
+}
+
+.products-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.products-metrics article {
+  min-height: 96px;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  border: 1px solid #e4e9f2;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fff;
+}
+
+.products-metrics svg {
+  color: var(--app-primary);
+}
+
+.products-metrics span {
+  color: #65738a;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.products-metrics strong {
+  color: #121926;
+  font-size: 1.48rem;
+}
+
+.products-workspace {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+}
+
+.products-list-panel,
+.product-details {
+  min-width: 0;
+  border: 1px solid #e4e9f2;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.products-list-panel {
+  overflow: hidden;
+}
+
+.products-toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 260px;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid #e4e9f2;
+}
+
+.products-search {
+  position: relative;
+  display: block;
+}
+
+.products-search svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: #7c8ba1;
+}
+
+.products-search :deep(.p-inputtext) {
+  width: 100%;
+  padding-left: 38px;
+}
+
+.products-department-filter {
+  width: 100%;
+}
+
+.products-table {
+  font-size: 0.9rem;
+}
+
+.product-cell {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.product-cell img,
+.product-cell__placeholder {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #eef2f7;
+}
+
+.product-cell strong,
+.product-cell span {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-cell strong {
+  color: #172033;
+}
+
+.product-cell > .product-cell__placeholder {
+  display: grid;
+  place-items: center;
+  color: #8a99ae;
+  line-height: 0;
+  text-align: center;
+}
+
+.product-cell > .product-cell__placeholder svg {
+  display: block;
+}
+
+.product-cell span,
+.file-count {
+  color: #68768c;
+  font-size: 0.82rem;
+}
+
+.file-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-details {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding: 16px;
+}
+
+.product-details__media {
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f4f8;
+  color: #8a99ae;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.product-details__media:disabled {
+  cursor: default;
+}
+
+.product-details__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-details__title {
+  display: grid;
+  gap: 7px;
+}
+
+.product-details__title h2 {
+  margin: 0;
+  color: #121926;
+  font-size: 1.16rem;
+}
+
+.product-details__title p,
+.product-details__date {
+  margin: 0;
+  color: #6d7b91;
+  font-size: 0.86rem;
+}
+
+.product-details__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.product-details__grid div,
+.product-details__section {
+  border: 1px solid #e6ebf3;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fafbfd;
+}
+
+.product-details__grid dt {
+  color: #7a899f;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.product-details__grid dd {
+  margin: 5px 0 0;
+  color: #172033;
+  font-weight: 750;
+}
+
+.product-details__section {
+  display: grid;
+  gap: 10px;
+}
+
+.product-details__section h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 0.92rem;
+}
+
+.asset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #4f5f76;
+  font-size: 0.86rem;
+}
+
+.asset-row svg {
+  color: #16a34a;
+}
+
+.asset-row.is-missing svg {
+  color: var(--app-danger);
+}
+
+.product-details__empty {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  color: #7c8ba1;
+}
+
+.products-context-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.products-context-menu__item.is-danger {
+  color: var(--app-danger);
+}
+
+.products-image-dialog img {
+  width: min(820px, 82vw);
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+@media (max-width: 1180px) {
+  .products-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .products-admin {
+    padding: 18px;
+  }
+
+  .products-admin__header,
+  .products-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .products-admin__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .products-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+</style>

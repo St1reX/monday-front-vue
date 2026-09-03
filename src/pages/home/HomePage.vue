@@ -137,6 +137,7 @@ const systemTiles: HomeTile[] = [
     accent: 'red',
     icon: ShieldCheck,
     href: '/dzialy/admin/index.html',
+    isSpaRoute: true,
     moduleSlug: modules.adminUsers,
     requiredLevel: 'manage',
   },

@@ -47,6 +47,18 @@ export type Product = {
   updatedAt: string
 }
 
+export type ProductsPage = {
+  items: Product[]
+  total: number
+  page: number
+  pageSize: number
+  summary: {
+    withDxf: number
+    withAssignee: number
+    withoutPhoto: number
+  }
+}
+
 export type ProductAssignment = {
   productId: number
   assignedTo: ProductAssignee | null

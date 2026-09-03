@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import {
   BarChart3,
   Bell,
@@ -27,7 +27,9 @@ import SidebarGroupContent from 'primevue/sidebargroupcontent'
 import SidebarGroupLabel from 'primevue/sidebargrouplabel'
 import SidebarHeader from 'primevue/sidebarheader'
 import SidebarLayout from 'primevue/sidebarlayout'
+import SidebarMain from 'primevue/sidebarmain'
 import SidebarMenu from 'primevue/sidebarmenu'
+import SidebarMenuAction from 'primevue/sidebarmenuaction'
 import SidebarMenuButton from 'primevue/sidebarmenubutton'
 import SidebarMenuItem from 'primevue/sidebarmenuitem'
 import SidebarPanel from 'primevue/sidebarpanel'
@@ -35,6 +37,7 @@ import SidebarSpacer from 'primevue/sidebarspacer'
 
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
 
 type AdminNavigationItem = {
   label: string
@@ -113,13 +116,14 @@ async function logout(): Promise<void> {
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton class="admin-sidebar__brand" as="div">
-                  <RouterLink class="admin-sidebar__brand-link" to="/">
-                    <span class="admin-sidebar__brand-mark">
-                      <Boxes :size="16" />
-                    </span>
-                    <span>Monday</span>
-                  </RouterLink>
+                <SidebarMenuButton class="admin-sidebar__brand">
+                  <img
+                    src="@/assets/images/favicon-reperaturki.svg"
+                    alt="Logo"
+                    width="24"
+                    height="24"
+                  />
+                  <span>Monday</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -137,10 +141,7 @@ async function logout(): Promise<void> {
 
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem
-                    v-for="item in group.items"
-                    :key="item.label"
-                  >
+                  <SidebarMenuItem v-for="item in group.items" :key="item.label">
                     <SidebarMenuButton
                       class="admin-sidebar__item"
                       :is-active="item.label === 'Produkty'"
@@ -168,21 +169,24 @@ async function logout(): Promise<void> {
                   <span>{{ username }}</span>
                 </SidebarMenuButton>
 
-                <button
+                <SidebarMenuAction
                   class="admin-sidebar__logout"
-                  type="button"
                   aria-label="Wyloguj"
                   title="Wyloguj"
                   @click="logout"
                 >
                   <LogOut :size="16" />
-                </button>
+                </SidebarMenuAction>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarFooter>
         </SidebarPanel>
       </SidebarAside>
     </Sidebar>
+
+    <SidebarMain class="admin-main">
+      <ProductsAdminSection />
+    </SidebarMain>
   </SidebarLayout>
 </template>
 
@@ -192,18 +196,27 @@ async function logout(): Promise<void> {
   background: var(--color-white);
 }
 
-.admin-sidebar__panel {
-  width: var(--px-sidebar-width, 312px);
+.admin-main {
+  min-width: 0;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid #e4e9f2;
-  background: var(--color-white);
-  transition: width 0.24s ease;
 }
 
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__panel {
-  width: var(--px-sidebar-width-icon, 64px);
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  max-height: 100vh;
+}
+
+.admin-sidebar__panel {
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid #e4e9f2;
+  background: var(--color-white);
 }
 
 .admin-sidebar :deep(.p-sidebar-header) {
@@ -259,15 +272,6 @@ async function logout(): Promise<void> {
   font-weight: 800;
 }
 
-.admin-sidebar__brand-link {
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: inherit;
-  text-decoration: none;
-}
-
 .admin-sidebar__brand-mark {
   width: 24px;
   height: 24px;
@@ -318,33 +322,8 @@ async function logout(): Promise<void> {
   color: var(--app-primary);
 }
 
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__brand,
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__item,
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__user {
-  justify-content: center;
-  gap: 0;
-  width: 38px;
-  padding: 0;
-}
-
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__brand-link {
-  justify-content: center;
-  gap: 0;
-}
-
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__brand-link > span:last-child,
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__group-label,
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__item span,
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__user span {
-  display: none;
-}
-
-.admin-sidebar__user-row {
-  position: relative;
-}
-
 .admin-sidebar__user {
-  padding: 0 36px 0 4px;
+  padding: 0 4px;
 }
 
 .admin-sidebar__avatar {
@@ -358,9 +337,6 @@ async function logout(): Promise<void> {
 }
 
 .admin-sidebar__logout {
-  position: absolute;
-  top: 50%;
-  right: 0;
   width: 32px;
   height: 32px;
   display: grid;
@@ -371,16 +347,11 @@ async function logout(): Promise<void> {
   color: #8ba0bd;
   cursor: pointer;
   opacity: 0.75;
-  transform: translateY(-50%);
 }
 
 .admin-sidebar__logout:hover {
   background: #fff1f1;
   color: var(--app-danger);
   opacity: 1;
-}
-
-.admin-sidebar[data-state='collapsed'] .admin-sidebar__logout {
-  display: none;
 }
 </style>
