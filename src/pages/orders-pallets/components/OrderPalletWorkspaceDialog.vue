@@ -137,7 +137,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   return items.filter((item) =>
     [item.skuCode, item.model, String(item.quantity)]
       .filter(Boolean)
-      .some((value) => value.toLowerCase().includes(query)),
+      .some((value) => String(value).toLowerCase().includes(query)),
   )
 }
 </script>

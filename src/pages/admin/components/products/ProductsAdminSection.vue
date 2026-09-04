@@ -42,7 +42,9 @@ const {
   isManagingAsset,
   isLoading,
   isSaving,
+  confirmDeleteProduct,
   openCreateDialog,
+  openEditDialog,
   openContextMenu,
   openImagePreview,
   markProductImageAsFailed,
@@ -282,6 +284,25 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
             </div>
           </section>
 
+          <div class="product-details__actions">
+            <Button type="button" label="Edytuj" severity="secondary" outlined @click="openEditDialog(selectedProduct)">
+              <template #icon>
+                <Pencil :size="15" />
+              </template>
+            </Button>
+            <Button
+              type="button"
+              label="Usuń"
+              severity="danger"
+              outlined
+              @click="confirmDeleteProduct(selectedProduct)"
+            >
+              <template #icon>
+                <Trash2 :size="15" />
+              </template>
+            </Button>
+          </div>
+
           <p class="product-details__date">Aktualizacja: {{ formatDate(selectedProduct.updatedAt) }}</p>
         </template>
 
@@ -301,7 +322,6 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
       :saving="isSaving"
       :managing-asset="isManagingAsset"
       @save="saveProduct"
-      @delete-product-image="removeProductImage"
       @delete-dxf-file="removeDxfFile"
       @delete-manufacturing-file="removeManufacturingFile"
     />
@@ -614,6 +634,12 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
   align-content: center;
   gap: 10px;
   color: #7c8ba1;
+}
+
+.product-details__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .products-context-menu__item {

@@ -212,11 +212,11 @@ export function useAdminProductsDialogs({
       await setProductImage(productId, payload.image)
     }
 
-    for (const file of payload.dxfFiles) {
+    for (const file of payload.dxfFiles ?? []) {
       await addDxfFile(productId, file)
     }
 
-    for (const file of payload.manufacturingFiles) {
+    for (const file of payload.manufacturingFiles ?? []) {
       await addManufacturingFile(productId, file)
     }
   }

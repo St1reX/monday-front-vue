@@ -19,6 +19,7 @@ import Textarea from 'primevue/textarea'
 
 import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
 import type { Product, ProductAssignee, ProductFile } from '@/types/products/types/products.response.types'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 type ProductCreateForm = {
   departmentId: number | null
@@ -57,7 +58,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:visible': [value: boolean]
   save: [payload: ProductCreateSubmitPayload]
-  deleteProductImage: []
   deleteDxfFile: [fileId: number]
   deleteManufacturingFile: [fileId: number]
 }>()
@@ -67,6 +67,9 @@ const imageUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const dxfUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const manufacturingUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const imageFile = ref<File | null>(null)
+const imagePreviewObjectUrl = ref<string | null>(null)
+const imagePreviewVisible = ref(false)
+const imagePreviewFailed = ref(false)
 const dxfFiles = ref<File[]>([])
 const manufacturingFiles = ref<File[]>([])
 
@@ -127,10 +130,16 @@ watch(
 const dialogHeader = computed(() => (props.mode === 'edit' ? 'Edytuj produkt' : 'Nowy produkt'))
 const submitLabel = computed(() => (props.mode === 'edit' ? 'Zapisz produkt' : 'Dodaj produkt'))
 const isEditMode = computed(() => props.mode === 'edit')
+const storedImageUrl = computed(() => resolveBackendAssetUrl(props.product?.imagePath || props.product?.thumbnailPath))
+const selectedImagePreviewUrl = computed(() => imagePreviewObjectUrl.value || storedImageUrl.value)
+const canOpenImagePreview = computed(() => Boolean(selectedImagePreviewUrl.value) && !imagePreviewFailed.value)
+const imagePreviewTitle = computed(() => imageFile.value?.name || props.product?.model || 'Zdjęcie produktu')
 
 function fillForm(product: Product | null): void {
   activeStep.value = 1
+  revokeImagePreview()
   imageFile.value = null
+  imagePreviewFailed.value = false
   dxfFiles.value = []
   manufacturingFiles.value = []
   void nextTick(clearFileUploads)
@@ -156,7 +165,10 @@ function closeDialog(): void {
 }
 
 function selectImage(event: FileUploadSelectEvent): void {
+  revokeImagePreview()
   imageFile.value = event.files[0] ?? null
+  imagePreviewObjectUrl.value = imageFile.value ? URL.createObjectURL(imageFile.value) : null
+  imagePreviewFailed.value = false
 }
 
 function selectDxfFiles(event: FileUploadSelectEvent): void {
@@ -167,10 +179,34 @@ function selectManufacturingFiles(event: FileUploadSelectEvent): void {
   manufacturingFiles.value = [...event.files]
 }
 
-function removeImage(clearCallback?: () => void): void {
-  clearCallback?.()
-  imageUpload.value?.clear()
+function clearImageSelection(): void {
+  revokeImagePreview()
   imageFile.value = null
+  imagePreviewFailed.value = false
+}
+
+function revokeImagePreview(): void {
+  if (!imagePreviewObjectUrl.value) return
+
+  URL.revokeObjectURL(imagePreviewObjectUrl.value)
+  imagePreviewObjectUrl.value = null
+}
+
+function openImagePreview(): void {
+  if (!canOpenImagePreview.value) return
+
+  imagePreviewVisible.value = true
+}
+
+function handleImagePreviewError(): void {
+  imagePreviewFailed.value = true
+}
+
+function removeImageFile(event: FileUploadRemoveEvent): void {
+  revokeImagePreview()
+  imageFile.value = event.files[0] ?? null
+  imagePreviewObjectUrl.value = imageFile.value ? URL.createObjectURL(imageFile.value) : null
+  imagePreviewFailed.value = false
 }
 
 function removeSelectedFile(removeCallback: (index: number) => void, index: number): void {
@@ -246,10 +282,14 @@ function saveProduct(): void {
           Magazyn
         </Step>
         <Step :value="3" :disabled="!canContinueFromBasics">
+          <Image :size="15" />
+          Zdjęcie
+        </Step>
+        <Step :value="4" :disabled="!canContinueFromBasics">
           <FileArchive :size="15" />
           Pliki
         </Step>
-        <Step :value="4" :disabled="!canContinueFromBasics">
+        <Step :value="5" :disabled="!canContinueFromBasics">
           <PackageCheck :size="15" />
           Podsumowanie
         </Step>
@@ -385,25 +425,43 @@ function saveProduct(): void {
             <div class="step-heading">
               <Image :size="18" />
               <div>
-                <h3>Zdjęcia i załączniki</h3>
-                <p>Miniatura produktu, DXF oraz pliki pomocnicze do produkcji.</p>
+                <h3>Zdjęcie produktu</h3>
+                <p>Jedno główne zdjęcie produktu z podglądem przed zapisem.</p>
               </div>
             </div>
 
-            <div v-if="isEditMode && product" class="file-grid">
-              <section class="file-box">
-                <h4>Zdjęcie produktu</h4>
+            <section class="image-step">
+              <button
+                type="button"
+                class="image-step__preview"
+                :disabled="!canOpenImagePreview"
+                :title="canOpenImagePreview ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+                @click="openImagePreview"
+              >
+                <img
+                  v-if="selectedImagePreviewUrl && !imagePreviewFailed"
+                  :src="selectedImagePreviewUrl"
+                  alt=""
+                  loading="eager"
+                  @error="handleImagePreviewError"
+                />
+                <Image v-else :size="34" />
+              </button>
+
+              <div class="image-step__controls">
                 <FileUpload
                   ref="imageUpload"
                   class="product-file-upload"
                   custom-upload
                   accept="image/*"
+                  :file-limit="1"
                   :show-upload-button="false"
                   :show-cancel-button="false"
                   @select="selectImage"
-                  @clear="imageFile = null"
+                  @remove="removeImageFile"
+                  @clear="clearImageSelection"
                 >
-                  <template #header="{ chooseCallback, clearCallback }">
+                  <template #header="{ chooseCallback }">
                     <div class="file-picker">
                       <Button
                         type="button"
@@ -413,52 +471,38 @@ function saveProduct(): void {
                         :disabled="managingAsset"
                         @click="chooseCallback"
                       />
-                      <span>{{ getFilePickerLabel(imageFile ? 1 : 0) }}</span>
-                      <button
-                        v-if="imageFile"
-                        type="button"
-                        aria-label="Usuń wybrane zdjęcie"
-                        title="Usuń wybrane zdjęcie"
-                        @click="removeImage(clearCallback)"
-                      >
-                        <Trash2 :size="15" />
-                      </button>
+                      <span :title="imageFile?.name || props.product?.imagePath || props.product?.thumbnailPath || ''">
+                        {{ imageFile?.name || props.product?.imagePath || props.product?.thumbnailPath || 'Nie wybrano pliku' }}
+                      </span>
                     </div>
-                  </template>
-
-                  <template #content>
-                    <ul v-if="imageFile" class="selected-files">
-                      <li>
-                        <span>
-                          <strong>{{ imageFile.name }}</strong>
-                          <small>Do dodania po zapisie · {{ formatFileSize(imageFile) }}</small>
-                        </span>
-                      </li>
-                    </ul>
                   </template>
                   <template #empty />
                 </FileUpload>
 
-                <ul v-if="product.imagePath || product.thumbnailPath" class="selected-files">
-                  <li>
-                    <span>
-                      <strong>Zdjęcie produktu</strong>
-                      <small>{{ product.imagePath || product.thumbnailPath }}</small>
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Usuń zdjęcie"
-                      title="Usuń zdjęcie"
-                      :disabled="managingAsset"
-                      @click="emit('deleteProductImage')"
-                    >
-                      <Trash2 :size="15" />
-                    </button>
-                  </li>
-                </ul>
-                <p v-else class="empty-files">Brak zdjęcia.</p>
-              </section>
+                <p v-if="imageFile" class="image-step__note">
+                  Nowe zdjęcie zastąpi obecne po zapisaniu produktu.
+                </p>
+              </div>
+            </section>
 
+            <div class="step-actions">
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(2)" />
+              <Button type="button" label="Dalej" @click="activateCallback(4)" />
+            </div>
+          </div>
+        </StepPanel>
+
+        <StepPanel v-slot="{ activateCallback }" :value="4">
+          <div class="step-panel">
+            <div class="step-heading">
+              <FileArchive :size="18" />
+              <div>
+                <h3>Pliki produktu</h3>
+                <p>DXF oraz pliki pomocnicze do produkcji.</p>
+              </div>
+            </div>
+
+            <div v-if="isEditMode && product" class="file-grid">
               <section class="file-box">
                 <h4>Pliki DXF</h4>
                 <FileUpload
@@ -492,7 +536,7 @@ function saveProduct(): void {
                       <li v-for="(file, index) in files" :key="`${file.name}-${index}`">
                         <span>
                           <strong>{{ file.name }}</strong>
-                          <small>Do dodania po zapisie · {{ formatFileSize(file) }}</small>
+                          <small><b>Do zapisu</b> {{ formatFileSize(file) }}</small>
                         </span>
                         <button
                           type="button"
@@ -560,7 +604,7 @@ function saveProduct(): void {
                       <li v-for="(file, index) in files" :key="`${file.name}-${index}`">
                         <span>
                           <strong>{{ file.name }}</strong>
-                          <small>Do dodania po zapisie · {{ formatFileSize(file) }}</small>
+                          <small><b>Do zapisu</b> {{ formatFileSize(file) }}</small>
                         </span>
                         <button
                           type="button"
@@ -598,55 +642,6 @@ function saveProduct(): void {
             </div>
 
             <div v-else class="file-grid">
-              <section class="file-box">
-                <h4>Zdjęcie produktu</h4>
-                <FileUpload
-                  ref="imageUpload"
-                  class="product-file-upload"
-                  custom-upload
-                  accept="image/*"
-                  :show-upload-button="false"
-                  :show-cancel-button="false"
-                  @select="selectImage"
-                  @clear="imageFile = null"
-                >
-                  <template #header="{ chooseCallback, clearCallback }">
-                    <div class="file-picker">
-                      <Button
-                        type="button"
-                        label="Wybierz zdjęcie"
-                        severity="secondary"
-                        outlined
-                        @click="chooseCallback"
-                      />
-                      <span>{{ getFilePickerLabel(imageFile ? 1 : 0) }}</span>
-                      <button
-                        v-if="imageFile"
-                        type="button"
-                        aria-label="Usuń zdjęcie"
-                        title="Usuń zdjęcie"
-                        @click="removeImage(clearCallback)"
-                      >
-                        <Trash2 :size="15" />
-                      </button>
-                    </div>
-                  </template>
-
-                  <template #content>
-                    <ul v-if="imageFile" class="selected-files">
-                      <li>
-                        <span>
-                          <strong>{{ imageFile.name }}</strong>
-                          <small>{{ formatFileSize(imageFile) }}</small>
-                        </span>
-                      </li>
-                    </ul>
-                  </template>
-
-                  <template #empty />
-                </FileUpload>
-              </section>
-
               <section class="file-box">
                 <h4>Pliki DXF</h4>
                 <FileUpload
@@ -748,13 +743,13 @@ function saveProduct(): void {
             </div>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(2)" />
-              <Button type="button" label="Dalej" @click="activateCallback(4)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(3)" />
+              <Button type="button" label="Dalej" @click="activateCallback(5)" />
             </div>
           </div>
         </StepPanel>
 
-        <StepPanel v-slot="{ activateCallback }" :value="4">
+        <StepPanel v-slot="{ activateCallback }" :value="5">
           <div class="step-panel">
             <div class="step-heading">
               <UserRound :size="18" />
@@ -780,20 +775,38 @@ function saveProduct(): void {
             </dl>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(3)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(4)" />
               <Button type="button" :label="submitLabel" :loading="saving" @click="saveProduct" />
             </div>
           </div>
         </StepPanel>
       </StepPanels>
     </Stepper>
+
+    <Dialog
+      v-model:visible="imagePreviewVisible"
+      modal
+      :draggable="false"
+      :header="imagePreviewTitle"
+      class="product-stepper-image-dialog"
+    >
+      <img
+        v-if="selectedImagePreviewUrl && !imagePreviewFailed"
+        :src="selectedImagePreviewUrl"
+        :alt="imagePreviewTitle"
+        @error="handleImagePreviewError"
+      />
+    </Dialog>
   </Dialog>
 </template>
 
 <style scoped>
 .product-stepper {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 22px;
+  overflow: hidden;
 }
 
 .product-stepper :deep(.p-steplist) {
@@ -805,6 +818,7 @@ function saveProduct(): void {
 }
 
 .step-panel {
+  min-width: 0;
   display: grid;
   gap: 22px;
 }
@@ -865,11 +879,56 @@ function saveProduct(): void {
 
 .file-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
+.image-step {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.image-step__preview {
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #dce4ef;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #8a99ae;
+  cursor: pointer;
+}
+
+.image-step__preview:disabled {
+  cursor: default;
+}
+
+.image-step__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-step__controls {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.image-step__note {
+  margin: 0;
+  color: #68768c;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 .file-box {
+  min-width: 0;
   min-height: 170px;
   display: flex;
   flex-direction: column;
@@ -882,9 +941,15 @@ function saveProduct(): void {
 
 .product-file-upload :deep(.p-fileupload-header),
 .product-file-upload :deep(.p-fileupload-content) {
+  min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.product-file-upload :deep(.p-fileupload-file-list),
+.product-file-upload :deep(.p-fileupload-file) {
+  min-width: 0;
 }
 
 .product-file-upload :deep(.p-fileupload-header) {
@@ -893,13 +958,57 @@ function saveProduct(): void {
 
 .product-file-upload :deep(.p-fileupload-content) {
   margin-top: 0;
+  overflow: hidden;
+}
+
+.product-file-upload :deep(.p-fileupload-file) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #dce4ef;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.product-file-upload :deep(.p-fileupload-file-info),
+.product-file-upload :deep(.p-fileupload-file-name),
+.product-file-upload :deep(.p-fileupload-file-size) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-file-upload :deep(.p-fileupload-file-thumbnail) {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #eef3f8;
+}
+
+.product-file-upload :deep(.p-fileupload-file-badge) {
+  white-space: nowrap;
 }
 
 .file-picker {
+  min-width: 0;
   min-height: 38px;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.file-picker :deep(.p-button) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.file-picker :deep(.p-button-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .file-picker span {
@@ -931,6 +1040,7 @@ function saveProduct(): void {
 }
 
 .selected-files {
+  min-width: 0;
   display: grid;
   gap: 7px;
   margin: 0;
@@ -970,9 +1080,22 @@ function saveProduct(): void {
 }
 
 .selected-files small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: #7c8ba1;
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+.selected-files small b {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: #ecfdf3;
+  color: #15803d;
+  font-size: 0.7rem;
+  line-height: 1.25;
 }
 
 .selected-files button {
@@ -1036,10 +1159,18 @@ function saveProduct(): void {
   gap: 10px;
 }
 
+.product-stepper-image-dialog img {
+  width: min(820px, 82vw);
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 @media (max-width: 860px) {
   .product-form-grid,
   .product-form-grid--four,
   .file-grid,
+  .image-step,
   .summary-list {
     grid-template-columns: 1fr;
   }

@@ -1,5 +1,6 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
 import type { PalletType } from '@/constants/pallets/pallets.const'
+import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
 
 export type OrderDepartment = {
   id: number
@@ -19,7 +20,8 @@ export type OrderContractor = {
   city: string | null
   postalCode: string | null
   country: string
-  preferredCourier: string
+  preferredCourier: OrderContractorCourier
+  preferredCourierLabel: string
 }
 
 export type Order = {

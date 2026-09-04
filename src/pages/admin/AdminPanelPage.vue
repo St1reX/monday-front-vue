@@ -37,11 +37,15 @@ import SidebarSpacer from 'primevue/sidebarspacer'
 
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import ContractorsAdminSection from './components/contractors/ContractorsAdminSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
+
+type AdminSection = 'products' | 'contractors'
 
 type AdminNavigationItem = {
   label: string
   icon: LucideIcon
+  section?: AdminSection
 }
 
 type AdminNavigationGroup = {
@@ -52,13 +56,14 @@ type AdminNavigationGroup = {
 const router = useRouter()
 const authStore = useAuthStore()
 const sidebarOpen = ref(false)
+const activeSection = ref<AdminSection>('products')
 
 const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'Katalog',
     items: [
-      { label: 'Produkty', icon: Package },
-      { label: 'Kontrahenci', icon: Building2 },
+      { label: 'Produkty', icon: Package, section: 'products' },
+      { label: 'Kontrahenci', icon: Building2, section: 'contractors' },
     ],
   },
   {
@@ -94,6 +99,12 @@ const username = computed(() => authStore.user?.username ?? 'Administrator')
 async function logout(): Promise<void> {
   await authStore.logout()
   await router.push('/login')
+}
+
+function selectSection(section?: AdminSection): void {
+  if (!section) return
+
+  activeSection.value = section
 }
 </script>
 
@@ -144,8 +155,10 @@ async function logout(): Promise<void> {
                   <SidebarMenuItem v-for="item in group.items" :key="item.label">
                     <SidebarMenuButton
                       class="admin-sidebar__item"
-                      :is-active="item.label === 'Produkty'"
+                      :is-active="item.section === activeSection"
                       :title="item.label"
+                      :disabled="!item.section"
+                      @click="selectSection(item.section)"
                     >
                       <component :is="item.icon" />
                       <span>{{ item.label }}</span>
@@ -185,7 +198,8 @@ async function logout(): Promise<void> {
     </Sidebar>
 
     <SidebarMain class="admin-main">
-      <ProductsAdminSection />
+      <ProductsAdminSection v-if="activeSection === 'products'" />
+      <ContractorsAdminSection v-else-if="activeSection === 'contractors'" />
     </SidebarMain>
   </SidebarLayout>
 </template>
@@ -300,6 +314,11 @@ async function logout(): Promise<void> {
 
 .admin-sidebar__item {
   padding: 0 10px;
+}
+
+.admin-sidebar__item:disabled {
+  cursor: default;
+  opacity: 0.48;
 }
 
 .admin-sidebar__item svg {
