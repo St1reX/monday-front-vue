@@ -24,6 +24,7 @@ import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
+import { getDepartmentBadgeStyle } from '@/constants/departments'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 
@@ -74,7 +75,10 @@ const {
           <ClipboardList :size="23" />
         </span>
         <div>
-          <Tag :value="order?.department.name ?? 'Zamówienie'" />
+          <Tag
+            :value="order?.department.name ?? 'Zamówienie'"
+            :style="getDepartmentBadgeStyle(order?.department.slug)"
+          />
           <h1>{{ order?.name || `Zamówienie #${order?.id ?? ''}` }}</h1>
           <p>{{ order?.company || order?.contractor?.name || 'Bez kontrahenta' }}</p>
         </div>

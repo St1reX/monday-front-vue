@@ -11,6 +11,7 @@ import OrderPalletsTable from './components/OrderPalletsTable.vue'
 import OrderPalletWorkspaceDialog from './components/OrderPalletWorkspaceDialog.vue'
 import { useOrderPalletsPage } from './composables/useOrderPalletsPage'
 import { printPackingList } from './utils/palletDocuments'
+import { getDepartmentBadgeStyle } from '@/constants/departments'
 
 const {
   canManagePallets,
@@ -55,14 +56,24 @@ const {
       <div class="order-pallets-page__title">
         <span><Boxes :size="23" /></span>
         <div>
-          <Tag :value="order?.department.name ?? 'Palety'" />
+          <Tag
+            :value="order?.department.name ?? 'Palety'"
+            :style="getDepartmentBadgeStyle(order?.department.slug)"
+          />
           <h1>Palety zamówienia</h1>
           <p>{{ order?.name || `Zamówienie #${order?.id ?? ''}` }}</p>
         </div>
       </div>
 
       <div class="order-pallets-page__actions">
-        <Button type="button" severity="secondary" outlined title="Odśwież" aria-label="Odśwież" @click="loadPageData">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Odśwież"
+          aria-label="Odśwież"
+          @click="loadPageData"
+        >
           <RefreshCw :size="18" />
         </Button>
         <Button v-if="!isOrderLocked" type="button" label="Dodaj paletę" @click="openAddDialog">
@@ -76,9 +87,7 @@ const {
       <span>Ładuję palety...</span>
     </div>
 
-    <Message v-else-if="!order" severity="error">
-      Nie znaleziono zamówienia.
-    </Message>
+    <Message v-else-if="!order" severity="error"> Nie znaleziono zamówienia. </Message>
 
     <template v-else>
       <section class="order-pallets-page__summary">

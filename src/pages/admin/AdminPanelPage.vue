@@ -38,8 +38,9 @@ import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import ContractorsAdminSection from './components/contractors/ContractorsAdminSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
+import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
 
-type AdminSection = 'products' | 'contractors'
+type AdminSection = 'products' | 'contractors' | 'statistics'
 
 type AdminNavigationItem = {
   label: string
@@ -83,7 +84,7 @@ const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'System',
     items: [
-      { label: 'Statystyki', icon: BarChart3 },
+      { label: 'Statystyki', icon: BarChart3, section: 'statistics' },
       { label: 'Uprawnienia', icon: ShieldCheck },
       { label: 'Monday API', icon: Bot },
     ],
@@ -104,6 +105,10 @@ function selectSection(section?: AdminSection): void {
 
   activeSection.value = section
 }
+
+function openUserProfile(): void {
+  void router.push({ name: 'settings' })
+}
 </script>
 
 <template>
@@ -123,7 +128,12 @@ function selectSection(section?: AdminSection): void {
               <SidebarMenuItem>
                 <SidebarMenuButton class="admin-sidebar__brand">
                   <span class="admin-sidebar__brand-mark">
-                    <img src="@/assets/images/favicon-reperaturki.svg" alt="Logo" width="24" height="24" />
+                    <img
+                      src="@/assets/images/favicon-reperaturki.svg"
+                      alt="Logo"
+                      width="24"
+                      height="24"
+                    />
                   </span>
                   <span>Monday</span>
                 </SidebarMenuButton>
@@ -163,7 +173,11 @@ function selectSection(section?: AdminSection): void {
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem class="admin-sidebar__user-row">
-                <SidebarMenuButton class="admin-sidebar__user" as="div">
+                <SidebarMenuButton
+                  class="admin-sidebar__user"
+                  title="Przejdź do profilu"
+                  @click="openUserProfile"
+                >
                   <Avatar
                     class="admin-sidebar__avatar"
                     :image="userAvatarUrl"
@@ -192,6 +206,7 @@ function selectSection(section?: AdminSection): void {
     <SidebarMain class="admin-main">
       <ProductsAdminSection v-if="activeSection === 'products'" />
       <ContractorsAdminSection v-else-if="activeSection === 'contractors'" />
+      <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
     </SidebarMain>
   </SidebarLayout>
 </template>

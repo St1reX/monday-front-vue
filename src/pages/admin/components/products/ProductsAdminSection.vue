@@ -24,6 +24,7 @@ import Tag from 'primevue/tag'
 
 import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
+import { getDepartmentBadgeStyle } from '@/constants/departments'
 
 const {
   assignees,
@@ -79,7 +80,10 @@ function formatDate(value: string): string {
   }).format(new Date(value))
 }
 
-function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles: unknown[] }): number {
+function getProductFilesCount(product: {
+  dxfFiles: unknown[]
+  manufacturingFiles: unknown[]
+}): number {
   return product.dxfFiles.length + product.manufacturingFiles.length
 }
 </script>
@@ -180,7 +184,10 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
 
           <Column header="Dział">
             <template #body="{ data }">
-              <Tag :value="data.department.name" severity="info" />
+              <Tag
+                :value="data.department.name"
+                :style="getDepartmentBadgeStyle(data.department.slug)"
+              />
             </template>
           </Column>
 
@@ -226,7 +233,10 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
           </button>
 
           <div class="product-details__title">
-            <Tag :value="selectedProduct.department.name" />
+            <Tag
+              :value="selectedProduct.department.name"
+              :style="getDepartmentBadgeStyle(selectedProduct.department.slug)"
+            />
             <h2>{{ selectedProduct.model }}</h2>
             <p>{{ selectedProduct.skuCode }}</p>
           </div>
@@ -238,7 +248,11 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
             </div>
             <div>
               <dt>Waga</dt>
-              <dd>{{ selectedProduct.weightKg ? `${formatNumber(selectedProduct.weightKg)} kg` : '-' }}</dd>
+              <dd>
+                {{
+                  selectedProduct.weightKg ? `${formatNumber(selectedProduct.weightKg)} kg` : '-'
+                }}
+              </dd>
             </div>
             <div>
               <dt>Magazyn</dt>
@@ -250,7 +264,10 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
             </div>
             <div>
               <dt>Min / Max</dt>
-              <dd>{{ formatNumber(selectedProduct.minStock) }} / {{ formatNumber(selectedProduct.maxStock) }}</dd>
+              <dd>
+                {{ formatNumber(selectedProduct.minStock) }} /
+                {{ formatNumber(selectedProduct.maxStock) }}
+              </dd>
             </div>
             <div>
               <dt>Opiekun</dt>
@@ -265,7 +282,10 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
               <XCircle v-else :size="15" />
               <span>DXF: {{ selectedProduct.dxfFiles.length }}</span>
             </div>
-            <div class="asset-row" :class="{ 'is-missing': selectedProduct.manufacturingFiles.length === 0 }">
+            <div
+              class="asset-row"
+              :class="{ 'is-missing': selectedProduct.manufacturingFiles.length === 0 }"
+            >
               <CheckCircle2 v-if="selectedProduct.manufacturingFiles.length > 0" :size="15" />
               <XCircle v-else :size="15" />
               <span>Produkcja: {{ selectedProduct.manufacturingFiles.length }}</span>
@@ -285,7 +305,13 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
           </section>
 
           <div class="product-details__actions">
-            <Button type="button" label="Edytuj" severity="secondary" outlined @click="openEditDialog(selectedProduct)">
+            <Button
+              type="button"
+              label="Edytuj"
+              severity="secondary"
+              outlined
+              @click="openEditDialog(selectedProduct)"
+            >
               <template #icon>
                 <Pencil :size="15" />
               </template>
@@ -303,7 +329,9 @@ function getProductFilesCount(product: { dxfFiles: unknown[]; manufacturingFiles
             </Button>
           </div>
 
-          <p class="product-details__date">Aktualizacja: {{ formatDate(selectedProduct.updatedAt) }}</p>
+          <p class="product-details__date">
+            Aktualizacja: {{ formatDate(selectedProduct.updatedAt) }}
+          </p>
         </template>
 
         <div v-else class="product-details__empty">

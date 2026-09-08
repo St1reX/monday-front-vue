@@ -1,21 +1,11 @@
 <script setup lang="ts">
-import {
-  CalendarClock,
-  Clock3,
-  Copy,
-  FileCode2,
-  FileUp,
-  ImageIcon,
-} from '@lucide/vue'
+import { CalendarClock, Clock3, Copy, FileCode2, FileUp, ImageIcon } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
-import {
-  defaultLaserDepartmentBadgeColor,
-  laserDepartmentBadgeColors,
-} from '@/constants/lasers/lasers.const'
+import { getDepartmentBadgeStyle } from '@/constants/departments'
 import type { LaserQueueItem } from '@/types/lasers/types/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/types/lasers.view.types'
 import moment from '@/utils/formatDate'
@@ -48,16 +38,6 @@ function getProductImage(item: LaserQueueItem): string | undefined {
 
 function getDxfUrl(item: LaserQueueItem): string | undefined {
   return resolveBackendAssetUrl(item.product.dxfFiles[0]?.filePath)
-}
-
-function getDepartmentBadgeStyle(item: LaserQueueItem): Record<string, string> {
-  const colors = laserDepartmentBadgeColors[item.department.slug] ?? defaultLaserDepartmentBadgeColor
-
-  return {
-    backgroundColor: colors.background,
-    color: colors.color,
-    borderColor: colors.border,
-  }
 }
 
 function getDepartmentBadgeLabel(item: LaserQueueItem): string {
@@ -150,7 +130,7 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
             <Tag
               class="laser-item__department-tag"
               :value="getDepartmentBadgeLabel(item)"
-              :style="getDepartmentBadgeStyle(item)"
+              :style="getDepartmentBadgeStyle(item.department.slug)"
             />
           </div>
 
@@ -322,7 +302,10 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
 
 .laser-item {
   display: grid;
-  grid-template-columns: 64px minmax(300px, 1fr) minmax(110px, 0.25fr) minmax(120px, 0.34fr) minmax(98px, 0.22fr);
+  grid-template-columns: 64px minmax(300px, 1fr) minmax(110px, 0.25fr) minmax(120px, 0.34fr) minmax(
+      98px,
+      0.22fr
+    );
   align-items: center;
   column-gap: 12px;
   row-gap: 10px;
@@ -454,7 +437,10 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
 
 @media (max-width: 1280px) {
   .laser-item {
-    grid-template-columns: 64px minmax(240px, 1fr) minmax(96px, 0.32fr) minmax(112px, 0.36fr) minmax(98px, 0.28fr);
+    grid-template-columns: 64px minmax(240px, 1fr) minmax(96px, 0.32fr) minmax(
+        112px,
+        0.36fr
+      ) minmax(98px, 0.28fr);
   }
 
   .laser-item__main {
