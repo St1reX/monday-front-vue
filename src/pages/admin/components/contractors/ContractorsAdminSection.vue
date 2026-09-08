@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import {
   AtSign,
   Building2,
-  ImageIcon,
   Images,
   MailCheck,
   MapPin,
@@ -47,8 +47,24 @@ const {
   selectedContractor,
 } = useAdminContractors()
 
+const failedPhotoUrls = ref(new Set<string>())
+
 function getContractorPhotoUrl(contractor: Contractor): string | undefined {
   return resolveBackendAssetUrl(contractor.photo)
+}
+
+function hasContractorPhoto(contractor: Contractor): boolean {
+  const photoUrl = getContractorPhotoUrl(contractor)
+
+  return Boolean(photoUrl) && !failedPhotoUrls.value.has(photoUrl)
+}
+
+function handleContractorPhotoError(contractor: Contractor): void {
+  const photoUrl = getContractorPhotoUrl(contractor)
+
+  if (!photoUrl || failedPhotoUrls.value.has(photoUrl)) return
+
+  failedPhotoUrls.value = new Set([...failedPhotoUrls.value, photoUrl])
 }
 
 function getContractorInitials(name: string): string {
@@ -160,7 +176,12 @@ function formatDate(value: string): string {
           >
             <div class="contractor-card__header">
               <div class="contractor-card__logo">
-                <img v-if="getContractorPhotoUrl(contractor)" :src="getContractorPhotoUrl(contractor)" alt="" />
+                <img
+                  v-if="hasContractorPhoto(contractor)"
+                  :src="getContractorPhotoUrl(contractor)"
+                  alt=""
+                  @error="handleContractorPhotoError(contractor)"
+                />
                 <span v-else>{{ getContractorInitials(contractor.name) }}</span>
               </div>
 
@@ -195,11 +216,12 @@ function formatDate(value: string): string {
           <div class="contractor-details__hero">
             <div class="contractor-details__logo">
               <img
-                v-if="getContractorPhotoUrl(selectedContractor)"
+                v-if="hasContractorPhoto(selectedContractor)"
                 :src="getContractorPhotoUrl(selectedContractor)"
                 alt=""
+                @error="handleContractorPhotoError(selectedContractor)"
               />
-              <ImageIcon v-else :size="28" />
+              <span v-else>{{ getContractorInitials(selectedContractor.name) }}</span>
             </div>
             <h2>{{ selectedContractor.name }}</h2>
           </div>
@@ -552,8 +574,10 @@ function formatDate(value: string): string {
   place-items: center;
   overflow: hidden;
   border-radius: 8px;
-  background: #fff;
-  color: #8a99ae;
+  background: #eef3f8;
+  color: #516079;
+  font-size: 1.3rem;
+  font-weight: 850;
 }
 
 .contractor-details__logo img {

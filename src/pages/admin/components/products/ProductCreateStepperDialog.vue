@@ -68,8 +68,7 @@ const dxfUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const manufacturingUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const imageFile = ref<File | null>(null)
 const imagePreviewObjectUrl = ref<string | null>(null)
-const imagePreviewVisible = ref(false)
-const imagePreviewFailed = ref(false)
+const summaryImageFailed = ref(false)
 const dxfFiles = ref<File[]>([])
 const manufacturingFiles = ref<File[]>([])
 
@@ -131,15 +130,14 @@ const dialogHeader = computed(() => (props.mode === 'edit' ? 'Edytuj produkt' : 
 const submitLabel = computed(() => (props.mode === 'edit' ? 'Zapisz produkt' : 'Dodaj produkt'))
 const isEditMode = computed(() => props.mode === 'edit')
 const storedImageUrl = computed(() => resolveBackendAssetUrl(props.product?.imagePath || props.product?.thumbnailPath))
-const selectedImagePreviewUrl = computed(() => imagePreviewObjectUrl.value || storedImageUrl.value)
-const canOpenImagePreview = computed(() => Boolean(selectedImagePreviewUrl.value) && !imagePreviewFailed.value)
-const imagePreviewTitle = computed(() => imageFile.value?.name || props.product?.model || 'Zdjęcie produktu')
+const summaryImageUrl = computed(() => imagePreviewObjectUrl.value || storedImageUrl.value)
+const summaryImageTitle = computed(() => imageFile.value?.name || props.product?.model || 'Zdjęcie produktu')
 
 function fillForm(product: Product | null): void {
   activeStep.value = 1
   revokeImagePreview()
   imageFile.value = null
-  imagePreviewFailed.value = false
+  summaryImageFailed.value = false
   dxfFiles.value = []
   manufacturingFiles.value = []
   void nextTick(clearFileUploads)
@@ -168,7 +166,7 @@ function selectImage(event: FileUploadSelectEvent): void {
   revokeImagePreview()
   imageFile.value = event.files[0] ?? null
   imagePreviewObjectUrl.value = imageFile.value ? URL.createObjectURL(imageFile.value) : null
-  imagePreviewFailed.value = false
+  summaryImageFailed.value = false
 }
 
 function selectDxfFiles(event: FileUploadSelectEvent): void {
@@ -182,7 +180,7 @@ function selectManufacturingFiles(event: FileUploadSelectEvent): void {
 function clearImageSelection(): void {
   revokeImagePreview()
   imageFile.value = null
-  imagePreviewFailed.value = false
+  summaryImageFailed.value = false
 }
 
 function revokeImagePreview(): void {
@@ -192,21 +190,15 @@ function revokeImagePreview(): void {
   imagePreviewObjectUrl.value = null
 }
 
-function openImagePreview(): void {
-  if (!canOpenImagePreview.value) return
-
-  imagePreviewVisible.value = true
-}
-
-function handleImagePreviewError(): void {
-  imagePreviewFailed.value = true
+function handleSummaryImageError(): void {
+  summaryImageFailed.value = true
 }
 
 function removeImageFile(event: FileUploadRemoveEvent): void {
   revokeImagePreview()
   imageFile.value = event.files[0] ?? null
   imagePreviewObjectUrl.value = imageFile.value ? URL.createObjectURL(imageFile.value) : null
-  imagePreviewFailed.value = false
+  summaryImageFailed.value = false
 }
 
 function removeSelectedFile(removeCallback: (index: number) => void, index: number): void {
@@ -430,59 +422,36 @@ function saveProduct(): void {
               </div>
             </div>
 
-            <section class="image-step">
-              <button
-                type="button"
-                class="image-step__preview"
-                :disabled="!canOpenImagePreview"
-                :title="canOpenImagePreview ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
-                @click="openImagePreview"
+            <section class="product-image-upload">
+              <FileUpload
+                ref="imageUpload"
+                class="product-image-upload__control"
+                custom-upload
+                accept="image/*"
+                :file-limit="1"
+                :show-upload-button="false"
+                :show-cancel-button="false"
+                @select="selectImage"
+                @remove="removeImageFile"
+                @clear="clearImageSelection"
               >
-                <img
-                  v-if="selectedImagePreviewUrl && !imagePreviewFailed"
-                  :src="selectedImagePreviewUrl"
-                  alt=""
-                  loading="eager"
-                  @error="handleImagePreviewError"
-                />
-                <Image v-else :size="34" />
-              </button>
-
-              <div class="image-step__controls">
-                <FileUpload
-                  ref="imageUpload"
-                  class="product-file-upload"
-                  custom-upload
-                  accept="image/*"
-                  :file-limit="1"
-                  :show-upload-button="false"
-                  :show-cancel-button="false"
-                  @select="selectImage"
-                  @remove="removeImageFile"
-                  @clear="clearImageSelection"
-                >
-                  <template #header="{ chooseCallback }">
-                    <div class="file-picker">
-                      <Button
-                        type="button"
-                        label="Wybierz zdjęcie"
-                        severity="secondary"
-                        outlined
-                        :disabled="managingAsset"
-                        @click="chooseCallback"
-                      />
-                      <span :title="imageFile?.name || props.product?.imagePath || props.product?.thumbnailPath || ''">
-                        {{ imageFile?.name || props.product?.imagePath || props.product?.thumbnailPath || 'Nie wybrano pliku' }}
-                      </span>
-                    </div>
-                  </template>
-                  <template #empty />
-                </FileUpload>
-
-                <p v-if="imageFile" class="image-step__note">
-                  Nowe zdjęcie zastąpi obecne po zapisaniu produktu.
-                </p>
-              </div>
+                <template #header="{ chooseCallback }">
+                  <div class="product-image-upload__picker">
+                    <Button
+                      type="button"
+                      label="Wybierz zdjęcie"
+                      severity="secondary"
+                      outlined
+                      :disabled="managingAsset"
+                      @click="chooseCallback"
+                    />
+                    <span :title="imageFile?.name || props.product?.imagePath || props.product?.thumbnailPath || ''">
+                      {{ imageFile?.name || props.product?.imagePath || props.product?.thumbnailPath || 'Nie wybrano pliku' }}
+                    </span>
+                  </div>
+                </template>
+                <template #empty />
+              </FileUpload>
             </section>
 
             <div class="step-actions">
@@ -774,6 +743,19 @@ function saveProduct(): void {
               </div>
             </dl>
 
+            <figure class="summary-image">
+              <figcaption>Zdjęcie produktu</figcaption>
+              <div class="summary-image__preview">
+                <img
+                  v-if="summaryImageUrl && !summaryImageFailed"
+                  :src="summaryImageUrl"
+                  :alt="summaryImageTitle"
+                  @error="handleSummaryImageError"
+                />
+                <Image v-else :size="42" />
+              </div>
+            </figure>
+
             <div class="step-actions">
               <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(4)" />
               <Button type="button" :label="submitLabel" :loading="saving" @click="saveProduct" />
@@ -783,20 +765,6 @@ function saveProduct(): void {
       </StepPanels>
     </Stepper>
 
-    <Dialog
-      v-model:visible="imagePreviewVisible"
-      modal
-      :draggable="false"
-      :header="imagePreviewTitle"
-      class="product-stepper-image-dialog"
-    >
-      <img
-        v-if="selectedImagePreviewUrl && !imagePreviewFailed"
-        :src="selectedImagePreviewUrl"
-        :alt="imagePreviewTitle"
-        @error="handleImagePreviewError"
-      />
-    </Dialog>
   </Dialog>
 </template>
 
@@ -883,48 +851,115 @@ function saveProduct(): void {
   gap: 14px;
 }
 
-.image-step {
+.product-image-upload {
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  border: 1px dashed #cdd7e6;
+  border-radius: 8px;
+  padding: 14px;
+  background: #f8fafc;
 }
 
-.image-step__preview {
-  aspect-ratio: 16 / 10;
+.product-image-upload__control {
+  min-width: 0;
+}
+
+.product-image-upload__control :deep(.p-fileupload-header),
+.product-image-upload__control :deep(.p-fileupload-content) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.product-image-upload__control :deep(.p-fileupload-file-list),
+.product-image-upload__control :deep(.p-fileupload-file) {
+  min-width: 0;
+}
+
+.product-image-upload__control :deep(.p-fileupload-content) {
+  overflow: hidden;
+}
+
+.product-image-upload__control :deep(.p-fileupload-file) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #dce4ef;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.product-image-upload__control :deep(.p-fileupload-file-info),
+.product-image-upload__control :deep(.p-fileupload-file-name),
+.product-image-upload__control :deep(.p-fileupload-file-size) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-image-upload__control :deep(.p-fileupload-file-thumbnail) {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #eef3f8;
+}
+
+.product-image-upload__control :deep(.p-fileupload-file-badge) {
+  white-space: nowrap;
+}
+
+.product-image-upload__picker {
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-image-upload__picker :deep(.p-button) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.product-image-upload__picker :deep(.p-button-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-image-upload__picker span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-image-upload__picker > button:not(.p-button) {
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid #dce4ef;
-  border-radius: 8px;
-  background: #f8fafc;
-  color: #8a99ae;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #95a3b8;
   cursor: pointer;
 }
 
-.image-step__preview:disabled {
-  cursor: default;
-}
-
-.image-step__preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.image-step__controls {
-  min-width: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.image-step__note {
-  margin: 0;
-  color: #68768c;
-  font-size: 0.84rem;
-  font-weight: 700;
+.product-image-upload__picker > button:not(.p-button):hover {
+  background: #fff1f1;
+  color: var(--app-danger);
 }
 
 .file-box {
@@ -945,6 +980,11 @@ function saveProduct(): void {
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.product-file-upload {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .product-file-upload :deep(.p-fileupload-file-list),
@@ -1153,24 +1193,50 @@ function saveProduct(): void {
   font-weight: 800;
 }
 
+.summary-image {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  border: 1px solid #e4e9f2;
+  border-radius: 8px;
+  padding: 14px;
+  background: #f8fafc;
+}
+
+.summary-image figcaption {
+  color: #7c8ba1;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.summary-image__preview {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eef3f8;
+  color: #8a99ae;
+}
+
+.summary-image__preview img {
+  width: 100%;
+  height: 100%;
+  max-height: 440px;
+  object-fit: contain;
+}
+
 .step-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
 
-.product-stepper-image-dialog img {
-  width: min(820px, 82vw);
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: 8px;
-}
-
 @media (max-width: 860px) {
   .product-form-grid,
   .product-form-grid--four,
   .file-grid,
-  .image-step,
+  .product-image-upload,
   .summary-list {
     grid-template-columns: 1fr;
   }

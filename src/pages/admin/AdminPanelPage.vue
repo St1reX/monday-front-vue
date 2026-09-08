@@ -29,7 +29,6 @@ import SidebarHeader from 'primevue/sidebarheader'
 import SidebarLayout from 'primevue/sidebarlayout'
 import SidebarMain from 'primevue/sidebarmain'
 import SidebarMenu from 'primevue/sidebarmenu'
-import SidebarMenuAction from 'primevue/sidebarmenuaction'
 import SidebarMenuButton from 'primevue/sidebarmenubutton'
 import SidebarMenuItem from 'primevue/sidebarmenuitem'
 import SidebarPanel from 'primevue/sidebarpanel'
@@ -55,7 +54,6 @@ type AdminNavigationGroup = {
 
 const router = useRouter()
 const authStore = useAuthStore()
-const sidebarOpen = ref(false)
 const activeSection = ref<AdminSection>('products')
 
 const navigationGroups: AdminNavigationGroup[] = [
@@ -112,28 +110,21 @@ function selectSection(section?: AdminSection): void {
   <SidebarLayout class="admin-shell">
     <Sidebar
       id="admin-sidebar"
-      v-model:open="sidebarOpen"
       variant="sidebar"
-      collapsible="icon"
+      collapsible="none"
       side="left"
-      :open-on-hover="true"
-      width="312px"
-      icon-width="76px"
       class="admin-sidebar"
     >
       <SidebarSpacer />
       <SidebarAside>
-        <SidebarPanel class="admin-sidebar__panel">
+        <SidebarPanel>
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton class="admin-sidebar__brand">
-                  <img
-                    src="@/assets/images/favicon-reperaturki.svg"
-                    alt="Logo"
-                    width="24"
-                    height="24"
-                  />
+                  <span class="admin-sidebar__brand-mark">
+                    <img src="@/assets/images/favicon-reperaturki.svg" alt="Logo" width="24" height="24" />
+                  </span>
                   <span>Monday</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -182,14 +173,15 @@ function selectSection(section?: AdminSection): void {
                   <span>{{ username }}</span>
                 </SidebarMenuButton>
 
-                <SidebarMenuAction
+                <button
+                  type="button"
                   class="admin-sidebar__logout"
                   aria-label="Wyloguj"
                   title="Wyloguj"
                   @click="logout"
                 >
                   <LogOut :size="16" />
-                </SidebarMenuAction>
+                </button>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarFooter>
@@ -223,54 +215,9 @@ function selectSection(section?: AdminSection): void {
   max-height: 100vh;
 }
 
-.admin-sidebar__panel {
-  height: 100vh;
-  max-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-right: 1px solid #e4e9f2;
-  background: var(--color-white);
-}
-
-.admin-sidebar :deep(.p-sidebar-header) {
-  flex: 0 0 auto;
-  padding: 14px 13px 20px;
-}
-
-.admin-sidebar :deep(.p-sidebar-content) {
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow: hidden auto;
-  padding: 0 13px;
-}
-
-.admin-sidebar :deep(.p-sidebar-footer) {
-  flex: 0 0 auto;
-  margin-top: auto;
-  padding: 16px 13px 18px;
-}
-
-.admin-sidebar :deep(.p-sidebar-menu) {
-  display: grid;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-sidebar :deep(.p-sidebar-menu-item) {
-  min-width: 0;
-}
-
 .admin-sidebar__brand,
 .admin-sidebar__item,
 .admin-sidebar__user {
-  min-height: 34px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -292,28 +239,19 @@ function selectSection(section?: AdminSection): void {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 6px;
-  background: #6747f5;
-  color: var(--color-white);
 }
 
-.admin-sidebar__group {
-  padding-bottom: 20px;
+.admin-sidebar__brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .admin-sidebar__group-label {
-  min-height: 28px;
-  display: flex;
-  align-items: center;
-  padding: 0 8px;
   color: #516079;
   font-size: 0.78rem;
   font-weight: 650;
   letter-spacing: 0;
-}
-
-.admin-sidebar__item {
-  padding: 0 10px;
 }
 
 .admin-sidebar__item:disabled {
@@ -341,13 +279,9 @@ function selectSection(section?: AdminSection): void {
   color: var(--app-primary);
 }
 
-.admin-sidebar__user {
-  padding: 0 4px;
-}
-
 .admin-sidebar__avatar {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   background: #eef2f7;
   color: #26364f;
@@ -355,7 +289,22 @@ function selectSection(section?: AdminSection): void {
   font-weight: 750;
 }
 
+.admin-sidebar__user-row {
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.admin-sidebar__user {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0 4px;
+}
+
 .admin-sidebar__logout {
+  position: static;
+  flex: 0 0 32px;
   width: 32px;
   height: 32px;
   display: grid;
