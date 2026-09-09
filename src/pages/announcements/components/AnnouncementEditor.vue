@@ -1,20 +1,27 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Editor from 'primevue/editor'
 
-defineProps<{
-  modelValue: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    modelValue: string
+    height?: number
+  }>(),
+  { height: 260 },
+)
 
 defineEmits<{
   'update:modelValue': [value: string]
 }>()
+
+const editorStyle = computed(() => `height: ${props.height}px`)
 </script>
 
 <template>
   <Editor
     :model-value="modelValue"
     class="announcement-editor"
-    editor-style="height: 260px"
+    :editor-style="editorStyle"
     placeholder="Treść ogłoszenia"
     @update:model-value="$emit('update:modelValue', $event)"
   >
@@ -38,6 +45,7 @@ defineEmits<{
 
 <style scoped>
 .announcement-editor {
+  min-width: 0;
   overflow: hidden;
   border: 1px solid rgba(126, 131, 153, 0.24);
   border-radius: var(--app-radius);
@@ -56,6 +64,7 @@ defineEmits<{
 }
 
 .announcement-editor :deep(.p-editor-content) {
+  min-width: 0;
   border: 0;
   color: var(--app-text-soft);
   font-size: 0.95rem;
@@ -64,6 +73,7 @@ defineEmits<{
 }
 
 .announcement-editor :deep(.ql-editor) {
-  min-height: 260px;
+  min-height: 100%;
+  overflow-wrap: anywhere;
 }
 </style>

@@ -1,6 +1,8 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
+import { uiAnimationDurations } from '@/constants/ui.constants'
+
 import type {
   AdminStatistics,
   MonthlyStatistics,
@@ -84,9 +86,9 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
     const color = '#121f68'
 
     return {
-      animationDuration: 1_500,
+      animationDuration: uiAnimationDurations.chart,
       animationEasing: 'cubicOut',
-      animationDurationUpdate: 750,
+      animationDurationUpdate: uiAnimationDurations.chartUpdate,
       grid: { top: 18, right: 10, bottom: 26, left: 40 },
       tooltip: {
         trigger: 'axis',
@@ -136,7 +138,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
     hideAxisLabels?: boolean
   }): EChartsOption {
     return {
-      animationDuration: 1_350,
+      animationDuration: uiAnimationDurations.chart,
       animationEasing: 'cubicOut',
       grid: {
         top: 4,
@@ -200,7 +202,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
   function createWeeklyChartOption(): EChartsOption {
     const weeks = input.statistics.value.weeklyCompletedProducts.slice(-12)
     return {
-      animationDuration: 1_350,
+      animationDuration: uiAnimationDurations.chart,
       animationEasing: 'cubicOut',
       grid: { top: 8, right: 6, bottom: 24, left: 34 },
       tooltip: {

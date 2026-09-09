@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   BarChart3,
   Boxes,
@@ -15,6 +16,7 @@ import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import { statisticsDepartments, useAdminStatistics } from './composables/useAdminStatistics'
 import { useAdminStatisticsCharts } from './composables/useAdminStatisticsCharts'
 
@@ -42,6 +44,15 @@ const { companiesChart, ordersChart, productsChart, productionChart, weeklyCompl
     topCompanies,
     topProducts,
   })
+
+const animatedTotalOrders = useAnimatedNumber(computed(() => statistics.value.totalOrders))
+const animatedTotalProducts = useAnimatedNumber(computed(() => statistics.value.totalProducts))
+const animatedRemainingQuantity = useAnimatedNumber(
+  computed(() => currentProduction.value?.remainingQty ?? 0),
+)
+const animatedCompletedTodayQuantity = useAnimatedNumber(
+  computed(() => currentProduction.value?.completedTodayQty ?? 0),
+)
 </script>
 
 <template>
@@ -96,7 +107,7 @@ const { companiesChart, ordersChart, productsChart, productionChart, weeklyCompl
         /></span>
         <div>
           <small>Wszystkie zamówienia</small
-          ><strong>{{ formatNumber(statistics.totalOrders) }}</strong>
+          ><strong>{{ formatNumber(animatedTotalOrders) }}</strong>
         </div>
       </article>
       <article>
@@ -105,7 +116,7 @@ const { companiesChart, ordersChart, productsChart, productionChart, weeklyCompl
         /></span>
         <div>
           <small>Zamówione produkty</small
-          ><strong>{{ formatNumber(statistics.totalProducts) }} <em>szt.</em></strong>
+          ><strong>{{ formatNumber(animatedTotalProducts) }} <em>szt.</em></strong>
         </div>
       </article>
       <article>
@@ -114,7 +125,7 @@ const { companiesChart, ordersChart, productsChart, productionChart, weeklyCompl
         /></span>
         <div>
           <small>Obecnie do wykonania</small
-          ><strong>{{ formatNumber(currentProduction?.remainingQty ?? 0) }} <em>szt.</em></strong>
+          ><strong>{{ formatNumber(animatedRemainingQuantity) }} <em>szt.</em></strong>
         </div>
       </article>
       <article>
@@ -123,9 +134,7 @@ const { companiesChart, ordersChart, productsChart, productionChart, weeklyCompl
         /></span>
         <div>
           <small>Ukończone dzisiaj</small
-          ><strong
-            >{{ formatNumber(currentProduction?.completedTodayQty ?? 0) }} <em>szt.</em></strong
-          >
+          ><strong>{{ formatNumber(animatedCompletedTodayQuantity) }} <em>szt.</em></strong>
         </div>
       </article>
     </section>

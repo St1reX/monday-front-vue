@@ -37,10 +37,11 @@ import SidebarSpacer from 'primevue/sidebarspacer'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import ContractorsAdminSection from './components/contractors/ContractorsAdminSection.vue'
+import AdminAnnouncementsSection from './components/announcements/AdminAnnouncementsSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
 import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
 
-type AdminSection = 'products' | 'contractors' | 'statistics'
+type AdminSection = 'products' | 'contractors' | 'announcements' | 'statistics'
 
 type AdminNavigationItem = {
   label: string
@@ -78,7 +79,7 @@ const navigationGroups: AdminNavigationGroup[] = [
     items: [
       { label: 'Zgłoszenia', icon: Ticket },
       { label: 'Czat działów', icon: MessageSquareText },
-      { label: 'Ogłoszenia', icon: Bell },
+      { label: 'Ogłoszenia', icon: Bell, section: 'announcements' },
     ],
   },
   {
@@ -206,6 +207,7 @@ function openUserProfile(): void {
     <SidebarMain class="admin-main">
       <ProductsAdminSection v-if="activeSection === 'products'" />
       <ContractorsAdminSection v-else-if="activeSection === 'contractors'" />
+      <AdminAnnouncementsSection v-else-if="activeSection === 'announcements'" />
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
     </SidebarMain>
   </SidebarLayout>
