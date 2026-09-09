@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   BarChart3,
   Bell,
-  Bot,
   Boxes,
   Building2,
+  ChevronDown,
   Factory,
   LogOut,
   MessageSquareText,
@@ -14,7 +14,7 @@ import {
   Printer,
   ShieldCheck,
   Ticket,
-  Zap,
+  Warehouse,
   type LucideIcon,
 } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
@@ -31,6 +31,9 @@ import SidebarMain from 'primevue/sidebarmain'
 import SidebarMenu from 'primevue/sidebarmenu'
 import SidebarMenuButton from 'primevue/sidebarmenubutton'
 import SidebarMenuItem from 'primevue/sidebarmenuitem'
+import SidebarMenuSub from 'primevue/sidebarmenusub'
+import SidebarMenuSubButton from 'primevue/sidebarmenusubbutton'
+import SidebarMenuSubItem from 'primevue/sidebarmenusubitem'
 import SidebarPanel from 'primevue/sidebarpanel'
 import SidebarSpacer from 'primevue/sidebarspacer'
 
@@ -40,13 +43,17 @@ import ContractorsAdminSection from './components/contractors/ContractorsAdminSe
 import AdminAnnouncementsSection from './components/announcements/AdminAnnouncementsSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
 import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
+import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
+import type { PrintSourceKind } from '@/types/print-jobs/types/printJobs.response.types'
 
-type AdminSection = 'products' | 'contractors' | 'announcements' | 'statistics'
+type AdminSection = 'products' | 'contractors' | 'announcements' | 'statistics' | 'print-jobs'
 
 type AdminNavigationItem = {
   label: string
   icon: LucideIcon
   section?: AdminSection
+  printSource?: PrintSourceKind
+  children?: AdminNavigationItem[]
 }
 
 type AdminNavigationGroup = {
@@ -55,8 +62,10 @@ type AdminNavigationGroup = {
 }
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
-const activeSection = ref<AdminSection>('products')
+const activeSection = ref<AdminSection>(route.query.source ? 'print-jobs' : 'products')
+const printQueueExpanded = ref(route.query.source !== undefined)
 
 const navigationGroups: AdminNavigationGroup[] = [
   {
@@ -69,9 +78,14 @@ const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'Operacje',
     items: [
-      { label: 'Produkcja', icon: Factory },
-      { label: 'Kolejka druku', icon: Printer },
-      { label: 'Laser', icon: Zap },
+      {
+        label: 'Kolejka druku',
+        icon: Printer,
+        children: [
+          { label: 'Produkcja', icon: Factory, section: 'print-jobs', printSource: 'department' },
+          { label: 'Magazyn', icon: Warehouse, section: 'print-jobs', printSource: 'warehouse' },
+        ],
+      },
     ],
   },
   {
@@ -87,7 +101,6 @@ const navigationGroups: AdminNavigationGroup[] = [
     items: [
       { label: 'Statystyki', icon: BarChart3, section: 'statistics' },
       { label: 'Uprawnienia', icon: ShieldCheck },
-      { label: 'Monday API', icon: Bot },
     ],
   },
 ]
@@ -101,10 +114,24 @@ async function logout(): Promise<void> {
   await router.push('/login')
 }
 
-function selectSection(section?: AdminSection): void {
+function isNavigationItemActive(item: AdminNavigationItem): boolean {
+  if (item.children) return activeSection.value === 'print-jobs'
+  if (!item.section || item.section !== activeSection.value) return false
+  if (!item.printSource) return true
+
+  return item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'department')
+}
+
+function selectSection(section?: AdminSection, printSource?: PrintSourceKind): void {
   if (!section) return
 
   activeSection.value = section
+  if (section === 'print-jobs') {
+    void router.replace({ query: { ...route.query, source: printSource ?? 'department' } })
+    return
+  }
+
+  void router.replace({ query: { ...route.query, source: undefined } })
 }
 
 function openUserProfile(): void {
@@ -154,17 +181,42 @@ function openUserProfile(): void {
 
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem v-for="item in group.items" :key="item.label">
+                  <SidebarMenuItem
+                    v-for="item in group.items"
+                    :key="item.label"
+                    :collapsible="Boolean(item.children)"
+                    :open="item.children ? printQueueExpanded : undefined"
+                    @update:open="printQueueExpanded = $event"
+                  >
                     <SidebarMenuButton
                       class="admin-sidebar__item"
-                      :is-active="item.section === activeSection"
+                      :is-active="isNavigationItemActive(item)"
                       :title="item.label"
-                      :disabled="!item.section"
-                      @click="selectSection(item.section)"
+                      :disabled="!item.section && !item.children"
+                      @click="!item.children && selectSection(item.section, item.printSource)"
                     >
                       <component :is="item.icon" />
                       <span>{{ item.label }}</span>
+                      <ChevronDown
+                        v-if="item.children"
+                        class="admin-sidebar__expand-icon"
+                        :class="{ 'is-expanded': printQueueExpanded }"
+                      />
                     </SidebarMenuButton>
+
+                    <SidebarMenuSub v-if="item.children" class="admin-sidebar__sub-menu">
+                      <SidebarMenuSubItem v-for="child in item.children" :key="child.label">
+                        <SidebarMenuSubButton
+                          class="admin-sidebar__sub-button"
+                          :is-active="isNavigationItemActive(child)"
+                          :title="child.label"
+                          @click="selectSection(child.section, child.printSource)"
+                        >
+                          <component :is="child.icon" />
+                          <span>{{ child.label }}</span>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -209,6 +261,7 @@ function openUserProfile(): void {
       <ContractorsAdminSection v-else-if="activeSection === 'contractors'" />
       <AdminAnnouncementsSection v-else-if="activeSection === 'announcements'" />
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
+      <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
     </SidebarMain>
   </SidebarLayout>
 </template>
@@ -282,6 +335,37 @@ function openUserProfile(): void {
   flex: 0 0 auto;
   color: #8ba0bd;
   stroke-width: 1.8;
+}
+
+.admin-sidebar__expand-icon {
+  margin-left: auto;
+  transition: transform 0.16s ease;
+}
+
+.admin-sidebar__expand-icon.is-expanded {
+  transform: rotate(180deg);
+}
+
+.admin-sidebar__sub-button {
+  width: 100%;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #516079;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.admin-sidebar__sub-button:hover,
+.admin-sidebar__sub-button[data-active='true'] {
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.admin-sidebar__sub-button svg {
+  width: 14px;
+  height: 14px;
+  color: #8ba0bd;
 }
 
 .admin-sidebar__item:hover,
