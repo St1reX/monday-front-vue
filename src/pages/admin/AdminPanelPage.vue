@@ -46,6 +46,7 @@ import AdminStatisticsSection from './components/statistics/AdminStatisticsSecti
 import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
 import AdminChatSection from './components/chat/AdminChatSection.vue'
+import AdminPermissionsSection from './components/permissions/AdminPermissionsSection.vue'
 import type { PrintSourceKind } from '@/types/print-jobs/types/printJobs.response.types'
 
 type AdminSection =
@@ -56,6 +57,7 @@ type AdminSection =
   | 'print-jobs'
   | 'tickets'
   | 'chat'
+  | 'permissions'
 
 type AdminNavigationItem = {
   label: string
@@ -109,7 +111,7 @@ const navigationGroups: AdminNavigationGroup[] = [
     label: 'System',
     items: [
       { label: 'Statystyki', icon: BarChart3, section: 'statistics' },
-      { label: 'Uprawnienia', icon: ShieldCheck },
+      { label: 'Uprawnienia', icon: ShieldCheck, section: 'permissions' },
     ],
   },
 ]
@@ -273,6 +275,7 @@ function openUserProfile(): void {
       <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
       <AdminChatSection v-else-if="activeSection === 'chat'" />
+      <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
     </SidebarMain>
   </SidebarLayout>
 </template>

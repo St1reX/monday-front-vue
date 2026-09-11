@@ -14,7 +14,6 @@ import { ApiError } from '@/api/errors'
 import { userSettingsApiClient } from '@/api/user-settings/UserSettingsApiClient'
 import { useAppToast } from '@/composables/useAppToast'
 import type { AccessLevel } from '@/constants/accessLevels'
-import { allDepartments } from '@/constants/departments'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { changePasswordFormSchema, changePasswordSchema } from '@/types/auth/schemas/auth.schema'
@@ -24,7 +23,7 @@ import { avatarFileSchema } from '@/types/user-settings/schemas/userSettings.sch
 type DepartmentAccessItem = {
   id: string | number
   name: string
-  accessLevel: AccessLevel | 'all'
+  accessLevel: AccessLevel
 }
 
 const authStore = useAuthStore()
@@ -44,16 +43,6 @@ const userInitial = computed(() => user.value?.username.charAt(0).toUpperCase() 
 const departmentItems = computed<DepartmentAccessItem[]>(() => {
   if (!user.value) {
     return []
-  }
-
-  if (user.value.department === allDepartments) {
-    return [
-      {
-        id: allDepartments,
-        name: 'Wszystkie działy',
-        accessLevel: 'all',
-      },
-    ]
   }
 
   return user.value.access.departments.map((department) => ({
@@ -79,11 +68,7 @@ function openAvatarPicker(): void {
   avatarInput.value?.click()
 }
 
-function getAccessLevelLabel(accessLevel: AccessLevel | 'all'): string {
-  if (accessLevel === 'all') {
-    return 'Pełny dostęp'
-  }
-
+function getAccessLevelLabel(accessLevel: AccessLevel): string {
   if (accessLevel === 'manage') {
     return 'Zarządzanie'
   }
@@ -96,9 +81,9 @@ function getAccessLevelLabel(accessLevel: AccessLevel | 'all'): string {
 }
 
 function getAccessLevelSeverity(
-  accessLevel: AccessLevel | 'all',
+  accessLevel: AccessLevel,
 ): 'success' | 'info' | 'secondary' {
-  if (accessLevel === 'all' || accessLevel === 'manage') {
+  if (accessLevel === 'manage') {
     return 'success'
   }
 

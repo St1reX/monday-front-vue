@@ -346,7 +346,7 @@ const engagement = computed(() =>
   background: #f6f8fb;
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 20px;
 }
 .announcements-admin__header {
   display: flex;

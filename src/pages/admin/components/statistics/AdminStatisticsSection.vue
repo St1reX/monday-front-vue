@@ -236,19 +236,21 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 <style scoped>
 .statistics-page {
   min-height: 100vh;
-  padding: 32px;
-  background: var(--app-bg);
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 28px;
+  background: #f6f8fb;
 }
 .statistics-page__header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 28px;
+  gap: 16px;
 }
 .statistics-page__header > div:first-child > p,
 .statistics-card__eyebrow {
-  margin: 0 0 5px;
+  margin: 0 0 4px;
   color: var(--app-primary);
   font-size: 0.75rem;
   font-weight: 750;

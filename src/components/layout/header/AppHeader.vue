@@ -22,7 +22,7 @@ import Dialog from 'primevue/dialog'
 import OverlayBadge from 'primevue/overlaybadge'
 
 import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
-import { allDepartments, departments, type DepartmentSlug } from '@/constants/departments'
+import { type DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
@@ -78,24 +78,6 @@ const departmentNavigationOptions = computed<DepartmentNavigationOption[]>(() =>
       shortcut: access.departmentName.charAt(0).toLocaleUpperCase('pl-PL'),
     })
   })
-
-  if (departmentMap.size === 0 && user.department && user.department !== allDepartments) {
-    departmentMap.set(user.department, {
-      slug: user.department,
-      name: user.department,
-      shortcut: getDepartmentShortcut(user.department),
-    })
-  }
-
-  if (departmentMap.size === 0 && user.department === allDepartments) {
-    Object.values(departments).forEach((slug: DepartmentSlug) => {
-      departmentMap.set(slug, {
-        slug,
-        name: slug,
-        shortcut: getDepartmentShortcut(slug),
-      })
-    })
-  }
 
   return [...departmentMap.values()].sort((left, right) => left.name.localeCompare(right.name, 'pl'))
 })
@@ -154,9 +136,6 @@ function getDepartmentRoute(
   }
 }
 
-function getDepartmentShortcut(departmentSlug: DepartmentSlug): string {
-  return departmentSlug.charAt(0).toLocaleUpperCase('pl-PL')
-}
 </script>
 
 <template>

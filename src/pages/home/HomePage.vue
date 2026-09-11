@@ -19,7 +19,7 @@ import {
 import Tag from 'primevue/tag'
 
 import type { AccessLevel } from '@/constants/accessLevels'
-import { allDepartments, departments, type DepartmentSlug } from '@/constants/departments'
+import { departments, type DepartmentSlug } from '@/constants/departments'
 import { modules, type ModuleSlug } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 
@@ -164,10 +164,6 @@ function canOpenTile(tile: HomeTile): boolean {
     return false
   }
 
-  if (authStore.user.department === allDepartments) {
-    return true
-  }
-
   if (tile.departmentSlug) {
     return authStore.hasDepartmentAccess(tile.departmentSlug, 'read')
   }
@@ -180,7 +176,7 @@ function canOpenTile(tile: HomeTile): boolean {
 }
 
 function getTileHref(tile: HomeTile): string {
-  if (!tile.departmentSlug || !authStore.user || authStore.user.department === allDepartments) {
+  if (!tile.departmentSlug || !authStore.user) {
     return tile.href
   }
 

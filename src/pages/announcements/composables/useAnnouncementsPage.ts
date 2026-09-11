@@ -7,7 +7,6 @@ import { useAppToast } from '@/composables/useAppToast'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import { accessLevels } from '@/constants/accessLevels'
 import { defaultAnnouncementReactionCounts } from '@/constants/announcements/announcements.const'
-import { allDepartments } from '@/constants/departments'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import {
@@ -54,7 +53,6 @@ export function useAnnouncementsPage() {
 
   const canManageAnnouncements = computed(
     () =>
-      authStore.user?.department === allDepartments ||
       authStore.hasModuleAccess(modules.announcements, accessLevels.manage),
   )
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)

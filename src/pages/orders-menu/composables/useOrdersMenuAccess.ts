@@ -1,7 +1,6 @@
 import { computed, type Ref } from 'vue'
 
 import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
-import { allDepartments } from '@/constants/departments'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
@@ -45,8 +44,6 @@ export function useOrdersMenuAccess({
     level: AccessLevel,
   ): boolean {
     if (!departmentSlugValue || !authStore.user) return false
-    if (authStore.user.department === allDepartments) return true
-
     return authStore.user.access.departments.some(
       (access) =>
         access.departmentSlug === departmentSlugValue &&
@@ -60,13 +57,10 @@ export function useOrdersMenuAccess({
     level: AccessLevel,
   ): boolean {
     if (!authStore.user) return false
-    if (authStore.user.department === allDepartments) return true
-
     return authStore.user.access.modules.some(
       (access) =>
         access.moduleSlug === moduleSlug &&
-        hasRequiredAccessLevel(access.accessLevel, level) &&
-        (!access.departmentSlug || access.departmentSlug === departmentSlugValue),
+        hasRequiredAccessLevel(access.accessLevel, level),
     )
   }
 

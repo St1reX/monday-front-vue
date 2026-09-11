@@ -183,7 +183,9 @@ onMounted(() => {
                   :style="departmentBadgeStyle(ticket)"
                   rounded
                 />
-                <span v-if="ticket.messages.length <= 1" class="ticket-card__unanswered">Bez odpowiedzi</span>
+                <span v-if="ticket.messages.length <= 1" class="ticket-card__unanswered"
+                  >Bez odpowiedzi</span
+                >
               </div>
               <strong>{{ ticket.title }}</strong>
               <p>{{ ticket.messages.at(-1)?.text || 'Brak wiadomości' }}</p>
@@ -313,7 +315,12 @@ onMounted(() => {
 
 <style scoped>
 .tickets-admin {
-  padding: 32px;
+  min-height: 100vh;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 28px;
+  background: #f6f8fb;
   color: #13213a;
 }
 .tickets-admin__header,
@@ -329,11 +336,10 @@ onMounted(() => {
 .tickets-admin__header {
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 24px;
+  gap: 16px;
 }
 .tickets-admin__header p {
-  margin: 0 0 5px;
+  margin: 0 0 4px;
   color: var(--app-primary);
   font-size: 0.75rem;
   font-weight: 750;
@@ -356,7 +362,6 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 22px;
 }
 .tickets-metrics article {
   min-height: 92px;
@@ -411,7 +416,15 @@ onMounted(() => {
   position: relative;
   width: 230px;
 }
-.tickets-search > svg { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: #8a96a8; pointer-events: none; }
+.tickets-search > svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: #8a96a8;
+  pointer-events: none;
+}
 .tickets-search :deep(.p-inputtext) {
   width: 100%;
   padding-left: 38px;

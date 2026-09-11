@@ -25,6 +25,7 @@ import Tag from 'primevue/tag'
 import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 
 const {
   assignees,
@@ -68,6 +69,11 @@ const {
   changePage,
 } = useAdminProducts()
 
+const animatedTotalProducts = useAnimatedNumber(totalProducts)
+const animatedProductsWithDxf = useAnimatedNumber(productsWithDxf)
+const animatedProductsWithAssignee = useAnimatedNumber(productsWithAssignee)
+const animatedProductsWithoutPhoto = useAnimatedNumber(productsWithoutPhoto)
+
 function formatNumber(value: number | null | undefined): string {
   return value === null || value === undefined ? '-' : new Intl.NumberFormat('pl-PL').format(value)
 }
@@ -108,22 +114,22 @@ function getProductFilesCount(product: {
       <article>
         <Boxes :size="18" />
         <span>Produkty</span>
-        <strong>{{ totalProducts }}</strong>
+        <strong>{{ animatedTotalProducts }}</strong>
       </article>
       <article>
         <FileArchive :size="18" />
         <span>Z DXF</span>
-        <strong>{{ productsWithDxf }}</strong>
+        <strong>{{ animatedProductsWithDxf }}</strong>
       </article>
       <article>
         <UserRoundCheck :size="18" />
         <span>Z opiekunem</span>
-        <strong>{{ productsWithAssignee }}</strong>
+        <strong>{{ animatedProductsWithAssignee }}</strong>
       </article>
       <article>
         <Images :size="18" />
         <span>Bez zdjęcia</span>
-        <strong>{{ productsWithoutPhoto }}</strong>
+        <strong>{{ animatedProductsWithoutPhoto }}</strong>
       </article>
     </section>
 
@@ -387,7 +393,7 @@ function getProductFilesCount(product: {
   min-height: 100vh;
   display: grid;
   align-content: start;
-  gap: 22px;
+  gap: 20px;
   padding: 28px;
   background: #f6f8fb;
 }

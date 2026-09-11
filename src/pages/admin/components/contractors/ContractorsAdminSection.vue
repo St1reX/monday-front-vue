@@ -24,6 +24,7 @@ import { useAdminContractors } from './composables/useAdminContractors'
 import { contractorCourierMeta } from '@/constants/contractors/contractorCouriers.const'
 import type { Contractor } from '@/types/contractors/types/contractors.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 
 const {
   activeContractors,
@@ -48,6 +49,10 @@ const {
 } = useAdminContractors()
 
 const failedPhotoUrls = ref(new Set<string>())
+const animatedActiveContractors = useAnimatedNumber(activeContractors)
+const animatedContractorsWithEmail = useAnimatedNumber(contractorsWithEmail)
+const animatedContractorsWithPhone = useAnimatedNumber(contractorsWithPhone)
+const animatedContractorsWithLogo = useAnimatedNumber(contractorsWithLogo)
 
 function getContractorPhotoUrl(contractor: Contractor): string | undefined {
   return resolveBackendAssetUrl(contractor.photo)
@@ -69,7 +74,10 @@ function handleContractorPhotoError(contractor: Contractor): void {
 
 function getContractorInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean)
-  const initials = words.slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join('')
+  const initials = words
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('')
 
   return initials || 'KO'
 }
@@ -129,22 +137,22 @@ function formatDate(value: string): string {
       <article>
         <UsersRound :size="18" />
         <span>Aktywni</span>
-        <strong>{{ activeContractors }}</strong>
+        <strong>{{ animatedActiveContractors }}</strong>
       </article>
       <article>
         <MailCheck :size="18" />
         <span>Z e-mailem</span>
-        <strong>{{ contractorsWithEmail }}</strong>
+        <strong>{{ animatedContractorsWithEmail }}</strong>
       </article>
       <article>
         <PhoneCall :size="18" />
         <span>Z telefonem</span>
-        <strong>{{ contractorsWithPhone }}</strong>
+        <strong>{{ animatedContractorsWithPhone }}</strong>
       </article>
       <article>
         <Images :size="18" />
         <span>Z logo</span>
-        <strong>{{ contractorsWithLogo }}</strong>
+        <strong>{{ animatedContractorsWithLogo }}</strong>
       </article>
     </section>
 
@@ -197,7 +205,9 @@ function formatDate(value: string): string {
             <dl class="contractor-card__details">
               <div>
                 <dt><AtSign :size="14" /> E-mail</dt>
-                <dd :title="getContactValue(contractor.email)">{{ getContactValue(contractor.email) }}</dd>
+                <dd :title="getContactValue(contractor.email)">
+                  {{ getContactValue(contractor.email) }}
+                </dd>
               </div>
               <div>
                 <dt><Phone :size="14" /> Telefon</dt>
@@ -250,7 +260,9 @@ function formatDate(value: string): string {
             <h3>Adres</h3>
             <div class="contractor-address">
               <MapPin :size="15" />
-              <span>{{ getAddressLines(selectedContractor).join(', ') || 'Brak danych adresowych' }}</span>
+              <span>{{
+                getAddressLines(selectedContractor).join(', ') || 'Brak danych adresowych'
+              }}</span>
             </div>
           </section>
 
@@ -263,7 +275,13 @@ function formatDate(value: string): string {
           </section>
 
           <div class="contractor-details__actions">
-            <Button type="button" label="Edytuj" severity="secondary" outlined @click="openEditDialog(selectedContractor)">
+            <Button
+              type="button"
+              label="Edytuj"
+              severity="secondary"
+              outlined
+              @click="openEditDialog(selectedContractor)"
+            >
               <template #icon>
                 <Pencil :size="15" />
               </template>
@@ -281,7 +299,9 @@ function formatDate(value: string): string {
             </Button>
           </div>
 
-          <p class="contractor-details__date">Aktualizacja: {{ formatDate(selectedContractor.updatedAt) }}</p>
+          <p class="contractor-details__date">
+            Aktualizacja: {{ formatDate(selectedContractor.updatedAt) }}
+          </p>
         </template>
 
         <div v-else class="contractor-details__empty">
@@ -321,7 +341,7 @@ function formatDate(value: string): string {
   min-height: 100vh;
   display: grid;
   align-content: start;
-  gap: 22px;
+  gap: 20px;
   padding: 28px;
   background: #f6f8fb;
 }
@@ -462,7 +482,9 @@ function formatDate(value: string): string {
 }
 
 .contractor-card.is-selected {
-  box-shadow: inset 3px 0 0 var(--app-primary), 0 10px 24px rgba(31, 45, 61, 0.08);
+  box-shadow:
+    inset 3px 0 0 var(--app-primary),
+    0 10px 24px rgba(31, 45, 61, 0.08);
 }
 
 .contractor-card__header {

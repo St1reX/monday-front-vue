@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import {
   CheckCircle2,
   Clipboard,
@@ -28,6 +28,7 @@ import Tag from 'primevue/tag'
 import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAppToast } from '@/composables/useAppToast'
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import type { PrintJob } from '@/types/print-jobs/types/printJobs.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPrintJobs } from './composables/useAdminPrintJobs'
@@ -67,6 +68,10 @@ const {
 } = useAdminPrintJobs()
 
 const printFileUpload = ref<InstanceType<typeof FileUpload> | null>(null)
+const animatedPendingCount = useAnimatedNumber(pendingCount)
+const animatedInProgressCount = useAnimatedNumber(inProgressCount)
+const animatedCompletedTodayCount = useAnimatedNumber(completedTodayCount)
+const animatedSourceClientsCount = useAnimatedNumber(computed(() => sourceClients.value.length))
 
 function formatDate(value: string | null): string {
   if (!value) return '—'
@@ -140,18 +145,19 @@ function closeJobDialog(): void {
 
     <section class="print-jobs-metrics" aria-label="Podsumowanie kolejki druku">
       <article>
-        <Printer :size="19" /><span>W kolejce</span><strong>{{ pendingCount }}</strong>
+        <Printer :size="19" /><span>W kolejce</span><strong>{{ animatedPendingCount }}</strong>
       </article>
       <article>
-        <LoaderCircle :size="19" /><span>W trakcie</span><strong>{{ inProgressCount }}</strong>
+        <LoaderCircle :size="19" /><span>W trakcie</span
+        ><strong>{{ animatedInProgressCount }}</strong>
       </article>
       <article>
         <CheckCircle2 :size="19" /><span>Ukończone dziś</span
-        ><strong>{{ completedTodayCount }}</strong>
+        ><strong>{{ animatedCompletedTodayCount }}</strong>
       </article>
       <article class="print-jobs-metrics__accent">
         <Warehouse :size="19" /><span>Klienci druku</span
-        ><strong>{{ sourceClients.length }}</strong>
+        ><strong>{{ animatedSourceClientsCount }}</strong>
       </article>
     </section>
 

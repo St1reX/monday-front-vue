@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
-import { allDepartments, type DepartmentSlug } from '@/constants/departments'
+import type { DepartmentSlug } from '@/constants/departments'
 import { hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import type { ModuleSlug } from '@/constants/modules'
 import { socketClient } from '@/sockets/SocketClient'
@@ -23,7 +23,6 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isAuthenticated: (state) => state.user !== null,
-    isAllDepartmentsUser: (state) => state.user?.department === allDepartments,
   },
 
   actions: {
@@ -70,10 +69,6 @@ export const useAuthStore = defineStore('auth', {
         return false
       }
 
-      if (this.user.department === allDepartments) {
-        return true
-      }
-
       return this.user.access.departments.some(
         (access) =>
           access.departmentSlug === departmentSlug &&
@@ -84,10 +79,6 @@ export const useAuthStore = defineStore('auth', {
     hasModuleAccess(moduleSlug: ModuleSlug, requiredLevel: AccessLevel): boolean {
       if (!this.user) {
         return false
-      }
-
-      if (this.user.department === allDepartments) {
-        return true
       }
 
       return this.user.access.modules.some(
