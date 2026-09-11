@@ -10,14 +10,13 @@ type UseOrdersMenuAccessOptions = {
   departmentSlug: Ref<string>
 }
 
-export function useOrdersMenuAccess({
-  departments,
-  departmentSlug,
-}: UseOrdersMenuAccessOptions) {
+export function useOrdersMenuAccess({ departments, departmentSlug }: UseOrdersMenuAccessOptions) {
   const authStore = useAuthStore()
 
   const accessibleDepartments = computed(() =>
-    departments.value.filter((department) => canAccessDepartment(department.slug, accessLevels.read)),
+    departments.value.filter((department) =>
+      canAccessDepartment(department.slug, accessLevels.read),
+    ),
   )
   const currentDepartment = computed(
     () =>
@@ -28,13 +27,11 @@ export function useOrdersMenuAccess({
     departments.value.some((department) => department.slug === departmentSlug.value),
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
-  const canEditOrders = computed(() =>
-    hasScopedModuleAccess(modules.orders, currentDepartment.value?.slug, accessLevels.write),
-  )
+  const canEditOrders = computed(() => hasModuleAccess(modules.orders, accessLevels.write))
   const canDeleteOrders = computed(
     () =>
       Boolean(currentDepartment.value) &&
-      hasScopedModuleAccess(modules.orders, currentDepartment.value?.slug, accessLevels.manage) &&
+      hasModuleAccess(modules.orders, accessLevels.manage) &&
       canAccessDepartment(currentDepartment.value!.slug, accessLevels.manage),
   )
   const canUseChat = computed(() => authStore.hasModuleAccess(modules.chat, accessLevels.read))
@@ -51,17 +48,11 @@ export function useOrdersMenuAccess({
     )
   }
 
-  function hasScopedModuleAccess(
-    moduleSlug: string,
-    departmentSlugValue: string | null | undefined,
+  function hasModuleAccess(
+    moduleSlug: (typeof modules)[keyof typeof modules],
     level: AccessLevel,
   ): boolean {
-    if (!authStore.user) return false
-    return authStore.user.access.modules.some(
-      (access) =>
-        access.moduleSlug === moduleSlug &&
-        hasRequiredAccessLevel(access.accessLevel, level),
-    )
+    return authStore.hasModuleAccess(moduleSlug, level)
   }
 
   return {

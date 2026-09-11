@@ -14,7 +14,9 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
   const authStore = useAuthStore()
 
   const accessibleDepartments = computed(() =>
-    departments.value.filter((department) => canAccessDepartment(department.slug, accessLevels.read)),
+    departments.value.filter((department) =>
+      canAccessDepartment(department.slug, accessLevels.read),
+    ),
   )
   const currentDepartment = computed(
     () =>
@@ -25,9 +27,7 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
     departments.value.some((department) => department.slug === departmentSlug.value),
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
-  const canEditShortages = computed(() =>
-    hasScopedModuleAccess(modules.shortages, currentDepartment.value?.slug, accessLevels.write),
-  )
+  const canEditShortages = computed(() => hasModuleAccess(modules.shortages, accessLevels.write))
 
   function canAccessDepartment(
     departmentSlugValue: string | null | undefined,
@@ -41,17 +41,11 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
     )
   }
 
-  function hasScopedModuleAccess(
-    moduleSlug: string,
-    departmentSlugValue: string | null | undefined,
+  function hasModuleAccess(
+    moduleSlug: (typeof modules)[keyof typeof modules],
     level: AccessLevel,
   ): boolean {
-    if (!authStore.user) return false
-    return authStore.user.access.modules.some(
-      (access) =>
-        access.moduleSlug === moduleSlug &&
-        hasRequiredAccessLevel(access.accessLevel, level),
-    )
+    return authStore.hasModuleAccess(moduleSlug, level)
   }
 
   return {

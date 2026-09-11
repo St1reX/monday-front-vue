@@ -148,6 +148,10 @@ function selectSection(section?: AdminSection, printSource?: PrintSourceKind): v
 function openUserProfile(): void {
   void router.push({ name: 'settings' })
 }
+
+function goHome(): void {
+  void router.push('/')
+}
 </script>
 
 <template>
@@ -165,7 +169,11 @@ function openUserProfile(): void {
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton class="admin-sidebar__brand">
+                <SidebarMenuButton
+                  class="admin-sidebar__brand"
+                  title="Przejdź do strony głównej"
+                  @click="goHome"
+                >
                   <span class="admin-sidebar__brand-mark">
                     <img
                       src="@/assets/images/favicon-reperaturki.svg"
