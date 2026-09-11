@@ -25,7 +25,7 @@ defineProps<{
   laserOptions: Array<Option<number | null>>
   palletOptions: Array<Option<number | null>>
   productSuggestions: Product[]
-  statusOptions: Array<Option<string>>
+  statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
 }>()
 

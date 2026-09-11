@@ -5,6 +5,7 @@ import axios, {
 
 import { showApiErrorToast } from '@/composables/useAppToast'
 import { appConfig } from '@/config/app.config'
+import { socketClient } from '@/sockets/SocketClient'
 import type { ApiRequestConfig } from './api.types'
 import { normalizeApiError } from './errors'
 
@@ -16,6 +17,7 @@ export class ApiClient {
       baseURL,
       headers: {
         Accept: 'application/json',
+        'X-Client-Id': socketClient.getClientId(),
       },
       timeout: 30_000,
       withCredentials: true,

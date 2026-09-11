@@ -48,6 +48,10 @@ export class SocketClient {
     return Boolean(this.socket?.connected)
   }
 
+  getClientId(): string {
+    return this.clientId
+  }
+
   on<TPayload = unknown>(eventName: string, handler: SocketEventHandler<TPayload>): () => void {
     const socket = this.getSocket()
     const listener = (payload: TPayload) => handler(payload)

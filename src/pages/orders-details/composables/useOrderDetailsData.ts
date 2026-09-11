@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
@@ -26,7 +26,7 @@ export function useOrderDetailsData() {
   let productSearchRequestId = 0
 
   const orderId = computed(() => Number(route.params.id))
-  const isPageLoadingVisible = computed(() => isLoadingPage.value)
+  const isPageLoadingVisible = computed(() => isLoadingPage.value && !order.value)
 
   watch(
     orderId,
@@ -38,6 +38,13 @@ export function useOrderDetailsData() {
 
   async function loadPageData(): Promise<void> {
     if (!Number.isFinite(orderId.value)) return
+
+    const tableScroller = document.querySelector<HTMLElement>(
+      '.order-items-table .p-datatable-wrapper',
+    )
+    const scrollPosition = tableScroller
+      ? { left: tableScroller.scrollLeft, top: tableScroller.scrollTop }
+      : null
 
     isLoadingPage.value = true
 
@@ -59,6 +66,18 @@ export function useOrderDetailsData() {
       statuses.value = loadedStatuses
       lasers.value = loadedLasers
       users.value = loadedUsers
+      if (scrollPosition) {
+        await nextTick()
+        requestAnimationFrame(() => {
+          const refreshedScroller = document.querySelector<HTMLElement>(
+            '.order-items-table .p-datatable-wrapper',
+          )
+          if (!refreshedScroller) return
+
+          refreshedScroller.scrollLeft = scrollPosition.left
+          refreshedScroller.scrollTop = scrollPosition.top
+        })
+      }
     } finally {
       isLoadingPage.value = false
     }
@@ -130,6 +149,7 @@ export function useOrderDetailsData() {
     lasers,
     loadPageData,
     order,
+    orderId,
     pallets,
     productSuggestions,
     refreshItemsAndPallets,

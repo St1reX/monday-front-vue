@@ -47,6 +47,7 @@ const {
   goToPallets,
   isPageLoadingVisible,
   isOrderLocked,
+  lockedItemIds,
   readyForWarehouseConfirmed,
   readyForWarehouseDialogVisible,
   readyForWarehouseErrors,
@@ -265,6 +266,7 @@ const {
         <OrderItemsTable
           :disabled="isOrderLocked"
           :items="filteredItems"
+          :locked-item-ids="lockedItemIds"
           :laser-options="laserOptions"
           :pallet-options="palletOptions"
           :status-options="statusOptions"

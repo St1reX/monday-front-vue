@@ -11,7 +11,7 @@ export type OrdersQuery = {
 export type OrderInput = {
   departmentId: number
   contractorId?: number | null
-  status: string
+  status: string | null
   type?: string
   name: string | null
   company: string | null
@@ -36,6 +36,7 @@ export type OrderItemInput = {
 }
 
 export type OrderItemPatchInput = Partial<OrderItemInput>
+  & { expectedUpdatedAt?: string }
 
 export type PalletInput = {
   name: string

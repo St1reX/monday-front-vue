@@ -7,9 +7,9 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
+import { useAuthStore } from '@/stores/auth.store'
 import {
   laserStatusCodes,
-  orderItemStatusCodes,
   orderStatusCodes,
 } from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/types/lasers.response.types'
@@ -52,6 +52,7 @@ type UseOrderDetailsItemsOptions = {
   setItems: (items: OrderItem[]) => void
   setOrder: (order: Order) => void
   upsertItem: (item: OrderItem) => void
+  handleItemConflict: (itemId: number) => void
 }
 
 export function useOrderDetailsItems({
@@ -66,10 +67,12 @@ export function useOrderDetailsItems({
   setItems,
   setOrder,
   upsertItem,
+  handleItemConflict,
 }: UseOrderDetailsItemsOptions) {
   const router = useRouter()
   const toast = useAppToast()
   const confirm = useAppConfirm()
+  const authStore = useAuthStore()
   const dialogVisible = ref(false)
   const readyForWarehouseDialogVisible = ref(false)
   const readyForWarehouseConfirmed = ref(false)
@@ -97,7 +100,7 @@ export function useOrderDetailsItems({
     notes: '',
   })
 
-  const canSaveForm = computed(() => Boolean(form.product && form.status && form.quantity > 0))
+  const canSaveForm = computed(() => Boolean(form.product && form.quantity > 0))
   const isOrderLocked = computed(() =>
     Boolean(
       order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse,
@@ -141,9 +144,10 @@ export function useOrderDetailsItems({
       locked: pallet.locked,
     })),
   ])
-  const statusOptions = computed(() =>
-    statuses.value.map((status) => ({ label: status.label, value: status.code })),
-  )
+  const statusOptions = computed(() => [
+    { label: 'Puste', value: null },
+    ...statuses.value.map((status) => ({ label: status.label, value: status.code })),
+  ])
   const laserOptions = computed(() => [
     { label: 'Bez lasera', value: null },
     ...lasers.value
@@ -200,7 +204,7 @@ export function useOrderDetailsItems({
       id: null,
       product: null,
       quantity: 1,
-      status: statuses.value[0]?.code ?? null,
+      status: null,
       laserId: null,
       palletId: null,
       assignedToId: null,
@@ -229,8 +233,8 @@ export function useOrderDetailsItems({
   async function saveItem(): Promise<void> {
     if (isOrderLocked.value) return
 
-    if (!order.value || !canSaveForm.value || !form.product || !form.status) {
-      formError.value = 'Uzupełnij produkt, ilość oraz status.'
+    if (!order.value || !canSaveForm.value || !form.product) {
+      formError.value = 'Uzupełnij produkt oraz ilość.'
       return
     }
 
@@ -250,7 +254,10 @@ export function useOrderDetailsItems({
         finishedAt: null,
       }
       const savedItem = form.id
-        ? await ordersApiClient.patchItem(order.value.id, form.id, payload)
+        ? await ordersApiClient.patchItem(order.value.id, form.id, {
+            ...payload,
+            expectedUpdatedAt: items.value.find((item) => item.id === form.id)?.updatedAt,
+          })
         : await ordersApiClient.addItem(order.value.id, payload)
 
       upsertItem(savedItem)
@@ -259,34 +266,53 @@ export function useOrderDetailsItems({
       }
 
       dialogVisible.value = false
-      toast.success('Pozycja zapisana', savedItem.product.skuCode)
+      if (form.id) {
+        showItemFieldChanged('Pozycja', savedItem)
+      } else {
+        toast.success('Pozycja została dodana', `SKU ${savedItem.product.skuCode}`)
+      }
     } catch (error) {
+      if (form.id && error instanceof ApiError && error.status === 409) {
+        handleItemConflict(form.id)
+      }
       formError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać pozycji.'
     } finally {
       isSaving.value = false
     }
   }
 
-  async function changeItemStatus(item: OrderItem, statusCode: string): Promise<void> {
+  async function changeItemStatus(item: OrderItem, statusCode: string | null): Promise<void> {
     if (!order.value || isOrderLocked.value) return
 
-    upsertItem(await ordersApiClient.patchItemStatus(order.value.id, item.id, statusCode))
-    toast.success('Status zmieniony', item.product.skuCode)
+    try {
+      upsertItem(await ordersApiClient.patchItemStatus(order.value.id, item.id, statusCode, item.updatedAt))
+      showItemFieldChanged('Status', item)
+    } catch (error) {
+      handleItemUpdateError(error, item.id)
+    }
   }
 
   async function changeItemLaser(item: OrderItem, laserId: number | null): Promise<void> {
     if (!order.value || isOrderLocked.value) return
 
-    upsertItem(await ordersApiClient.patchItem(order.value.id, item.id, { laserId }))
-    toast.success('Laser zmieniony', item.product.skuCode)
+    try {
+      upsertItem(await ordersApiClient.patchItem(order.value.id, item.id, { laserId, expectedUpdatedAt: item.updatedAt }))
+      showItemFieldChanged('Laser', item)
+    } catch (error) {
+      handleItemUpdateError(error, item.id)
+    }
   }
 
   async function changeItemPallet(item: OrderItem, palletId: number | null): Promise<void> {
     if (!order.value || isOrderLocked.value) return
 
-    await ordersApiClient.assignItemPallet(order.value.id, item.id, palletId)
-    await refreshItemsAndPallets(order.value.id)
-    toast.success('Paleta zmieniona', item.product.skuCode)
+    try {
+      await ordersApiClient.assignItemPallet(order.value.id, item.id, palletId, item.updatedAt)
+      await refreshItemsAndPallets(order.value.id)
+      showItemFieldChanged('Paleta', item)
+    } catch (error) {
+      handleItemUpdateError(error, item.id)
+    }
   }
 
   async function changeProductAssignee(item: OrderItem, userId: number | null): Promise<void> {
@@ -308,7 +334,7 @@ export function useOrderDetailsItems({
         }
       }),
     )
-    toast.success('Przypisanie zmienione', item.product.skuCode)
+    showItemFieldChanged('Osoba', item)
   }
 
   function confirmDeleteItem(item: OrderItem): void {
@@ -321,9 +347,13 @@ export function useOrderDetailsItems({
       accept: async () => {
         if (!order.value) return
 
-        await ordersApiClient.deleteItem(order.value.id, item.id)
-        removeItem(item.id)
-        toast.success('Pozycja usunięta', item.product.skuCode)
+        try {
+          await ordersApiClient.deleteItem(order.value.id, item.id)
+          removeItem(item.id)
+          toast.success('Pozycja usunięta', item.product.skuCode)
+        } catch (error) {
+          handleItemUpdateError(error, item.id)
+        }
       },
     })
   }
@@ -389,9 +419,7 @@ export function useOrderDetailsItems({
   }
 
   function getItemStatusSortOrder(item: OrderItem): number {
-    if (item.status?.code === orderItemStatusCodes.packed) return Number.MAX_SAFE_INTEGER
-
-    return item.status?.sortOrder ?? Number.MAX_SAFE_INTEGER - 1
+    return item.status?.sortOrder ?? 0
   }
 
   function isItemFinished(item: OrderItem): boolean {
@@ -402,6 +430,23 @@ export function useOrderDetailsItems({
     return String(value ?? '')
       .trim()
       .toLowerCase()
+  }
+
+  function handleItemUpdateError(error: unknown, itemId: number): void {
+    if (error instanceof ApiError && error.status === 409) {
+      handleItemConflict(itemId)
+      toast.warning('Pozycja wymaga odświeżenia', 'Ktoś zmienił ją przed Twoim zapisem.')
+      return
+    }
+
+    toast.error('Nie udało się zapisać pozycji', error instanceof ApiError ? error.message : undefined)
+  }
+
+  function showItemFieldChanged(field: string, item: OrderItem): void {
+    toast.success(
+      `Pole „${field}” zostało zmienione`,
+      `Pozycja SKU ${item.product.skuCode} została zmieniona przez użytkownika ${authStore.user?.username ?? 'nieznany'}.`,
+    )
   }
 
   function toDialogErrors(error: unknown, fallbackMessage: string): string[] {

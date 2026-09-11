@@ -18,17 +18,18 @@ type Option<TValue> = {
 
 const props = defineProps<{
   disabled?: boolean
+  lockedItemIds?: ReadonlySet<number>
   items: OrderItem[]
   laserOptions: Array<Option<number | null>>
   palletOptions: Array<Option<number | null>>
-  statusOptions: Array<Option<string>>
+  statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
 }>()
 
 const emit = defineEmits<{
   edit: [item: OrderItem]
   delete: [item: OrderItem]
-  updateStatus: [item: OrderItem, status: string]
+  updateStatus: [item: OrderItem, status: string | null]
   updateLaser: [item: OrderItem, laserId: number | null]
   updatePallet: [item: OrderItem, palletId: number | null]
   updateAssignee: [item: OrderItem, userId: number | null]
@@ -51,11 +52,22 @@ function getStatusStyle(status: StatusResponse | null): Record<string, string> {
 }
 
 function getRowStyle(item: OrderItem): Record<string, string> {
+  if (props.lockedItemIds?.has(item.id)) {
+    return {
+      background:
+        'linear-gradient(90deg, rgba(245, 158, 11, 0.52) 0, rgba(245, 158, 11, 0.52) 5px, rgba(255, 247, 237, 0.96) 5px, rgba(255, 247, 237, 0.96) 100%)',
+    }
+  }
+
   if (!item.status?.color) return {}
 
   return {
     background: `linear-gradient(90deg, ${item.status.color}30 0, ${item.status.color}30 5px, ${item.status.color}18 5px, ${item.status.color}18 100%)`,
   }
+}
+
+function isItemLocked(item: OrderItem): boolean {
+  return Boolean(props.disabled || props.lockedItemIds?.has(item.id))
 }
 
 </script>
@@ -94,7 +106,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
-          :disabled="disabled"
+          :disabled="isItemLocked(item)"
           @update:model-value="emit('updateStatus', item, $event)"
         >
           <template #value>
@@ -112,7 +124,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
-          :disabled="disabled"
+          :disabled="isItemLocked(item)"
           @update:model-value="emit('updateLaser', item, $event)"
         />
       </template>
@@ -126,7 +138,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
-          :disabled="disabled"
+          :disabled="isItemLocked(item)"
           @update:model-value="emit('updateAssignee', item, $event)"
         />
       </template>
@@ -140,7 +152,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
           option-label="label"
           option-value="value"
           class="order-items-table__select"
-          :disabled="disabled"
+          :disabled="isItemLocked(item)"
           @update:model-value="emit('updatePallet', item, $event)"
         />
       </template>
@@ -155,7 +167,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
     <Column header="Akcje">
       <template #body="{ data: item }">
         <div class="order-items-table__actions">
-          <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="disabled" @click="emit('edit', item)">
+          <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="isItemLocked(item)" @click="emit('edit', item)">
             <Pencil :size="16" />
           </Button>
           <Button
@@ -165,7 +177,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
             severity="danger"
             title="Usuń"
             aria-label="Usuń"
-            :disabled="disabled"
+            :disabled="isItemLocked(item)"
             @click="emit('delete', item)"
           >
             <Trash2 :size="16" />

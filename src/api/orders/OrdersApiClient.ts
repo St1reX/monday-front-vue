@@ -86,8 +86,8 @@ export class OrdersApiClient extends ApiClient {
     return this.patch<OrderItem, OrderItemPatchInput>(`/orders/${orderId}/items/${itemId}`, input)
   }
 
-  patchItemStatus(orderId: number, itemId: number, status: string): Promise<OrderItem> {
-    return this.patch<OrderItem, { status: string }>(`/orders/${orderId}/items/${itemId}/status`, { status })
+  patchItemStatus(orderId: number, itemId: number, status: string | null, expectedUpdatedAt?: string): Promise<OrderItem> {
+    return this.patch<OrderItem, { status: string | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/status`, { status, expectedUpdatedAt })
   }
 
   deleteItem(orderId: number, itemId: number): Promise<DeleteOrderResult> {
@@ -130,8 +130,8 @@ export class OrdersApiClient extends ApiClient {
     return this.delete<DeleteOrderResult>(`/orders/${orderId}/pallets/${palletId}`)
   }
 
-  assignItemPallet(orderId: number, itemId: number, palletId: number | null): Promise<void> {
-    return this.put<void, { palletId: number | null }>(`/orders/${orderId}/items/${itemId}/pallet`, { palletId })
+  assignItemPallet(orderId: number, itemId: number, palletId: number | null, expectedUpdatedAt?: string): Promise<void> {
+    return this.put<void, { palletId: number | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/pallet`, { palletId, expectedUpdatedAt })
   }
 }
 

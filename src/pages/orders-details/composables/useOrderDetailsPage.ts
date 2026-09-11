@@ -1,11 +1,16 @@
 import moment from '@/utils/formatDate'
 import { useOrderDetailsData } from './useOrderDetailsData'
 import { useOrderDetailsItems } from './useOrderDetailsItems'
+import { useOrderDetailsSocket } from '../sockets/useOrderDetailsSocket'
 
 export type { OrderItemFilters, OrderItemForm } from './useOrderDetailsItems'
 
 export function useOrderDetailsPage() {
   const data = useOrderDetailsData()
+  const socketState = useOrderDetailsSocket({
+    orderId: data.orderId,
+    refresh: data.loadPageData,
+  })
   const itemState = useOrderDetailsItems({
     items: data.items,
     order: data.order,
@@ -22,6 +27,7 @@ export function useOrderDetailsPage() {
       data.order.value = order
     },
     upsertItem: data.upsertItem,
+    handleItemConflict: socketState.handleItemConflict,
   })
 
   function formatDate(value: string | null): string {
@@ -31,6 +37,7 @@ export function useOrderDetailsPage() {
   return {
     ...data,
     ...itemState,
+    ...socketState,
     formatDate,
   }
 }
