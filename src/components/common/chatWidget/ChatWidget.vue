@@ -311,7 +311,7 @@ function getMessageTime(message: ChatMessage): string {
             option-value="id"
             display="chip"
             filter
-            placeholder="Wybierz osoby"
+            placeholder="Wybierz co najmniej 2 osoby"
           >
             <template #option="{ option }">
               <div class="chat-widget-member-option">

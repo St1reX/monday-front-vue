@@ -81,7 +81,7 @@ const engagement = computed(() =>
   <main class="announcements-admin">
     <header class="announcements-admin__header">
       <div>
-        <p>Komunikacja / newsroom</p>
+        <p>Komunikacja</p>
         <h1>Ogłoszenia</h1>
         <span>Twórz komunikaty, obserwuj ich zasięg i domykaj ważne odczyty.</span>
       </div>
@@ -356,14 +356,17 @@ const engagement = computed(() =>
 }
 .announcements-admin__header p {
   margin: 0 0 4px;
-  color: #6c7a91;
-  font-size: 0.78rem;
-  font-weight: 800;
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .announcements-admin__header h1 {
   margin: 0;
-  color: #121926;
-  font-size: 1.72rem;
+  color: #13213a;
+  font-size: 1.7rem;
+  letter-spacing: -0.035em;
 }
 .announcements-admin__header span {
   display: block;

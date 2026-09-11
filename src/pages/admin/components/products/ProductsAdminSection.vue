@@ -94,6 +94,7 @@ function getProductFilesCount(product: {
       <div>
         <p>Katalog</p>
         <h1>Produkty</h1>
+        <span>Zarządzaj katalogiem produktów, specyfikacjami i plikami produkcyjnymi.</span>
       </div>
 
       <Button type="button" label="Dodaj produkt" @click="openCreateDialog">
@@ -393,23 +394,32 @@ function getProductFilesCount(product: {
 
 .products-admin__header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
 }
 
 .products-admin__header p {
   margin: 0 0 4px;
-  color: #6c7a91;
-  font-size: 0.82rem;
-  font-weight: 800;
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .products-admin__header h1 {
   margin: 0;
-  color: #121926;
-  font-size: 1.72rem;
-  font-weight: 850;
+  color: #13213a;
+  font-size: 1.7rem;
+  letter-spacing: -0.035em;
+}
+
+.products-admin__header span {
+  display: block;
+  margin-top: 7px;
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
 }
 
 .products-metrics {

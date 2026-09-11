@@ -45,9 +45,17 @@ import ProductsAdminSection from './components/products/ProductsAdminSection.vue
 import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
 import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
+import AdminChatSection from './components/chat/AdminChatSection.vue'
 import type { PrintSourceKind } from '@/types/print-jobs/types/printJobs.response.types'
 
-type AdminSection = 'products' | 'contractors' | 'announcements' | 'statistics' | 'print-jobs' | 'tickets'
+type AdminSection =
+  | 'products'
+  | 'contractors'
+  | 'announcements'
+  | 'statistics'
+  | 'print-jobs'
+  | 'tickets'
+  | 'chat'
 
 type AdminNavigationItem = {
   label: string
@@ -93,7 +101,7 @@ const navigationGroups: AdminNavigationGroup[] = [
     label: 'Komunikacja',
     items: [
       { label: 'Zgłoszenia', icon: Ticket, section: 'tickets' },
-      { label: 'Czat działów', icon: MessageSquareText },
+      { label: 'Czat działów', icon: MessageSquareText, section: 'chat' },
       { label: 'Ogłoszenia', icon: Bell, section: 'announcements' },
     ],
   },
@@ -264,6 +272,7 @@ function openUserProfile(): void {
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
       <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
+      <AdminChatSection v-else-if="activeSection === 'chat'" />
     </SidebarMain>
   </SidebarLayout>
 </template>

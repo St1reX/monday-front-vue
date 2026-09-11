@@ -7,22 +7,6 @@ import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import type { Ticket, TicketStatus } from '@/types/tickets/types/tickets.response.types'
 
-const notificationStorageKey = 'admin_ticket_notifications'
-
-type TicketNotificationState = Record<string, { lastSeenMsgCount: number; lastSeenStatus: string }>
-
-function getNotificationState(): TicketNotificationState {
-  try {
-    return JSON.parse(localStorage.getItem(notificationStorageKey) ?? '{}') as TicketNotificationState
-  } catch {
-    return {}
-  }
-}
-
-function saveNotificationState(state: TicketNotificationState): void {
-  localStorage.setItem(notificationStorageKey, JSON.stringify(state))
-}
-
 export function useAdminTickets() {
   const toast = useAppToast()
   const confirm = useAppConfirm()
@@ -33,7 +17,6 @@ export function useAdminTickets() {
   const isSaving = ref(false)
   const searchQuery = ref('')
   const departmentFilter = ref<string | null>(null)
-  const unreadByTicketId = ref<Record<string, number>>({})
 
   const selectedTicket = computed(() =>
     tickets.value.find((ticket) => ticket.id === selectedTicketId.value) ?? null,
@@ -63,26 +46,6 @@ export function useAdminTickets() {
   const openTicketsCount = computed(() =>
     tickets.value.filter((ticket) => !ticket.status.isTerminal).length,
   )
-  const unreadCount = computed(() => Object.values(unreadByTicketId.value).reduce((sum, count) => sum + count, 0))
-
-  function updateUnreadCounts(items: Ticket[]): void {
-    const state = getNotificationState()
-    const counts: Record<string, number> = {}
-    let changed = false
-    for (const ticket of items) {
-      const current = state[ticket.id]
-      if (!current) {
-        state[ticket.id] = { lastSeenMsgCount: ticket.messages.length, lastSeenStatus: ticket.status.code }
-        changed = true
-        continue
-      }
-      counts[ticket.id] = Math.max(0, ticket.messages.length - current.lastSeenMsgCount)
-        + Number(ticket.status.code !== current.lastSeenStatus)
-    }
-    if (changed) saveNotificationState(state)
-    unreadByTicketId.value = counts
-  }
-
   async function loadTickets(): Promise<void> {
     isLoading.value = true
     try {
@@ -92,7 +55,6 @@ export function useAdminTickets() {
       ])
       tickets.value = loadedTickets
       statuses.value = loadedStatuses.sort((a, b) => a.sortOrder - b.sortOrder)
-      updateUnreadCounts(loadedTickets)
     } finally {
       isLoading.value = false
     }
@@ -100,10 +62,6 @@ export function useAdminTickets() {
 
   function selectTicket(ticket: Ticket): void {
     selectedTicketId.value = ticket.id
-    const state = getNotificationState()
-    state[ticket.id] = { lastSeenMsgCount: ticket.messages.length, lastSeenStatus: ticket.status.code }
-    saveNotificationState(state)
-    unreadByTicketId.value = { ...unreadByTicketId.value, [ticket.id]: 0 }
   }
 
   function closeDetails(): void {
@@ -170,7 +128,5 @@ export function useAdminTickets() {
     statuses,
     tickets,
     ticketsByStatus,
-    unreadByTicketId,
-    unreadCount,
   }
 }

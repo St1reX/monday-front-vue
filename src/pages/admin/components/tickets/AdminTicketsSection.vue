@@ -43,8 +43,6 @@ const {
   statuses,
   tickets,
   ticketsByStatus,
-  unreadByTicketId,
-  unreadCount,
 } = useAdminTickets()
 
 const replyText = ref('')
@@ -142,9 +140,7 @@ onMounted(() => {
       <div class="tickets-workspace__toolbar">
         <div>
           <h2>Tablica zgłoszeń</h2>
-          <span>{{
-            unreadCount ? `${unreadCount} nowych aktualizacji` : 'Wszystko przeczytane'
-          }}</span>
+          <span>Przypisuj i obsługuj zgłoszenia według statusu.</span>
         </div>
         <div class="tickets-filters">
           <span class="tickets-search">
@@ -187,9 +183,7 @@ onMounted(() => {
                   :style="departmentBadgeStyle(ticket)"
                   rounded
                 />
-                <span v-if="unreadByTicketId[ticket.id]" class="ticket-card__unread"
-                  >{{ unreadByTicketId[ticket.id] }} nowe</span
-                >
+                <span v-if="ticket.messages.length <= 1" class="ticket-card__unanswered">Bez odpowiedzi</span>
               </div>
               <strong>{{ ticket.title }}</strong>
               <p>{{ ticket.messages.at(-1)?.text || 'Brak wiadomości' }}</p>
@@ -333,11 +327,19 @@ onMounted(() => {
   align-items: center;
 }
 .tickets-admin__header {
+  align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 24px;
 }
-.tickets-admin__header p,
+.tickets-admin__header p {
+  margin: 0 0 5px;
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .tickets-admin__header span,
 .tickets-workspace__toolbar span {
   margin: 0;
@@ -345,9 +347,10 @@ onMounted(() => {
   font-size: 0.9rem;
 }
 .tickets-admin h1 {
-  margin: 4px 0 7px;
-  font-size: 1.65rem;
-  letter-spacing: -0.03em;
+  margin: 0;
+  color: #13213a;
+  font-size: 1.7rem;
+  letter-spacing: -0.035em;
 }
 .tickets-metrics {
   display: grid;
@@ -486,7 +489,7 @@ onMounted(() => {
   font-size: 0.68rem;
   font-weight: 600;
 }
-.ticket-card__unread {
+.ticket-card__unanswered {
   padding: 3px 6px;
   border-radius: 4px;
   background: #e95d55;

@@ -31,7 +31,7 @@ export function useChatWidgetGroups({
 
   const groupDialogTitle = computed(() => (editedGroup.value ? 'Edytuj grupę' : 'Nowa grupa'))
   const canSaveGroup = computed(
-    () => groupName.value.trim().length > 0 && groupMemberIds.value.length > 0,
+    () => groupName.value.trim().length > 0 && groupMemberIds.value.length >= 2,
   )
 
   function openCreateGroupDialog(): void {

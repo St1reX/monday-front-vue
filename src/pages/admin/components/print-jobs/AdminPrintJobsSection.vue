@@ -548,7 +548,17 @@ function closeJobDialog(): void {
 .print-clients-panel__heading {
   justify-content: space-between;
 }
-.print-jobs-admin__header p,
+.print-jobs-admin__header {
+  align-items: flex-end;
+}
+.print-jobs-admin__header p {
+  margin: 0 0 4px;
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .print-jobs-list-panel__toolbar span,
 .print-clients-panel__heading span {
   margin: 0 0 4px;
@@ -558,8 +568,9 @@ function closeJobDialog(): void {
 }
 .print-jobs-admin h1 {
   margin: 0;
-  color: #121926;
-  font-size: 1.72rem;
+  color: #13213a;
+  font-size: 1.7rem;
+  letter-spacing: -0.035em;
 }
 .print-jobs-admin__header > div > span {
   display: block;

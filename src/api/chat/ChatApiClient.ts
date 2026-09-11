@@ -71,6 +71,10 @@ export class ChatApiClient extends ApiClient {
     return this.delete<ChatActionResult>(`/chat/groups/${encodeURIComponent(groupId)}`)
   }
 
+  clearGroupHistory(groupId: string): Promise<ChatActionResult> {
+    return this.delete<ChatActionResult>(`/chat/groups/${encodeURIComponent(groupId)}/history`)
+  }
+
   getGroupUnreadCounts(): Promise<ChatUnreadCounts> {
     return this.get<ChatUnreadCounts>('/chat/groups/unread-counts')
   }

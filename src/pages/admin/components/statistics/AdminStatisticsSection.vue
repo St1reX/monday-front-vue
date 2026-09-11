@@ -59,7 +59,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   <main class="statistics-page">
     <header class="statistics-page__header">
       <div>
-        <p>System / analityka</p>
+        <p>System</p>
         <h1>Statystyki produkcji</h1>
         <span>Przejrzysty obraz zamówień, wykonania i kluczowych partnerów.</span>
       </div>
