@@ -33,6 +33,7 @@ export type OrderItemForm = {
   id: number | null
   product: Product | OrderItemProduct | null
   quantity: number
+  manualDimensions: string
   status: string | null
   laserId: number | null
   palletId: number | null
@@ -93,6 +94,7 @@ export function useOrderDetailsItems({
     id: null,
     product: null,
     quantity: 1,
+    manualDimensions: '',
     status: null,
     laserId: null,
     palletId: null,
@@ -204,6 +206,7 @@ export function useOrderDetailsItems({
       id: null,
       product: null,
       quantity: 1,
+      manualDimensions: '',
       status: null,
       laserId: null,
       palletId: null,
@@ -221,6 +224,7 @@ export function useOrderDetailsItems({
       id: item.id,
       product: item.product,
       quantity: item.quantity,
+      manualDimensions: item.product.manualDimensions ?? '',
       status: item.status?.code ?? null,
       laserId: item.laserId,
       palletId: item.palletId,
@@ -242,6 +246,7 @@ export function useOrderDetailsItems({
     formError.value = null
 
     try {
+      const manualDimensions = form.manualDimensions.trim() || null
       const payload = {
         productId: form.product.id,
         quantity: form.quantity,
@@ -253,12 +258,36 @@ export function useOrderDetailsItems({
         cutAt: null,
         finishedAt: null,
       }
-      const savedItem = form.id
+      let savedItem = form.id
         ? await ordersApiClient.patchItem(order.value.id, form.id, {
             ...payload,
             expectedUpdatedAt: items.value.find((item) => item.id === form.id)?.updatedAt,
           })
         : await ordersApiClient.addItem(order.value.id, payload)
+
+      if (form.id && manualDimensions !== form.product.manualDimensions) {
+        const product = await productsApiClient.patchProduct(savedItem.productId, { manualDimensions })
+        setItems(
+          items.value.map((candidate) => {
+            if (candidate.productId !== product.id) return candidate
+
+            return {
+              ...candidate,
+              product: {
+                ...candidate.product,
+                manualDimensions: product.manualDimensions,
+              },
+            }
+          }),
+        )
+        savedItem = {
+          ...savedItem,
+          product: {
+            ...savedItem.product,
+            manualDimensions: product.manualDimensions,
+          },
+        }
+      }
 
       upsertItem(savedItem)
       if (form.palletId !== savedItem.palletId) {

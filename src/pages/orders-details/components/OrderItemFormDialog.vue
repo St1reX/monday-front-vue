@@ -3,6 +3,7 @@ import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
+import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
@@ -74,6 +75,11 @@ const emit = defineEmits<{
       <label>
         <span>Ilość</span>
         <InputNumber v-model="form.quantity" :min="1" show-buttons />
+      </label>
+
+      <label v-if="form.id">
+        <span>Wymiar</span>
+        <InputText v-model="form.manualDimensions" placeholder="np. 1200 x 300" />
       </label>
 
       <label>
