@@ -23,6 +23,7 @@ import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminChat } from './composables/useAdminChat'
 import { useAdminChatCharts } from './composables/useAdminChatCharts'
+import type { ChatUser } from '@/types/chat/types/chat.response.types'
 
 const chat = useAdminChat()
 const chartMessages = computed(() => chat.messages.value)
@@ -52,6 +53,10 @@ function memberAcronym(username: string): string {
 
 function memberAvatarUrl(avatar: string | null): string | undefined {
   return avatar ? resolveBackendAssetUrl(avatar) : undefined
+}
+
+function memberNames(members: ChatUser[]): string {
+  return members.map((member) => member.username).join(', ')
 }
 </script>
 
@@ -112,7 +117,7 @@ function memberAvatarUrl(avatar: string | null): string | undefined {
       <div class="admin-chat__groups-heading"><div><p>Konfiguracja</p><h2>Grupy czatu</h2></div><span>{{ chat.groups.value.length }} {{ chat.groups.value.length === 1 ? 'grupa' : 'grup' }}</span></div>
       <DataTable :value="chat.groups.value" :loading="chat.isLoading.value" class="admin-chat__table" data-key="id" responsive-layout="scroll">
         <Column field="name" header="Grupa" :style="{ minWidth: '220px' }"><template #body="{ data }"><div class="admin-chat__group-name"><span><MessageSquareText :size="17" /></span><div><strong>{{ data.name }}</strong><small>Utworzono {{ formatGroupDate(data.createdAt) }}</small></div></div></template></Column>
-        <Column header="Członkowie" :style="{ minWidth: '270px' }"><template #body="{ data }"><div class="admin-chat__members"><div class="admin-chat__avatars"><Avatar v-for="member in data.members.slice(0, 4)" :key="member.id" :image="memberAvatarUrl(member.avatar)" :label="memberAvatarUrl(member.avatar) ? undefined : memberAcronym(member.username)" shape="circle" :title="member.username" /> <span v-if="data.members.length > 4">+{{ data.members.length - 4 }}</span></div><small>{{ data.members.map((member) => member.username).join(', ') }}</small></div></template></Column>
+        <Column header="Członkowie" :style="{ minWidth: '270px' }"><template #body="{ data }"><div class="admin-chat__members"><div class="admin-chat__avatars"><Avatar v-for="member in data.members.slice(0, 4)" :key="member.id" :image="memberAvatarUrl(member.avatar)" :label="memberAvatarUrl(member.avatar) ? undefined : memberAcronym(member.username)" shape="circle" :title="member.username" /> <span v-if="data.members.length > 4">+{{ data.members.length - 4 }}</span></div><small>{{ memberNames(data.members) }}</small></div></template></Column>
         <Column header="Założyciel" :style="{ minWidth: '145px' }"><template #body="{ data }"><span class="admin-chat__creator">{{ data.createdByName || '—' }}</span></template></Column>
         <Column header="Akcje" :style="{ width: '160px' }"><template #body="{ data }"><div class="admin-chat__actions"><Button severity="secondary" text rounded aria-label="Edytuj grupę" title="Edytuj grupę" @click="chat.openEditDialog(data)"><Pencil :size="16" /></Button><Button severity="secondary" text rounded aria-label="Wyczyść historię" title="Wyczyść historię" @click="chat.confirmClearHistory(data)"><Trash2 :size="16" /></Button><Button severity="danger" text rounded aria-label="Usuń grupę" title="Usuń grupę" @click="chat.confirmDeleteGroup(data)"><Trash2 :size="16" /></Button></div></template></Column>
         <template #empty><div class="admin-chat__empty"><MessageSquareText :size="28" /><strong>Brak grup czatu</strong><span>Utwórz pierwszą grupę, aby rozpocząć komunikację.</span><Button label="Nowa grupa" @click="chat.openCreateDialog" /></div></template>

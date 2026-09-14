@@ -97,6 +97,10 @@ export function useOrderDetailsData() {
     pallets.value = await ordersApiClient.getPallets(id)
   }
 
+  async function refreshOrder(id: number): Promise<void> {
+    order.value = await ordersApiClient.getOrder(id)
+  }
+
   function searchProducts(event: { query: string }): void {
     const query = event.query.trim()
     productSearchRequestId += 1
@@ -157,6 +161,7 @@ export function useOrderDetailsData() {
     pallets,
     productSuggestions,
     refreshItemsAndPallets,
+    refreshOrder,
     refreshPallets,
     removeItem,
     searchProducts,

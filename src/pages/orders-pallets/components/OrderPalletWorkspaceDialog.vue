@@ -117,6 +117,8 @@ function saveItems(): void {
 }
 
 function moveToTarget(item: PalletItem): void {
+  if (props.readonly) return
+
   pickedItems.value = [
     pickedItems.value[0].filter((sourceItem) => sourceItem.id !== item.id),
     [...pickedItems.value[1], item],
@@ -124,6 +126,8 @@ function moveToTarget(item: PalletItem): void {
 }
 
 function moveToSource(item: PalletItem): void {
+  if (props.readonly) return
+
   pickedItems.value = [
     [...pickedItems.value[0], item],
     pickedItems.value[1].filter((targetItem) => targetItem.id !== item.id),
@@ -146,9 +150,9 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   <Dialog
     v-model:visible="visible"
     modal
-    maximized
     :draggable="false"
     class="order-pallet-workspace"
+    :style="{ width: '80vw', minWidth: '300px', maxWidth: 'calc(100vw - 24px)' }"
   >
     <template #header>
       <div class="order-pallet-workspace__header">
@@ -196,13 +200,14 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
         </label>
       </form>
 
-      <section v-if="!readonly" class="order-pallet-workspace__items">
+      <section class="order-pallet-workspace__items">
         <header>
           <div>
             <strong>Zawartość palety</strong>
-            <span>Przenieś pozycje między listami i zapisz zmiany.</span>
+            <span>{{ readonly ? 'Podgląd pozycji przypisanych do palety.' : 'Przenieś pozycje między listami i zapisz zmiany.' }}</span>
           </div>
           <Button
+            v-if="!readonly"
             type="button"
             label="Zapisz zawartość"
             :disabled="!hasItemChanges"
@@ -219,7 +224,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
             </header>
             <label class="order-pallet-workspace__list-search">
               <Search :size="16" />
-              <InputText v-model="sourceFilter" placeholder="Szukaj poza paletą" />
+              <InputText v-model="sourceFilter" placeholder="Szukaj poza paletą" :disabled="readonly" />
             </label>
             <div class="order-pallet-workspace__list">
               <button
@@ -227,6 +232,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
                 :key="item.id"
                 type="button"
                 class="order-pallet-workspace__transfer-item"
+                :disabled="readonly"
                 @click="moveToTarget(item)"
               >
                 <span class="order-pallet-workspace__item">
@@ -249,7 +255,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
             </header>
             <label class="order-pallet-workspace__list-search">
               <Search :size="16" />
-              <InputText v-model="targetFilter" placeholder="Szukaj na palecie" />
+              <InputText v-model="targetFilter" placeholder="Szukaj na palecie" :disabled="readonly" />
             </label>
             <div class="order-pallet-workspace__list">
               <button
@@ -257,6 +263,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
                 :key="item.id"
                 type="button"
                 class="order-pallet-workspace__transfer-item"
+                :disabled="readonly"
                 @click="moveToSource(item)"
               >
                 <ArrowLeft :size="17" />
@@ -494,6 +501,14 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   border-color: rgba(18, 31, 104, 0.16);
   background: var(--color-primary-50);
   color: var(--app-primary);
+}
+
+.order-pallet-workspace__transfer-item:disabled,
+.order-pallet-workspace__transfer-item:disabled:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: default;
 }
 
 .order-pallet-workspace__item {

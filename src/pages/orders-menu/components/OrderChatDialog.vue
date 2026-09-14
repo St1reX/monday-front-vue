@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { EllipsisVertical, MessageCircle, Send } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
@@ -17,7 +17,8 @@ import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { accessLevels } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
-import type { ChatOrderMessage } from '@/types/chat/types/chat.response.types'
+import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/types/chat.response.types'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import moment from '@/utils/formatDate'
 import { getUserInitial } from '@/utils/stringUtils'
 import {
@@ -50,6 +51,8 @@ const error = ref<string | null>(null)
 const messagesContainer = ref<HTMLElement | null>(null)
 const messageContextMenu = ref<InstanceType<typeof ContextMenu> | null>(null)
 const contextMessage = ref<ChatOrderMessage | null>(null)
+const typingUsers = ref<ChatOrderTypingUser[]>([])
+let typingRequestTimer: ReturnType<typeof window.setTimeout> | undefined
 const { user } = storeToRefs(authStore)
 
 const canManageChat = computed(() =>
@@ -77,6 +80,7 @@ const messageMenuItems = computed(() => [
 watch(
   () => [visible.value, props.orderId] as const,
   ([isVisible, orderId]) => {
+    typingUsers.value = []
     if (!isVisible || !orderId) return
 
     void openChat(orderId)
@@ -91,6 +95,11 @@ useOrderChatDialogSocket({
   user,
   markAsRead,
   scrollToBottom,
+  typingUsers,
+})
+
+onScopeDispose(() => {
+  if (typingRequestTimer) window.clearTimeout(typingRequestTimer)
 })
 
 async function openChat(orderId: string): Promise<void> {
@@ -105,11 +114,14 @@ async function loadMessages(orderId: string): Promise<void> {
   try {
     messages.value = await chatApiClient.getOrderMessages(orderId, 150)
     messages.value = messages.value.map((message) => normalizeMessage(message, user.value))
-    await scrollToBottom()
   } catch {
     error.value = 'Nie udało się pobrać historii czatu.'
   } finally {
     isLoading.value = false
+  }
+
+  if (!error.value) {
+    await scrollToBottom()
   }
 }
 
@@ -127,11 +139,28 @@ async function sendMessage(): Promise<void> {
     const message = await chatApiClient.createOrderMessage(orderId, { text })
     upsertMessage(messages, normalizeMessage(message, user.value))
     draft.value = ''
+    typingUsers.value = typingUsers.value.filter((typing) => typing.userId !== user.value?.id)
     await markAsRead(orderId)
     await scrollToBottom()
   } finally {
     isSending.value = false
   }
+}
+
+function notifyTyping(): void {
+  if (!props.orderId || !draft.value.trim()) return
+
+  if (typingRequestTimer) window.clearTimeout(typingRequestTimer)
+  typingRequestTimer = window.setTimeout(() => {
+    typingRequestTimer = undefined
+    if (props.orderId && draft.value.trim()) {
+      void chatApiClient.notifyOrderTyping(props.orderId)
+    }
+  }, 150)
+}
+
+function typingAvatar(avatar: string | null): string | undefined {
+  return avatar ? resolveBackendAssetUrl(avatar) : undefined
 }
 
 function confirmDeleteMessage(message: ChatOrderMessage): void {
@@ -171,9 +200,14 @@ async function markAsRead(orderId: string): Promise<void> {
 
 async function scrollToBottom(): Promise<void> {
   await nextTick()
-  if (!messagesContainer.value) return
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  })
 
-  messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+  const container = messagesContainer.value
+  if (!container) return
+
+  container.scrollTop = container.scrollHeight
 }
 
 function getMessageTime(message: ChatOrderMessage): string {
@@ -188,6 +222,7 @@ function getMessageTime(message: ChatOrderMessage): string {
     :draggable="false"
     class="order-chat-dialog"
     :style="{ width: 'min(960px, calc(100vw - 24px))' }"
+    @show="scrollToBottom"
   >
     <template #header>
       <div class="order-chat-dialog__header">
@@ -258,6 +293,21 @@ function getMessageTime(message: ChatOrderMessage): string {
             </div>
           </article>
         </template>
+        <div v-if="typingUsers.length" class="order-chat-dialog__typing">
+          <div class="order-chat-dialog__typing-avatars">
+            <Avatar
+              v-for="typingUser in typingUsers"
+              :key="typingUser.userId"
+              :image="typingAvatar(typingUser.userAvatar)"
+              :label="typingAvatar(typingUser.userAvatar) ? undefined : getUserInitial(typingUser.username)"
+              shape="circle"
+            />
+          </div>
+          <div class="order-chat-dialog__typing-bubble">
+            <i /><i /><i />
+          </div>
+          <span>{{ typingUsers.map((typingUser) => typingUser.username).join(', ') }} {{ typingUsers.length === 1 ? 'pisze...' : 'piszą...' }}</span>
+        </div>
       </div>
 
       <form class="order-chat-dialog__composer" @submit.prevent="sendMessage">
@@ -266,6 +316,7 @@ function getMessageTime(message: ChatOrderMessage): string {
           rows="2"
           auto-resize
           placeholder="Napisz wiadomość..."
+          @update:model-value="notifyTyping"
           @keydown.enter.exact.prevent="sendMessage"
         />
         <Button
@@ -438,6 +489,16 @@ function getMessageTime(message: ChatOrderMessage): string {
   gap: 10px;
   align-items: end;
 }
+
+.order-chat-dialog__typing { align-self: flex-start; display: flex; align-items: center; gap: 8px; margin-top: auto; min-height: 34px; color: var(--app-text-muted); font-size: .8rem; font-weight: 750; animation: typing-enter .22s ease-out; }
+.order-chat-dialog__typing-avatars { display: flex; padding-left: 4px; }
+.order-chat-dialog__typing-avatars :deep(.p-avatar) { width: 29px; height: 29px; margin-left: -7px; border: 2px solid var(--color-neutral-50); background: var(--color-primary-50); color: var(--app-primary); font-size: .68rem; font-weight: 900; }
+.order-chat-dialog__typing-bubble { display: flex; align-items: center; gap: 4px; min-width: 46px; padding: 10px 11px; border: 1px solid var(--app-border); border-radius: 14px 14px 14px 4px; background: var(--color-white); box-shadow: 0 7px 18px rgba(18, 31, 104, .08); }
+.order-chat-dialog__typing-bubble i { width: 5px; height: 5px; border-radius: 50%; background: var(--app-primary); opacity: .7; animation: typing-dot .9s ease-in-out infinite; }
+.order-chat-dialog__typing-bubble i:nth-child(2) { animation-delay: .12s; }
+.order-chat-dialog__typing-bubble i:nth-child(3) { animation-delay: .24s; }
+@keyframes typing-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes typing-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-4px); opacity: 1; } }
 
 .order-chat-dialog__composer :deep(textarea) {
   width: 100%;

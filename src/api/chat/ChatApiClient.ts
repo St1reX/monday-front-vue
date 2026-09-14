@@ -129,6 +129,10 @@ export class ChatApiClient extends ApiClient {
     return this.post<ChatActionResult>(`/chat/orders/${encodeURIComponent(orderId)}/read`)
   }
 
+  notifyOrderTyping(orderId: string): Promise<void> {
+    return this.post<void>(`/chat/orders/${encodeURIComponent(orderId)}/typing`)
+  }
+
   deleteOrderMessage(orderId: string, messageId: number): Promise<ChatOrderMessage> {
     return this.delete<ChatOrderMessage>(
       `/chat/orders/${encodeURIComponent(orderId)}/messages/${messageId}`,

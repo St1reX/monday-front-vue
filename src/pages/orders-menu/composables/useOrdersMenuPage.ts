@@ -17,6 +17,7 @@ import { useOrdersMenuAccess } from './useOrdersMenuAccess'
 import { useOrdersMenuDialogs } from './useOrdersMenuDialogs'
 import { useOrdersMenuFilters } from './useOrdersMenuFilters'
 import { useOrdersMenuChatBadgesSocket } from '../sockets/orderChat.socket'
+import { useOrdersMenuOrdersSocket } from '../sockets/useOrdersMenuOrdersSocket'
 
 export function useOrdersMenuPage() {
   const route = useRoute()
@@ -85,11 +86,18 @@ export function useOrdersMenuPage() {
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
 
   useSocketPresence('orders-menu')
+  useSocketPresence(computed(() => (departmentSlug.value ? `${departmentSlug.value}-orders-menu` : null)))
   useOrdersMenuChatBadgesSocket({
     chatOrder,
     chatVisible,
     unreadCounts,
     user,
+    refreshUnreadCounts: () => chatApiClient.getOrderUnreadCounts(),
+  })
+  useOrdersMenuOrdersSocket({
+    hasOrder: (orderId) => orders.value.some((order) => order.id === orderId),
+    refreshOrder,
+    refreshOrderItems,
   })
 
   watch(
@@ -145,6 +153,18 @@ export function useOrdersMenuPage() {
     itemsByOrder.value = {
       ...itemsByOrder.value,
       [order.id]: await ordersApiClient.getItems(order.id),
+    }
+  }
+
+  async function refreshOrder(orderId: number): Promise<void> {
+    const updatedOrder = await ordersApiClient.getOrder(orderId)
+    orders.value = orders.value.map((order) => (order.id === orderId ? updatedOrder : order))
+  }
+
+  async function refreshOrderItems(orderId: number): Promise<void> {
+    itemsByOrder.value = {
+      ...itemsByOrder.value,
+      [orderId]: await ordersApiClient.getItems(orderId),
     }
   }
 

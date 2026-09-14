@@ -8,9 +8,11 @@ export type { OrderItemFilters, OrderItemForm } from './useOrderDetailsItems'
 export function useOrderDetailsPage() {
   const data = useOrderDetailsData()
   const socketState = useOrderDetailsSocket({
+    departmentSlug: computed(() => data.order.value?.department.slug || ''),
     orderId: data.orderId,
     refresh: data.loadPageData,
     refreshPallets: data.refreshPallets,
+    refreshOrder: data.refreshOrder,
   })
   const itemState = useOrderDetailsItems({
     items: data.items,
@@ -42,3 +44,4 @@ export function useOrderDetailsPage() {
     formatDate,
   }
 }
+import { computed } from 'vue'

@@ -31,21 +31,34 @@ type PalletChangedEvent = {
 }
 
 type UseOrderDetailsSocketOptions = {
+  departmentSlug: Readonly<Ref<string>>
   orderId: Readonly<Ref<number>>
   refresh: () => Promise<void>
   refreshPallets: (orderId: number) => Promise<void>
+  refreshOrder: (orderId: number) => Promise<void>
 }
 
-export function useOrderDetailsSocket({ orderId, refresh, refreshPallets }: UseOrderDetailsSocketOptions) {
+export function useOrderDetailsSocket({
+  departmentSlug,
+  orderId,
+  refresh,
+  refreshPallets,
+  refreshOrder,
+}: UseOrderDetailsSocketOptions) {
   const toast = useAppToast()
   const lockedItemIds = ref(new Set<number>())
   let refreshTimer: ReturnType<typeof window.setTimeout> | undefined
   let palletsRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
+  let orderRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
 
   const orderSocketTab = computed(() =>
     Number.isFinite(orderId.value) && orderId.value > 0 ? String(orderId.value) : null,
   )
+  const departmentOrderSocketPage = computed(() =>
+    departmentSlug.value ? `${departmentSlug.value}-orders-details` : null,
+  )
   useSocketPresence(orderDetailsSocketPage, orderSocketTab)
+  useSocketPresence(departmentOrderSocketPage, orderSocketTab)
 
   useSocketEvent<OrderItemChangedEvent>('orders_item_created', handleExternalItemChange)
   useSocketEvent<OrderItemChangedEvent>('orders_item_updated', handleExternalItemChange)
@@ -55,6 +68,7 @@ export function useOrderDetailsSocket({ orderId, refresh, refreshPallets }: UseO
   useSocketEvent<PalletChangedEvent>('pallets_pallet_updated', handleExternalPalletUpdated)
   useSocketEvent<PalletChangedEvent>('pallets_pallet_deleted', handleExternalPalletDeleted)
   useSocketEvent<PalletChangedEvent>('pallets_pallet_ready', handleExternalPalletReady)
+  useSocketEvent<{ orderId: number }>('orders_order_metadata_updated', handleExternalOrderMetadataChange)
   useSocketEvent<ProductModifiedEvent>('products_product_modified', handleExternalProductChange)
 
   function handleItemConflict(itemId: number): void {
@@ -111,6 +125,19 @@ export function useOrderDetailsSocket({ orderId, refresh, refreshPallets }: UseO
     schedulePalletsRefresh('Paleta została zgłoszona jako gotowa')
   }
 
+  function handleExternalOrderMetadataChange(event: { orderId: number }): void {
+    if (event.orderId !== orderId.value) return
+
+    if (!orderRefreshTimer) {
+      toast.warning('Zmieniono dane zamówienia', 'Odświeżę dane za 5 sekund.')
+    }
+    if (orderRefreshTimer) window.clearTimeout(orderRefreshTimer)
+    orderRefreshTimer = window.setTimeout(() => {
+      orderRefreshTimer = undefined
+      void refreshOrder(orderId.value)
+    }, refreshDelayMs)
+  }
+
   function handleExternalRowsChange(itemId: number): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
     lockItem(itemId)
@@ -155,7 +182,6 @@ export function useOrderDetailsSocket({ orderId, refresh, refreshPallets }: UseO
     if (palletsRefreshTimer) {
       window.clearTimeout(palletsRefreshTimer)
     }
-
     palletsRefreshTimer = window.setTimeout(() => {
       palletsRefreshTimer = undefined
       void refreshPallets(orderId.value).catch(() => {
@@ -170,6 +196,9 @@ export function useOrderDetailsSocket({ orderId, refresh, refreshPallets }: UseO
     }
     if (palletsRefreshTimer) {
       window.clearTimeout(palletsRefreshTimer)
+    }
+    if (orderRefreshTimer) {
+      window.clearTimeout(orderRefreshTimer)
     }
   })
 

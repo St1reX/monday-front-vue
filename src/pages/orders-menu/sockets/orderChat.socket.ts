@@ -1,14 +1,15 @@
-import { computed, type Ref } from 'vue'
+import { computed, onScopeDispose, type Ref } from 'vue'
 
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import type { ChatOrderMessage, ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
+import type { ChatOrderMessage, ChatOrderTypingUser, ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
 import type { Order } from '@/types/orders/types/orders.response.types'
 
 export const orderChatSocketEvents = {
   message: 'chat_order_message_created',
   messageDeleted: 'chat_order_message_deleted',
+  typingStarted: 'chat_order_typing_started',
 } as const
 
 type UseOrdersMenuChatBadgesSocketOptions = {
@@ -16,6 +17,7 @@ type UseOrdersMenuChatBadgesSocketOptions = {
   chatVisible: Ref<boolean>
   unreadCounts: Ref<ChatUnreadCounts>
   user: Ref<AppUser | null>
+  refreshUnreadCounts: () => Promise<ChatUnreadCounts>
 }
 
 type UseOrderChatDialogSocketOptions = {
@@ -24,6 +26,7 @@ type UseOrderChatDialogSocketOptions = {
   user: Ref<AppUser | null>
   markAsRead: (orderId: string) => Promise<void>
   scrollToBottom: () => Promise<void>
+  typingUsers: Ref<ChatOrderTypingUser[]>
 }
 
 export function useOrdersMenuChatBadgesSocket({
@@ -31,6 +34,7 @@ export function useOrdersMenuChatBadgesSocket({
   chatVisible,
   unreadCounts,
   user,
+  refreshUnreadCounts,
 }: UseOrdersMenuChatBadgesSocketOptions): void {
   const activeChatOrderId = computed(() =>
     chatVisible.value && chatOrder.value ? String(chatOrder.value.id) : null,
@@ -40,10 +44,9 @@ export function useOrdersMenuChatBadgesSocket({
     if (isCurrentUserMessage(message, user.value)) return
     if (String(message.orderId) === activeChatOrderId.value) return
 
-    unreadCounts.value = {
-      ...unreadCounts.value,
-      [message.orderId]: (unreadCounts.value[message.orderId] || 0) + 1,
-    }
+    void refreshUnreadCounts().then((counts) => {
+      unreadCounts.value = counts
+    })
   })
 }
 
@@ -53,10 +56,23 @@ export function useOrderChatDialogSocket({
   user,
   markAsRead,
   scrollToBottom,
+  typingUsers,
 }: UseOrderChatDialogSocketOptions): void {
+  const typingTimers = new Map<number, ReturnType<typeof window.setTimeout>>()
+
+  useSocketEvent<ChatOrderTypingUser>(orderChatSocketEvents.typingStarted, (typing) => {
+    if (typing.orderId !== orderId.value || typing.userId === user.value?.id) return
+
+    typingUsers.value = [...typingUsers.value.filter((item) => item.userId !== typing.userId), typing]
+    const existingTimer = typingTimers.get(typing.userId)
+    if (existingTimer) window.clearTimeout(existingTimer)
+    typingTimers.set(typing.userId, window.setTimeout(() => removeTypingUser(typing.userId), 1_500))
+  })
+
   useSocketEvent<ChatOrderMessage>(orderChatSocketEvents.message, (message) => {
     if (String(message.orderId) !== orderId.value) return
 
+    removeTypingUser(message.userId)
     upsertMessage(messages, normalizeMessage(message, user.value))
     void markAsRead(orderId.value)
     void scrollToBottom()
@@ -67,6 +83,15 @@ export function useOrderChatDialogSocket({
 
     upsertMessage(messages, normalizeMessage(message, user.value))
   })
+
+  function removeTypingUser(userId: number): void {
+    const timer = typingTimers.get(userId)
+    if (timer) window.clearTimeout(timer)
+    typingTimers.delete(userId)
+    typingUsers.value = typingUsers.value.filter((item) => item.userId !== userId)
+  }
+
+  onScopeDispose(() => typingTimers.forEach((timer) => window.clearTimeout(timer)))
 }
 
 export async function markOrderChatAsRead(orderId: string): Promise<void> {

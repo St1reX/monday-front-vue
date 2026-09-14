@@ -62,6 +62,13 @@ export type ChatOrderMessage = {
   createdAt: string
 }
 
+export type ChatOrderTypingUser = {
+  orderId: string
+  userId: number
+  username: string
+  userAvatar: string | null
+}
+
 export type ChatUnreadCounts = Record<string, number>
 
 export type ChatActionResult = {
