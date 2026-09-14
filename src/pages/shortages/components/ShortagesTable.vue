@@ -44,11 +44,15 @@ const statusOptions = computed(() =>
 )
 
 function getShortageName(shortage: Shortage): string {
-  return shortage.productName || shortage.product?.model || 'Brak ręczny'
+  return shortage.product?.model || shortage.productName || 'Brak ręczny'
 }
 
 function getShortageSku(shortage: Shortage): string {
-  return shortage.skuCode || shortage.product?.skuCode || 'Bez SKU'
+  return shortage.product?.skuCode || shortage.skuCode || 'Bez SKU'
+}
+
+function getShortageDimension(shortage: Shortage): string | null {
+  return shortage.product?.manualDimensions || shortage.dimension
 }
 
 function getProduct(shortage: Shortage): Product | null {
@@ -140,7 +144,7 @@ function isShortageLocked(shortage: Shortage): boolean {
           <div>
             <strong>{{ getShortageName(shortage) }}</strong>
             <span>{{ getShortageSku(shortage) }}</span>
-            <small v-if="shortage.dimension">{{ shortage.dimension }}</small>
+            <small v-if="getShortageDimension(shortage)">{{ getShortageDimension(shortage) }}</small>
           </div>
         </div>
       </template>

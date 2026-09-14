@@ -10,6 +10,11 @@ type ShortageChangedEvent = {
   shortageId: number
 }
 
+type ProductModifiedEvent = {
+  productId: number
+  shortageIds: number[]
+}
+
 type UseShortagesSocketOptions = {
   departmentSlug: Readonly<Ref<string>>
   refresh: () => Promise<void>
@@ -28,6 +33,7 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   useSocketEvent<ShortageChangedEvent>('shortages_shortage_created', handleExternalShortageChange)
   useSocketEvent<ShortageChangedEvent>('shortages_shortage_updated', handleExternalShortageChange)
   useSocketEvent<ShortageChangedEvent>('shortages_shortage_archived', handleExternalShortageChange)
+  useSocketEvent<ProductModifiedEvent>('products_product_modified', handleExternalProductChange)
 
   function handleShortageConflict(shortageId: number): void {
     lockShortage(shortageId)
@@ -35,10 +41,18 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   }
 
   function handleExternalShortageChange(event: ShortageChangedEvent): void {
+    handleExternalRowsChange(event.shortageId)
+  }
+
+  function handleExternalProductChange(event: ProductModifiedEvent): void {
+    event.shortageIds.forEach(handleExternalRowsChange)
+  }
+
+  function handleExternalRowsChange(shortageId: number): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
-    lockShortage(event.shortageId)
+    lockShortage(shortageId)
     if (!isRefreshAlreadyScheduled) {
-      toast.warning('Brak został zmieniony', 'Odświeżę dane za 5 sekund.')
+      toast.warning('Lista braków została zaktualizowana', 'Odświeżę dane za 5 sekund.')
     }
     scheduleRefresh()
   }

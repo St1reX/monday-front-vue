@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Archive,
   FileWarning,
   FilterX,
   ImagePlus,
@@ -62,6 +63,7 @@ const {
   selectedLaserId,
   selectedSource,
   selectedStatus,
+  shortageToArchive,
   sourceOptions,
   statusOptions,
   statuses,
@@ -277,9 +279,13 @@ const {
         <strong>Archiwizować brak?</strong>
       </template>
 
-      <div class="shortages-page__duplicate">
-        <p>Po archiwizacji brak zniknie z aktywnej listy.</p>
+      <div class="shortages-page__archive-confirm">
+        <span class="shortages-page__archive-icon"><Archive :size="23" /></span>
         <div>
+          <strong>{{ shortageToArchive?.skuCode || shortageToArchive?.productName || 'Wybrany brak' }}</strong>
+          <p>Po archiwizacji brak zniknie z aktywnej listy. Operacji nie można cofnąć z tego widoku.</p>
+        </div>
+        <footer>
           <Button
             type="button"
             label="Anuluj"
@@ -293,7 +299,7 @@ const {
             severity="danger"
             @click="confirmArchiveShortage"
           />
-        </div>
+        </footer>
       </div>
     </Dialog>
 
@@ -369,6 +375,48 @@ const {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.shortages-page__archive-confirm {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.shortages-page__archive-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-danger) 12%, transparent);
+  color: var(--app-danger);
+}
+
+.shortages-page__archive-confirm strong {
+  display: block;
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 0.96rem;
+  font-weight: 950;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortages-page__archive-confirm p {
+  margin: 6px 0 0;
+  color: var(--app-text-muted);
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.shortages-page__archive-confirm footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
 }
 
 .shortages-page__actions {

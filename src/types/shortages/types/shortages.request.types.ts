@@ -10,7 +10,7 @@ export type ShortagesQuery = {
 export type ShortageInput = {
   departmentId?: number
   departmentSlug?: string
-  productId?: number
+  productId?: number | null
   sourceWarehouseOrderId?: number
   sourceWarehouseOrderItemId?: number
   skuCode?: string

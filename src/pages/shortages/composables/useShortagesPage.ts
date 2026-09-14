@@ -153,9 +153,9 @@ export function useShortagesPage() {
       id: shortage.id,
       departmentSlug: shortage.department.slug,
       productId: shortage.productId,
-      skuCode: shortage.skuCode ?? '',
-      productName: shortage.productName ?? '',
-      dimension: shortage.dimension ?? '',
+      skuCode: shortage.product?.skuCode ?? shortage.skuCode ?? '',
+      productName: shortage.product?.model ?? shortage.productName ?? '',
+      dimension: shortage.product?.manualDimensions ?? shortage.dimension ?? '',
       quantity: shortage.quantity,
       reason: shortage.reason ?? '',
       source: shortage.source,
@@ -314,7 +314,7 @@ export function useShortagesPage() {
 
     return {
       departmentSlug: form.departmentSlug || currentDepartment.value?.slug || departmentSlug.value,
-      productId: form.productId || undefined,
+      productId: form.id ? form.productId : form.productId || undefined,
       skuCode: normalizeText(form.skuCode || product?.skuCode),
       productName: normalizeText(form.productName || product?.model),
       dimension: normalizeText(form.dimension || product?.manualDimensions) ?? null,
@@ -348,7 +348,10 @@ export function useShortagesPage() {
   }
 
   function getShortageLabel(shortage: Shortage): string {
-    return [shortage.skuCode, shortage.productName].filter(Boolean).join(' - ') || `Brak #${shortage.id}`
+    return [
+      shortage.product?.skuCode ?? shortage.skuCode,
+      shortage.product?.model ?? shortage.productName,
+    ].filter(Boolean).join(' - ') || `Brak #${shortage.id}`
   }
 
   function handleShortageUpdateError(error: unknown, shortageId: number): void {
@@ -435,6 +438,7 @@ export function useShortagesPage() {
     productsById,
     requestedDepartmentExists,
     saveShortage,
+    shortageToArchive,
     statuses,
     shortages,
     uploadProductDxf,

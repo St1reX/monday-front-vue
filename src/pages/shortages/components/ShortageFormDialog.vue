@@ -43,6 +43,7 @@ const filteredProductOptions = ref<ProductOption[]>([])
 let productSearchTimeout: ReturnType<typeof window.setTimeout> | undefined
 
 const title = computed(() => (props.form.id ? 'Edytuj brak' : 'Dodaj brak'))
+const hasCatalogProduct = computed(() => Boolean(props.form.productId))
 const productOptions = computed(() =>
   props.products.map((product) => ({
     label: `${product.skuCode} - ${product.model}`,
@@ -111,6 +112,7 @@ function selectProduct(option: ProductOption | string | null): void {
   props.form.skuCode = product.skuCode
   props.form.productName = product.model
   props.form.dimension = product.manualDimensions ?? props.form.dimension
+  props.form.departmentSlug = product.department.slug
 }
 
 function selectImage(event: Event): void {
@@ -166,22 +168,23 @@ function normalizeSearch(value: string): string {
             option-label="label"
             option-value="value"
             placeholder="Dział"
+            :disabled="hasCatalogProduct"
           />
         </label>
 
         <label>
           <span>SKU</span>
-          <InputText v-model="form.skuCode" placeholder="Opcjonalnie" />
+          <InputText v-model="form.skuCode" placeholder="Opcjonalnie" :disabled="hasCatalogProduct" />
         </label>
 
         <label>
           <span>Nazwa / opis</span>
-          <InputText v-model="form.productName" placeholder="Nazwa elementu" />
+          <InputText v-model="form.productName" placeholder="Nazwa elementu" :disabled="hasCatalogProduct" />
         </label>
 
         <label>
           <span>Wymiar</span>
-          <InputText v-model="form.dimension" placeholder="np. 1200 x 300" />
+          <InputText v-model="form.dimension" placeholder="np. 1200 x 300" :disabled="hasCatalogProduct" />
         </label>
 
         <label>
@@ -232,20 +235,20 @@ function normalizeSearch(value: string): string {
 
       <label
         class="shortage-form__image"
-        :class="{ 'is-disabled': Boolean(form.productId) }"
+        :class="{ 'is-disabled': hasCatalogProduct }"
       >
         <span>Zdjęcie</span>
         <div>
           <ImagePlus :size="19" />
           <strong>{{ form.imageFile?.name || 'Wybierz obraz' }}</strong>
           <small>
-            {{ form.productId ? 'Zdjęcie produktu jest zarządzane w katalogu' : 'PNG, JPG, JPEG albo WEBP' }}
+            {{ hasCatalogProduct ? 'Zdjęcie produktu jest zarządzane w katalogu' : 'PNG, JPG, JPEG albo WEBP' }}
           </small>
         </div>
         <input
           type="file"
           accept="image/*"
-          :disabled="Boolean(form.productId)"
+          :disabled="hasCatalogProduct"
           @change="selectImage"
         />
       </label>

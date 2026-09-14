@@ -13,6 +13,11 @@ type OrderItemChangedEvent = {
   updatedBy: number
 }
 
+type ProductModifiedEvent = {
+  productId: number
+  itemIds: number[]
+}
+
 type UseOrderDetailsSocketOptions = {
   orderId: Readonly<Ref<number>>
   refresh: () => Promise<void>
@@ -32,6 +37,7 @@ export function useOrderDetailsSocket({ orderId, refresh }: UseOrderDetailsSocke
   useSocketEvent<OrderItemChangedEvent>('orders_item_updated', handleExternalItemChange)
   useSocketEvent<OrderItemChangedEvent>('orders_item_deleted', handleExternalItemChange)
   useSocketEvent<OrderItemChangedEvent>('orders_item_pallet_changed', handleExternalItemChange)
+  useSocketEvent<ProductModifiedEvent>('products_product_modified', handleExternalProductChange)
 
   function handleItemConflict(itemId: number): void {
     lockItem(itemId)
@@ -41,8 +47,16 @@ export function useOrderDetailsSocket({ orderId, refresh }: UseOrderDetailsSocke
   function handleExternalItemChange(event: OrderItemChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
+    handleExternalRowsChange(event.itemId)
+  }
+
+  function handleExternalProductChange(event: ProductModifiedEvent): void {
+    event.itemIds.forEach(handleExternalRowsChange)
+  }
+
+  function handleExternalRowsChange(itemId: number): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
-    lockItem(event.itemId)
+    lockItem(itemId)
     if (!isRefreshAlreadyScheduled) {
       toast.warning('Pozycja została zmieniona', 'Odświeżę dane za 5 sekund.')
     }
