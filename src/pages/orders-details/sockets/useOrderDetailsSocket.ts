@@ -18,15 +18,29 @@ type ProductModifiedEvent = {
   itemIds: number[]
 }
 
+type PalletContentsUpdatedEvent = {
+  orderId: number
+  palletIds: number[]
+  itemIds: number[]
+  updatedBy: number
+}
+
+type PalletChangedEvent = {
+  orderId: number
+  palletId: number
+}
+
 type UseOrderDetailsSocketOptions = {
   orderId: Readonly<Ref<number>>
   refresh: () => Promise<void>
+  refreshPallets: (orderId: number) => Promise<void>
 }
 
-export function useOrderDetailsSocket({ orderId, refresh }: UseOrderDetailsSocketOptions) {
+export function useOrderDetailsSocket({ orderId, refresh, refreshPallets }: UseOrderDetailsSocketOptions) {
   const toast = useAppToast()
   const lockedItemIds = ref(new Set<number>())
   let refreshTimer: ReturnType<typeof window.setTimeout> | undefined
+  let palletsRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
 
   const orderSocketTab = computed(() =>
     Number.isFinite(orderId.value) && orderId.value > 0 ? String(orderId.value) : null,
@@ -36,7 +50,11 @@ export function useOrderDetailsSocket({ orderId, refresh }: UseOrderDetailsSocke
   useSocketEvent<OrderItemChangedEvent>('orders_item_created', handleExternalItemChange)
   useSocketEvent<OrderItemChangedEvent>('orders_item_updated', handleExternalItemChange)
   useSocketEvent<OrderItemChangedEvent>('orders_item_deleted', handleExternalItemChange)
-  useSocketEvent<OrderItemChangedEvent>('orders_item_pallet_changed', handleExternalItemChange)
+  useSocketEvent<PalletContentsUpdatedEvent>('pallets_pallet_contents_updated', handleExternalPalletContentsChange)
+  useSocketEvent<PalletChangedEvent>('pallets_pallet_created', handleExternalPalletCreated)
+  useSocketEvent<PalletChangedEvent>('pallets_pallet_updated', handleExternalPalletUpdated)
+  useSocketEvent<PalletChangedEvent>('pallets_pallet_deleted', handleExternalPalletDeleted)
+  useSocketEvent<PalletChangedEvent>('pallets_pallet_ready', handleExternalPalletReady)
   useSocketEvent<ProductModifiedEvent>('products_product_modified', handleExternalProductChange)
 
   function handleItemConflict(itemId: number): void {
@@ -52,6 +70,45 @@ export function useOrderDetailsSocket({ orderId, refresh }: UseOrderDetailsSocke
 
   function handleExternalProductChange(event: ProductModifiedEvent): void {
     event.itemIds.forEach(handleExternalRowsChange)
+  }
+
+  function handleExternalPalletContentsChange(event: PalletContentsUpdatedEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    const isRefreshAlreadyScheduled = Boolean(refreshTimer)
+    event.itemIds.forEach(lockItem)
+    if (!isRefreshAlreadyScheduled) {
+      const itemCount = event.itemIds.length
+      toast.warning(
+        'Zmieniono pozycje palety',
+        `${itemCount} ${itemCount === 1 ? 'wiersz został zablokowany' : 'wiersze zostały zablokowane'}. Odświeżę dane za 5 sekund.`,
+      )
+    }
+    scheduleRefresh()
+  }
+
+  function handleExternalPalletCreated(event: PalletChangedEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    schedulePalletsRefresh('Dodano paletę')
+  }
+
+  function handleExternalPalletUpdated(event: PalletChangedEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    schedulePalletsRefresh('Zmieniono dane palety')
+  }
+
+  function handleExternalPalletDeleted(event: PalletChangedEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    schedulePalletsRefresh('Usunięto paletę')
+  }
+
+  function handleExternalPalletReady(event: PalletChangedEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    schedulePalletsRefresh('Paleta została zgłoszona jako gotowa')
   }
 
   function handleExternalRowsChange(itemId: number): void {
@@ -89,9 +146,30 @@ export function useOrderDetailsSocket({ orderId, refresh }: UseOrderDetailsSocke
     }, refreshDelayMs)
   }
 
+  function schedulePalletsRefresh(toastTitle: string): void {
+    const isRefreshAlreadyScheduled = Boolean(palletsRefreshTimer)
+    if (!isRefreshAlreadyScheduled) {
+      toast.warning(toastTitle, 'Odświeżę listę palet za 5 sekund.')
+    }
+
+    if (palletsRefreshTimer) {
+      window.clearTimeout(palletsRefreshTimer)
+    }
+
+    palletsRefreshTimer = window.setTimeout(() => {
+      palletsRefreshTimer = undefined
+      void refreshPallets(orderId.value).catch(() => {
+        toast.error('Nie udało się odświeżyć palet', 'Odśwież stronę, aby pobrać aktualne dane.')
+      })
+    }, refreshDelayMs)
+  }
+
   onScopeDispose(() => {
     if (refreshTimer) {
       window.clearTimeout(refreshTimer)
+    }
+    if (palletsRefreshTimer) {
+      window.clearTimeout(palletsRefreshTimer)
     }
   })
 

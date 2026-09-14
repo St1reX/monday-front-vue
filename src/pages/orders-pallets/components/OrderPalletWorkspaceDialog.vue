@@ -326,6 +326,8 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 }
 
 .order-pallet-workspace__content {
+  min-width: 0;
+  width: 100%;
   display: grid;
   gap: 16px;
 }
@@ -374,6 +376,8 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 
 .order-pallet-workspace__items,
 .order-pallet-workspace__warehouse {
+  min-width: 0;
+  width: 100%;
   gap: 14px;
   padding: 16px;
 }
@@ -431,6 +435,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 .order-pallet-workspace__list-search {
   position: relative;
   min-width: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   height: 38px;
@@ -444,7 +449,9 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 }
 
 .order-pallet-workspace__list-search :deep(.p-inputtext) {
+  min-width: 0;
   width: 100%;
+  flex: 1 1 auto;
   height: 38px;
   min-height: 38px;
   padding-left: 38px;

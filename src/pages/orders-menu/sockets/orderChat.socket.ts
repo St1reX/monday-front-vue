@@ -7,8 +7,8 @@ import type { AppUser } from '@/types/globals/types/appUser.types'
 import type { Order } from '@/types/orders/types/orders.response.types'
 
 export const orderChatSocketEvents = {
-  message: 'chat:order_message',
-  messageDeleted: 'chat:order_message_deleted',
+  message: 'chat_order_message_created',
+  messageDeleted: 'chat_order_message_deleted',
 } as const
 
 type UseOrdersMenuChatBadgesSocketOptions = {

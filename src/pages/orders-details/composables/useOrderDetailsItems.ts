@@ -143,8 +143,13 @@ export function useOrderDetailsItems({
     ...pallets.value.map((pallet) => ({
       label: pallet.name,
       value: pallet.id,
-      locked: pallet.locked,
     })),
+  ])
+  const palletAssignmentOptions = computed(() => [
+    { label: 'Bez palety', value: null },
+    ...pallets.value
+      .filter((pallet) => !pallet.locked)
+      .map((pallet) => ({ label: pallet.name, value: pallet.id })),
   ])
   const statusOptions = computed(() => [
     { label: 'Puste', value: null },
@@ -586,6 +591,7 @@ export function useOrderDetailsItems({
     lockedOrderDialogVisible,
     openAddDialog,
     openEditDialog,
+    palletAssignmentOptions,
     palletOptions,
     readyForWarehouseConfirmed,
     readyForWarehouseDialogVisible,

@@ -58,6 +58,7 @@ const {
   openAddDialog,
   openEditDialog,
   order,
+  palletAssignmentOptions,
   palletOptions,
   productSuggestions,
   saveItem,
@@ -268,7 +269,7 @@ const {
           :items="filteredItems"
           :locked-item-ids="lockedItemIds"
           :laser-options="laserOptions"
-          :pallet-options="palletOptions"
+          :pallet-options="palletAssignmentOptions"
           :status-options="statusOptions"
           :user-options="userOptions"
           @delete="confirmDeleteItem"
@@ -288,7 +289,7 @@ const {
       :form="form"
       :is-saving="isSaving"
       :laser-options="laserOptions"
-      :pallet-options="palletOptions"
+      :pallet-options="palletAssignmentOptions"
       :product-suggestions="productSuggestions"
       :status-options="statusOptions"
       :user-options="userOptions"

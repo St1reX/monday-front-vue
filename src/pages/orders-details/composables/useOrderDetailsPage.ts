@@ -10,6 +10,7 @@ export function useOrderDetailsPage() {
   const socketState = useOrderDetailsSocket({
     orderId: data.orderId,
     refresh: data.loadPageData,
+    refreshPallets: data.refreshPallets,
   })
   const itemState = useOrderDetailsItems({
     items: data.items,

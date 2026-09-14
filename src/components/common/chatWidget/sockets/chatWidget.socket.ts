@@ -24,11 +24,11 @@ type UseChatWidgetSocketOptions = {
 }
 
 export const chatWidgetSocketEvents = {
-  privateMessage: 'chat:private_message',
-  groupMessage: 'chat:group_message',
-  groupCreated: 'chat:group_created',
-  groupUpdated: 'chat:group_updated',
-  groupDeleted: 'chat:group_deleted',
+  privateMessage: 'chat_private_message_created',
+  groupMessage: 'chat_group_message_created',
+  groupCreated: 'chat_group_created',
+  groupUpdated: 'chat_group_updated',
+  groupDeleted: 'chat_group_deleted',
 } as const
 
 export function useChatWidgetSocket({
