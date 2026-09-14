@@ -24,6 +24,7 @@ const props = defineProps<{
   statuses: StatusResponse[]
   productsById: Map<number, Product>
   canEditShortages: boolean
+  lockedShortageIds?: ReadonlySet<number>
   uploadingDxfShortageId: number | null
 }>()
 
@@ -88,6 +89,19 @@ function getStatusGroupQuantity(statusCode: string): number {
     .filter((shortage) => shortage.status.code === statusCode)
     .reduce((sum, shortage) => sum + shortage.quantity, 0)
 }
+
+function getRowStyle(shortage: Shortage): Record<string, string> {
+  if (!props.lockedShortageIds?.has(shortage.id)) return {}
+
+  return {
+    background:
+      'linear-gradient(90deg, rgba(245, 158, 11, 0.52) 0, rgba(245, 158, 11, 0.52) 5px, rgba(255, 247, 237, 0.96) 5px, rgba(255, 247, 237, 0.96) 100%)',
+  }
+}
+
+function isShortageLocked(shortage: Shortage): boolean {
+  return Boolean(props.lockedShortageIds?.has(shortage.id))
+}
 </script>
 
 <template>
@@ -98,6 +112,7 @@ function getStatusGroupQuantity(statusCode: string): number {
     row-hover
     row-group-mode="subheader"
     group-rows-by="status.code"
+    :row-style="getRowStyle"
   >
     <Column field="status.code" hidden />
 
@@ -146,6 +161,7 @@ function getStatusGroupQuantity(statusCode: string): number {
           option-label="label"
           option-value="value"
           class="shortages-table__status-select"
+          :disabled="isShortageLocked(shortage)"
           @update:model-value="emit('status', shortage, $event)"
         />
         <Tag v-else :value="shortage.status.label" :style="getStatusStyle(shortage.status)" />
@@ -194,6 +210,7 @@ function getStatusGroupQuantity(statusCode: string): number {
             rounded
             title="Edytuj"
             aria-label="Edytuj"
+            :disabled="isShortageLocked(shortage)"
             @click="emit('edit', shortage)"
           >
             <Pencil :size="17" />
@@ -206,7 +223,7 @@ function getStatusGroupQuantity(statusCode: string): number {
             rounded
             :title="getDxfCount(shortage) > 0 ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
             :aria-label="getDxfCount(shortage) > 0 ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
-            :disabled="!shortage.productId || getDxfCount(shortage) > 0"
+            :disabled="isShortageLocked(shortage) || !shortage.productId || getDxfCount(shortage) > 0"
             :loading="uploadingDxfShortageId === shortage.id"
             @click="emit('uploadDxf', shortage)"
           >
@@ -221,6 +238,7 @@ function getStatusGroupQuantity(statusCode: string): number {
             severity="danger"
             title="Archiwizuj"
             aria-label="Archiwizuj"
+            :disabled="isShortageLocked(shortage)"
             @click="emit('archive', shortage)"
           >
             <Archive :size="17" />

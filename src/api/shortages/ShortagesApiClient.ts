@@ -29,8 +29,11 @@ export class ShortagesApiClient extends ApiClient {
     return this.patch<Shortage, ShortagePatchInput>(`/shortages/${id}`, input)
   }
 
-  patchShortageStatus(id: number, status: string): Promise<Shortage> {
-    return this.patch<Shortage, { status: string }>(`/shortages/${id}/status`, { status })
+  patchShortageStatus(id: number, status: string, expectedUpdatedAt?: string): Promise<Shortage> {
+    return this.patch<Shortage, { status: string; expectedUpdatedAt?: string }>(
+      `/shortages/${id}/status`,
+      { status, expectedUpdatedAt },
+    )
   }
 
   moveShortageDepartment(id: number, input: MoveShortageDepartmentInput): Promise<Shortage> {

@@ -49,6 +49,7 @@ const {
   laserOptions,
   lasers,
   loadPageData,
+  lockedShortageIds,
   manualCount,
   openCreateDialog,
   openEditDialog,
@@ -213,6 +214,7 @@ const {
           :statuses="statuses"
           :products-by-id="productsById"
           :can-edit-shortages="canEditShortages"
+          :locked-shortage-ids="lockedShortageIds"
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
           @archive="archiveShortage"
           @edit="openEditDialog"

@@ -246,6 +246,9 @@ export function useOrderDetailsItems({
     formError.value = null
 
     try {
+      const previousItem = form.id
+        ? items.value.find((item) => item.id === form.id) ?? null
+        : null
       const manualDimensions = form.manualDimensions.trim() || null
       const payload = {
         productId: form.product.id,
@@ -296,7 +299,7 @@ export function useOrderDetailsItems({
 
       dialogVisible.value = false
       if (form.id) {
-        showItemFieldChanged('Pozycja', savedItem)
+        showItemFieldChanged(getChangedItemFields(previousItem, manualDimensions), savedItem)
       } else {
         toast.success('Pozycja została dodana', `SKU ${savedItem.product.skuCode}`)
       }
@@ -471,9 +474,29 @@ export function useOrderDetailsItems({
     toast.error('Nie udało się zapisać pozycji', error instanceof ApiError ? error.message : undefined)
   }
 
-  function showItemFieldChanged(field: string, item: OrderItem): void {
+  function getChangedItemFields(
+    previousItem: OrderItem | null,
+    manualDimensions: string | null,
+  ): string[] {
+    if (!previousItem) return ['Pozycja']
+
+    const fields: string[] = []
+    if (previousItem.productId !== form.product?.id) fields.push('Produkt')
+    if (previousItem.quantity !== form.quantity) fields.push('Ilość')
+    if ((previousItem.status?.code ?? null) !== form.status) fields.push('Status')
+    if (previousItem.laserId !== form.laserId) fields.push('Laser')
+    if (previousItem.product.assignedToId !== form.assignedToId) fields.push('Osoba')
+    if (previousItem.notes !== (form.notes.trim() || null)) fields.push('Uwagi')
+    if (previousItem.product.manualDimensions !== manualDimensions) fields.push('Wymiar')
+
+    return fields.length ? fields : ['Pozycja']
+  }
+
+  function showItemFieldChanged(fields: string | string[], item: OrderItem): void {
+    const changedFields = Array.isArray(fields) ? fields : [fields]
+    const fieldLabels = changedFields.map((field) => `„${field}”`).join(', ')
     toast.success(
-      `Pole „${field}” zostało zmienione`,
+      `${changedFields.length === 1 ? 'Pole' : 'Pola'} ${fieldLabels} ${changedFields.length === 1 ? 'zostało' : 'zostały'} zmienione`,
       `Pozycja SKU ${item.product.skuCode} została zmieniona przez użytkownika ${authStore.user?.username ?? 'nieznany'}.`,
     )
   }

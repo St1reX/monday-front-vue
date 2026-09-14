@@ -7,6 +7,7 @@ import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import { useAuthStore } from '@/stores/auth.store'
 import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
 import type { Laser } from '@/types/lasers/types/lasers.response.types'
@@ -17,6 +18,7 @@ import type { StatusResponse } from '@/types/statuses/types/statuses.response.ty
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useShortagesAccess } from './useShortagesAccess'
 import { useShortagesFilters } from './useShortagesFilters'
+import { useShortagesSocket } from '../sockets/useShortagesSocket'
 
 export type ShortageFormState = {
   id: number | null
@@ -52,6 +54,7 @@ export function useShortagesPage() {
   const route = useRoute()
   const router = useRouter()
   const toast = useAppToast()
+  const authStore = useAuthStore()
 
   const departments = ref<DepartmentResponse[]>([])
   const shortages = ref<Shortage[]>([])
@@ -83,6 +86,10 @@ export function useShortagesPage() {
   } = useShortagesAccess({ departments, departmentSlug })
   const filters = useShortagesFilters({ shortages, statuses, lasers, productsById })
   const isPageLoadingVisible = computed(() => isLoadingPage.value && shortages.value.length === 0)
+  const { handleShortageConflict, lockedShortageIds } = useShortagesSocket({
+    departmentSlug,
+    refresh: loadDepartmentData,
+  })
 
   onMounted(loadPageData)
 
@@ -165,9 +172,18 @@ export function useShortagesPage() {
     isSaving.value = true
 
     try {
+      const previousShortage = form.id
+        ? shortages.value.find((shortage) => shortage.id === form.id) ?? null
+        : null
       const input = buildShortageInput(allowDuplicate)
       let savedShortage = form.id
-        ? await shortagesApiClient.patchShortage(form.id, buildShortagePatchInput(input))
+        ? await shortagesApiClient.patchShortage(
+            form.id,
+            buildShortagePatchInput(
+              input,
+              shortages.value.find((shortage) => shortage.id === form.id)?.updatedAt,
+            ),
+          )
         : await shortagesApiClient.createShortage(input)
 
       if (form.imageFile && !form.productId) {
@@ -178,12 +194,21 @@ export function useShortagesPage() {
       formVisible.value = false
       pendingDuplicateInput.value = null
       duplicateVisible.value = false
-      toast.success('Zapisano brak', getShortageLabel(savedShortage))
+      if (form.id) {
+        showShortageFieldChanged(getChangedShortageFields(previousShortage), savedShortage)
+      } else {
+        toast.success('Brak został dodany', getShortageLabel(savedShortage))
+      }
     } catch (error) {
       if (!form.id && error instanceof ApiError && error.status === 409) {
         pendingDuplicateInput.value = buildShortageInput(true)
         duplicateVisible.value = true
         return
+      }
+
+      if (form.id && error instanceof ApiError && error.status === 409) {
+        handleShortageConflict(form.id)
+        toast.warning('Brak wymaga odświeżenia', 'Ktoś zmienił go przed Twoim zapisem.')
       }
 
       formError.value = error instanceof ApiError ? error.message : 'Nie udało się zapisać braku.'
@@ -214,9 +239,17 @@ export function useShortagesPage() {
   async function changeStatus(shortage: Shortage, status: string): Promise<void> {
     if (status === shortage.status.code) return
 
-    const updatedShortage = await shortagesApiClient.patchShortageStatus(shortage.id, status)
-    upsertShortage(updatedShortage)
-    toast.success('Status zmieniony', getShortageLabel(updatedShortage))
+    try {
+      const updatedShortage = await shortagesApiClient.patchShortageStatus(
+        shortage.id,
+        status,
+        shortage.updatedAt,
+      )
+      upsertShortage(updatedShortage)
+      showShortageFieldChanged('Status', updatedShortage)
+    } catch (error) {
+      handleShortageUpdateError(error, shortage.id)
+    }
   }
 
   async function archiveShortage(shortage: Shortage): Promise<void> {
@@ -295,13 +328,13 @@ export function useShortagesPage() {
     }
   }
 
-  function buildShortagePatchInput(input: ShortageInput): ShortagePatchInput {
+  function buildShortagePatchInput(input: ShortageInput, expectedUpdatedAt?: string): ShortagePatchInput {
     const { allowDuplicate, imagePath, ...patchInput } = input
 
     void allowDuplicate
     void imagePath
 
-    return patchInput
+    return { ...patchInput, expectedUpdatedAt }
   }
 
   function upsertShortage(shortage: Shortage): void {
@@ -316,6 +349,42 @@ export function useShortagesPage() {
 
   function getShortageLabel(shortage: Shortage): string {
     return [shortage.skuCode, shortage.productName].filter(Boolean).join(' - ') || `Brak #${shortage.id}`
+  }
+
+  function handleShortageUpdateError(error: unknown, shortageId: number): void {
+    if (error instanceof ApiError && error.status === 409) {
+      handleShortageConflict(shortageId)
+      toast.warning('Brak wymaga odświeżenia', 'Ktoś zmienił go przed Twoim zapisem.')
+      return
+    }
+
+    toast.error('Nie udało się zapisać braku', error instanceof ApiError ? error.message : undefined)
+  }
+
+  function getChangedShortageFields(previousShortage: Shortage | null): string[] {
+    if (!previousShortage) return ['Pozycja']
+
+    const fields: string[] = []
+    if (previousShortage.productId !== form.productId) fields.push('Produkt')
+    if (previousShortage.skuCode !== (normalizeText(form.skuCode) ?? null)) fields.push('SKU')
+    if (previousShortage.productName !== (normalizeText(form.productName) ?? null)) fields.push('Nazwa')
+    if (previousShortage.dimension !== (normalizeText(form.dimension) ?? null)) fields.push('Wymiar')
+    if (previousShortage.quantity !== Number(form.quantity)) fields.push('Ilość')
+    if (previousShortage.reason !== (normalizeText(form.reason) ?? null)) fields.push('Powód')
+    if (previousShortage.source !== form.source) fields.push('Źródło')
+    if (previousShortage.laserId !== form.laserId) fields.push('Laser')
+    if (previousShortage.status.code !== form.status) fields.push('Status')
+
+    return fields.length ? fields : ['Pozycja']
+  }
+
+  function showShortageFieldChanged(fields: string | string[], shortage: Shortage): void {
+    const changedFields = Array.isArray(fields) ? fields : [fields]
+    const fieldLabels = changedFields.map((field) => `„${field}”`).join(', ')
+    toast.success(
+      `${changedFields.length === 1 ? 'Pole' : 'Pola'} ${fieldLabels} ${changedFields.length === 1 ? 'zostało' : 'zostały'} zmienione`,
+      `Brak ${getShortageLabel(shortage)} został zmieniony przez użytkownika ${authStore.user?.username ?? 'nieznany'}.`,
+    )
   }
 
   function normalizeText(value: unknown): string | undefined {
@@ -358,6 +427,7 @@ export function useShortagesPage() {
     isSaving,
     lasers,
     loadPageData,
+    lockedShortageIds,
     openCreateDialog,
     openEditDialog,
     openImage,
