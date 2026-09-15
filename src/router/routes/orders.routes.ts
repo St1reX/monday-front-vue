@@ -5,6 +5,24 @@ import { modules } from '@/constants/modules'
 
 export const ordersRoutes: RouteRecordRaw[] = [
   {
+    path: '/magazyn/zamowienia',
+    name: 'warehouse-orders',
+    alias: '/dzialy/magazyn/warehouse-orders.html',
+    component: () => import('@/pages/warehouse/WarehouseOrdersPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Magazyn',
+      pageSubtitle: 'Bieżące zamówienia, kompletacja i postęp działów',
+      navigationKey: 'warehouse',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.warehouse]: accessLevels.read,
+        },
+      },
+    },
+  },
+  {
     path: '/dzialy/:department/zamowienia',
     name: 'orders-menu',
     component: () => import('@/pages/orders-menu/OrdersMenuPage.vue'),

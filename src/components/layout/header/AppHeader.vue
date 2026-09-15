@@ -60,7 +60,7 @@ const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'schedule', label: 'Grafik', icon: CalendarDays, to: '/grafik' },
   { key: 'archive', label: 'Archiwum', icon: Archive, departmentRouteName: 'orders-archive' },
   { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },
-  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, disabled: true },
+  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia' },
 ])
 
 const departmentNavigationOptions = computed<DepartmentNavigationOption[]>(() => {

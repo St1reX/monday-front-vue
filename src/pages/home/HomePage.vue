@@ -107,6 +107,7 @@ const systemTiles: HomeTile[] = [
     href: '/dzialy/magazyn/warehouse-orders.html',
     moduleSlug: modules.warehouse,
     requiredLevel: 'read',
+    isSpaRoute: true,
   },
   {
     key: 'laser',
