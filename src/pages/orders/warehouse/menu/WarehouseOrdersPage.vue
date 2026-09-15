@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import {
   Boxes,
   CalendarDays,
@@ -39,6 +40,7 @@ const orderTypeOptions = [
 ]
 const sortKey = ref<SortKey | null>(null)
 const sortDirection = ref<'asc' | 'desc'>('asc')
+const router = useRouter()
 const { logisticsProgress, orderProgress, progressSegments } = useWarehouseOrderProgress()
 
 const sortedOrders = computed(() => {
@@ -88,6 +90,10 @@ function companyInitials(order: WarehouseOrder): string {
     .join('')
     .slice(0, 3)
     .toUpperCase()
+}
+
+function openOrder(order: WarehouseOrder): void {
+  void router.push({ name: 'warehouse-order-details', params: { id: order.id } })
 }
 </script>
 
@@ -185,9 +191,20 @@ function companyInitials(order: WarehouseOrder): string {
                 Brak zamówień pasujących do filtrów.
               </td>
             </tr>
-            <tr v-for="order in sortedOrders" :key="order.id" class="warehouse-compact-row">
+            <tr
+              v-for="order in sortedOrders"
+              :key="order.id"
+              class="warehouse-compact-row"
+              tabindex="0"
+              @click="openOrder(order)"
+              @keydown.enter="openOrder(order)"
+            >
               <td class="warehouse-compact-check">
-                <input type="checkbox" :aria-label="'Zaznacz zamówienie ' + order.orderNumber" />
+                <input
+                  type="checkbox"
+                  :aria-label="'Zaznacz zamówienie ' + order.orderNumber"
+                  @click.stop
+                />
               </td>
               <td>
                 <div class="warehouse-compact-element">
@@ -268,7 +285,15 @@ function companyInitials(order: WarehouseOrder): string {
                   {{ logisticsProgress(order).total }}</strong
                 >
               </td>
-              <td class="warehouse-compact-open">›</td>
+              <td class="warehouse-compact-open">
+                <button
+                  type="button"
+                  :aria-label="`Otwórz ${order.orderNumber}`"
+                  @click.stop="openOrder(order)"
+                >
+                  ›
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -573,6 +598,13 @@ function companyInitials(order: WarehouseOrder): string {
   color: var(--app-text);
   font-size: 1.6rem;
   text-align: center;
+}
+.warehouse-compact-open button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
 }
 .warehouse-compact-empty {
   padding: 1.35rem;

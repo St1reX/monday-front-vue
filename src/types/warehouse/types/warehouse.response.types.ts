@@ -43,4 +43,32 @@ export type WarehouseOrder = {
   departmentProgress: WarehouseDepartmentProgress[]
   palletProgress: WarehouseLogisticsProgress
   packageProgress: WarehouseLogisticsProgress
+  items?: WarehouseOrderItem[]
+}
+
+export type WarehouseOrderItem = {
+  id: number
+  warehouseOrderId: number
+  productId: number
+  product: {
+    id: number
+    skuCode: string
+    model: string
+    warehousePosition: string | null
+    department: {
+      id: number
+      slug: string
+      name: string
+    }
+  }
+  palletId: number | null
+  pallet: { id: number; name: string } | null
+  packageId: number | null
+  package: { id: number; name: string } | null
+  status: StatusResponse
+  errorReason: string | null
+  quantity: number
+  sortOrder: number | null
+  createdAt: string
+  updatedAt: string
 }

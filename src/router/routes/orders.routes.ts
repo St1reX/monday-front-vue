@@ -8,11 +8,29 @@ export const ordersRoutes: RouteRecordRaw[] = [
     path: '/magazyn/zamowienia',
     name: 'warehouse-orders',
     alias: '/dzialy/magazyn/warehouse-orders.html',
-    component: () => import('@/pages/orders/warehouse/WarehouseOrdersPage.vue'),
+    component: () => import('@/pages/orders/warehouse/menu/WarehouseOrdersPage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Magazyn',
       pageSubtitle: 'Bieżące zamówienia, kompletacja i postęp działów',
+      navigationKey: 'warehouse',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.warehouse]: accessLevels.read,
+        },
+      },
+    },
+  },
+  {
+    path: '/magazyn/zamowienia/:id',
+    name: 'warehouse-order-details',
+    alias: '/dzialy/magazyn/warehouse-order-detail.html',
+    component: () => import('@/pages/orders/warehouse/details/WarehouseOrderDetailsPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Szczegóły zamówienia magazynowego',
+      pageSubtitle: 'Pozycje, kompletacja i status realizacji',
       navigationKey: 'warehouse',
       requiresAuth: true,
       access: {
