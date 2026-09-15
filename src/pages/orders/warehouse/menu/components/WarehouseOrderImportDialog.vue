@@ -39,7 +39,9 @@ async function createOrder(): Promise<void> {
 </script>
 
 <template>
-  <Button type="button" icon="pi pi-plus" label="Dodaj zamówienie" @click="open" />
+  <Button type="button" label="Dodaj zamówienie" @click="open">
+    <Plus :size="18" />
+  </Button>
   <Dialog
     v-model:visible="importer.visible.value"
     modal
@@ -82,6 +84,19 @@ async function createOrder(): Promise<void> {
               />
             </label>
           </div>
+          <aside class="warehouse-import-dialog__new-contractor">
+            <div>
+              <strong>Nie ma kontrahenta na liście?</strong>
+              <span>Dodaj go bez wychodzenia z formularza zamówienia.</span>
+            </div>
+            <Button
+              type="button"
+              severity="secondary"
+              outlined
+              @click="importer.openContractorDialog"
+              ><Plus :size="16" /> Utwórz kontrahenta</Button
+            >
+          </aside>
           <label class="warehouse-import-dialog__small-order">
             <Checkbox
               :model-value="importer.isSmallOrder.value"
@@ -93,16 +108,6 @@ async function createOrder(): Promise<void> {
               ><small>Pozycje wpisujesz ręcznie. Termin i plik XLSX nie są wymagane.</small></span
             >
           </label>
-          <div class="warehouse-import-dialog__new-contractor">
-            <span>Nie ma kontrahenta na liście?</span>
-            <Button
-              type="button"
-              severity="secondary"
-              outlined
-              @click="importer.openContractorDialog"
-              ><Plus :size="16" /> Utwórz kontrahenta</Button
-            >
-          </div>
         </section>
 
         <section v-if="!importer.isSmallOrder.value" class="warehouse-import-dialog__section">
@@ -423,13 +428,24 @@ async function createOrder(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 9px;
+  background: var(--color-neutral-50);
   color: var(--app-text-muted);
-  padding-top: 3px;
   font-size: 0.84rem;
 }
-.warehouse-import-dialog__new-contractor input {
-  min-width: 220px;
+.warehouse-import-dialog__new-contractor div {
+  display: grid;
+  gap: 3px;
+}
+.warehouse-import-dialog__new-contractor strong {
+  color: var(--app-text);
+}
+.warehouse-import-dialog__new-contractor span {
+  font-size: 0.78rem;
 }
 .warehouse-import-dialog__checkbox {
   align-self: end;

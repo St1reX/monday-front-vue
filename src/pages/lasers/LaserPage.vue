@@ -59,10 +59,13 @@ const {
 <template>
   <main class="laser-page">
     <section class="laser-page__hero">
-      <div>
-        <Tag class="laser-page__tag" value="Produkcja" />
-        <h1>Laser</h1>
-        <p>Kolejka cięcia z zamówień hurtowych i braków oraz historia ostatnich pozycji.</p>
+      <div class="laser-page__hero-title">
+        <span class="laser-page__hero-mark"><Zap :size="23" /></span>
+        <div>
+          <Tag value="Produkcja" />
+          <h1>Laser</h1>
+          <p>Kolejka cięcia z zamówień hurtowych i braków oraz historia ostatnich pozycji.</p>
+        </div>
       </div>
 
       <div class="laser-page__summary">
@@ -217,50 +220,52 @@ const {
 }
 
 .laser-page__hero {
-  min-height: 280px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 430px);
-  align-items: end;
-  gap: 26px;
-  padding: clamp(28px, 5vw, 52px);
-  border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      115deg,
-      rgba(8, 47, 73, 0.96),
-      rgba(18, 31, 104, 0.82) 48%,
-      rgba(237, 28, 36, 0.72)
-    ),
-    radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.24), transparent 22rem);
-  color: var(--color-white);
-  box-shadow: 0 26px 64px rgba(18, 31, 104, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
 }
 
-.laser-page__tag {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.13);
+.laser-page__hero-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.laser-page__hero-mark {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
   color: var(--color-white);
 }
 
 .laser-page__hero h1 {
-  margin: 18px 0 0;
-  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  margin: 8px 0 0;
+  color: var(--app-text);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 950;
-  line-height: 0.96;
+  line-height: 1.05;
 }
 
 .laser-page__hero p {
-  max-width: 620px;
-  margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 1rem;
+  margin: 8px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.94rem;
   font-weight: 650;
-  line-height: 1.7;
 }
 
 .laser-page__summary {
   display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 1fr));
   gap: 10px;
 }
 
@@ -271,13 +276,13 @@ const {
   align-items: center;
   column-gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--app-border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--color-neutral-50);
 }
 
 .laser-page__summary span {
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 850;
   text-transform: uppercase;
@@ -285,6 +290,7 @@ const {
 
 .laser-page__summary strong {
   grid-column: 2;
+  color: var(--app-text);
   font-size: 1.08rem;
   font-weight: 950;
 }
@@ -425,13 +431,18 @@ const {
 }
 
 @media (max-width: 760px) {
-  .laser-page__hero,
   .laser-page__toolbar {
     grid-template-columns: 1fr;
   }
 
   .laser-page__hero {
-    min-height: auto;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .laser-page__summary {
+    width: 100%;
+    grid-template-columns: 1fr;
   }
 
   .laser-page__toolbar {

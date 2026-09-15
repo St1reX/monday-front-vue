@@ -9,7 +9,7 @@ const props = defineProps<{
 }>()
 
 const targetValue = computed(() => Math.min(100, Math.max(0, props.value)))
-const animatedValue = useAnimatedNumber(targetValue, 2500)
+const animatedValue = useAnimatedNumber(targetValue, 1000)
 const value = toRef(animatedValue)
 </script>
 

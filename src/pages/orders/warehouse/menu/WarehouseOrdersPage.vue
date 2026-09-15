@@ -95,6 +95,20 @@ function companyInitials(order: WarehouseOrder): string {
 function openOrder(order: WarehouseOrder): void {
   void router.push({ name: 'warehouse-order-details', params: { id: order.id } })
 }
+
+function openDepartmentOrder(
+  event: MouseEvent | KeyboardEvent,
+  item: { departmentOrderId: number | null; departmentSlug: string | null },
+): void {
+  if (!item.departmentOrderId || !item.departmentSlug) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  void router.push({
+    name: 'orders-details',
+    params: { department: item.departmentSlug, id: item.departmentOrderId },
+  })
+}
 </script>
 
 <template>
@@ -150,9 +164,6 @@ function openOrder(order: WarehouseOrder): void {
         <table class="warehouse-compact-table">
           <thead>
             <tr>
-              <th class="warehouse-compact-check">
-                <input type="checkbox" aria-label="Zaznacz wszystkie zamówienia" />
-              </th>
               <th>
                 <button type="button" class="warehouse-sort-button" @click="toggleSort('order')">
                   Kontrahent / Zamówienie <component :is="sortIcon('order')" :size="15" />
@@ -187,7 +198,7 @@ function openOrder(order: WarehouseOrder): void {
           </thead>
           <tbody>
             <tr v-if="sortedOrders.length === 0">
-              <td colspan="7" class="warehouse-compact-empty">
+              <td colspan="6" class="warehouse-compact-empty">
                 Brak zamówień pasujących do filtrów.
               </td>
             </tr>
@@ -199,13 +210,6 @@ function openOrder(order: WarehouseOrder): void {
               @click="openOrder(order)"
               @keydown.enter="openOrder(order)"
             >
-              <td class="warehouse-compact-check">
-                <input
-                  type="checkbox"
-                  :aria-label="'Zaznacz zamówienie ' + order.orderNumber"
-                  @click.stop
-                />
-              </td>
               <td>
                 <div class="warehouse-compact-element">
                   <span class="company-mark">{{ companyInitials(order) }}</span>
@@ -257,7 +261,16 @@ function openOrder(order: WarehouseOrder): void {
                     <span
                       v-for="item in progressSegments(order)"
                       :key="item.id"
-                      :class="{ 'needs-ready-approval': item.needsReadyApproval }"
+                      :class="{
+                        'needs-ready-approval': item.needsReadyApproval,
+                        'is-clickable': Boolean(item.departmentOrderId),
+                      }"
+                      :role="item.departmentOrderId ? 'link' : undefined"
+                      :tabindex="item.departmentOrderId ? 0 : undefined"
+                      :title="`${item.label}: ${item.ready} / ${item.total}`"
+                      @click="openDepartmentOrder($event, item)"
+                      @keydown.enter="openDepartmentOrder($event, item)"
+                      @keydown.space="openDepartmentOrder($event, item)"
                       ><i :style="{ width: `${item.percent}%`, backgroundColor: item.color }"
                     /></span>
                   </div>
@@ -269,7 +282,13 @@ function openOrder(order: WarehouseOrder): void {
                       :class="{
                         'is-complete': item.isComplete,
                         'needs-ready-approval': item.needsReadyApproval,
+                        'is-clickable': Boolean(item.departmentOrderId),
                       }"
+                      :role="item.departmentOrderId ? 'link' : undefined"
+                      :tabindex="item.departmentOrderId ? 0 : undefined"
+                      @click="openDepartmentOrder($event, item)"
+                      @keydown.enter="openDepartmentOrder($event, item)"
+                      @keydown.space="openDepartmentOrder($event, item)"
                       ><i :style="{ backgroundColor: item.color }" /><span>{{ item.label }}</span
                       ><strong>{{ item.ready }} / {{ item.total }}</strong></span
                     >
@@ -403,33 +422,23 @@ function openOrder(order: WarehouseOrder): void {
 .warehouse-compact-table tr:last-child td {
   border-bottom: 0;
 }
-.warehouse-compact-table th:nth-child(2) {
+.warehouse-compact-table th:nth-child(1) {
   width: 270px;
 }
-.warehouse-compact-table th:nth-child(3) {
+.warehouse-compact-table th:nth-child(2) {
   width: 120px;
 }
-.warehouse-compact-table th:nth-child(4) {
+.warehouse-compact-table th:nth-child(3) {
   width: 170px;
 }
-.warehouse-compact-table th:nth-child(5) {
+.warehouse-compact-table th:nth-child(4) {
   width: 560px;
 }
-.warehouse-compact-table th:nth-child(6) {
+.warehouse-compact-table th:nth-child(5) {
   width: 120px;
 }
 .warehouse-compact-row:hover {
   background: var(--color-neutral-50);
-}
-.warehouse-compact-check {
-  width: 44px;
-  text-align: center;
-}
-.warehouse-compact-check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--app-primary);
-  cursor: pointer;
 }
 .warehouse-sort-button {
   display: inline-flex;
@@ -539,6 +548,15 @@ function openOrder(order: WarehouseOrder): void {
 .warehouse-progress-segments span > i {
   display: block;
   height: 100%;
+}
+.warehouse-progress-segments span.is-clickable,
+.warehouse-progress-department.is-clickable {
+  cursor: pointer;
+}
+.warehouse-progress-segments span.is-clickable:focus-visible,
+.warehouse-progress-department.is-clickable:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 3px;
 }
 .warehouse-progress-segments span.needs-ready-approval,
 .warehouse-progress-department.needs-ready-approval {

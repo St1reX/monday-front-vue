@@ -299,10 +299,13 @@ function timeToMinutes(time: string): number {
 <template>
   <main class="schedule-page">
     <section class="schedule-page__hero">
-      <div>
-        <Tag class="schedule-page__tag" value="Grafik produkcji" />
-        <h1>Plan pracy działów</h1>
-        <p>Układaj osoby, maszyny i godziny w jednym tygodniowym widoku produkcyjnym.</p>
+      <div class="schedule-page__hero-title">
+        <span class="schedule-page__hero-mark"><CalendarDays :size="23" /></span>
+        <div>
+          <Tag value="Grafik produkcji" />
+          <h1>Plan pracy działów</h1>
+          <p>Układaj osoby, maszyny i godziny w jednym tygodniowym widoku produkcyjnym.</p>
+        </div>
       </div>
     </section>
 
@@ -537,44 +540,47 @@ function timeToMinutes(time: string): number {
 }
 
 .schedule-page__hero {
-  min-height: 240px;
-  display: grid;
-  align-items: end;
-  padding: clamp(26px, 4vw, 46px);
-  border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      115deg,
-      rgba(18, 31, 104, 0.96),
-      rgba(18, 31, 104, 0.74) 56%,
-      rgba(237, 28, 36, 0.78)
-    ),
-    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.25), transparent 22rem);
-  color: var(--color-white);
-  box-shadow: 0 24px 58px rgba(18, 31, 104, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
 }
 
-.schedule-page__tag {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.13);
+.schedule-page__hero-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.schedule-page__hero-mark {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
   color: var(--color-white);
 }
 
 .schedule-page__hero h1 {
-  margin: 18px 0 0;
-  font-size: clamp(2.2rem, 5vw, 4.3rem);
+  margin: 8px 0 0;
+  color: var(--app-text);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 950;
-  line-height: 0.96;
+  line-height: 1.05;
 }
 
 .schedule-page__hero p {
-  max-width: 620px;
-  margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 1rem;
+  margin: 8px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.94rem;
   font-weight: 650;
-  line-height: 1.7;
 }
 
 .schedule-page__panel {

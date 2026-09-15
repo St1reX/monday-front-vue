@@ -47,6 +47,8 @@ export function useWarehouseOrderProgress() {
     return [
       ...departments.map((department) => ({
         id: `department-${department.orderId}`,
+        departmentOrderId: department.orderId,
+        departmentSlug: department.department.slug,
         label: department.department.name,
         ready: department.completedQuantity,
         total: department.totalQuantity,
@@ -60,6 +62,8 @@ export function useWarehouseOrderProgress() {
       })),
       {
         id: 'warehouse',
+        departmentOrderId: null,
+        departmentSlug: null,
         label: 'Magazyn',
         ready: warehouse.ready,
         total: warehouse.total,
