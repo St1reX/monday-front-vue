@@ -16,7 +16,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import OrderDetailsDialog from '@/pages/orders-menu/components/OrderDetailsDialog.vue'
+import OrderDetailsDialog from '@/pages/orders/department/menu/components/OrderDetailsDialog.vue'
 import moment from '@/utils/formatDate'
 import OrdersArchiveTable from './components/OrdersArchiveTable.vue'
 import { useOrdersArchivePage } from './composables/useOrdersArchivePage'
@@ -124,7 +124,9 @@ const {
         <div>
           <CalendarClock :size="19" />
           <span>Ostatni wpis</span>
-          <strong>{{ latestArchiveDate ? moment(latestArchiveDate).format('DD.MM.YYYY') : '-' }}</strong>
+          <strong>{{
+            latestArchiveDate ? moment(latestArchiveDate).format('DD.MM.YYYY') : '-'
+          }}</strong>
         </div>
         <div>
           <Archive :size="19" />
@@ -321,7 +323,10 @@ const {
 
 .orders-archive-page__filters {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(170px, 220px) minmax(170px, 220px) minmax(210px, 260px);
+  grid-template-columns: minmax(280px, 1fr) minmax(170px, 220px) minmax(170px, 220px) minmax(
+      210px,
+      260px
+    );
   gap: 10px;
 }
 

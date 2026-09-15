@@ -37,6 +37,7 @@ const props = defineProps<{
   contractor: Contractor | null
   courierOptions: ContractorCourierOption[]
   saving: boolean
+  requireAddress?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -66,7 +67,18 @@ const dialogHeader = computed(() => (props.contractor ? 'Edytuj kontrahenta' : '
 const submitLabel = computed(() => (props.contractor ? 'Zapisz kontrahenta' : 'Dodaj kontrahenta'))
 const currentPhotoUrl = computed(() => resolveBackendAssetUrl(props.contractor?.photo))
 const visiblePhotoUrl = computed(() => photoPreviewUrl.value || currentPhotoUrl.value)
-const canSave = computed(() => form.name.trim().length > 0 && !props.saving)
+const canSave = computed(() => {
+  const hasRequiredAddress =
+    !props.requireAddress ||
+    Boolean(
+      form.street.trim() &&
+      form.buildingNumber.trim() &&
+      form.city.trim() &&
+      form.postalCode.trim(),
+    )
+
+  return form.name.trim().length > 0 && hasRequiredAddress && !props.saving
+})
 
 watch(
   () => props.visible,
@@ -214,7 +226,12 @@ function submit(): void {
           <Route :size="18" />
           <div>
             <h3>Adres</h3>
-            <p>Dane używane przy zamówieniach i wysyłce.</p>
+            <p>
+              Dane używane przy zamówieniach i wysyłce.
+              <template v-if="requireAddress">
+                Ulica, numer, miasto i kod pocztowy są wymagane.</template
+              >
+            </p>
           </div>
         </div>
 
@@ -281,7 +298,13 @@ function submit(): void {
           >
             <template #header="{ chooseCallback }">
               <div class="contractor-photo__picker">
-                <Button type="button" label="Wybierz zdjęcie" severity="secondary" outlined @click="chooseCallback" />
+                <Button
+                  type="button"
+                  label="Wybierz zdjęcie"
+                  severity="secondary"
+                  outlined
+                  @click="chooseCallback"
+                />
                 <span :title="photoFile?.name || props.contractor?.photo || ''">
                   {{ photoFile?.name || props.contractor?.photo || 'Nie wybrano pliku' }}
                 </span>
@@ -508,6 +531,5 @@ function submit(): void {
   .contractor-photo {
     grid-template-columns: 1fr;
   }
-
 }
 </style>

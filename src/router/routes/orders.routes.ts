@@ -8,7 +8,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
     path: '/magazyn/zamowienia',
     name: 'warehouse-orders',
     alias: '/dzialy/magazyn/warehouse-orders.html',
-    component: () => import('@/pages/warehouse/WarehouseOrdersPage.vue'),
+    component: () => import('@/pages/orders/warehouse/WarehouseOrdersPage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Magazyn',
@@ -25,7 +25,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
   {
     path: '/dzialy/:department/zamowienia',
     name: 'orders-menu',
-    component: () => import('@/pages/orders-menu/OrdersMenuPage.vue'),
+    component: () => import('@/pages/orders/department/menu/OrdersMenuPage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Zamówienia',
@@ -42,7 +42,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
   {
     path: '/dzialy/:department/zamowienia/:id',
     name: 'orders-details',
-    component: () => import('@/pages/orders-details/OrderDetailsPage.vue'),
+    component: () => import('@/pages/orders/department/details/OrderDetailsPage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Szczegóły zamówienia',
@@ -59,7 +59,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
   {
     path: '/dzialy/:department/zamowienia/:id/palety',
     name: 'orders-pallets',
-    component: () => import('@/pages/orders-pallets/OrderPalletsPage.vue'),
+    component: () => import('@/pages/orders/department/pallets/OrderPalletsPage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Palety zamówienia',
@@ -93,7 +93,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
   {
     path: '/dzialy/:department/archiwum',
     name: 'orders-archive',
-    component: () => import('@/pages/orders-archive/OrdersArchivePage.vue'),
+    component: () => import('@/pages/orders/department/archive/OrdersArchivePage.vue'),
     meta: {
       layout: 'app',
       pageTitle: 'Archiwum',

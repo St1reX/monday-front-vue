@@ -8,7 +8,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
-import type { OrderItemForm } from '@/pages/orders-details/composables/useOrderDetailsPage'
+import type { OrderItemForm } from '@/pages/orders/department/details/composables/useOrderDetailsPage'
 import type { Product } from '@/types/products/types/products.response.types'
 
 type Option<TValue> = {
@@ -34,7 +34,6 @@ const emit = defineEmits<{
   save: []
   searchProducts: [event: { query: string }]
 }>()
-
 </script>
 
 <template>
@@ -84,22 +83,42 @@ const emit = defineEmits<{
 
       <label>
         <span>Status</span>
-        <Select v-model="form.status" :options="statusOptions" option-label="label" option-value="value" />
+        <Select
+          v-model="form.status"
+          :options="statusOptions"
+          option-label="label"
+          option-value="value"
+        />
       </label>
 
       <label>
         <span>Laser</span>
-        <Select v-model="form.laserId" :options="laserOptions" option-label="label" option-value="value" />
+        <Select
+          v-model="form.laserId"
+          :options="laserOptions"
+          option-label="label"
+          option-value="value"
+        />
       </label>
 
       <label>
         <span>Paleta</span>
-        <Select v-model="form.palletId" :options="palletOptions" option-label="label" option-value="value" />
+        <Select
+          v-model="form.palletId"
+          :options="palletOptions"
+          option-label="label"
+          option-value="value"
+        />
       </label>
 
       <label>
         <span>Osoba</span>
-        <Select v-model="form.assignedToId" :options="userOptions" option-label="label" option-value="value" />
+        <Select
+          v-model="form.assignedToId"
+          :options="userOptions"
+          option-label="label"
+          option-value="value"
+        />
       </label>
 
       <label class="order-item-form-dialog__wide">
@@ -108,7 +127,13 @@ const emit = defineEmits<{
       </label>
 
       <div class="order-item-form-dialog__actions">
-        <Button type="button" label="Anuluj" severity="secondary" outlined @click="visible = false" />
+        <Button
+          type="button"
+          label="Anuluj"
+          severity="secondary"
+          outlined
+          @click="visible = false"
+        />
         <Button type="submit" label="Zapisz" :disabled="!canSave" :loading="isSaving" />
       </div>
     </form>

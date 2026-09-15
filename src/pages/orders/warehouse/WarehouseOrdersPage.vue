@@ -18,6 +18,7 @@ import Tag from 'primevue/tag'
 
 import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
 import WarehouseProgressBar from './components/WarehouseProgressBar.vue'
+import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
 import { useWarehouseOrdersPage } from './composables/useWarehouseOrdersPage'
 
@@ -101,15 +102,18 @@ function companyInitials(order: WarehouseOrder): string {
           <p>Aktywne zamówienia, postęp produkcji i logistyki.</p>
         </div>
       </div>
-      <Button
-        type="button"
-        severity="secondary"
-        outlined
-        title="Odśwież"
-        aria-label="Odśwież"
-        @click="loadPageData"
-        ><RefreshCw :size="18"
-      /></Button>
+      <div class="warehouse-orders-page__toolbar-actions">
+        <WarehouseOrderImportDialog @created="loadPageData" />
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Odśwież"
+          aria-label="Odśwież"
+          @click="loadPageData"
+          ><RefreshCw :size="18"
+        /></Button>
+      </div>
     </section>
     <section class="warehouse-orders-page__filters" aria-label="Filtry zamówień">
       <span class="warehouse-orders-page__search"
@@ -286,6 +290,11 @@ function companyInitials(order: WarehouseOrder): string {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
   background: var(--color-white);
+}
+.warehouse-orders-page__toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .warehouse-orders-page__toolbar h1 {
   margin: 8px 0 0;
