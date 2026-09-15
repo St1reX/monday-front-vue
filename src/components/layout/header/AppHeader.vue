@@ -263,7 +263,7 @@ function getDepartmentRoute(
         <RouterLink
           class="app-header__user"
           :class="{ 'is-active': activeNavigationKey === 'settings' }"
-          to="/ustawienia/index.html"
+          to="/ustawienia"
           title="Ustawienia konta"
         >
           <Avatar

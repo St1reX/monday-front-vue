@@ -7,7 +7,6 @@ export const projectsRoutes: RouteRecordRaw[] = [
   {
     path: '/projekty',
     name: 'projects',
-    alias: '/dzialy/projekty/projekty.html',
     component: () => import('@/pages/projects/ProjectsPage.vue'),
     meta: {
       layout: 'app',

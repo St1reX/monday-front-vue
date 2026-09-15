@@ -4,7 +4,6 @@ export const scheduleRoutes: RouteRecordRaw[] = [
   {
     path: '/grafik',
     name: 'schedule',
-    alias: '/dzialy/grafik.html',
     component: () => import('@/pages/schedule/SchedulePage.vue'),
     meta: {
       layout: 'app',

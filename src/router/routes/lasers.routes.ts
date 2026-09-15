@@ -7,7 +7,6 @@ export const lasersRoutes: RouteRecordRaw[] = [
   {
     path: '/laser',
     name: 'laser',
-    alias: '/dzialy/laser/index.html',
     component: () => import('@/pages/lasers/LaserPage.vue'),
     meta: {
       layout: 'app',

@@ -24,32 +24,4 @@ export const generalRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
     },
   },
-
-  {
-    path: '/ustawienia/index.html',
-    name: 'settings',
-    alias: '/ustawienia',
-    component: () => import('@/pages/settings/SettingsPage.vue'),
-    meta: {
-      layout: 'app',
-      pageTitle: 'Ustawienia',
-      pageSubtitle: 'Profil i bezpieczeństwo konta',
-      navigationKey: 'settings',
-      requiresAuth: true,
-    },
-  },
-
-  {
-    path: '/grafik',
-    name: 'schedule',
-    alias: '/dzialy/grafik.html',
-    component: () => import('@/pages/schedule/SchedulePage.vue'),
-    meta: {
-      layout: 'app',
-      pageTitle: 'Grafik',
-      pageSubtitle: 'Plan pracy działów produkcyjnych',
-      navigationKey: 'schedule',
-      requiresAuth: true,
-    },
-  },
 ]

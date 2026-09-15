@@ -2,9 +2,8 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const userSettingsRoutes: RouteRecordRaw[] = [
   {
-    path: '/ustawienia/index.html',
+    path: '/ustawienia',
     name: 'settings',
-    alias: '/ustawienia',
     component: () => import('@/pages/settings/SettingsPage.vue'),
     meta: {
       layout: 'app',
