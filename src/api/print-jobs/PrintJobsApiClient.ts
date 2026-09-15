@@ -6,6 +6,7 @@ import type {
 import type {
   PrintClient,
   PrintDepartment,
+  PrintJob,
   PrintJobsPage,
   PrintWarehouse,
 } from '@/types/print-jobs/types/printJobs.response.types'

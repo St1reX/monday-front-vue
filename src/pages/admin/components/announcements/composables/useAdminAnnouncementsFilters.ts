@@ -3,10 +3,10 @@ import { computed, ref, type Ref } from 'vue'
 import type { Announcement } from '@/types/announcements/types/announcements.response.types'
 import { getPlainTextFromHtml } from '@/pages/announcements/announcementUtils'
 
-export const announcementSortOptions = [
+export const announcementSortOptions: { label: string; value: 'newest' | 'oldest' }[] = [
   { label: 'Najnowsze', value: 'newest' },
   { label: 'Najstarsze', value: 'oldest' },
-] as const
+]
 
 type Sort = (typeof announcementSortOptions)[number]['value']
 

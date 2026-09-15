@@ -61,7 +61,7 @@ function getContractorPhotoUrl(contractor: Contractor): string | undefined {
 function hasContractorPhoto(contractor: Contractor): boolean {
   const photoUrl = getContractorPhotoUrl(contractor)
 
-  return Boolean(photoUrl) && !failedPhotoUrls.value.has(photoUrl)
+  return photoUrl !== undefined && !failedPhotoUrls.value.has(photoUrl)
 }
 
 function handleContractorPhotoError(contractor: Contractor): void {

@@ -129,14 +129,21 @@ export function useWarehouseOrderImport() {
 
     try {
       const workbook = XLSX.read(await nextFile.arrayBuffer(), { type: 'array' })
-      sheets.value = workbook.SheetNames.map((name) => ({
-        name,
-        rows: XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[name], {
-          header: 1,
-          blankrows: true,
-          defval: '',
-        }),
-      }))
+      sheets.value = workbook.SheetNames.flatMap((name) => {
+        const worksheet = workbook.Sheets[name]
+        if (!worksheet) return []
+
+        return [
+          {
+            name,
+            rows: XLSX.utils.sheet_to_json<unknown[]>(worksheet, {
+              header: 1,
+              blankrows: true,
+              defval: '',
+            }),
+          },
+        ]
+      })
       if (!sheets.value.length) throw new Error()
       applyAutoMapping()
     } catch {
@@ -324,6 +331,7 @@ export function useWarehouseOrderImport() {
     validation,
     validate,
     addManualItem,
+    addContractor,
     removeManualItem,
     clearValidation,
     visible,

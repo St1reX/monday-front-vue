@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { Boxes, CalendarDays, ClipboardList, MoreHorizontal, Package, RefreshCw } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import {
+  ArrowLeft,
+  Boxes,
+  Layers,
+  ListChecks,
+  MoreHorizontal,
+  Package,
+  Save,
+  Search,
+  Timer,
+  TriangleAlert,
+} from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -21,34 +32,67 @@ const router = useRouter()
 const actionsVisible = ref(false)
 const activeTab = ref<'items' | 'departments'>('items')
 const selectedStatus = ref<string | null>(null)
-const data = useWarehouseOrderDetailsData()
-const items = useWarehouseOrderDetailsItems(data.order, data.itemStatuses, data.setOrder)
+const {
+  isPageLoadingVisible,
+  itemStatuses,
+  loadError,
+  loadPageData,
+  order,
+  orderStatuses,
+  setOrder,
+} = useWarehouseOrderDetailsData()
+const {
+  canEditItemStatuses,
+  departments,
+  filteredItems,
+  filters,
+  isReadOnly,
+  updateItemStatus,
+} = useWarehouseOrderDetailsItems(order, itemStatuses, setOrder)
 const actions = useWarehouseOrderDetailsActions(
-  () => data.order.value,
-  data.setOrder,
-  data.loadPageData,
+  () => order.value,
+  setOrder,
+  loadPageData,
 )
 const progress = computed(() => {
-  const counts = data.order.value?.counts
+  const counts = order.value?.counts
   const total = counts?.totalQuantity ?? 0
   const ready = counts?.readyQuantity ?? counts?.collectedQuantity ?? 0
-  return { ready, total, percent: total ? Math.round((ready / total) * 100) : 0 }
+  return { ready, total }
 })
 const logistics = computed(() =>
-  data.order.value?.isSmallOrder
-    ? data.order.value.packageProgress
-    : data.order.value?.palletProgress,
+  order.value?.isSmallOrder ? order.value.packageProgress : order.value?.palletProgress,
+)
+const deadline = computed(() => {
+  const value = order.value?.dateTo
+  if (!value) return { label: 'Brak wyznaczonego terminu', tone: 'muted' }
+
+  const daysUntilDeadline = Math.ceil(
+    (new Date(value).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000,
+  )
+  if (daysUntilDeadline < 0) return { label: 'Termin minął', tone: 'danger' }
+  if (daysUntilDeadline === 0) return { label: 'Termin realizacji: dziś', tone: 'danger' }
+  if (daysUntilDeadline === 1) return { label: 'Termin realizacji: jutro', tone: 'default' }
+  return { label: `Pozostało dni: ${daysUntilDeadline}`, tone: 'ok' }
+})
+
+watch(
+  order,
+  (nextOrder) => {
+    selectedStatus.value = nextOrder?.status.code ?? null
+  },
+  { immediate: true },
 )
 
 async function saveStatus(): Promise<void> {
   if (
-    !data.order.value ||
+    !order.value ||
     !selectedStatus.value ||
-    selectedStatus.value === data.order.value.status.code
+    selectedStatus.value === order.value.status.code
   )
     return
-  data.setOrder(
-    await warehouseApiClient.patchOrderStatus(data.order.value.id, selectedStatus.value),
+  setOrder(
+    await warehouseApiClient.patchOrderStatus(order.value.id, selectedStatus.value),
   )
 }
 
@@ -58,6 +102,14 @@ function formatDate(value: string | null): string {
   return Number.isNaN(date.getTime()) ? '-' : new Intl.DateTimeFormat('pl-PL').format(date)
 }
 
+function formatDateTime(value: string | null): string {
+  if (!value) return '-'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? '-'
+    : new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(date)
+}
+
 function goBack(): void {
   void router.push({ name: 'warehouse-orders' })
 }
@@ -65,100 +117,105 @@ function goBack(): void {
 
 <template>
   <main class="warehouse-order-details-page">
-    <section class="warehouse-order-details-page__toolbar">
-      <div class="warehouse-order-details-page__title">
-        <span><Boxes :size="23" /></span>
-        <div>
-          <Tag value="Magazyn" />
-          <h1>{{ data.order?.orderNumber || 'Zamówienie magazynowe' }}</h1>
-          <p>{{ data.order?.company || 'Bez kontrahenta' }}</p>
-        </div>
-      </div>
-      <div class="warehouse-order-details-page__actions">
+    <header class="warehouse-order-details-page__topbar">
+      <div class="warehouse-order-details-page__topbar-actions">
         <Button
           severity="secondary"
           outlined
-          aria-label="Wróć do listy"
-          title="Wróć do listy"
+          label="Zamówienia"
           @click="goBack"
-          >←</Button
-        >
-        <Button
-          severity="secondary"
-          outlined
-          aria-label="Odśwież"
-          title="Odśwież"
-          @click="data.loadPageData"
-          ><RefreshCw :size="18"
+          ><ArrowLeft :size="18"
         /></Button>
         <Button label="Akcje" @click="actionsVisible = true"><MoreHorizontal :size="18" /></Button>
       </div>
-    </section>
+    </header>
 
-    <div v-if="data.isPageLoadingVisible" class="warehouse-order-details-page__state">
+    <div v-if="isPageLoadingVisible" class="warehouse-order-details-page__state">
       <ProgressSpinner /><span>Ładuję szczegóły zamówienia...</span>
     </div>
-    <Message v-else-if="data.loadError" severity="error">{{ data.loadError }}</Message>
-    <Message v-else-if="!data.order" severity="error">Nie znaleziono zamówienia.</Message>
+    <Message v-else-if="loadError" severity="error">{{ loadError }}</Message>
+    <Message v-else-if="!order" severity="error">Nie znaleziono zamówienia.</Message>
 
     <template v-else>
-      <section class="warehouse-order-details-page__summary">
-        <div>
-          <ClipboardList :size="18" /><span>Pozycje</span
-          ><strong>{{ data.order.counts.itemCount }}</strong>
-        </div>
-        <div>
-          <Package :size="18" /><span>Produkty gotowe</span
-          ><strong>{{ progress.ready }} / {{ progress.total }}</strong>
-        </div>
-        <div>
-          <Boxes :size="18" /><span>{{ data.order.isSmallOrder ? 'Paczki' : 'Palety' }}</span
-          ><strong>{{ logistics?.ready ?? 0 }} / {{ logistics?.total ?? 0 }}</strong>
-        </div>
-      </section>
-
       <section class="warehouse-order-details-page__panel">
-        <div class="warehouse-order-details-page__status-row">
-          <div>
-            <span>Aktualny status</span
-            ><Tag
-              :value="data.order.status.label"
-              :style="{ backgroundColor: data.order.status.color || '#607086' }"
-            />
+        <header class="warehouse-order-details-page__panel-header">
+          <div class="warehouse-order-details-page__meta-badges">
+            <span class="warehouse-order-details-page__meta-badge"
+              >Utworzone <strong>{{ formatDateTime(order.createdAt) }}</strong></span
+            >
+            <span v-if="order.archivedAt" class="warehouse-order-details-page__meta-badge"
+              >Wysłane <strong>{{ formatDateTime(order.archivedAt) }}</strong></span
+            >
           </div>
-          <div class="warehouse-order-details-page__status-form">
+        </header>
+        <div class="warehouse-order-details-page__panel-body">
+          <div v-if="order.noPallets" class="warehouse-order-details-page__no-pallets">
+            <span><TriangleAlert :size="19" /></span>
+            <div>
+              <strong>Zamówienie zbierane bez palet</strong>
+              <p>Pozycje będą przypisane do M01, a wagi kolejnych palet wpisywane ręcznie.</p>
+            </div>
+          </div>
+          <div class="warehouse-order-details-page__status-toolbar">
+            <div>
+              <p>Aktualny status</p>
+              <Tag
+                :value="order.status.label"
+                :style="{ backgroundColor: order.status.color || '#607086' }"
+                class="warehouse-order-details-page__status-pill"
+              />
+            </div>
+            <div class="warehouse-order-details-page__detail-actions">
             <Select
               v-model="selectedStatus"
-              :options="data.orderStatuses"
+              :options="orderStatuses"
               option-label="label"
               option-value="code"
               placeholder="Zmień status"
-              :disabled="items.isReadOnly"
+              :disabled="isReadOnly"
             />
             <Button
               label="Zapisz status"
-              :disabled="items.isReadOnly || !selectedStatus"
+              :disabled="isReadOnly || !selectedStatus"
               @click="saveStatus"
-            />
+              ><Save :size="17"
+            /></Button>
+            </div>
           </div>
-        </div>
-        <div class="warehouse-order-details-page__deadline">
-          <CalendarDays :size="19" /><span>Termin realizacji</span
-          ><strong>{{ formatDate(data.order.dateTo) }}</strong>
-        </div>
-        <div class="warehouse-order-details-page__progress">
-          <div>
-            <span>Postęp zamówienia</span><strong>{{ progress.percent }}%</strong>
+          <div class="warehouse-order-details-page__deadline" :class="`is-${deadline.tone}`">
+            <span><Timer :size="22" /></span>
+            <div>
+              <small>Termin realizacji</small>
+              <strong>{{ formatDate(order.dateTo) }}</strong>
+              <p>{{ deadline.label }}</p>
+            </div>
           </div>
-          <ProgressBar :value="progress.percent" :show-value="false" />
+          <div class="warehouse-order-details-page__stats-grid">
+            <article>
+              <span><Package :size="21" /></span>
+              <div><strong>{{ progress.ready }} / {{ progress.total }}</strong><small>Produkty gotowe</small></div>
+            </article>
+            <article>
+              <span><ListChecks :size="21" /></span>
+              <div><strong>{{ order.counts.notCollectedQuantity }}</strong><small>Do działów</small></div>
+            </article>
+            <article>
+              <span><Boxes :size="21" /></span>
+              <div><strong>{{ logistics?.ready ?? 0 }} / {{ logistics?.total ?? 0 }}</strong><small>{{ order.isSmallOrder ? 'Paczki gotowe' : 'Palety gotowe' }}</small></div>
+            </article>
+            <article>
+              <span><Layers :size="21" /></span>
+              <div><strong>{{ order.counts.itemCount }}</strong><small>Pozycje</small></div>
+            </article>
+          </div>
         </div>
       </section>
 
       <section class="warehouse-order-details-page__panel">
-        <header>
+        <header class="warehouse-order-details-page__panel-header">
           <div>
             <h2>Szczegóły zamówienia</h2>
-            <p>Pozycje magazynu oraz postęp działów.</p>
+            <small>Pozycje magazynu oraz postęp działów.</small>
           </div>
         </header>
         <nav class="warehouse-order-details-page__tabs" aria-label="Zakładki szczegółów zamówienia">
@@ -170,7 +227,7 @@ function goBack(): void {
             @click="activeTab = 'items'"
           />
           <Button
-            v-if="!data.order.isSmallOrder"
+            v-if="!order.isSmallOrder"
             size="small"
             :severity="activeTab === 'departments' ? undefined : 'secondary'"
             :outlined="activeTab !== 'departments'"
@@ -180,70 +237,74 @@ function goBack(): void {
         </nav>
         <template v-if="activeTab === 'items'">
           <div class="warehouse-order-details-page__filters">
-            <InputText v-model="items.filters.search" placeholder="Szukaj SKU, modelu lub działu" />
+            <label><Search :size="18" /><InputText v-model="filters.search" placeholder="Szukaj SKU, modelu lub działu" /></label>
             <Select
-              v-model="items.filters.department"
-              :options="items.departments"
+              v-model="filters.department"
+              :options="departments"
               option-label="label"
               option-value="value"
               placeholder="Dział"
               show-clear
             />
             <Select
-              v-model="items.filters.status"
-              :options="data.itemStatuses"
+              v-model="filters.status"
+              :options="itemStatuses"
               option-label="label"
               option-value="code"
               placeholder="Status"
               show-clear
             />
+            <span>{{ filteredItems.length }} / {{ order.items?.length ?? 0 }} pozycji</span>
           </div>
-          <WarehouseOrderItemsTable
-            :items="items.filteredItems"
-            :statuses="data.itemStatuses"
-            :is-small-order="data.order.isSmallOrder"
-            :is-read-only="items.isReadOnly"
-            :can-edit-statuses="items.canEditItemStatuses"
-            @update-status="items.updateItemStatus"
-          />
+          <div class="warehouse-order-details-page__table-wrap">
+            <WarehouseOrderItemsTable
+              :items="filteredItems"
+              :statuses="itemStatuses"
+              :is-small-order="order.isSmallOrder"
+              :is-read-only="isReadOnly"
+              :can-edit-statuses="canEditItemStatuses"
+              @update-status="updateItemStatus"
+            />
+          </div>
         </template>
-        <div v-else class="warehouse-order-details-page__department-progress">
-          <div
-            v-for="department in data.order.departmentProgress"
+        <div v-else class="warehouse-order-details-page__table-wrap">
+          <table class="warehouse-order-details-page__department-table">
+            <thead><tr><th>Dział</th><th>Zamówienie</th><th>Gotowe</th><th>Status</th><th>Pozycje</th></tr></thead>
+            <tbody>
+          <tr
+            v-for="department in order.departmentProgress"
             :key="department.orderId"
-            class="warehouse-order-details-page__department-row"
           >
-            <div>
-              <strong>{{ department.department.name }}</strong
-              ><small>{{ department.orderName || 'Zamówienie działowe' }}</small>
-            </div>
-            <div>
-              <strong>{{ department.completedQuantity }} / {{ department.totalQuantity }}</strong
-              ><ProgressBar
+            <td>{{ department.department.name }}</td>
+            <td>{{ department.orderName || '-' }}</td>
+            <td><strong>{{ department.completedQuantity }} / {{ department.totalQuantity }}</strong><ProgressBar
                 :value="
                   department.totalQuantity
                     ? Math.round((department.completedQuantity / department.totalQuantity) * 100)
                     : 0
                 "
                 :show-value="false"
-              />
-            </div>
-            <Tag
+              /></td>
+            <td><Tag
               :value="
                 department.isReadyForWarehouse
                   ? 'Gotowe dla magazynu'
                   : department.status?.label || 'Brak statusu'
               "
               :severity="department.isReadyForWarehouse ? 'success' : 'secondary'"
-            />
-          </div>
+            /></td>
+            <td>{{ department.itemCount }}</td>
+          </tr>
+          <tr v-if="!order.departmentProgress.length"><td colspan="5">Brak zamówień działowych.</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </template>
 
     <WarehouseOrderActionsDialog
       v-model:visible="actionsVisible"
-      :archived="Boolean(data.order?.archivedAt)"
+      :archived="Boolean(order?.archivedAt)"
       @refresh="actions.refresh"
       @export="actions.exportProducts"
       @archive-or-restore="actions.archiveOrRestore"
@@ -253,161 +314,90 @@ function goBack(): void {
 
 <style scoped>
 .warehouse-order-details-page {
+  --warehouse-detail-border: #dce4ee;
+  --warehouse-detail-border-soft: #e8edf5;
+  --warehouse-detail-muted: #607086;
+  --warehouse-detail-text: #0b2742;
   display: grid;
-  gap: 16px;
+  gap: 1rem;
 }
-.warehouse-order-details-page__toolbar,
-.warehouse-order-details-page__panel,
-.warehouse-order-details-page__summary > div {
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
+.warehouse-order-details-page__topbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--warehouse-detail-border);
 }
-.warehouse-order-details-page__toolbar,
-.warehouse-order-details-page__status-row,
-.warehouse-order-details-page__actions,
-.warehouse-order-details-page__status-form,
-.warehouse-order-details-page__title,
-.warehouse-order-details-page__deadline,
-.warehouse-order-details-page__progress > div {
+.warehouse-order-details-page__topbar-actions,
+.warehouse-order-details-page__detail-actions {
   display: flex;
   align-items: center;
-}
-.warehouse-order-details-page__toolbar {
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px;
-}
-.warehouse-order-details-page__title {
-  gap: 13px;
-  min-width: 0;
-}
-.warehouse-order-details-page__title > span {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-.warehouse-order-details-page__title h1 {
-  margin: 7px 0 0;
-  color: var(--app-text);
-  font-size: 1.7rem;
-  line-height: 1.08;
-}
-.warehouse-order-details-page__title p,
-header p {
-  margin: 5px 0 0;
-  color: var(--app-text-muted);
-  font-weight: 700;
-}
-.warehouse-order-details-page__actions,
-.warehouse-order-details-page__status-form {
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
-}
-.warehouse-order-details-page__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.warehouse-order-details-page__summary > div {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px;
-  align-items: center;
-  padding: 14px;
-}
-.warehouse-order-details-page__summary span {
-  color: var(--app-text-muted);
-  font-weight: 700;
-}
-.warehouse-order-details-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
+  gap: 0.6rem;
 }
 .warehouse-order-details-page__panel {
-  padding: 18px;
+  min-width: 0;
+  border: 1px solid var(--warehouse-detail-border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
 }
-.warehouse-order-details-page__status-row {
-  justify-content: space-between;
-  gap: 16px;
+.warehouse-order-details-page__panel-header {
+  padding: 1rem;
+  border-bottom: 1px solid var(--warehouse-detail-border-soft);
 }
-.warehouse-order-details-page__status-row > div:first-child {
-  display: grid;
-  gap: 7px;
-  color: var(--app-text-muted);
-  font-weight: 800;
-}
-.warehouse-order-details-page__deadline {
-  gap: 8px;
-  margin-top: 18px;
-  color: var(--app-text-muted);
-}
-.warehouse-order-details-page__deadline strong {
-  color: var(--app-text);
-}
-.warehouse-order-details-page__progress {
-  margin-top: 16px;
-}
-.warehouse-order-details-page__progress > div {
-  justify-content: space-between;
-  margin-bottom: 7px;
-}
-.warehouse-order-details-page__tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 18px;
-}
-.warehouse-order-details-page__filters {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(150px, 0.35fr));
-  gap: 10px;
-  margin: 16px 0;
-}
-.warehouse-order-details-page__department-progress {
-  display: grid;
-  gap: 10px;
-  margin-top: 16px;
-}
-.warehouse-order-details-page__department-row {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 12px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-}
-.warehouse-order-details-page__department-row small {
-  display: block;
-  margin-top: 3px;
-  color: var(--app-text-muted);
-}
-.warehouse-order-details-page__state {
-  display: grid;
-  place-items: center;
-  gap: 10px;
-  min-height: 300px;
-  color: var(--app-text-muted);
-}
+.warehouse-order-details-page__panel-header h1,
+.warehouse-order-details-page__panel-header h2,
+.warehouse-order-details-page__panel-header p,
+.warehouse-order-details-page__panel-header small { margin: 0; }
+.warehouse-order-details-page__panel-header h1 { font-size: 1.08rem; line-height: 1.2; }
+.warehouse-order-details-page__panel-header h2 { margin-top: 1rem; font-size: 1rem; }
+.warehouse-order-details-page__panel-header p,
+.warehouse-order-details-page__panel-header small { display: block; margin-top: .35rem; color: var(--warehouse-detail-muted); font-size: .86rem; font-weight: 700; }
+.warehouse-order-details-page__panel-body { padding: 1rem; }
+.warehouse-order-details-page__meta-badges { display: flex; flex-wrap: wrap; gap: .5rem; }
+.warehouse-order-details-page__meta-badge { display: inline-flex; gap: .35rem; min-height: 30px; align-items: center; border: 1px solid var(--warehouse-detail-border-soft); border-radius: 8px; padding: .35rem .55rem; background: #f7f9fc; color: var(--warehouse-detail-muted); font-size: .78rem; font-weight: 700; }
+.warehouse-order-details-page__meta-badge strong { color: var(--warehouse-detail-text); }
+.warehouse-order-details-page__no-pallets { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: .85rem; align-items: start; margin-bottom: 1rem; border: 1px solid #fecaca; border-left: 5px solid #ef4444; border-radius: 8px; padding: .95rem; background: #fff7f7; color: #7f1d1d; }
+.warehouse-order-details-page__no-pallets > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #fee2e2; color: #b91c1c; }
+.warehouse-order-details-page__no-pallets strong, .warehouse-order-details-page__no-pallets p { margin: 0; }
+.warehouse-order-details-page__no-pallets p { margin-top: .2rem; color: #991b1b; font-size: .9rem; font-weight: 700; line-height: 1.45; }
+.warehouse-order-details-page__status-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .8rem; align-items: center; margin-bottom: 1rem; border: 1px solid var(--warehouse-detail-border-soft); border-radius: 8px; padding: .8rem; background: linear-gradient(180deg,#fff,#f7f9fc); }
+.warehouse-order-details-page__status-toolbar p { margin: 0; color: var(--warehouse-detail-muted); font-size: .78rem; font-weight: 800; text-transform: uppercase; }
+.warehouse-order-details-page__status-pill { margin-top: .35rem; font-weight: 800; }
+.warehouse-order-details-page__deadline { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: .75rem; align-items: center; margin-bottom: 1rem; border: 1px solid #fde68a; border-radius: 8px; padding: .85rem; background: #fffbeb; color: #92400e; }
+.warehouse-order-details-page__deadline.is-ok { border-color:#bbf7d0; background:#f0fdf4; color:#166534; }
+.warehouse-order-details-page__deadline.is-danger { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
+.warehouse-order-details-page__deadline.is-muted { border-color:var(--warehouse-detail-border-soft); background:#f7f9fc; color:var(--warehouse-detail-muted); }
+.warehouse-order-details-page__deadline > span { display:grid; place-items:center; width:52px; height:52px; border:1px solid currentColor; border-radius:8px; background:rgb(255 255 255 / 68%); }
+.warehouse-order-details-page__deadline small { display:block; font-size:.78rem; font-weight:800; text-transform:uppercase; }
+.warehouse-order-details-page__deadline strong { display:block; margin-top:.15rem; font-size:1.35rem; line-height:1; }
+.warehouse-order-details-page__deadline p { margin:.3rem 0 0; font-size:.78rem; font-weight:800; }
+.warehouse-order-details-page__stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; }
+.warehouse-order-details-page__stats-grid article { display:grid; grid-template-columns:52px minmax(0,1fr); gap:.75rem; align-items:center; border:1px solid var(--warehouse-detail-border-soft); border-radius:8px; padding:.85rem; background:#f7f9fc; }
+.warehouse-order-details-page__stats-grid article > span { display:grid; place-items:center; width:52px; height:52px; border:1px solid var(--warehouse-detail-border-soft); border-radius:8px; background:#fff; color:var(--warehouse-detail-text); }
+.warehouse-order-details-page__stats-grid strong { display:block; font-size:1.35rem; line-height:1; }
+.warehouse-order-details-page__stats-grid small { display:block; margin-top:.25rem; color:var(--warehouse-detail-muted); font-size:.78rem; font-weight:700; }
+.warehouse-order-details-page__tabs { display:flex; gap:.4rem; padding:.75rem 1rem 0; border-bottom:1px solid var(--warehouse-detail-border-soft); overflow-x:auto; }
+.warehouse-order-details-page__filters { display:grid; grid-template-columns:minmax(220px,1fr) repeat(2,minmax(170px,auto)) auto; gap:.65rem; align-items:center; margin:1rem; border:1px solid var(--warehouse-detail-border-soft); border-radius:8px; padding:.75rem; background:#f7f9fc; }
+.warehouse-order-details-page__filters > label { display:flex; align-items:center; gap:.5rem; min-width:0; border:1px solid var(--warehouse-detail-border); border-radius:8px; padding:0 .7rem; background:#fff; }
+.warehouse-order-details-page__filters :deep(.p-inputtext) { width:100%; min-width:0; border:0; box-shadow:none; background:transparent; font-weight:700; }
+.warehouse-order-details-page__filters > span { color:var(--warehouse-detail-muted); font-size:.82rem; font-weight:800; white-space:nowrap; }
+.warehouse-order-details-page__table-wrap { overflow:auto; margin:0 1rem 1rem; border:1px solid var(--warehouse-detail-border-soft); border-radius:8px; }
+.warehouse-order-details-page__department-table { width:100%; min-width:820px; border-collapse:collapse; }
+.warehouse-order-details-page__department-table th, .warehouse-order-details-page__department-table td { padding:.72rem .8rem; border-bottom:1px solid var(--warehouse-detail-border-soft); text-align:left; vertical-align:middle; }
+.warehouse-order-details-page__department-table th { background:#f7f9fc; color:var(--warehouse-detail-muted); font-size:.76rem; text-transform:uppercase; }
+.warehouse-order-details-page__department-table tr:last-child td { border-bottom:0; }
+.warehouse-order-details-page__department-table :deep(.p-progressbar) { width:min(180px,100%); height:7px; margin-top:.4rem; }
+.warehouse-order-details-page__state { display:grid; place-items:center; gap:10px; min-height:300px; color:var(--warehouse-detail-muted); }
 @media (max-width: 760px) {
-  .warehouse-order-details-page__toolbar,
-  .warehouse-order-details-page__status-row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .warehouse-order-details-page__actions,
-  .warehouse-order-details-page__status-form {
-    justify-content: flex-start;
-  }
-  .warehouse-order-details-page__summary,
-  .warehouse-order-details-page__filters {
-    grid-template-columns: 1fr;
-  }
+  .warehouse-order-details-page__status-toolbar { grid-template-columns:1fr; }
+  .warehouse-order-details-page__detail-actions { justify-content:flex-start; }
+  .warehouse-order-details-page__stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .warehouse-order-details-page__filters { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .warehouse-order-details-page__topbar { justify-content:flex-start; }
+  .warehouse-order-details-page__stats-grid, .warehouse-order-details-page__filters { grid-template-columns:1fr; }
 }
 </style>

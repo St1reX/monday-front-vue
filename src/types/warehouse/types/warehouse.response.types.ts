@@ -29,6 +29,7 @@ export type WarehouseOrder = {
   status: StatusResponse
   dateTo: string | null
   noPallets: boolean
+  archivedAt: string | null
   createdAt: string
   counts: {
     itemCount: number

@@ -3,7 +3,7 @@ import { uiAnimationDurations } from '@/constants/ui.constants'
 
 export function useAnimatedNumber(
   value: Readonly<Ref<number>>,
-  duration = uiAnimationDurations.number,
+  duration: number = uiAnimationDurations.number,
 ) {
   const displayedValue = ref(0)
   let animationFrame: number | undefined

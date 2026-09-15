@@ -32,7 +32,8 @@ export function useAdminPrintJobsForms(input: {
   }
 
   async function saveClient(): Promise<void> {
-    if (!clientForm.value.sourceId) {
+    const sourceId = clientForm.value.sourceId
+    if (!sourceId) {
       toast.warning('Wybierz źródło', 'Klient musi być przypisany do działu albo magazynu.')
       return
     }
@@ -40,7 +41,11 @@ export function useAdminPrintJobsForms(input: {
     try {
       const form = clientForm.value
       const request: CreatePrintClientInput = { name: form.name.trim() || undefined }
-      request[form.sourceKind === 'department' ? 'departmentId' : 'warehouseId'] = form.sourceId
+      if (form.sourceKind === 'department') {
+        request.departmentId = sourceId
+      } else {
+        request.warehouseId = sourceId
+      }
       await printJobsApiClient.createClient(request)
       clientDialogVisible.value = false
       toast.success('Dodano klienta druku')

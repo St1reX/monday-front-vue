@@ -242,8 +242,9 @@ export function useOrderDetailsItems({
   async function saveItem(): Promise<void> {
     if (isOrderLocked.value) return
 
-    if (!order.value || !canSaveForm.value || !form.product) {
-      formError.value = 'Uzupełnij produkt oraz ilość.'
+    const status = form.status
+    if (!order.value || !canSaveForm.value || !form.product || !status) {
+      formError.value = 'Uzupełnij produkt, ilość i status.'
       return
     }
 
@@ -258,7 +259,7 @@ export function useOrderDetailsItems({
       const payload = {
         productId: form.product.id,
         quantity: form.quantity,
-        status: form.status,
+        status,
         laserStatus: laserStatusCodes.waiting,
         laserId: form.laserId,
         assignedToId: form.assignedToId,
