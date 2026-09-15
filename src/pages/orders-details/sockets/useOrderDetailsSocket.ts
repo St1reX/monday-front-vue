@@ -31,7 +31,6 @@ type PalletChangedEvent = {
 }
 
 type UseOrderDetailsSocketOptions = {
-  departmentSlug: Readonly<Ref<string>>
   orderId: Readonly<Ref<number>>
   refresh: () => Promise<void>
   refreshPallets: (orderId: number) => Promise<void>
@@ -39,7 +38,6 @@ type UseOrderDetailsSocketOptions = {
 }
 
 export function useOrderDetailsSocket({
-  departmentSlug,
   orderId,
   refresh,
   refreshPallets,
@@ -54,11 +52,7 @@ export function useOrderDetailsSocket({
   const orderSocketTab = computed(() =>
     Number.isFinite(orderId.value) && orderId.value > 0 ? String(orderId.value) : null,
   )
-  const departmentOrderSocketPage = computed(() =>
-    departmentSlug.value ? `${departmentSlug.value}-orders-details` : null,
-  )
   useSocketPresence(orderDetailsSocketPage, orderSocketTab)
-  useSocketPresence(departmentOrderSocketPage, orderSocketTab)
 
   useSocketEvent<OrderItemChangedEvent>('orders_item_created', handleExternalItemChange)
   useSocketEvent<OrderItemChangedEvent>('orders_item_updated', handleExternalItemChange)

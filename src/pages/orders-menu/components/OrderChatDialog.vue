@@ -13,7 +13,6 @@ import Textarea from 'primevue/textarea'
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { accessLevels } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
@@ -59,7 +58,6 @@ const canManageChat = computed(() =>
   authStore.hasModuleAccess(modules.chat, accessLevels.manage),
 )
 const canSendMessage = computed(() => Boolean(draft.value.trim()) && !isSending.value)
-const activePresenceOrderId = computed(() => (visible.value ? props.orderId : null))
 const messageMenuItems = computed(() => [
   {
     label: 'Usuń wiadomość',
@@ -88,7 +86,6 @@ watch(
   { immediate: true },
 )
 
-useSocketPresence('orders-menu', activePresenceOrderId)
 useOrderChatDialogSocket({
   orderId: computed(() => props.orderId),
   messages,

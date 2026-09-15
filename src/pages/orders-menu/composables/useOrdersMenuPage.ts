@@ -85,7 +85,6 @@ export function useOrdersMenuPage() {
 
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
 
-  useSocketPresence('orders-menu')
   useSocketPresence(computed(() => (departmentSlug.value ? `${departmentSlug.value}-orders-menu` : null)))
   useOrdersMenuChatBadgesSocket({
     chatOrder,
