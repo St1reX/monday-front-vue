@@ -1,0 +1,85 @@
+import { CircleCheck, Play, Send, Truck } from '@lucide/vue'
+import { computed, ref, type Ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { useAppConfirm } from '@/composables/useAppConfirm'
+import { useAppToast } from '@/composables/useAppToast'
+import type { WarehouseOrder, WarehouseOrderItem } from '@/types/warehouse/types/warehouse.response.types'
+
+type CollectItem = (item: WarehouseOrderItem, quantity?: number, palletId?: number) => Promise<void>
+
+export function useWarehouseOrderDetailsWorkflow(
+  order: Ref<WarehouseOrder | null>,
+  setOrder: (order: WarehouseOrder) => void,
+  collectItemRequest: CollectItem,
+) {
+  const router = useRouter()
+  const toast = useAppToast()
+  const confirm = useAppConfirm()
+  const startCollectionVisible = ref(false)
+  const transportDialogVisible = ref(false)
+
+  const orderAction = computed(() => {
+    switch (order.value?.status.code) {
+      case warehouseOrderStatusCodes.new: return { label: 'Przekaż do zbierania', icon: Send, run: () => warehouseApiClient.sendToCollection(order.value!.id) }
+      case warehouseOrderStatusCodes.readyForCollection: return { label: 'Rozpocznij zbieranie', icon: Play, run: () => warehouseApiClient.startCollection(order.value!.id, { createSession: false }) }
+      case warehouseOrderStatusCodes.collecting: return { label: 'Zakończ zbieranie', icon: CircleCheck, run: () => warehouseApiClient.finishCollection(order.value!.id, true) }
+      case warehouseOrderStatusCodes.inProductionShortages: return { label: 'Przygotuj transport', icon: Truck, run: async () => order.value! }
+      case warehouseOrderStatusCodes.waitingForTransport: return { label: 'Wyślij zamówienie', icon: Send, run: () => warehouseApiClient.ship(order.value!.id) }
+      default: return null
+    }
+  })
+
+  async function collectItem(item: WarehouseOrderItem, quantity?: number): Promise<void> {
+    if (!order.value) return
+    if (!order.value.isSmallOrder && !order.value.noPallets) {
+      const pallets = await warehouseApiClient.getPallets(order.value.id)
+      const defaultPallet = pallets.find((pallet) => pallet.name === 'M01')
+      if (!defaultPallet) {
+        toast.warning('Utwórz paletę M01 przed zbieraniem pozycji w trybie paletowym.')
+        await router.push({ name: 'warehouse-order-containers', params: { id: order.value.id } })
+        return
+      }
+      await collectItemRequest(item, quantity, defaultPallet.id)
+      return
+    }
+    await collectItemRequest(item, quantity)
+  }
+
+  async function runOrderAction(): Promise<void> {
+    if (!orderAction.value || !order.value) return
+    if (order.value.status.code === warehouseOrderStatusCodes.readyForCollection) { startCollectionVisible.value = true; return }
+    if (order.value.status.code === warehouseOrderStatusCodes.inProductionShortages) { transportDialogVisible.value = true; return }
+    if (order.value.status.code === warehouseOrderStatusCodes.waitingForTransport) {
+      confirm.require({ header: 'Wysłać zamówienie?', message: 'Zamówienie zostanie zarchiwizowane wraz z aktywnymi elementami powiązanymi.', acceptLabel: 'Wyślij', accept: async () => { setOrder(await orderAction.value!.run()); toast.success('Zamówienie zostało wysłane') } })
+      return
+    }
+    const messages: Record<string, { header: string; message: string; toast: string }> = {
+      [warehouseOrderStatusCodes.new]: { header: 'Przekazać do zbierania?', message: 'Zamówienie będzie dostępne do rozpoczęcia zbierania.', toast: 'Zamówienie przekazane do zbierania' },
+      [warehouseOrderStatusCodes.collecting]: { header: 'Zakończyć zbieranie?', message: 'Otwarte sesje zostaną zakończone, a niezebrane pozycje zostaną przekazane do produkcji.', toast: 'Zbieranie zostało zakończone' },
+    }
+    const confirmation = messages[order.value.status.code]
+    if (!confirmation) return
+    confirm.require({ header: confirmation.header, message: confirmation.message, acceptLabel: 'Potwierdź', rejectLabel: 'Anuluj', accept: async () => {
+      const wasCollecting = order.value?.status.code === warehouseOrderStatusCodes.collecting
+      const wasEverythingCollected = order.value?.counts.notCollectedQuantity === 0
+      const updatedOrder = await orderAction.value!.run()
+      setOrder(updatedOrder)
+      toast.success(confirmation.toast)
+      if (wasCollecting && wasEverythingCollected && updatedOrder.status.code === warehouseOrderStatusCodes.inProductionShortages && updatedOrder.counts.departmentOrdersCount === 0) transportDialogVisible.value = true
+    } })
+  }
+
+  function deleteOrder(): void {
+    if (!order.value) return
+    confirm.require({ header: 'Trwale usunąć zamówienie?', message: 'Usunięte zostaną także utworzone zamówienia działowe i braki. Tej operacji nie można cofnąć.', acceptLabel: 'Usuń trwale', rejectLabel: 'Anuluj', accept: async () => {
+      await warehouseApiClient.deleteOrder(order.value!.id)
+      toast.success('Zamówienie zostało usunięte')
+      await router.push({ name: 'warehouse-orders' })
+    } })
+  }
+
+  return { collectItem, deleteOrder, orderAction, runOrderAction, startCollectionVisible, transportDialogVisible }
+}

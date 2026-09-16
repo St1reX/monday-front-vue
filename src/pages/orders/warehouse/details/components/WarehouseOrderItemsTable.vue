@@ -46,7 +46,13 @@ const emit = defineEmits<{
         <small v-if="data.errorReason" class="warehouse-item-error">{{ data.errorReason }}</small>
       </template>
     </Column>
-    <Column header="Akcje" style="min-width: 370px">
+    <Column
+      header="Akcje"
+      header-class="warehouse-order-items-table__actions-header"
+      style="width: 1%; min-width: 370px; white-space: nowrap; text-align: right"
+      header-style="text-align: right"
+      body-style="text-align: right"
+    >
       <template #body="{ data }">
         <div v-if="canEditStatuses && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
           <button class="item-action" :disabled="data.status.code === 'COLLECTED'" @click="emit('collect', data)">
@@ -71,6 +77,9 @@ const emit = defineEmits<{
 .warehouse-order-items-table :deep(.p-datatable-tbody td) {
   vertical-align: middle;
 }
+.warehouse-order-items-table :deep(.warehouse-order-items-table__actions-header .p-column-header-content) {
+  justify-content: flex-end;
+}
 
 strong,
 small {
@@ -86,7 +95,7 @@ small {
   color: var(--p-red-600);
 }
 .warehouse-item-status, .warehouse-item-status :deep(.p-tag-label) { color: #fff !important; font-weight: 800; }
-.row-actions { display: inline-grid; grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px; gap: .25rem; padding: .25rem; border: 1px solid var(--app-border-color, #e2e8f0); border-radius: 8px; background: #f8fafc; }
+.row-actions { display: inline-grid; grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px; gap: .25rem; padding: .25rem; border: 1px solid var(--app-border-color, #e2e8f0); border-radius: 8px; background: #f8fafc; text-align: left; }
 .item-action { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: .35rem; border: 1px solid transparent; border-radius: 6px; padding: .42rem .58rem; background: #fff; color: var(--app-text-color, #172033); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
 .item-action:hover:not(:disabled), .item-menu-button:hover:not(:disabled) { border-color: #c7d2fe; background: #eff6ff; color: #1d4ed8; }
 .item-action:disabled { cursor: default; background: #e2e8f0; color: #94a3b8; }

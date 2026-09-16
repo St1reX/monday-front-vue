@@ -7,13 +7,11 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Search,
   Send,
   Trash2,
   Weight,
 } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
@@ -26,28 +24,16 @@ import Tag from 'primevue/tag'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
+import WarehouseContainerItems from './components/WarehouseContainerItems.vue'
+import { useWarehouseOrderContainersData } from './composables/useWarehouseOrderContainersData'
 import type {
   WarehouseContainerItem,
   WarehousePackage,
   WarehousePallet,
 } from '@/types/warehouse/types/warehouse.response.types'
 
-type Container = WarehousePallet | WarehousePackage
-const route = useRoute()
 const toast = useAppToast()
 const confirm = useAppConfirm()
-const orderId = computed(() => Number(route.params.id))
-const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
-const isPackages = computed(() => order.value?.isSmallOrder ?? false)
-const canManageContainers = computed(() => [
-  'READY_FOR_COLLECTION',
-  'COLLECTING',
-  'IN_PRODUCTION_SHORTAGES',
-].includes(order.value?.status.code ?? ''))
-const pallets = ref<WarehousePallet[]>([])
-const packages = ref<WarehousePackage[]>([])
-const selectedId = ref<number | null>(null)
-const isLoading = ref(false)
 const isSaving = ref(false)
 const actionDialogVisible = ref(false)
 const editDialogVisible = ref(false)
@@ -56,18 +42,23 @@ const containerName = ref('')
 const containerWeight = ref<number | null>(null)
 const departmentOrderId = ref<number | null>(null)
 const itemSearch = ref('')
-
-const containers = computed<Container[]>(() => (isPackages.value ? packages.value : pallets.value))
-const selected = computed(
-  () => containers.value.find((container) => container.id === selectedId.value) ?? null,
-)
-const summary = computed(() => ({
-  ready: containers.value.filter((container) => container.ready).length,
-  weight: containers.value.reduce((total, container) => total + container.summary.totalWeightKg, 0),
-  departmentOrders: order.value?.counts.departmentOrdersCount ?? 0,
-  total: containers.value.length,
-}))
-const containerLabel = computed(() => (isPackages.value ? 'paczki' : 'palety'))
+const {
+  canManageContainers,
+  containerLabel,
+  containers,
+  isLoading,
+  isPackages,
+  loadPageData,
+  order,
+  orderId,
+  packages,
+  pallets,
+  refreshContainers,
+  selected,
+  selectedId,
+  statusStyle,
+  summary,
+} = useWarehouseOrderContainersData()
 const departmentOrderOptions = computed(() => {
   const assignedOrderIds = new Set(
     isPackages.value || !selected.value
@@ -92,35 +83,6 @@ const palletAssignments = computed(() => {
     ),
   }))
 })
-
-watch(orderId, () => void loadPageData(), { immediate: true })
-async function loadPageData(): Promise<void> {
-  if (!Number.isFinite(orderId.value)) return
-  isLoading.value = true
-  try {
-    const loadedOrder = await warehouseApiClient.getOrder(orderId.value)
-    order.value = loadedOrder
-    await refreshContainers()
-  } finally {
-    isLoading.value = false
-  }
-}
-
-async function refreshContainers(
-  preferredContainerId: number | null = selectedId.value,
-): Promise<void> {
-  if (isPackages.value) {
-    packages.value = await warehouseApiClient.getPackages(orderId.value)
-    pallets.value = []
-  } else {
-    pallets.value = await warehouseApiClient.getPallets(orderId.value)
-    packages.value = []
-  }
-
-  selectedId.value = containers.value.some((container) => container.id === preferredContainerId)
-    ? preferredContainerId
-    : (containers.value[0]?.id ?? null)
-}
 
 async function addContainer(): Promise<void> {
   isSaving.value = true
@@ -260,27 +222,6 @@ async function moveItem(item: WarehouseContainerItem, add: boolean): Promise<voi
 function itemLabel(item: WarehouseContainerItem): string {
   return item.product?.skuCode ?? item.skuCode ?? `Pozycja #${item.id}`
 }
-function isWarehouseItemLocked(item: WarehouseContainerItem): boolean {
-  return !isPackages.value &&
-    order.value?.status.code === 'IN_PRODUCTION_SHORTAGES' &&
-    item.sourceType === 'warehouse' &&
-    item.status?.code === 'COLLECTED'
-}
-function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] {
-  const query = itemSearch.value.trim().toLowerCase()
-  if (!query) return items
-
-  return items.filter((item) =>
-    [item.product?.skuCode, item.skuCode, item.product?.model, item.model]
-      .filter(Boolean)
-      .some((value) => value!.toLowerCase().includes(query)),
-  )
-}
-function statusStyle(container: Container): Record<string, string> {
-  return container.status.color
-    ? { background: `${container.status.color}1f`, color: container.status.color }
-    : {}
-}
 </script>
 
 <template>
@@ -418,99 +359,15 @@ function statusStyle(container: Container): Record<string, string> {
               </article></template
             >
           </div>
-          <div class="warehouse-containers-page__items-filterbar">
-            <label
-              ><Search :size="18" /><InputText
-                v-model="itemSearch"
-                placeholder="Filtruj SKU lub model"
-            /></label>
-          </div>
-          <div class="warehouse-containers-page__item-sections">
-            <section class="warehouse-containers-page__item-section">
-              <header>
-                <h3>Produkty w {{ isPackages ? 'paczce' : 'palecie' }}</h3>
-              </header>
-              <div
-                v-if="filterItems(selected.items).length"
-                class="warehouse-containers-page__table-wrap"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Produkt</th>
-                      <th>Ilość</th>
-                      <th>Waga</th>
-                      <th>Akcje</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="item in filterItems(selected.items)" :key="item.id">
-                      <td>
-                        <strong>{{ itemLabel(item) }}</strong
-                        ><small>{{ item.product?.model ?? item.model ?? '-' }}</small>
-                        <small v-if="isWarehouseItemLocked(item)" class="warehouse-containers-page__locked-item">Nie można zdjąć — zebrana w magazynie.</small>
-                      </td>
-                      <td>{{ item.quantity }}</td>
-                      <td>{{ (item.totalWeightKg ?? 0).toFixed(2) }} kg</td>
-                      <td>
-                        <Button
-                          text
-                          rounded
-                          severity="danger"
-                          label="Usuń"
-                          :disabled="isSaving || !canManageContainers || isWarehouseItemLocked(item)"
-                          @click="moveItem(item, false)"
-                          ><Trash2 :size="16"
-                        /></Button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p v-else>Brak produktów pasujących do filtra.</p>
-            </section>
-            <section class="warehouse-containers-page__item-section">
-              <header><h3>Produkty możliwe do dodania</h3></header>
-              <div
-                v-if="filterItems(selected.availableItems).length"
-                class="warehouse-containers-page__table-wrap"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Produkt</th>
-                      <th>Ilość</th>
-                      <th>Obecny kontener</th>
-                      <th>Akcje</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="item in filterItems(selected.availableItems)" :key="item.id">
-                      <td>
-                        <strong>{{ itemLabel(item) }}</strong
-                        ><small>{{ item.product?.model ?? item.model ?? '-' }}</small>
-                        <small v-if="isWarehouseItemLocked(item)" class="warehouse-containers-page__locked-item">Nie można zdjąć — zebrana w magazynie.</small>
-                      </td>
-                      <td>{{ item.quantity }}</td>
-                      <td>-</td>
-                      <td>
-                        <Button
-                          text
-                          rounded
-                          severity="success"
-                          label="Dodaj"
-                          :disabled="isSaving || !canManageContainers || isWarehouseItemLocked(item)"
-                          @click="moveItem(item, true)"
-                          ><Plus :size="16"
-                        /></Button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p v-else>Brak produktów możliwych do dodania.</p>
-            </section>
-          </div>
+          <WarehouseContainerItems
+            v-model:search="itemSearch"
+            :can-manage="canManageContainers"
+            :is-packages="isPackages"
+            :is-saving="isSaving"
+            :order-status-code="order?.status.code"
+            :selected="selected"
+            @move="moveItem"
+          />
         </section>
         <section v-else class="warehouse-containers-page__panel warehouse-containers-page__empty">
           <Boxes :size="38" /><strong
@@ -754,94 +611,6 @@ function statusStyle(container: Container): Record<string, string> {
   font-size: 0.75rem;
   font-weight: 800;
 }
-.warehouse-containers-page__items-filterbar {
-  margin: 0 16px 16px;
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
-  padding: 10px;
-  background: var(--color-neutral-50);
-}
-.warehouse-containers-page__items-filterbar label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--color-neutral-300);
-  border-radius: 8px;
-  padding: 0 10px;
-  background: var(--color-white);
-  color: var(--app-text-muted);
-}
-.warehouse-containers-page__items-filterbar :deep(.p-inputtext) {
-  width: 100%;
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
-.warehouse-containers-page__item-sections {
-  display: grid;
-  gap: 16px;
-  padding: 0 16px 16px;
-}
-.warehouse-containers-page__item-section {
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.warehouse-containers-page__item-section header {
-  padding: 11px;
-  border-bottom: 1px solid var(--color-neutral-200);
-  background: var(--color-neutral-50);
-}
-.warehouse-containers-page__item-section h3 {
-  margin: 0;
-  font-size: 0.9rem;
-}
-.warehouse-containers-page__table-wrap {
-  overflow: auto;
-}
-.warehouse-containers-page__table-wrap table {
-  width: 100%;
-  min-width: 680px;
-  border-collapse: collapse;
-}
-.warehouse-containers-page__table-wrap th,
-.warehouse-containers-page__table-wrap td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-neutral-100);
-  text-align: left;
-  vertical-align: middle;
-}
-.warehouse-containers-page__table-wrap th {
-  background: var(--color-neutral-50);
-  color: var(--app-text-muted);
-  font-size: 0.72rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-.warehouse-containers-page__table-wrap tr:last-child td {
-  border-bottom: 0;
-}
-.warehouse-containers-page__table-wrap strong,
-.warehouse-containers-page__table-wrap small {
-  display: block;
-}
-.warehouse-containers-page__table-wrap small {
-  color: var(--app-text-muted);
-  font-size: 0.75rem;
-}
-.warehouse-containers-page__table-wrap .warehouse-containers-page__locked-item {
-  display: inline-flex;
-  margin-top: 0.3rem;
-  border-radius: 999px;
-  padding: 0.16rem 0.42rem;
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 0.66rem;
-  font-weight: 800;
-}
-.warehouse-containers-page__item-section > p {
-  padding: 12px;
-}
 .warehouse-containers-page__empty,
 .warehouse-containers-page__state {
   min-height: 280px;
@@ -965,7 +734,6 @@ function statusStyle(container: Container): Record<string, string> {
   .warehouse-containers-page__stats--package {
     grid-template-columns: 1fr;
   }
-  .warehouse-containers-page__items-filterbar,
   .warehouse-containers-page__assignment-form {
     grid-template-columns: 1fr;
   }

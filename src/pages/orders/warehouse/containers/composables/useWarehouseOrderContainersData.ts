@@ -1,0 +1,46 @@
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import type { WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
+
+type Container = WarehousePallet | WarehousePackage
+
+export function useWarehouseOrderContainersData() {
+  const route = useRoute()
+  const orderId = computed(() => Number(route.params.id))
+  const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
+  const isPackages = computed(() => order.value?.isSmallOrder ?? false)
+  const canManageContainers = computed(() => ['READY_FOR_COLLECTION', 'COLLECTING', 'IN_PRODUCTION_SHORTAGES'].includes(order.value?.status.code ?? ''))
+  const pallets = ref<WarehousePallet[]>([])
+  const packages = ref<WarehousePackage[]>([])
+  const selectedId = ref<number | null>(null)
+  const isLoading = ref(false)
+  const containers = computed<Container[]>(() => isPackages.value ? packages.value : pallets.value)
+  const selected = computed(() => containers.value.find((container) => container.id === selectedId.value) ?? null)
+  const summary = computed(() => ({ ready: containers.value.filter((container) => container.ready).length, weight: containers.value.reduce((total, container) => total + container.summary.totalWeightKg, 0), departmentOrders: order.value?.counts.departmentOrdersCount ?? 0, total: containers.value.length }))
+  const containerLabel = computed(() => isPackages.value ? 'paczki' : 'palety')
+
+  watch(orderId, () => void loadPageData(), { immediate: true })
+
+  async function loadPageData(): Promise<void> {
+    if (!Number.isFinite(orderId.value)) return
+    isLoading.value = true
+    try {
+      order.value = await warehouseApiClient.getOrder(orderId.value)
+      await refreshContainers()
+    } finally { isLoading.value = false }
+  }
+
+  async function refreshContainers(preferredContainerId: number | null = selectedId.value): Promise<void> {
+    if (isPackages.value) { packages.value = await warehouseApiClient.getPackages(orderId.value); pallets.value = [] }
+    else { pallets.value = await warehouseApiClient.getPallets(orderId.value); packages.value = [] }
+    selectedId.value = containers.value.some((container) => container.id === preferredContainerId) ? preferredContainerId : (containers.value[0]?.id ?? null)
+  }
+
+  function statusStyle(container: Container): Record<string, string> {
+    return container.status.color ? { background: `${container.status.color}1f`, color: container.status.color } : {}
+  }
+
+  return { canManageContainers, containerLabel, containers, isLoading, isPackages, order, orderId, packages, pallets, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
+}
