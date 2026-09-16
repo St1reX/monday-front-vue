@@ -1,0 +1,50 @@
+export type PublicWarehouseItemReadiness = 'ready' | 'production'
+
+export type PublicWarehouseOrder = {
+  orderNumber: string
+  company: string | null
+  orderType: 'BULK' | 'SMALL'
+  isSmallOrder: boolean
+  noPallets: boolean
+  status: string
+  statusLabel: string
+  dateTo: string | null
+  readyAt: string | null
+  updatedAt: string
+  counts: {
+    totalQuantity: number
+    readyQuantity: number
+    itemCount: number
+  }
+  summary: {
+    palletCount: number
+    readyPalletCount: number
+    packageCount: number
+    readyPackageCount: number
+  }
+  items: Array<{
+    skuCode: string
+    model: string
+    warehousePosition: string | null
+    departmentName: string | null
+    quantity: number
+    readiness: PublicWarehouseItemReadiness
+    palletName: string | null
+    packageName: string | null
+  }>
+  pallets: Array<{
+    name: string
+    status: string
+    statusLabel: string
+    ready: boolean
+    totalWeightKg: number
+  }>
+  packages: Array<{
+    name: string
+    status: string
+    statusLabel: string
+    ready: boolean
+    trackingNumber: string | null
+    totalWeightKg: number
+  }>
+}

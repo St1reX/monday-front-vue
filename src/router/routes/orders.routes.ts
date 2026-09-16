@@ -5,6 +5,15 @@ import { modules } from '@/constants/modules'
 
 export const ordersRoutes: RouteRecordRaw[] = [
   {
+    path: '/podglad-zamowienia/:token',
+    name: 'warehouse-order-public',
+    component: () => import('@/pages/orders/warehouse/public/WarehouseOrderPublicPage.vue'),
+    meta: {
+      layout: 'blank',
+      pageTitle: 'Podgląd realizacji zamówienia',
+    },
+  },
+  {
     path: '/magazyn/zamowienia',
     name: 'warehouse-orders',
     component: () => import('@/pages/orders/warehouse/menu/WarehouseOrdersPage.vue'),

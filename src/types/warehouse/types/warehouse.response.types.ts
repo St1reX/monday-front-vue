@@ -30,6 +30,7 @@ export type WarehouseOrder = {
   dateTo: string | null
   noPallets: boolean
   archivedAt: string | null
+  publicShareToken: string
   createdAt: string
   counts: {
     itemCount: number
@@ -72,4 +73,13 @@ export type WarehouseOrderItem = {
   sortOrder: number | null
   createdAt: string
   updatedAt: string
+}
+
+export type WarehouseOrderFilesUploadResponse = {
+  orderId: number
+  files: Array<{
+    filePath: string
+    originalName: string | null
+    mimeType: string | null
+  }>
 }

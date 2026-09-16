@@ -1,6 +1,7 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
   WarehouseOrder,
+  WarehouseOrderFilesUploadResponse,
   WarehouseOrderItem,
 } from '@/types/warehouse/types/warehouse.response.types'
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
@@ -51,6 +52,27 @@ export class WarehouseApiClient extends ApiClient {
     return this.post<WarehouseOrder>(`/warehouse/orders/${id}/restore`)
   }
 
+  uploadOrderFiles(id: number, files: File[]): Promise<WarehouseOrderFilesUploadResponse> {
+    const formData = new FormData()
+
+    files.forEach((file) => formData.append('files', file))
+
+    return this.post<WarehouseOrderFilesUploadResponse, FormData>(
+      `/warehouse/orders/${id}/files`,
+      formData,
+    )
+  }
+
+  async downloadOrderFiles(id: number): Promise<{ blob: Blob; filename: string }> {
+    const response = await this.http.get<Blob>(`/warehouse/orders/${id}/files/download`, {
+      responseType: 'blob',
+    })
+    const contentDisposition = response.headers['content-disposition']
+    const filename = getDownloadFilename(contentDisposition) ?? `zamowienie-${id}-pliki.zip`
+
+    return { blob: response.data, filename }
+  }
+
   validateImport(
     file: File,
     input: WarehouseOrderImportRequest,
@@ -77,4 +99,12 @@ function toImportFormData(file: File, input: WarehouseOrderImportRequest): FormD
   formData.append('import', JSON.stringify(input))
 
   return formData
+}
+
+function getDownloadFilename(contentDisposition: string | undefined): string | null {
+  const encodedMatch = contentDisposition?.match(/filename\*=UTF-8''([^;]+)/i)
+  if (encodedMatch?.[1]) return decodeURIComponent(encodedMatch[1])
+
+  const match = contentDisposition?.match(/filename="?([^";]+)"?/i)
+  return match?.[1] ?? null
 }
