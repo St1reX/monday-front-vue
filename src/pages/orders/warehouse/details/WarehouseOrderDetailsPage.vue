@@ -41,6 +41,9 @@ const selectedItem = ref<import('@/types/warehouse/types/warehouse.response.type
 const partialQuantity = ref<number | null>(null)
 const errorPalletId = ref<number | null>(null)
 const warehousePallets = ref<import('@/types/warehouse/types/warehouse.response.types').WarehousePallet[]>([])
+const transportDialogVisible = ref(false)
+const noPalletTransportRows = ref<Array<{ name: string; manualWeightKg: number | null }>>([])
+const palletTransportWeights = ref<Array<{ palletId: number; palletName: string; manualWeightKg: number | null }>>([])
 const router = useRouter()
 const toast = useAppToast()
 const activeTab = ref<'items' | 'departments'>('items')
@@ -65,6 +68,13 @@ const progress = computed(() => {
 const logistics = computed(() =>
   order.value?.isSmallOrder ? order.value.packageProgress : order.value?.palletProgress,
 )
+const canSendErrorToDepartment = computed(() =>
+  order.value?.status.code === warehouseOrderStatusCodes.inProductionShortages,
+)
+const canAddErrorToPallet = computed(() =>
+  [warehouseOrderStatusCodes.collecting, warehouseOrderStatusCodes.inProductionShortages]
+    .includes(order.value?.status.code as never),
+)
 const deadline = computed(() => {
   const value = order.value?.dateTo
   if (!value) return { label: 'Brak wyznaczonego terminu', tone: 'muted' }
@@ -83,7 +93,7 @@ const orderAction = computed(() => {
     case warehouseOrderStatusCodes.new: return { label: 'Przekaż do zbierania', run: () => warehouseApiClient.sendToCollection(order.value!.id) }
     case warehouseOrderStatusCodes.readyForCollection: return { label: 'Rozpocznij zbieranie', run: () => warehouseApiClient.startCollection(order.value!.id, false) }
     case warehouseOrderStatusCodes.collecting: return { label: 'Zakończ zbieranie', run: () => warehouseApiClient.finishCollection(order.value!.id, true) }
-    case warehouseOrderStatusCodes.inProductionShortages: return { label: 'Przygotuj transport', run: () => warehouseApiClient.markReadyForTransport(order.value!.id, []) }
+    case warehouseOrderStatusCodes.inProductionShortages: return { label: 'Przygotuj transport', run: async () => order.value! }
     case warehouseOrderStatusCodes.waitingForTransport: return { label: 'Wyślij zamówienie', run: () => warehouseApiClient.ship(order.value!.id) }
     default: return null
   }
@@ -93,11 +103,78 @@ const partialRemainingQuantity = computed(() => {
   return selectedItem.value.quantity - partialQuantity.value
 })
 
+async function openTransportDialog(): Promise<void> {
+  if (!order.value) return
+
+  if (order.value.noPallets) {
+    noPalletTransportRows.value = [{ name: 'M01', manualWeightKg: null }]
+  } else if (!order.value.isSmallOrder) {
+    const pallets = await warehouseApiClient.getPallets(order.value.id)
+    palletTransportWeights.value = pallets.map((pallet) => ({
+      palletId: pallet.id,
+      palletName: pallet.name,
+      manualWeightKg: pallet.manualWeightKg,
+    }))
+  }
+
+  transportDialogVisible.value = true
+}
+
+function addNoPalletTransportRow(): void {
+  noPalletTransportRows.value.push({
+    name: `M${String(noPalletTransportRows.value.length + 1).padStart(2, '0')}`,
+    manualWeightKg: null,
+  })
+}
+
+function removeNoPalletTransportRow(index: number): void {
+  if (noPalletTransportRows.value.length > 1) noPalletTransportRows.value.splice(index, 1)
+}
+
+function submitTransportWeights(): void {
+  if (!order.value) return
+  const palletsForTransport = order.value.noPallets
+    ? noPalletTransportRows.value
+    : palletTransportWeights.value
+  if (!order.value.isSmallOrder && (
+    !palletsForTransport.length ||
+    palletsForTransport.some((pallet) => !Number.isFinite(pallet.manualWeightKg))
+  )) {
+    toast.warning('Uzupełnij ręczne wagi wszystkich palet przed przygotowaniem transportu.')
+    return
+  }
+
+  confirm.require({
+    header: 'Przygotować transport?',
+    message: order.value.isSmallOrder
+      ? 'System sprawdzi gotowość paczek i wygenerowane etykiety.'
+      : 'System zapisze ręczne wagi palet i przełączy zamówienie do transportu.',
+    acceptLabel: 'Przygotuj transport',
+    accept: async () => {
+      const transportPallets = order.value!.isSmallOrder
+        ? []
+        : palletsForTransport.map((pallet) => {
+          if ('name' in pallet) {
+            return { palletName: pallet.name, manualWeightKg: pallet.manualWeightKg! }
+          }
+
+          return {
+            palletId: pallet.palletId,
+            palletName: pallet.palletName,
+            manualWeightKg: pallet.manualWeightKg!,
+          }
+        })
+      setOrder(await warehouseApiClient.markReadyForTransport(order.value!.id, transportPallets))
+      transportDialogVisible.value = false
+      toast.success('Zamówienie oczekuje na transport')
+    },
+  })
+}
+
 async function runOrderAction(): Promise<void> {
   if (!orderAction.value || !order.value) return
   if (order.value.status.code === warehouseOrderStatusCodes.inProductionShortages) {
-    void router.push({ name: 'warehouse-order-containers', params: { id: order.value.id } })
-    toast.info('Uzupełnij wagi palet lub paczek w widoku pakowania.')
+    await openTransportDialog()
     return
   }
   if (order.value.status.code === warehouseOrderStatusCodes.waitingForTransport) {
@@ -129,8 +206,19 @@ async function runOrderAction(): Promise<void> {
     acceptLabel: 'Potwierdź',
     rejectLabel: 'Anuluj',
     accept: async () => {
-      setOrder(await orderAction.value!.run())
+      const wasCollecting = order.value?.status.code === warehouseOrderStatusCodes.collecting
+      const wasEverythingCollected = order.value?.counts.notCollectedQuantity === 0
+      const updatedOrder = await orderAction.value!.run()
+      setOrder(updatedOrder)
       toast.success(confirmation.toast)
+      if (
+        wasCollecting &&
+        wasEverythingCollected &&
+        updatedOrder.status.code === warehouseOrderStatusCodes.inProductionShortages &&
+        updatedOrder.counts.departmentOrdersCount === 0
+      ) {
+        await openTransportDialog()
+      }
     },
   })
 }
@@ -175,26 +263,59 @@ function openItemActions(item: import('@/types/warehouse/types/warehouse.respons
 
 async function deleteErrorItem(): Promise<void> {
   if (!order.value || !selectedItem.value) return
-  await warehouseApiClient.deleteErrorItem(order.value.id, selectedItem.value.id)
-  setOrder({ ...order.value, items: order.value.items?.filter((item) => item.id !== selectedItem.value!.id) })
-  toast.success('Pozycja została usunięta')
-  itemActionsVisible.value = false
+  confirm.require({
+    header: 'Usunąć pozycję z zamówienia?',
+    message: 'Pozycja zostanie trwale usunięta z tego zamówienia magazynowego.',
+    acceptLabel: 'Usuń',
+    accept: async () => {
+      await warehouseApiClient.deleteErrorItem(order.value!.id, selectedItem.value!.id)
+      setOrder({ ...order.value!, items: order.value!.items?.filter((item) => item.id !== selectedItem.value!.id) })
+      toast.success('Pozycja została usunięta')
+      itemActionsVisible.value = false
+    },
+  })
 }
 
-async function sendErrorItemToDepartment(): Promise<void> {
+function sendErrorItemToDepartment(): void {
   if (!order.value || !selectedItem.value) return
-  await warehouseApiClient.sendErrorItemToDepartment(order.value.id, selectedItem.value.id, true)
-  await loadPageData()
-  toast.success('Pozycja została wysłana do działu')
-  itemActionsVisible.value = false
+  const existingDepartmentOrder = order.value.departmentProgress.some(
+    (departmentOrder) =>
+      departmentOrder.department.id === selectedItem.value!.product.department.id &&
+      departmentOrder.status?.code !== 'SENT_TO_WAREHOUSE',
+  )
+  confirm.require({
+    header: existingDepartmentOrder ? 'Wysłać pozycję do działu?' : 'Utworzyć zamówienie działowe?',
+    message: existingDepartmentOrder
+      ? 'Pozycja wróci do aktywnego zamówienia wybranego działu.'
+      : `Dla działu ${selectedItem.value.product.department.name} nie ma aktywnego zamówienia. System utworzy je i przekaże do niego pozycję.`,
+    acceptLabel: existingDepartmentOrder ? 'Wyślij do działu' : 'Utwórz i wyślij',
+    accept: async () => {
+      await warehouseApiClient.sendErrorItemToDepartment(
+        order.value!.id,
+        selectedItem.value!.id,
+        !existingDepartmentOrder,
+      )
+      await loadPageData()
+      toast.success(existingDepartmentOrder ? 'Pozycja została wysłana do działu' : 'Utworzono zamówienie działowe i wysłano pozycję')
+      itemActionsVisible.value = false
+    },
+  })
 }
 
-async function addErrorItemToPallet(): Promise<void> {
+function addErrorItemToPallet(): void {
   if (!order.value || !selectedItem.value || !errorPalletId.value) return
-  await warehouseApiClient.addErrorItemToPallet(order.value.id, selectedItem.value.id, errorPalletId.value)
-  await loadPageData()
-  toast.success('Pozycja została dodana do palety')
-  itemActionsVisible.value = false
+  const pallet = warehousePallets.value.find((candidate) => candidate.id === errorPalletId.value)
+  confirm.require({
+    header: 'Dodać pozycję do palety?',
+    message: `Pozycja zostanie oznaczona jako zebrana i przypisana do palety ${pallet?.name ?? '-'}.`,
+    acceptLabel: 'Dodaj do palety',
+    accept: async () => {
+      await warehouseApiClient.addErrorItemToPallet(order.value!.id, selectedItem.value!.id, errorPalletId.value!)
+      await loadPageData()
+      toast.success('Pozycja została dodana do palety')
+      itemActionsVisible.value = false
+    },
+  })
 }
 
 async function copyPublicLink(): Promise<void> {
@@ -455,6 +576,32 @@ function goToPacking(): void {
       @delete="deleteOrder"
     />
     <WarehouseOrderFilesDialog v-if="order" v-model:visible="filesVisible" :order-id="order.id" />
+    <Dialog v-model:visible="transportDialogVisible" modal header="Wagi palet do transportu" :draggable="false">
+      <div class="warehouse-order-details-page__transport-dialog">
+        <Message v-if="order?.isSmallOrder" severity="info">System sprawdzi gotowość paczek oraz wygenerowane etykiety.</Message>
+        <template v-else-if="order?.noPallets">
+          <Message severity="info">Zadeklaruj ręczne wagi palet, które system utworzy do transportu.</Message>
+          <article v-for="(pallet, index) in noPalletTransportRows" :key="pallet.name">
+            <strong>{{ pallet.name }}</strong>
+            <InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="Waga" />
+            <Button label="Usuń" severity="danger" text :disabled="noPalletTransportRows.length === 1" @click="removeNoPalletTransportRow(index)" />
+          </article>
+          <Button label="Dodaj paletę" severity="secondary" outlined @click="addNoPalletTransportRow" />
+        </template>
+        <template v-else>
+          <Message severity="info">Podaj ręczną wagę każdej istniejącej palety.</Message>
+          <article v-for="pallet in palletTransportWeights" :key="pallet.palletId">
+            <strong>{{ pallet.palletName }}</strong>
+            <InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="Waga" />
+          </article>
+          <Message v-if="!palletTransportWeights.length" severity="warn">Dodaj paletę do zamówienia przed przygotowaniem transportu.</Message>
+        </template>
+      </div>
+      <template #footer>
+        <Button label="Anuluj" severity="secondary" text @click="transportDialogVisible = false" />
+        <Button label="Przygotuj transport" @click="submitTransportWeights" />
+      </template>
+    </Dialog>
     <Dialog v-model:visible="partialCollectionVisible" modal header="Zbierz częściowo" :draggable="false">
       <p>Pozycja: <strong>{{ selectedItem?.product.skuCode }}</strong>. Pozostała część nadal będzie niezebrana.</p>
       <div class="warehouse-order-details-page__partial-dialog">
@@ -472,8 +619,8 @@ function goToPacking(): void {
         <Message severity="error">{{ selectedItem.errorReason || 'Pozycja wymaga decyzji magazynu.' }}</Message>
         <div class="warehouse-order-details-page__item-action-list">
           <Button label="Usuń z zamówienia" severity="danger" outlined @click="deleteErrorItem" />
-          <Button label="Wyślij do działu" severity="secondary" outlined @click="sendErrorItemToDepartment" />
-          <template v-if="!order?.isSmallOrder">
+          <Button v-if="canSendErrorToDepartment" label="Wyślij do działu" severity="secondary" outlined @click="sendErrorItemToDepartment" />
+          <template v-if="!order?.isSmallOrder && canAddErrorToPallet">
             <Select v-model="errorPalletId" :options="warehousePallets" option-label="name" option-value="id" placeholder="Wybierz paletę" />
             <Button label="Dodaj do palety magazynowej" severity="secondary" outlined :disabled="!errorPalletId" @click="addErrorItemToPallet" />
           </template>

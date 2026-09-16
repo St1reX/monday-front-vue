@@ -25,6 +25,17 @@ export function useWarehouseOrderProgress() {
     }
   }
 
+  function warehouseSegmentProgress(order: WarehouseOrder) {
+    if (!order.departmentProgress.length) return orderProgress(order)
+
+    const collectedQuantity = order.counts.collectedQuantity
+    return {
+      ready: collectedQuantity,
+      total: collectedQuantity,
+      percent: collectedQuantity ? 100 : 0,
+    }
+  }
+
   function logisticsProgress(order: WarehouseOrder) {
     const progress = order.isSmallOrder ? order.packageProgress : order.palletProgress
 
@@ -42,7 +53,7 @@ export function useWarehouseOrderProgress() {
           (departmentOrder[right.department.slug] ?? Number.MAX_SAFE_INTEGER) ||
         left.department.name.localeCompare(right.department.name, 'pl'),
     )
-    const warehouse = orderProgress(order)
+    const warehouse = warehouseSegmentProgress(order)
 
     return [
       ...departments.map((department) => ({

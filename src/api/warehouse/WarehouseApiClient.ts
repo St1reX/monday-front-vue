@@ -171,10 +171,6 @@ export class WarehouseApiClient extends ApiClient {
     return this.post<WarehouseOrderItem>(`/warehouse/orders/${orderId}/items/${itemId}/uncollect`)
   }
 
-  reportItemProblem(orderId: number, itemId: number, errorReason: string): Promise<WarehouseOrderItem> {
-    return this.post<WarehouseOrderItem, { errorReason: string }>(`/warehouse/orders/${orderId}/items/${itemId}/report-problem`, { errorReason })
-  }
-
   deleteErrorItem(orderId: number, itemId: number): Promise<void> {
     return this.delete<void>(`/warehouse/orders/${orderId}/items/${itemId}/error`)
   }

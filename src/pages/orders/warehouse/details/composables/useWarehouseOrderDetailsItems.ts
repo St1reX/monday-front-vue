@@ -88,12 +88,6 @@ export function useWarehouseOrderDetailsItems(
     toast.success('Pozycja oznaczona jako niezebrana', item.product.skuCode)
   }
 
-  async function reportProblem(item: WarehouseOrderItem, errorReason: string): Promise<void> {
-    if (!order.value) return
-    replaceItem(await warehouseApiClient.reportItemProblem(order.value.id, item.id, errorReason))
-    toast.success('Zgłoszono problem', item.product.skuCode)
-  }
-
   return {
     canEditItemStatuses,
     departments,
@@ -103,6 +97,5 @@ export function useWarehouseOrderDetailsItems(
     itemStatuses,
     collectItem,
     uncollectItem,
-    reportProblem,
   }
 }

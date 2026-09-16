@@ -24,7 +24,6 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
-import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import type {
@@ -108,30 +107,6 @@ async function refreshContainers(
   selectedId.value = containers.value.some((container) => container.id === preferredContainerId)
     ? preferredContainerId
     : (containers.value[0]?.id ?? null)
-}
-
-function markReadyForTransport(): void {
-  if (!order.value) return
-  const palletsForTransport = pallets.value.map((pallet) => ({
-    palletId: pallet.id,
-    palletName: pallet.name,
-    manualWeightKg: pallet.manualWeightKg ?? Number.NaN,
-  }))
-  if (!isPackages.value && palletsForTransport.some((pallet) => !Number.isFinite(pallet.manualWeightKg))) {
-    toast.warning('Uzupełnij ręczne wagi wszystkich palet przed przygotowaniem transportu.')
-    return
-  }
-  confirm.require({
-    header: 'Przygotować transport?',
-    message: isPackages.value
-      ? 'System sprawdzi gotowość paczek i wygenerowane etykiety.'
-      : 'System zapisze podane wagi palet i przełączy zamówienie do transportu.',
-    acceptLabel: 'Przygotuj transport',
-    accept: async () => {
-      order.value = await warehouseApiClient.markReadyForTransport(orderId.value, palletsForTransport)
-      toast.success('Zamówienie oczekuje na transport')
-    },
-  })
 }
 
 async function addContainer(): Promise<void> {
@@ -297,12 +272,6 @@ function statusStyle(container: Container): Record<string, string> {
         <p>Palety i paczki w jednym widoku magazynu.</p>
       </div>
       <div>
-        <Button
-          v-if="order?.status.code === warehouseOrderStatusCodes.inProductionShortages"
-          label="Przygotuj transport"
-          :disabled="isSaving"
-          @click="markReadyForTransport"
-        ><Send :size="18" /></Button>
         <Button severity="secondary" outlined title="Odśwież" @click="loadPageData"
           ><RefreshCw :size="18"
         /></Button>
