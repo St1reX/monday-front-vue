@@ -3,12 +3,26 @@ import type {
   WarehouseOrder,
   WarehouseOrderFilesUploadResponse,
   WarehouseOrderItem,
+  WarehousePackage,
+  WarehousePallet,
 } from '@/types/warehouse/types/warehouse.response.types'
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
 import type {
   WarehouseOrderImportRequest,
   WarehouseOrderImportValidation,
 } from '@/types/warehouse/types/warehouse.request.types'
+
+type WarehousePalletInput = {
+  name: string
+  type?: WarehousePallet['type']
+  extraWeight?: number | null
+  manualWeightKg?: number | null
+}
+
+type WarehousePackageInput = {
+  name?: string
+  weightKg?: number | null
+}
 
 export class WarehouseApiClient extends ApiClient {
   getOrders(): Promise<WarehouseOrder[]> {
@@ -19,37 +33,158 @@ export class WarehouseApiClient extends ApiClient {
     return this.get<WarehouseOrder>(`/warehouse/orders/${id}`)
   }
 
-  getOrderStatuses(): Promise<StatusResponse[]> {
-    return this.get<StatusResponse[]>('/warehouse/orders/statuses')
+  getPallets(orderId: number): Promise<WarehousePallet[]> {
+    return this.get<WarehousePallet[]>(`/warehouse/orders/${orderId}/pallets`)
+  }
+
+  addPallet(orderId: number, input: WarehousePalletInput): Promise<WarehousePallet> {
+    return this.post<WarehousePallet, WarehousePalletInput>(
+      `/warehouse/orders/${orderId}/pallets`,
+      input,
+    )
+  }
+
+  patchPallet(
+    orderId: number,
+    palletId: number,
+    input: Partial<WarehousePalletInput>,
+  ): Promise<WarehousePallet> {
+    return this.patch<WarehousePallet, Partial<WarehousePalletInput>>(
+      `/warehouse/orders/${orderId}/pallets/${palletId}`,
+      input,
+    )
+  }
+
+  deletePallet(orderId: number, palletId: number): Promise<void> {
+    return this.delete<void>(`/warehouse/orders/${orderId}/pallets/${palletId}`)
+  }
+
+  addPalletItem(orderId: number, palletId: number, itemId: number): Promise<void> {
+    return this.post<void, { itemId: number }>(
+      `/warehouse/orders/${orderId}/pallets/${palletId}/items`,
+      { itemId },
+    )
+  }
+
+  removePalletItem(orderId: number, palletId: number, itemId: number): Promise<void> {
+    return this.delete<void>(`/warehouse/orders/${orderId}/pallets/${palletId}/items/${itemId}`)
+  }
+
+  assignPalletToDepartmentOrder(
+    orderId: number,
+    palletId: number,
+    departmentOrderId: number,
+  ): Promise<WarehousePallet> {
+    return this.post<WarehousePallet, { departmentOrderId: number }>(
+      `/warehouse/orders/${orderId}/pallets/${palletId}/assignments`,
+      { departmentOrderId },
+    )
+  }
+
+  removePalletDepartmentOrderAssignment(
+    orderId: number,
+    palletId: number,
+    departmentOrderId: number,
+  ): Promise<WarehousePallet> {
+    return this.delete<WarehousePallet>(
+      `/warehouse/orders/${orderId}/pallets/${palletId}/assignments/${departmentOrderId}`,
+    )
+  }
+
+  getPackages(orderId: number): Promise<WarehousePackage[]> {
+    return this.get<WarehousePackage[]>(`/warehouse/orders/${orderId}/packages`)
+  }
+
+  addPackage(orderId: number, input: WarehousePackageInput): Promise<WarehousePackage> {
+    return this.post<WarehousePackage, WarehousePackageInput>(
+      `/warehouse/orders/${orderId}/packages`,
+      input,
+    )
+  }
+
+  patchPackage(
+    orderId: number,
+    packageId: number,
+    input: Partial<WarehousePackageInput>,
+  ): Promise<WarehousePackage> {
+    return this.patch<WarehousePackage, Partial<WarehousePackageInput>>(
+      `/warehouse/orders/${orderId}/packages/${packageId}`,
+      input,
+    )
+  }
+
+  deletePackage(orderId: number, packageId: number): Promise<void> {
+    return this.delete<void>(`/warehouse/orders/${orderId}/packages/${packageId}`)
+  }
+
+  addPackageItem(orderId: number, packageId: number, itemId: number): Promise<void> {
+    return this.post<void, { itemId: number }>(
+      `/warehouse/orders/${orderId}/packages/${packageId}/items`,
+      { itemId },
+    )
+  }
+
+  removePackageItem(orderId: number, packageId: number, itemId: number): Promise<void> {
+    return this.delete<void>(`/warehouse/orders/${orderId}/packages/${packageId}/items/${itemId}`)
   }
 
   getItemStatuses(): Promise<StatusResponse[]> {
     return this.get<StatusResponse[]>('/warehouse/orders/item-statuses')
   }
 
-  patchOrderStatus(id: number, status: string): Promise<WarehouseOrder> {
-    return this.patch<WarehouseOrder, { status: string }>(`/warehouse/orders/${id}/status`, {
-      status,
-    })
+  sendToCollection(id: number): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder>(`/warehouse/orders/${id}/send-to-collection`)
   }
 
-  patchItemStatus(
+  startCollection(id: number, createSession = true): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, { createSession: boolean }>(`/warehouse/orders/${id}/start-collection`, { createSession })
+  }
+
+  finishCollection(id: number, force = false): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, { force: boolean }>(`/warehouse/orders/${id}/finish-collection${force ? '/force' : ''}`, { force })
+  }
+
+  markReadyForTransport(id: number, pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, { pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }> }>(`/warehouse/orders/${id}/mark-ready-for-transport`, { pallets })
+  }
+
+  ship(id: number): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder>(`/warehouse/orders/${id}/ship`)
+  }
+
+  deleteOrder(id: number): Promise<void> {
+    return this.delete<void>(`/warehouse/orders/${id}`)
+  }
+
+  collectItem(
     orderId: number,
     itemId: number,
-    input: { status: string; quantity?: number },
+    input: { quantity?: number } = {},
   ): Promise<WarehouseOrderItem> {
-    return this.patch<WarehouseOrderItem, { status: string; quantity?: number }>(
-      `/warehouse/orders/${orderId}/items/${itemId}/status`,
+    return this.post<WarehouseOrderItem, { quantity?: number }>(
+      `/warehouse/orders/${orderId}/items/${itemId}/collect`,
       input,
     )
   }
 
-  archiveOrder(id: number): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder>(`/warehouse/orders/${id}/archive`)
+  uncollectItem(orderId: number, itemId: number): Promise<WarehouseOrderItem> {
+    return this.post<WarehouseOrderItem>(`/warehouse/orders/${orderId}/items/${itemId}/uncollect`)
   }
 
-  restoreOrder(id: number): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder>(`/warehouse/orders/${id}/restore`)
+  reportItemProblem(orderId: number, itemId: number, errorReason: string): Promise<WarehouseOrderItem> {
+    return this.post<WarehouseOrderItem, { errorReason: string }>(`/warehouse/orders/${orderId}/items/${itemId}/report-problem`, { errorReason })
+  }
+
+  deleteErrorItem(orderId: number, itemId: number): Promise<void> {
+    return this.delete<void>(`/warehouse/orders/${orderId}/items/${itemId}/error`)
+  }
+
+  sendErrorItemToDepartment(orderId: number, itemId: number, createIfMissing: boolean): Promise<void> {
+    return this.post<void, { createIfMissing: boolean }>(`/warehouse/orders/${orderId}/items/${itemId}/send-to-department`, { createIfMissing })
+  }
+
+  addErrorItemToPallet(orderId: number, itemId: number, palletId: number): Promise<WarehouseOrderItem> {
+    return this.post<WarehouseOrderItem, { palletId: number }>(`/warehouse/orders/${orderId}/items/${itemId}/add-to-warehouse-pallet`, { palletId })
   }
 
   uploadOrderFiles(id: number, files: File[]): Promise<WarehouseOrderFilesUploadResponse> {

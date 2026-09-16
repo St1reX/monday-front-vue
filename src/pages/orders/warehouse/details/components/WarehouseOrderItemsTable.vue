@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
-import Select from 'primevue/select'
+import { Check, Ellipsis, Split, X } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
 import type { WarehouseOrderItem } from '@/types/warehouse/types/warehouse.response.types'
 
 defineProps<{
@@ -12,11 +11,13 @@ defineProps<{
   isSmallOrder: boolean
   isReadOnly: boolean
   items: WarehouseOrderItem[]
-  statuses: StatusResponse[]
 }>()
 
 const emit = defineEmits<{
-  updateStatus: [item: WarehouseOrderItem, status: string]
+  collect: [item: WarehouseOrderItem]
+  uncollect: [item: WarehouseOrderItem]
+  collectPartially: [item: WarehouseOrderItem]
+  actions: [item: WarehouseOrderItem]
 }>()
 </script>
 
@@ -37,23 +38,30 @@ const emit = defineEmits<{
     </Column>
     <Column header="Status" style="min-width: 180px">
       <template #body="{ data }">
-        <Select
-          v-if="canEditStatuses && !isReadOnly"
-          :model-value="data.status.code"
-          :options="statuses"
-          option-label="label"
-          option-value="code"
-          size="small"
-          @update:model-value="
-            (status) => typeof status === 'string' && emit('updateStatus', data, status)
-          "
-        />
         <Tag
-          v-else
           :value="data.status.label"
           :style="{ backgroundColor: data.status.color || '#607086' }"
+          class="warehouse-item-status"
         />
         <small v-if="data.errorReason" class="warehouse-item-error">{{ data.errorReason }}</small>
+      </template>
+    </Column>
+    <Column header="Akcje" style="min-width: 370px">
+      <template #body="{ data }">
+        <div v-if="canEditStatuses && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
+          <button class="item-action" :disabled="data.status.code === 'COLLECTED'" @click="emit('collect', data)">
+            <Check :size="15" /> Zebrane
+          </button>
+          <button class="item-action" :disabled="data.status.code !== 'NOT_COLLECTED' || data.quantity <= 1" @click="emit('collectPartially', data)">
+            <Split :size="15" /> Częściowo
+          </button>
+          <button class="item-action" :disabled="data.status.code === 'NOT_COLLECTED'" @click="emit('uncollect', data)">
+            <X :size="15" /> Niezebrane
+          </button>
+          <button class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>
+        </div>
+        <button v-else-if="!isReadOnly" class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>
+        <span v-else>-</span>
       </template>
     </Column>
   </DataTable>
@@ -77,4 +85,10 @@ small {
 .warehouse-item-error {
   color: var(--p-red-600);
 }
+.warehouse-item-status, .warehouse-item-status :deep(.p-tag-label) { color: #fff !important; font-weight: 800; }
+.row-actions { display: inline-grid; grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px; gap: .25rem; padding: .25rem; border: 1px solid var(--app-border-color, #e2e8f0); border-radius: 8px; background: #f8fafc; }
+.item-action { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: .35rem; border: 1px solid transparent; border-radius: 6px; padding: .42rem .58rem; background: #fff; color: var(--app-text-color, #172033); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.item-action:hover:not(:disabled), .item-menu-button:hover:not(:disabled) { border-color: #c7d2fe; background: #eff6ff; color: #1d4ed8; }
+.item-action:disabled { cursor: default; background: #e2e8f0; color: #94a3b8; }
+.item-menu-button { display: inline-grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--app-border-color, #cbd5e1); border-radius: 8px; background: #fff; color: var(--app-text-color, #172033); cursor: pointer; }
 </style>

@@ -83,3 +83,59 @@ export type WarehouseOrderFilesUploadResponse = {
     mimeType: string | null
   }>
 }
+
+export type WarehouseContainerItem = {
+  id: number
+  productId: number | null
+  skuCode?: string | null
+  model?: string | null
+  quantity: number
+  totalWeightKg?: number
+  product?: { skuCode: string; model: string; warehousePosition: string | null } | null
+}
+
+export type WarehousePallet = {
+  id: number
+  name: string
+  type: 'EuPaleta' | 'Skrzynia' | null
+  extraWeight: number | null
+  manualWeightKg: number | null
+  ready: boolean
+  locked: boolean
+  status: StatusResponse
+  assignments: Array<{
+    orderId: number
+    assignedAt: string
+    assignedBy: { id: number; username: string } | null
+  }>
+  items: WarehouseContainerItem[]
+  availableItems: WarehouseContainerItem[]
+  summary: {
+    itemCount: number
+    quantity: number
+    productsWeightKg: number
+    manualWeightKg: number | null
+    totalWeightKg: number
+    isManualWeight: boolean
+  }
+}
+
+export type WarehousePackage = {
+  id: number
+  name: string
+  weightKg: number | null
+  manualWeightKg: number | null
+  labelPath: string | null
+  ready: boolean
+  status: StatusResponse
+  items: WarehouseContainerItem[]
+  availableItems: WarehouseContainerItem[]
+  summary: {
+    itemCount: number
+    quantity: number
+    productsWeightKg: number
+    manualWeightKg: number | null
+    totalWeightKg: number
+    isManualWeight: boolean
+  }
+}

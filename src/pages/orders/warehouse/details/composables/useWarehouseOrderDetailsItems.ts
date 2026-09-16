@@ -45,22 +45,53 @@ export function useWarehouseOrderDetailsItems(
     Boolean(order.value?.archivedAt || order.value?.status.code === 'SHIPPED'),
   )
   const canEditItemStatuses = computed(() =>
-    ['READY_FOR_COLLECTION', 'COLLECTING'].includes(order.value?.status.code ?? ''),
+    order.value?.status.code === 'COLLECTING',
   )
 
-  async function updateItemStatus(item: WarehouseOrderItem, status: string): Promise<void> {
+  function replaceItem(updatedItem: WarehouseOrderItem): void {
     if (!order.value) return
-
-    const updatedItem = await warehouseApiClient.patchItemStatus(order.value.id, item.id, {
-      status,
-    })
     setOrder({
       ...order.value,
       items: order.value.items?.map((candidate) =>
         candidate.id === updatedItem.id ? updatedItem : candidate,
       ),
     })
-    toast.success('Status pozycji zapisany', updatedItem.product.skuCode)
+  }
+
+  async function collectItem(item: WarehouseOrderItem, quantity?: number): Promise<void> {
+    if (!order.value) return
+    const updatedItem = await warehouseApiClient.collectItem(order.value.id, item.id, quantity ? { quantity } : {})
+    if (updatedItem.id === item.id) replaceItem(updatedItem)
+    else {
+      setOrder({
+        ...order.value,
+        items: order.value.items
+          ?.filter((candidate) => candidate.id !== item.id)
+          .map((candidate) => (candidate.id === updatedItem.id ? updatedItem : candidate)),
+      })
+    }
+    toast.success('Pozycja zebrana', item.product.skuCode)
+  }
+
+  async function uncollectItem(item: WarehouseOrderItem): Promise<void> {
+    if (!order.value) return
+    const updatedItem = await warehouseApiClient.uncollectItem(order.value.id, item.id)
+    if (updatedItem.id === item.id) replaceItem(updatedItem)
+    else {
+      setOrder({
+        ...order.value,
+        items: order.value.items
+          ?.filter((candidate) => candidate.id !== item.id)
+          .map((candidate) => (candidate.id === updatedItem.id ? updatedItem : candidate)),
+      })
+    }
+    toast.success('Pozycja oznaczona jako niezebrana', item.product.skuCode)
+  }
+
+  async function reportProblem(item: WarehouseOrderItem, errorReason: string): Promise<void> {
+    if (!order.value) return
+    replaceItem(await warehouseApiClient.reportItemProblem(order.value.id, item.id, errorReason))
+    toast.success('Zgłoszono problem', item.product.skuCode)
   }
 
   return {
@@ -70,6 +101,8 @@ export function useWarehouseOrderDetailsItems(
     filters,
     isReadOnly,
     itemStatuses,
-    updateItemStatus,
+    collectItem,
+    uncollectItem,
+    reportProblem,
   }
 }

@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { Archive, Download, FolderOpen, Link, RefreshCw, RotateCcw, Settings2 } from '@lucide/vue'
+import { Download, FolderOpen, Link, RefreshCw, Settings2, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 
-defineProps<{ archived: boolean }>()
 const visible = defineModel<boolean>('visible', { required: true })
 const emit = defineEmits<{
-  archiveOrRestore: []
   copyPublicLink: []
   export: []
   manageFiles: []
   refresh: []
+  delete: []
 }>()
 
 function close(): void {
@@ -37,10 +36,11 @@ function copyPublicLink(): void {
   close()
 }
 
-function archiveOrRestore(): void {
-  emit('archiveOrRestore')
+function deleteOrder(): void {
+  emit('delete')
   close()
 }
+
 </script>
 
 <template>
@@ -78,18 +78,9 @@ function archiveOrRestore(): void {
           ><strong>Kopiuj link dla kontrahenta</strong><small>Udostępnia publiczny podgląd realizacji zamówienia.</small></span
         >
       </Button>
-      <Button
-        severity="secondary"
-        outlined
-        class="warehouse-actions-dialog__action"
-        @click="archiveOrRestore"
-      >
-        <span class="warehouse-actions-dialog__icon"><RotateCcw v-if="archived" :size="18" /><Archive v-else :size="18" /></span>
-        <span
-          ><strong>{{ archived ? 'Przywróć z archiwum' : 'Archiwizuj' }}</strong
-          ><small>{{
-            archived ? 'Przywraca zamówienie na aktywną listę.' : 'Oznacza zamówienie jako wysłane.'
-          }}</small></span
+      <Button class="warehouse-actions-dialog__action" severity="danger" outlined @click="deleteOrder">
+        <span class="warehouse-actions-dialog__icon"><Trash2 :size="18" /></span><span
+          ><strong>Usuń zamówienie</strong><small>Trwale usuwa zamówienie oraz utworzone dla niego braki i zamówienia działowe.</small></span
         >
       </Button>
     </div>

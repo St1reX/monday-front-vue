@@ -11,7 +11,6 @@ export function useWarehouseOrderDetailsData() {
   const route = useRoute()
   const loader = useLoadSpinner()
   const order = ref<WarehouseOrder | null>(null)
-  const orderStatuses = ref<StatusResponse[]>([])
   const itemStatuses = ref<StatusResponse[]>([])
   const isLoading = ref(false)
   const loadError = ref<string | null>(null)
@@ -39,12 +38,7 @@ export function useWarehouseOrderDetailsData() {
 
   async function loadStatuses(): Promise<void> {
     try {
-      const [loadedOrderStatuses, loadedItemStatuses] = await Promise.all([
-        warehouseApiClient.getOrderStatuses(),
-        warehouseApiClient.getItemStatuses(),
-      ])
-      orderStatuses.value = loadedOrderStatuses
-      itemStatuses.value = loadedItemStatuses
+      itemStatuses.value = await warehouseApiClient.getItemStatuses()
     } catch {
       // Dane zamówienia pozostają dostępne, a listy statusów można odświeżyć przy kolejnym wejściu.
     }
@@ -62,7 +56,6 @@ export function useWarehouseOrderDetailsData() {
     loadPageData,
     order,
     orderId,
-    orderStatuses,
     setOrder,
   }
 }

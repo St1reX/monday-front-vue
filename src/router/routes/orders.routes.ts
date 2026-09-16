@@ -48,6 +48,19 @@ export const ordersRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/magazyn/zamowienia/:id/pakowanie',
+    name: 'warehouse-order-containers',
+    component: () => import('@/pages/orders/warehouse/containers/WarehouseOrderContainersPage.vue'),
+    meta: {
+      layout: 'app',
+      pageTitle: 'Palety i paczki',
+      pageSubtitle: 'Pakowanie oraz przypisanie pozycji',
+      navigationKey: 'warehouse',
+      requiresAuth: true,
+      access: { modules: { [modules.warehouse]: accessLevels.read } },
+    },
+  },
+  {
     path: '/dzialy/:department/zamowienia',
     name: 'orders-menu',
     component: () => import('@/pages/orders/department/menu/OrdersMenuPage.vue'),
