@@ -8,7 +8,9 @@ import {
   ChevronUp,
   ChevronsUpDown,
   Package,
+  PackageX,
   RefreshCw,
+  RotateCcw,
   Search,
 } from '@lucide/vue'
 import Button from 'primevue/button'
@@ -226,6 +228,14 @@ function openDepartmentOrder(
                           year: 'numeric',
                         })
                       }}
+                    </div>
+                    <div v-if="order.noPallets || order.invertedPacking" class="warehouse-order-mode-badges">
+                      <span v-if="order.noPallets" class="warehouse-order-mode-badge" title="Zbieranie bez palet">
+                        <PackageX :size="13" /> Bez palet
+                      </span>
+                      <span v-if="order.invertedPacking" class="warehouse-order-mode-badge" title="Tryb odwróconego zbierania">
+                        <RotateCcw :size="13" /> Inwersja pakowania
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -487,6 +497,26 @@ function openDepartmentOrder(
   margin-top: 0.28rem;
   color: var(--app-text-muted);
   font-weight: 700;
+}
+.warehouse-order-mode-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+.warehouse-order-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid #fed7aa;
+  border-radius: 999px;
+  padding: 0.16rem 0.42rem;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .warehouse-compact-date {
   width: 112px;

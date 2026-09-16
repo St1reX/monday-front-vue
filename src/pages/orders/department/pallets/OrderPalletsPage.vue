@@ -151,14 +151,14 @@ const {
     <BlockingActionDialog
       v-model:visible="palletReadyDialogVisible"
       v-model:confirmed="palletReadyConfirmed"
-      eyebrow="Uwaga: to zablokuje paletę"
-      :title="`${palletReadyCandidate?.name ?? 'Paleta'} idzie do odbioru przez kierowcę`"
-      confirm-label="Zgłoś i blokuj"
+      eyebrow="Uwaga: to zakończy paletę"
+      :title="`${palletReadyCandidate?.name ?? 'Paleta'} zostanie ukończona`"
+      confirm-label="Zakończ paletę"
       confirmation-label="Potwierdzam, że paleta jest sprawdzona, a wszystkie pozycje mają status końcowy."
       :warnings="[
         'Po kliknięciu nie da się już edytować danych tej palety.',
         'Nie da się przenosić ani zmieniać pozycji przypisanych do tej palety.',
-        'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma statusu końcowego.',
+        'Backend odrzuci ukończenie, jeśli jakakolwiek pozycja nie ma statusu końcowego.',
       ]"
       :errors="palletReadyErrors"
       :is-loading="isSaving"

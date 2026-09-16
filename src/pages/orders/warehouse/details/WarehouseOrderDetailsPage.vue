@@ -6,13 +6,17 @@ import {
   MoreHorizontal,
   Package,
   PackageSearch,
+  Plus,
   Search,
   Timer,
+  Trash2,
   TriangleAlert,
+  Weight,
 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
@@ -42,6 +46,9 @@ const partialQuantity = ref<number | null>(null)
 const errorPalletId = ref<number | null>(null)
 const warehousePallets = ref<import('@/types/warehouse/types/warehouse.response.types').WarehousePallet[]>([])
 const transportDialogVisible = ref(false)
+const startCollectionVisible = ref(false)
+const startNoPallets = ref(false)
+const startInvertedPacking = ref(false)
 const noPalletTransportRows = ref<Array<{ name: string; manualWeightKg: number | null }>>([])
 const palletTransportWeights = ref<Array<{ palletId: number; palletName: string; manualWeightKg: number | null }>>([])
 const router = useRouter()
@@ -55,7 +62,15 @@ const {
   order,
   setOrder,
 } = useWarehouseOrderDetailsData()
-const { canEditItemStatuses, departments, filteredItems, filters, isReadOnly, collectItem, uncollectItem } =
+const {
+  canEditItemStatuses,
+  departments,
+  filteredItems,
+  filters,
+  isReadOnly,
+  collectItem: collectItemRequest,
+  uncollectItem,
+} =
   useWarehouseOrderDetailsItems(order, itemStatuses, setOrder)
 const confirm = useAppConfirm()
 const actions = useWarehouseOrderDetailsActions(() => order.value, setOrder, loadPageData)
@@ -91,7 +106,7 @@ const deadline = computed(() => {
 const orderAction = computed(() => {
   switch (order.value?.status.code) {
     case warehouseOrderStatusCodes.new: return { label: 'Przekaż do zbierania', run: () => warehouseApiClient.sendToCollection(order.value!.id) }
-    case warehouseOrderStatusCodes.readyForCollection: return { label: 'Rozpocznij zbieranie', run: () => warehouseApiClient.startCollection(order.value!.id, false) }
+    case warehouseOrderStatusCodes.readyForCollection: return { label: 'Rozpocznij zbieranie', run: () => warehouseApiClient.startCollection(order.value!.id, { createSession: false }) }
     case warehouseOrderStatusCodes.collecting: return { label: 'Zakończ zbieranie', run: () => warehouseApiClient.finishCollection(order.value!.id, true) }
     case warehouseOrderStatusCodes.inProductionShortages: return { label: 'Przygotuj transport', run: async () => order.value! }
     case warehouseOrderStatusCodes.waitingForTransport: return { label: 'Wyślij zamówienie', run: () => warehouseApiClient.ship(order.value!.id) }
@@ -171,8 +186,58 @@ function submitTransportWeights(): void {
   })
 }
 
+function openStartCollectionDialog(): void {
+  if (!order.value) return
+  startNoPallets.value = order.value.noPallets
+  startInvertedPacking.value = order.value.invertedPacking
+  startCollectionVisible.value = true
+}
+
+function disableInvertedPackingWhenPalletsEnabled(): void {
+  if (!startNoPallets.value) startInvertedPacking.value = false
+}
+
+async function startCollection(): Promise<void> {
+  if (!order.value) return
+
+  const updatedOrder = await warehouseApiClient.startCollection(order.value.id, {
+    createSession: false,
+    noPallets: order.value.isSmallOrder ? false : startNoPallets.value,
+    invertedPacking: order.value.isSmallOrder ? false : startInvertedPacking.value,
+  })
+  setOrder(updatedOrder)
+  startCollectionVisible.value = false
+  toast.success('Zbieranie zostało rozpoczęte')
+}
+
+async function collectItem(
+  item: import('@/types/warehouse/types/warehouse.response.types').WarehouseOrderItem,
+  quantity?: number,
+): Promise<void> {
+  if (!order.value) return
+
+  if (!order.value.isSmallOrder && !order.value.noPallets) {
+    const pallets = await warehouseApiClient.getPallets(order.value.id)
+    const defaultPallet = pallets.find((pallet) => pallet.name === 'M01')
+    if (!defaultPallet) {
+      toast.warning('Utwórz paletę M01 przed zbieraniem pozycji w trybie paletowym.')
+      await router.push({ name: 'warehouse-order-containers', params: { id: order.value.id } })
+      return
+    }
+
+    await collectItemRequest(item, quantity, defaultPallet.id)
+    return
+  }
+
+  await collectItemRequest(item, quantity)
+}
+
 async function runOrderAction(): Promise<void> {
   if (!orderAction.value || !order.value) return
+  if (order.value.status.code === warehouseOrderStatusCodes.readyForCollection) {
+    openStartCollectionDialog()
+    return
+  }
   if (order.value.status.code === warehouseOrderStatusCodes.inProductionShortages) {
     await openTransportDialog()
     return
@@ -186,11 +251,6 @@ async function runOrderAction(): Promise<void> {
       header: 'Przekazać do zbierania?',
       message: 'Zamówienie będzie dostępne do rozpoczęcia zbierania.',
       toast: 'Zamówienie przekazane do zbierania',
-    },
-    [warehouseOrderStatusCodes.readyForCollection]: {
-      header: 'Rozpocząć zbieranie?',
-      message: 'Zamówienie przejdzie do aktywnego zbierania bez tworzenia sesji pakowania.',
-      toast: 'Zbieranie zostało rozpoczęte',
     },
     [warehouseOrderStatusCodes.collecting]: {
       header: 'Zakończyć zbieranie?',
@@ -368,8 +428,23 @@ function goToPacking(): void {
             <span class="warehouse-order-details-page__meta-badge"
               >Utworzone <strong>{{ formatDateTime(order.createdAt) }}</strong></span
             >
+            <span v-if="order.packingStartedAt" class="warehouse-order-details-page__meta-badge"
+              >Pakowanie rozpoczęte <strong>{{ formatDateTime(order.packingStartedAt) }}</strong></span
+            >
+            <span v-if="order.distributedAt" class="warehouse-order-details-page__meta-badge"
+              >Rozdzielone <strong>{{ formatDateTime(order.distributedAt) }}</strong></span
+            >
+            <span v-if="order.readyAt" class="warehouse-order-details-page__meta-badge"
+              >Gotowe <strong>{{ formatDateTime(order.readyAt) }}</strong></span
+            >
             <span v-if="order.archivedAt" class="warehouse-order-details-page__meta-badge"
               >Wysłane <strong>{{ formatDateTime(order.archivedAt) }}</strong></span
+            >
+            <span v-if="order.noPallets" class="warehouse-order-details-page__meta-badge is-mode"
+              >Bez palet</span
+            >
+            <span v-if="order.invertedPacking" class="warehouse-order-details-page__meta-badge is-mode"
+              >Inwersja pakowania</span
             >
           </div>
           <div class="warehouse-order-details-page__detail-actions">
@@ -576,25 +651,97 @@ function goToPacking(): void {
       @delete="deleteOrder"
     />
     <WarehouseOrderFilesDialog v-if="order" v-model:visible="filesVisible" :order-id="order.id" />
-    <Dialog v-model:visible="transportDialogVisible" modal header="Wagi palet do transportu" :draggable="false">
+    <Dialog v-model:visible="startCollectionVisible" modal header="Rozpocznij zbieranie" :draggable="false">
+      <div class="warehouse-order-details-page__start-collection-dialog">
+        <p>Zamówienie przejdzie do aktywnego zbierania. Z panelu administratora nie tworzymy sesji pakowania.</p>
+        <template v-if="!order?.isSmallOrder">
+          <label class="warehouse-order-details-page__packing-option" for="no-pallets">
+            <Checkbox
+              v-model="startNoPallets"
+              input-id="no-pallets"
+              binary
+              @update:model-value="disableInvertedPackingWhenPalletsEnabled"
+            />
+            <span>
+              <strong>Tryb bez palet</strong>
+              <small>System utworzy techniczną paletę M01 i przypisze do niej zbierane pozycje.</small>
+            </span>
+          </label>
+          <label class="warehouse-order-details-page__packing-option" :class="{ 'is-disabled': !startNoPallets }" for="inverted-packing">
+            <Checkbox v-model="startInvertedPacking" input-id="inverted-packing" binary :disabled="!startNoPallets" />
+            <span>
+              <strong>Inwersja pakowania</strong>
+              <small>Wszystkie pozycje od razu będą oznaczone jako zebrane i przypisane do M01.</small>
+            </span>
+          </label>
+        </template>
+        <Message v-else severity="info">Małe zamówienie używa paczek, dlatego tryby paletowe nie są dostępne.</Message>
+      </div>
+      <template #footer>
+        <Button label="Anuluj" severity="secondary" text @click="startCollectionVisible = false" />
+        <Button label="Rozpocznij zbieranie" @click="startCollection" />
+      </template>
+    </Dialog>
+    <Dialog
+      v-model:visible="transportDialogVisible"
+      modal
+      header="Przygotowanie transportu"
+      :draggable="false"
+      :style="{ width: 'min(680px, calc(100vw - 2rem))' }"
+    >
       <div class="warehouse-order-details-page__transport-dialog">
-        <Message v-if="order?.isSmallOrder" severity="info">System sprawdzi gotowość paczek oraz wygenerowane etykiety.</Message>
+        <header class="warehouse-order-details-page__transport-intro">
+          <span class="warehouse-order-details-page__transport-icon"><Weight :size="22" /></span>
+          <div>
+            <strong>{{ order?.isSmallOrder ? 'Weryfikacja paczek' : 'Deklaracja wag palet' }}</strong>
+            <p>
+              {{ order?.isSmallOrder
+                ? 'Przed przekazaniem do transportu sprawdzimy paczki i etykiety.'
+                : order?.noPallets
+                  ? 'Podaj wagi palet, które zostaną utworzone na potrzeby transportu.'
+                  : 'Podaj ręczną wagę każdej palety przypisanej do tego zamówienia.' }}
+            </p>
+          </div>
+        </header>
+        <Message v-if="order?.isSmallOrder" severity="info">Po potwierdzeniu system sprawdzi gotowość paczek oraz wygenerowane etykiety.</Message>
         <template v-else-if="order?.noPallets">
-          <Message severity="info">Zadeklaruj ręczne wagi palet, które system utworzy do transportu.</Message>
-          <article v-for="(pallet, index) in noPalletTransportRows" :key="pallet.name">
-            <strong>{{ pallet.name }}</strong>
-            <InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="Waga" />
-            <Button label="Usuń" severity="danger" text :disabled="noPalletTransportRows.length === 1" @click="removeNoPalletTransportRow(index)" />
-          </article>
-          <Button label="Dodaj paletę" severity="secondary" outlined @click="addNoPalletTransportRow" />
+          <div class="warehouse-order-details-page__transport-list">
+            <article v-for="(pallet, index) in noPalletTransportRows" :key="pallet.name" class="warehouse-order-details-page__transport-row">
+              <div class="warehouse-order-details-page__transport-pallet">
+                <span>{{ index + 1 }}</span>
+                <div><strong>{{ pallet.name }}</strong><small>Paleta zostanie utworzona</small></div>
+              </div>
+              <label>
+                <span>Waga ręczna</span>
+                <InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="np. 125,50" />
+              </label>
+              <Button
+                severity="danger"
+                text
+                rounded
+                title="Usuń paletę"
+                aria-label="Usuń paletę"
+                :disabled="noPalletTransportRows.length === 1"
+                @click="removeNoPalletTransportRow(index)"
+              ><Trash2 :size="18" /></Button>
+            </article>
+          </div>
+          <Button class="warehouse-order-details-page__transport-add" label="Dodaj paletę" severity="secondary" outlined @click="addNoPalletTransportRow"><Plus :size="17" /></Button>
         </template>
         <template v-else>
-          <Message severity="info">Podaj ręczną wagę każdej istniejącej palety.</Message>
-          <article v-for="pallet in palletTransportWeights" :key="pallet.palletId">
-            <strong>{{ pallet.palletName }}</strong>
-            <InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="Waga" />
-          </article>
-          <Message v-if="!palletTransportWeights.length" severity="warn">Dodaj paletę do zamówienia przed przygotowaniem transportu.</Message>
+          <div v-if="palletTransportWeights.length" class="warehouse-order-details-page__transport-list">
+            <article v-for="(pallet, index) in palletTransportWeights" :key="pallet.palletId" class="warehouse-order-details-page__transport-row">
+              <div class="warehouse-order-details-page__transport-pallet">
+                <span>{{ index + 1 }}</span>
+                <div><strong>{{ pallet.palletName }}</strong><small>Istniejąca paleta</small></div>
+              </div>
+              <label>
+                <span>Waga ręczna</span>
+                <InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="np. 125,50" />
+              </label>
+            </article>
+          </div>
+          <Message v-else severity="warn">Dodaj paletę do zamówienia przed przygotowaniem transportu.</Message>
         </template>
       </div>
       <template #footer>
@@ -647,6 +794,42 @@ function goToPacking(): void {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
+}
+.warehouse-order-details-page__start-collection-dialog {
+  display: grid;
+  gap: 0.8rem;
+  min-width: min(100%, 430px);
+}
+.warehouse-order-details-page__start-collection-dialog > p {
+  margin: 0;
+  color: var(--warehouse-detail-muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.warehouse-order-details-page__packing-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.7rem;
+  border: 1px solid var(--warehouse-detail-border-soft);
+  border-radius: 8px;
+  padding: 0.8rem;
+  cursor: pointer;
+}
+.warehouse-order-details-page__packing-option.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.warehouse-order-details-page__packing-option strong,
+.warehouse-order-details-page__packing-option small {
+  display: block;
+}
+.warehouse-order-details-page__packing-option small {
+  margin-top: 0.18rem;
+  color: var(--warehouse-detail-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 .warehouse-order-details-page__panel {
   min-width: 0;
@@ -710,6 +893,11 @@ function goToPacking(): void {
 }
 .warehouse-order-details-page__meta-badge strong {
   color: var(--warehouse-detail-text);
+}
+.warehouse-order-details-page__meta-badge.is-mode {
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #9a3412;
 }
 .warehouse-order-details-page__no-pallets {
   display: grid;
@@ -1000,6 +1188,20 @@ function goToPacking(): void {
   color: var(--warehouse-detail-muted);
 }
 .warehouse-order-details-page__item-action-list { display: grid; gap: .65rem; margin-top: 1rem; }
+.warehouse-order-details-page__transport-dialog { display: grid; gap: 1rem; }
+.warehouse-order-details-page__transport-intro { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: .8rem; align-items: center; border: 1px solid #dbeafe; border-radius: 10px; padding: .85rem; background: linear-gradient(135deg, #eff6ff, #f8fbff); }
+.warehouse-order-details-page__transport-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 10px; background: #dbeafe; color: #2563eb; }
+.warehouse-order-details-page__transport-intro strong { color: var(--warehouse-detail-text); font-size: .95rem; }
+.warehouse-order-details-page__transport-intro p { margin: .2rem 0 0; color: var(--warehouse-detail-muted); font-size: .84rem; font-weight: 650; line-height: 1.4; }
+.warehouse-order-details-page__transport-list { display: grid; gap: .55rem; }
+.warehouse-order-details-page__transport-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, .9fr) auto; gap: .75rem; align-items: end; border: 1px solid var(--warehouse-detail-border-soft); border-radius: 10px; padding: .7rem .75rem; background: #fff; }
+.warehouse-order-details-page__transport-pallet { display: flex; gap: .6rem; align-items: center; min-width: 0; }
+.warehouse-order-details-page__transport-pallet > span { display: grid; flex: 0 0 auto; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: #eef2ff; color: #4338ca; font-size: .78rem; font-weight: 900; }
+.warehouse-order-details-page__transport-pallet strong, .warehouse-order-details-page__transport-pallet small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.warehouse-order-details-page__transport-pallet small { margin-top: .1rem; color: var(--warehouse-detail-muted); font-size: .72rem; font-weight: 700; }
+.warehouse-order-details-page__transport-row label { display: grid; gap: .3rem; color: var(--warehouse-detail-muted); font-size: .72rem; font-weight: 850; text-transform: uppercase; }
+.warehouse-order-details-page__transport-row label :deep(.p-inputnumber), .warehouse-order-details-page__transport-row label :deep(.p-inputtext) { width: 100%; }
+.warehouse-order-details-page__transport-add { justify-self: start; }
 .warehouse-order-details-page__partial-dialog { display: grid; gap: .9rem; min-width: min(390px, calc(100vw - 5rem)); }
 .warehouse-order-details-page__partial-summary { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--warehouse-detail-border-soft); border-radius: 8px; padding: .75rem; background: #f7f9fc; color: var(--warehouse-detail-muted); font-weight: 700; }
 .warehouse-order-details-page__partial-summary strong { color: var(--warehouse-detail-text); font-size: 1.15rem; }
@@ -1016,6 +1218,12 @@ function goToPacking(): void {
   }
   .warehouse-order-details-page__filters {
     grid-template-columns: 1fr 1fr;
+  }
+  .warehouse-order-details-page__transport-row {
+    grid-template-columns: 1fr auto;
+  }
+  .warehouse-order-details-page__transport-row label {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 640px) {

@@ -136,8 +136,14 @@ export class WarehouseApiClient extends ApiClient {
     return this.post<WarehouseOrder>(`/warehouse/orders/${id}/send-to-collection`)
   }
 
-  startCollection(id: number, createSession = true): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, { createSession: boolean }>(`/warehouse/orders/${id}/start-collection`, { createSession })
+  startCollection(
+    id: number,
+    input: { createSession?: boolean; noPallets?: boolean; invertedPacking?: boolean } = {},
+  ): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, { createSession: boolean; noPallets?: boolean; invertedPacking?: boolean }>(
+      `/warehouse/orders/${id}/start-collection`,
+      { createSession: input.createSession ?? true, noPallets: input.noPallets, invertedPacking: input.invertedPacking },
+    )
   }
 
   finishCollection(id: number, force = false): Promise<WarehouseOrder> {
@@ -159,9 +165,9 @@ export class WarehouseApiClient extends ApiClient {
   collectItem(
     orderId: number,
     itemId: number,
-    input: { quantity?: number } = {},
+    input: { quantity?: number; palletId?: number } = {},
   ): Promise<WarehouseOrderItem> {
-    return this.post<WarehouseOrderItem, { quantity?: number }>(
+    return this.post<WarehouseOrderItem, { quantity?: number; palletId?: number }>(
       `/warehouse/orders/${orderId}/items/${itemId}/collect`,
       input,
     )

@@ -36,9 +36,9 @@ function getStatusStyle(pallet: Pallet): Record<string, string> {
 }
 
 function getReadyButtonTitle(pallet: Pallet): string {
-  if (pallet.status.code !== palletStatusCodes.inProgress) return 'Paleta jest już zgłoszona'
+  if (pallet.status.code !== palletStatusCodes.inProgress) return 'Paleta jest już ukończona'
 
-  return 'Zgłoś gotowość palety'
+  return 'Zakończ paletę'
 }
 </script>
 
@@ -79,9 +79,9 @@ function getReadyButtonTitle(pallet: Pallet): string {
         </template>
       </Column>
 
-      <Column header="Gotowa">
+      <Column header="Ukończona">
         <template #body="{ data: pallet }">
-          <span class="order-pallets-table__muted">{{ formatDate(pallet.readyForTransportAt) }}</span>
+          <span class="order-pallets-table__muted">{{ formatDate(pallet.finishedAt) }}</span>
         </template>
       </Column>
 
@@ -115,7 +115,7 @@ function getReadyButtonTitle(pallet: Pallet): string {
               rounded
               severity="success"
               :title="getReadyButtonTitle(pallet)"
-              aria-label="Zgłoś do odbioru"
+              aria-label="Zakończ paletę"
               :disabled="pallet.status.code !== palletStatusCodes.inProgress"
               @click="emit('ready', pallet)"
             >

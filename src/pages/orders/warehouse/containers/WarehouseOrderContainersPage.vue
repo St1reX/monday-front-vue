@@ -39,6 +39,11 @@ const confirm = useAppConfirm()
 const orderId = computed(() => Number(route.params.id))
 const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
 const isPackages = computed(() => order.value?.isSmallOrder ?? false)
+const canManageContainers = computed(() => [
+  'READY_FOR_COLLECTION',
+  'COLLECTING',
+  'IN_PRODUCTION_SHORTAGES',
+].includes(order.value?.status.code ?? ''))
 const pallets = ref<WarehousePallet[]>([])
 const packages = ref<WarehousePackage[]>([])
 const selectedId = ref<number | null>(null)
@@ -63,12 +68,20 @@ const summary = computed(() => ({
   total: containers.value.length,
 }))
 const containerLabel = computed(() => (isPackages.value ? 'paczki' : 'palety'))
-const departmentOrderOptions = computed(() =>
-  (order.value?.departmentProgress ?? []).map((departmentOrder) => ({
+const departmentOrderOptions = computed(() => {
+  const assignedOrderIds = new Set(
+    isPackages.value || !selected.value
+      ? []
+      : (selected.value as WarehousePallet).assignments.map((assignment) => assignment.orderId),
+  )
+
+  return (order.value?.departmentProgress ?? [])
+    .filter((departmentOrder) => !assignedOrderIds.has(departmentOrder.orderId))
+    .map((departmentOrder) => ({
     label: `${departmentOrder.department.name} — ${departmentOrder.orderName ?? `Zamówienie #${departmentOrder.orderId}`}`,
     value: departmentOrder.orderId,
-  })),
-)
+    }))
+})
 const palletAssignments = computed(() => {
   if (!selected.value || isPackages.value) return []
   const assignments = (selected.value as WarehousePallet).assignments
@@ -247,6 +260,12 @@ async function moveItem(item: WarehouseContainerItem, add: boolean): Promise<voi
 function itemLabel(item: WarehouseContainerItem): string {
   return item.product?.skuCode ?? item.skuCode ?? `Pozycja #${item.id}`
 }
+function isWarehouseItemLocked(item: WarehouseContainerItem): boolean {
+  return !isPackages.value &&
+    order.value?.status.code === 'IN_PRODUCTION_SHORTAGES' &&
+    item.sourceType === 'warehouse' &&
+    item.status?.code === 'COLLECTED'
+}
 function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] {
   const query = itemSearch.value.trim().toLowerCase()
   if (!query) return items
@@ -311,6 +330,9 @@ function statusStyle(container: Container): Record<string, string> {
           </div>
         </article>
       </section>
+      <Message v-if="!canManageContainers" severity="info">
+        Przygotowanie transportu zostało rozpoczęte — palety i przypisania są już tylko do odczytu.
+      </Message>
       <section class="warehouse-containers-page__layout">
         <aside class="warehouse-containers-page__panel warehouse-containers-page__sidebar">
           <header>
@@ -318,7 +340,7 @@ function statusStyle(container: Container): Record<string, string> {
               <h2>{{ isPackages ? 'Paczki' : 'Palety' }}</h2>
               <p>Dodaj i wybierz kontener.</p>
             </div>
-            <Button :disabled="isSaving" title="Dodaj" @click="addContainer"
+            <Button :disabled="isSaving || !canManageContainers" title="Dodaj" @click="addContainer"
               ><Plus :size="18"
             /></Button>
           </header>
@@ -350,7 +372,7 @@ function statusStyle(container: Container): Record<string, string> {
               <h2>{{ selected.name }}</h2>
               <p>{{ isPackages ? 'Paczka' : 'Paleta' }} · {{ selected.status.label }}</p>
             </div>
-            <Button label="Akcje" @click="openActions" />
+            <Button label="Akcje" :disabled="!canManageContainers" @click="openActions" />
           </header>
           <div
             class="warehouse-containers-page__stats"
@@ -426,6 +448,7 @@ function statusStyle(container: Container): Record<string, string> {
                       <td>
                         <strong>{{ itemLabel(item) }}</strong
                         ><small>{{ item.product?.model ?? item.model ?? '-' }}</small>
+                        <small v-if="isWarehouseItemLocked(item)" class="warehouse-containers-page__locked-item">Nie można zdjąć — zebrana w magazynie.</small>
                       </td>
                       <td>{{ item.quantity }}</td>
                       <td>{{ (item.totalWeightKg ?? 0).toFixed(2) }} kg</td>
@@ -435,7 +458,7 @@ function statusStyle(container: Container): Record<string, string> {
                           rounded
                           severity="danger"
                           label="Usuń"
-                          :disabled="isSaving"
+                          :disabled="isSaving || !canManageContainers || isWarehouseItemLocked(item)"
                           @click="moveItem(item, false)"
                           ><Trash2 :size="16"
                         /></Button>
@@ -466,6 +489,7 @@ function statusStyle(container: Container): Record<string, string> {
                       <td>
                         <strong>{{ itemLabel(item) }}</strong
                         ><small>{{ item.product?.model ?? item.model ?? '-' }}</small>
+                        <small v-if="isWarehouseItemLocked(item)" class="warehouse-containers-page__locked-item">Nie można zdjąć — zebrana w magazynie.</small>
                       </td>
                       <td>{{ item.quantity }}</td>
                       <td>-</td>
@@ -475,7 +499,7 @@ function statusStyle(container: Container): Record<string, string> {
                           rounded
                           severity="success"
                           label="Dodaj"
-                          :disabled="isSaving"
+                          :disabled="isSaving || !canManageContainers || isWarehouseItemLocked(item)"
                           @click="moveItem(item, true)"
                           ><Plus :size="16"
                         /></Button>
@@ -568,7 +592,7 @@ function statusStyle(container: Container): Record<string, string> {
                 severity="danger"
                 title="Usuń przypisanie"
                 aria-label="Usuń przypisanie"
-                :disabled="isSaving"
+                :disabled="isSaving || !canManageContainers"
                 @click="removePalletAssignment(assignment.orderId)"
                 ><Trash2 :size="17"
               /></Button>
@@ -804,6 +828,16 @@ function statusStyle(container: Container): Record<string, string> {
 .warehouse-containers-page__table-wrap small {
   color: var(--app-text-muted);
   font-size: 0.75rem;
+}
+.warehouse-containers-page__table-wrap .warehouse-containers-page__locked-item {
+  display: inline-flex;
+  margin-top: 0.3rem;
+  border-radius: 999px;
+  padding: 0.16rem 0.42rem;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.66rem;
+  font-weight: 800;
 }
 .warehouse-containers-page__item-section > p {
   padding: 12px;

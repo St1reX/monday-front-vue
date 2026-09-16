@@ -27,8 +27,12 @@ export type WarehouseOrder = {
   orderType: 'BULK' | 'SMALL'
   isSmallOrder: boolean
   status: StatusResponse
+  distributedAt: string | null
+  packingStartedAt: string | null
+  readyAt: string | null
   dateTo: string | null
   noPallets: boolean
+  invertedPacking: boolean
   archivedAt: string | null
   publicShareToken: string
   createdAt: string
@@ -86,11 +90,13 @@ export type WarehouseOrderFilesUploadResponse = {
 
 export type WarehouseContainerItem = {
   id: number
+  sourceType: 'warehouse' | 'order'
   productId: number | null
   skuCode?: string | null
   model?: string | null
   quantity: number
   totalWeightKg?: number
+  status: StatusResponse | null
   product?: { skuCode: string; model: string; warehousePosition: string | null } | null
 }
 

@@ -73,7 +73,7 @@ const readonlyMessage = computed(() => {
 
   return props.orderLocked
     ? 'Zamówienie jest już zablokowane. Parametry i zawartość palety są tylko do podglądu.'
-    : 'Ta paleta jest już zgłoszona. Parametry i zawartość palety są tylko do podglądu.'
+    : 'Ta paleta jest już ukończona. Parametry i zawartość palety są tylko do podglądu.'
 })
 const hasItemChanges = computed(() => {
   const initialIds = orderItems.value

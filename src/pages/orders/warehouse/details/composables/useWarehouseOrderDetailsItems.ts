@@ -47,7 +47,6 @@ export function useWarehouseOrderDetailsItems(
   const canEditItemStatuses = computed(() =>
     order.value?.status.code === 'COLLECTING',
   )
-
   function replaceItem(updatedItem: WarehouseOrderItem): void {
     if (!order.value) return
     setOrder({
@@ -58,9 +57,12 @@ export function useWarehouseOrderDetailsItems(
     })
   }
 
-  async function collectItem(item: WarehouseOrderItem, quantity?: number): Promise<void> {
+  async function collectItem(item: WarehouseOrderItem, quantity?: number, palletId?: number): Promise<void> {
     if (!order.value) return
-    const updatedItem = await warehouseApiClient.collectItem(order.value.id, item.id, quantity ? { quantity } : {})
+    const updatedItem = await warehouseApiClient.collectItem(order.value.id, item.id, {
+      quantity,
+      palletId,
+    })
     if (updatedItem.id === item.id) replaceItem(updatedItem)
     else {
       setOrder({

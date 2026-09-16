@@ -66,7 +66,7 @@ export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocke
   function handleExternalPalletReady(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    toast.info('Paleta została zgłoszona jako gotowa', 'Odświeżam dane palet.')
+    toast.info('Paleta została ukończona', 'Odświeżam dane palet.')
     scheduleRefresh()
   }
 
