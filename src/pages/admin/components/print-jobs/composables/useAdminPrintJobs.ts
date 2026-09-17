@@ -4,12 +4,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { printJobsApiClient } from '@/api/print-jobs/PrintJobsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { UpdatePrintJobStatusInput } from '@/types/print-jobs/types/printJobs.request.types'
+import type { UpdatePrintJobStatusInput } from '@/types/print-jobs/requests/printJobs.request.types'
 import type {
   PrintClient,
   PrintJob,
   PrintSourceKind,
-} from '@/types/print-jobs/types/printJobs.response.types'
+} from '@/types/print-jobs/responses/printJobs.response.types'
 import { useAdminPrintJobsData } from './useAdminPrintJobsData'
 import { useAdminPrintJobsForms } from './useAdminPrintJobsForms'
 

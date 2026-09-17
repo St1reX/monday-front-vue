@@ -29,7 +29,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAppToast } from '@/composables/useAppToast'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
-import type { PrintJob } from '@/types/print-jobs/types/printJobs.response.types'
+import type { PrintJob } from '@/types/print-jobs/responses/printJobs.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPrintJobs } from './composables/useAdminPrintJobs'
 

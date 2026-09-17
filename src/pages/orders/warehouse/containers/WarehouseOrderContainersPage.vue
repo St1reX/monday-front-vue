@@ -28,8 +28,9 @@ import type {
   WarehouseContainerItem,
   WarehousePackage,
   WarehousePallet,
-} from '@/types/warehouse/types/warehouse.response.types'
+} from '@/types/warehouse/responses/warehouse.response.types'
 import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
+import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
 const toast = useAppToast()
 const confirm = useAppConfirm()
@@ -58,6 +59,11 @@ const {
   statusStyle,
   summary,
 } = useWarehouseOrderContainersData()
+useWarehouseOrderSocket({
+  page: 'warehouse-order-containers',
+  warehouseOrderId: orderId,
+  refresh: () => refreshContainers(),
+})
 const departmentOrderOptions = computed(() => {
   const assignedOrderIds = new Set(
     isPackages.value || !selected.value

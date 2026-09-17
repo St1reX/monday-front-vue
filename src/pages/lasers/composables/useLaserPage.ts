@@ -10,8 +10,8 @@ import type {
   Laser,
   LaserQueueItem,
   LaserQueueItemSource,
-} from '@/types/lasers/types/lasers.response.types'
-import type { LaserOrderGroup } from '@/types/lasers/types/lasers.view.types'
+} from '@/types/lasers/responses/lasers.response.types'
+import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 type SourceFilter = LaserQueueItemSource

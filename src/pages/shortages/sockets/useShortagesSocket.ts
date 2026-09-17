@@ -4,20 +4,10 @@ import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
 import { useAppToast } from '@/composables/useAppToast'
-import type { SocketActor } from '@/types/sockets/socket.types'
+import type { ProductShortageModifiedSocketEvent } from '@/types/products/sockets/products.socket.types'
+import type { ShortageSocketEvent } from '@/types/shortages/sockets/shortages.socket.types'
 
 const refreshDelayMs = 3_000
-
-type ShortageChangedEvent = {
-  shortageId: number
-  actor: SocketActor | null
-}
-
-type ProductModifiedEvent = {
-  productId: number
-  shortageIds: number[]
-  actor: SocketActor | null
-}
 
 type UseShortagesSocketOptions = {
   departmentSlug: Readonly<Ref<string>>
@@ -35,25 +25,25 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   )
   useSocketPresence(shortageSocketPage)
 
-  useSocketEvent<ShortageChangedEvent>('shortages_shortage_created', handleExternalShortageChange)
-  useSocketEvent<ShortageChangedEvent>('shortages_shortage_updated', handleExternalShortageChange)
-  useSocketEvent<ShortageChangedEvent>('shortages_shortage_archived', handleExternalShortageChange)
-  useSocketEvent<ProductModifiedEvent>('products_product_modified', handleExternalProductChange)
+  useSocketEvent<ShortageSocketEvent>('shortages_shortage_created', handleExternalShortageChange)
+  useSocketEvent<ShortageSocketEvent>('shortages_shortage_updated', handleExternalShortageChange)
+  useSocketEvent<ShortageSocketEvent>('shortages_shortage_archived', handleExternalShortageChange)
+  useSocketEvent<ProductShortageModifiedSocketEvent>('products_product_modified', handleExternalProductChange)
 
   function handleShortageConflict(shortageId: number): void {
     lockShortage(shortageId)
     scheduleRefresh()
   }
 
-  function handleExternalShortageChange(event: ShortageChangedEvent): void {
+  function handleExternalShortageChange(event: ShortageSocketEvent): void {
     handleExternalRowsChange(event.shortageId, event.actor)
   }
 
-  function handleExternalProductChange(event: ProductModifiedEvent): void {
+  function handleExternalProductChange(event: ProductShortageModifiedSocketEvent): void {
     event.shortageIds.forEach((shortageId) => handleExternalRowsChange(shortageId, event.actor))
   }
 
-  function handleExternalRowsChange(shortageId: number, actor: SocketActor | null): void {
+  function handleExternalRowsChange(shortageId: number, actor: ShortageSocketEvent['actor']): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
     lockShortage(shortageId)
     if (!isRefreshAlreadyScheduled) {

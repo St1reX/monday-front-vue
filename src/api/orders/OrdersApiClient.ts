@@ -1,12 +1,12 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {
   DeleteOrderResult,
   Order,
   OrderContractor,
   OrderItem,
   Pallet,
-} from '@/types/orders/types/orders.response.types'
+} from '@/types/orders/responses/orders.response.types'
 import type {
   OrderItemInput,
   OrderItemPatchInput,
@@ -17,7 +17,7 @@ import type {
   PalletItemsInput,
   PalletInput,
   PalletPatchInput,
-} from '@/types/orders/types/orders.request.types'
+} from '@/types/orders/requests/orders.request.types'
 
 export class OrdersApiClient extends ApiClient {
   getOrders(query: OrdersQuery = {}): Promise<Order[]> {

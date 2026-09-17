@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { ChatGroup, ChatGroupMessage, ChatUser } from '@/types/chat/types/chat.response.types'
+import type { ChatGroup, ChatGroupMessage, ChatUser } from '@/types/chat/responses/chat.response.types'
 
 type ChatGroupForm = {
   name: string

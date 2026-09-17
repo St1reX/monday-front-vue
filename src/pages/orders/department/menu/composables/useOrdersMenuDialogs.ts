@@ -4,8 +4,8 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { ApiError } from '@/api/errors'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
-import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
+import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
+import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import moment from '@/utils/formatDate'
 
 type OrderForm = {

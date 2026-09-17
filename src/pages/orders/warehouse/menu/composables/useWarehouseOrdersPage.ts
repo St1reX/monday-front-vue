@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
-import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 export function useWarehouseOrdersPage() {
   const pageLoader = useLoadSpinner()
@@ -44,10 +44,18 @@ export function useWarehouseOrdersPage() {
     })
   }
 
+  async function refreshOrder(orderId: number): Promise<void> {
+    const index = orders.value.findIndex((order) => order.id === orderId)
+    if (index < 0) return
+
+    orders.value.splice(index, 1, await warehouseApiClient.getOrder(orderId))
+  }
+
   return {
     filteredOrders,
     isPageLoadingVisible,
     loadPageData,
+    refreshOrder,
     search,
     selectedOrderType,
     selectedStatus,

@@ -34,15 +34,16 @@ import { useWarehouseOrderDetailsItems } from './composables/useWarehouseOrderDe
 import { useWarehouseOrderDetailsWorkflow } from './composables/useWarehouseOrderDetailsWorkflow'
 import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
+import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
 const actionsVisible = ref(false)
 const filesVisible = ref(false)
 const itemActionsVisible = ref(false)
 const partialCollectionVisible = ref(false)
-const selectedItem = ref<import('@/types/warehouse/types/warehouse.response.types').WarehouseOrderItem | null>(null)
+const selectedItem = ref<import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem | null>(null)
 const partialQuantity = ref<number | null>(null)
 const errorPalletId = ref<number | null>(null)
-const warehousePallets = ref<import('@/types/warehouse/types/warehouse.response.types').WarehousePallet[]>([])
+const warehousePallets = ref<import('@/types/warehouse/responses/warehouse.response.types').WarehousePallet[]>([])
 const router = useRouter()
 const toast = useAppToast()
 const activeTab = ref<'items' | 'departments'>('items')
@@ -54,6 +55,11 @@ const {
   order,
   setOrder,
 } = useWarehouseOrderDetailsData()
+useWarehouseOrderSocket({
+  page: 'warehouse-order-details',
+  warehouseOrderId: () => order.value?.id ?? 0,
+  refresh: () => loadPageData(),
+})
 const {
   canEditItemStatuses,
   departments,
@@ -123,7 +129,7 @@ const partialRemainingQuantity = computed(() => {
   return selectedItem.value.quantity - partialQuantity.value
 })
 
-function collectPartially(item: import('@/types/warehouse/types/warehouse.response.types').WarehouseOrderItem): void {
+function collectPartially(item: import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem): void {
   selectedItem.value = item
   partialQuantity.value = 1
   partialCollectionVisible.value = true
@@ -136,7 +142,7 @@ async function submitPartialCollection(): Promise<void> {
   partialCollectionVisible.value = false
 }
 
-function openItemActions(item: import('@/types/warehouse/types/warehouse.response.types').WarehouseOrderItem): void {
+function openItemActions(item: import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem): void {
   selectedItem.value = item
   errorPalletId.value = null
   if (item.status.code === warehouseItemStatusCodes.error && order.value && !order.value.isSmallOrder) {

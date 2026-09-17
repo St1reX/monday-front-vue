@@ -2,8 +2,8 @@ import { ref, type ComputedRef } from 'vue'
 
 import { printJobsApiClient } from '@/api/print-jobs/PrintJobsApiClient'
 import { useAppToast } from '@/composables/useAppToast'
-import type { CreatePrintClientInput } from '@/types/print-jobs/types/printJobs.request.types'
-import type { PrintSourceKind } from '@/types/print-jobs/types/printJobs.response.types'
+import type { CreatePrintClientInput } from '@/types/print-jobs/requests/printJobs.request.types'
+import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 import { createPrintJobForm, type PrintJobForm } from './printJobsForm.types'
 
 export function useAdminPrintJobsForms(input: {

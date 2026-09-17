@@ -24,7 +24,7 @@ import type {
   ProjectComment,
   ProjectStatus,
   Project,
-} from '@/types/projects/types/projects.response.types'
+} from '@/types/projects/responses/projects.response.types'
 import { getUserInitial } from '@/utils/stringUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getStatusStyle, getStatusTone } from '../projectUtils'

@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router'
 
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
-import type { Order, Pallet } from '@/types/orders/types/orders.response.types'
+import type { Order, Pallet } from '@/types/orders/responses/orders.response.types'
 
 export function useOrderPalletsData() {
   const route = useRoute()

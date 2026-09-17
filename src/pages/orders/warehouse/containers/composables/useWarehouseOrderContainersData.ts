@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
-import type { WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
 
 type Container = WarehousePallet | WarehousePackage
 

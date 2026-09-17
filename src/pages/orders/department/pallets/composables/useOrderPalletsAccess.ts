@@ -4,7 +4,7 @@ import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { useAuthStore } from '@/stores/auth.store'
-import type { Order, Pallet } from '@/types/orders/types/orders.response.types'
+import type { Order, Pallet } from '@/types/orders/responses/orders.response.types'
 
 export function useOrderPalletsAccess({
   order,

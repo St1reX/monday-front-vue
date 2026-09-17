@@ -23,7 +23,7 @@ import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminChat } from './composables/useAdminChat'
 import { useAdminChatCharts } from './composables/useAdminChatCharts'
-import type { ChatUser } from '@/types/chat/types/chat.response.types'
+import type { ChatUser } from '@/types/chat/responses/chat.response.types'
 
 const chat = useAdminChat()
 const chartMessages = computed(() => chat.messages.value)

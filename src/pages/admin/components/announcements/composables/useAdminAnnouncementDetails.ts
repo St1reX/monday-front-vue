@@ -5,7 +5,7 @@ import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type {
   Announcement,
   AnnouncementStats,
-} from '@/types/announcements/types/announcements.response.types'
+} from '@/types/announcements/responses/announcements.response.types'
 
 export function useAdminAnnouncementDetails() {
   const selectedAnnouncement = ref<Announcement | null>(null)

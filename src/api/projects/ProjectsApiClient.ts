@@ -5,7 +5,7 @@ import type {
   GetProjectsQuery,
   ProjectInput,
   ProjectPatchInput,
-} from '@/types/projects/types/projects.request.types'
+} from '@/types/projects/requests/projects.request.types'
 import type {
   CreateProjectResult,
   ProjectActionResult,
@@ -14,7 +14,7 @@ import type {
   Project,
   ProjectUnreadCounts,
   ProjectUser,
-} from '@/types/projects/types/projects.response.types'
+} from '@/types/projects/responses/projects.response.types'
 
 export class ProjectsApiClient extends ApiClient {
   getUsers(): Promise<ProjectUser[]> {

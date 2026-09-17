@@ -3,7 +3,7 @@ import { Plus, Search, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 
-import type { WarehouseContainerItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseContainerItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { palletItemSourceTypes } from '@/constants/pallets/pallets.const'
 

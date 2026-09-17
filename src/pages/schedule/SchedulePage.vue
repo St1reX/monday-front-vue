@@ -20,9 +20,9 @@ import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type {
   ScheduleDepartment,
   ScheduleEntry,
-} from '@/types/schedule/types/schedule.response.types'
-import type { ScheduleEntryInput } from '@/types/schedule/types/schedule.request.types'
-import type { ScheduleEntryFormValues } from '@/types/schedule/types/schedule.view.types'
+} from '@/types/schedule/responses/schedule.response.types'
+import type { ScheduleEntryInput } from '@/types/schedule/requests/schedule.request.types'
+import type { ScheduleEntryFormValues } from '@/types/schedule/views/schedule.view.types'
 import { scheduleEntryFormSchema } from '@/types/schedule/schemas/schedule.schema'
 import ScheduleCalendar from './components/ScheduleCalendar.vue'
 

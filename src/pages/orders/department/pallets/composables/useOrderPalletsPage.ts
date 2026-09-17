@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-import type { Pallet } from '@/types/orders/types/orders.response.types'
+import type { Pallet } from '@/types/orders/responses/orders.response.types'
 import { useOrderPalletsAccess } from './useOrderPalletsAccess'
 import { useOrderPalletsData } from './useOrderPalletsData'
 import { useOrderPalletsDialogs } from './useOrderPalletsDialogs'

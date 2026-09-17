@@ -7,8 +7,8 @@ import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import type { OrderItem } from '@/types/orders/types/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { OrderItem } from '@/types/orders/responses/orders.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 type Option<TValue> = {
   label: string

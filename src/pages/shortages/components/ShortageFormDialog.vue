@@ -11,10 +11,10 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
 import { shortageSourceCodes } from '@/constants/shortages/shortages.const'
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
-import type { Laser } from '@/types/lasers/types/lasers.response.types'
-import type { Product } from '@/types/products/types/products.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
+import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Product } from '@/types/products/responses/products.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { ShortageFormState } from '../composables/useShortagesPage'
 
 type ProductOption = {

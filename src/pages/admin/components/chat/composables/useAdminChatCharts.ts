@@ -2,7 +2,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch, type ComputedRef } fr
 import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
-import type { ChatGroupMessage } from '@/types/chat/types/chat.response.types'
+import type { ChatGroupMessage } from '@/types/chat/responses/chat.response.types'
 
 type AdminChatChartsInput = {
   messages: ComputedRef<ChatGroupMessage[]>

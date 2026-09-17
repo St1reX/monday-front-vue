@@ -7,7 +7,7 @@ import { useAppToast } from '@/composables/useAppToast'
 import type {
   Contractor,
   ContractorCourierOption,
-} from '@/types/contractors/types/contractors.response.types'
+} from '@/types/contractors/responses/contractors.response.types'
 
 export function useAdminContractors() {
   const confirm = useAppConfirm()

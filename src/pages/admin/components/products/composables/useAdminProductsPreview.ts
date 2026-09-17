@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-import type { Product } from '@/types/products/types/products.response.types'
+import type { Product } from '@/types/products/responses/products.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 export function useAdminProductsPreview() {

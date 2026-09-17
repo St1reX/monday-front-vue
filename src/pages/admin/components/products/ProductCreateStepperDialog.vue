@@ -17,8 +17,8 @@ import StepPanels from 'primevue/steppanels'
 import Stepper from 'primevue/stepper'
 import Textarea from 'primevue/textarea'
 
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
-import type { Product, ProductAssignee, ProductFile } from '@/types/products/types/products.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
+import type { Product, ProductAssignee, ProductFile } from '@/types/products/responses/products.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 type ProductCreateForm = {

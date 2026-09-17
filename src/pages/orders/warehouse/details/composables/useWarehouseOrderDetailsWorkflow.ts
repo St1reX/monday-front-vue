@@ -6,7 +6,7 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { WarehouseOrder, WarehouseOrderItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder, WarehouseOrderItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
 
 type CollectItem = (item: WarehouseOrderItem, quantity?: number, palletId?: number, packageId?: number) => Promise<void>
 

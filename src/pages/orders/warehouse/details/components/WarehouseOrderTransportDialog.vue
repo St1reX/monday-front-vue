@@ -9,7 +9,7 @@ import Message from 'primevue/message'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/responses/warehouse.response.types'
 
 type TransportPallet = { palletId: number; palletName: string; manualWeightKg: number | null }
 type NewTransportPallet = { name: string; manualWeightKg: number | null }

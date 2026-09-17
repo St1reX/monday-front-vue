@@ -5,10 +5,10 @@ import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
-import type { Laser } from '@/types/lasers/types/lasers.response.types'
-import type { Order, OrderItem, Pallet } from '@/types/orders/types/orders.response.types'
-import type { Product, ProductAssignee } from '@/types/products/types/products.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
+import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export function useOrderDetailsData() {
   const route = useRoute()

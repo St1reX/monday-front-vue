@@ -9,7 +9,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
 import type { OrderItemForm } from '@/pages/orders/department/details/composables/useOrderDetailsPage'
-import type { Product } from '@/types/products/types/products.response.types'
+import type { Product } from '@/types/products/responses/products.response.types'
 
 type Option<TValue> = {
   label: string

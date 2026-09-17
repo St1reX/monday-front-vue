@@ -6,7 +6,7 @@ import { useRoute } from 'vue-router'
 
 import { warehousePublicApiClient } from '@/api/warehouse/WarehousePublicApiClient'
 import { publicWarehouseItemReadiness, type PublicWarehouseItemReadiness } from '@/constants/warehouse/warehouseWorkflow.const'
-import type { PublicWarehouseOrder } from '@/types/warehouse/types/warehousePublic.response.types'
+import type { PublicWarehouseOrder } from '@/types/warehouse/responses/warehousePublic.response.types'
 
 const route = useRoute()
 const order = ref<PublicWarehouseOrder | null>(null)

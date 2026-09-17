@@ -3,8 +3,8 @@ import { computed, ref } from 'vue'
 import type { ProductCreatePayload } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { ProductPatchRequest } from '@/types/products/types/products.request.types'
-import type { Product } from '@/types/products/types/products.response.types'
+import type { ProductPatchRequest } from '@/types/products/requests/products.request.types'
+import type { Product } from '@/types/products/responses/products.response.types'
 
 type ProductStepperSubmitPayload = ProductCreatePayload & {
   id?: number | null

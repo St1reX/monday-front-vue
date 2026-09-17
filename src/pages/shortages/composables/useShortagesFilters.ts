@@ -1,9 +1,9 @@
 import { computed, ref, type Ref } from 'vue'
 
-import type { Laser } from '@/types/lasers/types/lasers.response.types'
-import type { Product } from '@/types/products/types/products.response.types'
-import type { Shortage } from '@/types/shortages/types/shortages.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Product } from '@/types/products/responses/products.response.types'
+import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
 
 type UseShortagesFiltersOptions = {

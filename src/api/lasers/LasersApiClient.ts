@@ -2,7 +2,7 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   Laser,
   LaserQueueItem,
-} from '@/types/lasers/types/lasers.response.types'
+} from '@/types/lasers/responses/lasers.response.types'
 
 export class LasersApiClient extends ApiClient {
   getLasers(): Promise<Laser[]> {

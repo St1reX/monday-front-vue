@@ -16,7 +16,7 @@ import type { OrderContractorCourier } from '@/constants/contractors/contractorC
 import type {
   Contractor,
   ContractorCourierOption,
-} from '@/types/contractors/types/contractors.response.types'
+} from '@/types/contractors/responses/contractors.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 type ContractorForm = {

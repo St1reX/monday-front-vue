@@ -4,7 +4,7 @@ import { CopyCheck, SearchX } from '@lucide/vue'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
-import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
+import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 
 export type DuplicateProductGroup = {
   sku: string

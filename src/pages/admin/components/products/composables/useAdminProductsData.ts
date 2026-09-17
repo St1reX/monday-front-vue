@@ -6,9 +6,9 @@ import {
   type ProductCreatePayload,
   type ProductsQuery,
 } from '@/api/products/ProductsApiClient'
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
-import type { ProductPatchRequest } from '@/types/products/types/products.request.types'
-import type { Product, ProductAssignee } from '@/types/products/types/products.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
+import type { ProductPatchRequest } from '@/types/products/requests/products.request.types'
+import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 
 type UseAdminProductsDataOptions = {
   search: Ref<string>

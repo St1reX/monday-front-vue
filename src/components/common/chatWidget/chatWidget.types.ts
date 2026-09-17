@@ -1,4 +1,4 @@
-import type { ChatGroupMessage, PrivateChatMessage } from '@/types/chat/types/chat.response.types'
+import type { ChatGroupMessage, PrivateChatMessage } from '@/types/chat/responses/chat.response.types'
 
 export type ChatTab = 'private' | 'groups'
 

@@ -2,7 +2,7 @@ import { departmentBadgeColors, type DepartmentSlug } from '@/constants/departme
 import type {
   WarehouseDepartmentProgress,
   WarehouseOrder,
-} from '@/types/warehouse/types/warehouse.response.types'
+} from '@/types/warehouse/responses/warehouse.response.types'
 
 const departmentOrder: Record<string, number> = {
   ss: 0,

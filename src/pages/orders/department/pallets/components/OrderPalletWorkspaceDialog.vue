@@ -9,7 +9,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 
 import type { PalletType } from '@/constants/pallets/pallets.const'
-import type { Order, Pallet, PalletItem } from '@/types/orders/types/orders.response.types'
+import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
 
 type Option<TValue> = {
   label: string

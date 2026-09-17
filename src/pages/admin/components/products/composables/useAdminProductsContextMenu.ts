@@ -3,7 +3,7 @@ import type ContextMenu from 'primevue/contextmenu'
 import type { DataTableRowContextMenuEvent } from 'primevue/datatable'
 import type { MenuItem } from 'primevue/menuitem'
 
-import type { Product } from '@/types/products/types/products.response.types'
+import type { Product } from '@/types/products/responses/products.response.types'
 
 type UseAdminProductsContextMenuOptions = {
   openEditDialog: (product: Product) => void

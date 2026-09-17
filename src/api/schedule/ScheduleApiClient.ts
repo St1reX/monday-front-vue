@@ -3,11 +3,11 @@ import type {
   ScheduleEntriesQuery,
   ScheduleEntryInput,
   ScheduleEntryPatchInput,
-} from '@/types/schedule/types/schedule.request.types'
+} from '@/types/schedule/requests/schedule.request.types'
 import type {
   ScheduleDepartment,
   ScheduleEntry,
-} from '@/types/schedule/types/schedule.response.types'
+} from '@/types/schedule/responses/schedule.response.types'
 
 export class ScheduleApiClient extends ApiClient {
   getDepartments(): Promise<ScheduleDepartment[]> {

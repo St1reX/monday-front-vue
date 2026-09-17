@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue'
 
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
 type UseAdminProductsFiltersOptions = {
   departments: Ref<DepartmentResponse[]>

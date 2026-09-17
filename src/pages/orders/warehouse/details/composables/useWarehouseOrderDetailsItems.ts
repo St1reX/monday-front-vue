@@ -3,11 +3,11 @@ import { computed, reactive, type Ref } from 'vue'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppToast } from '@/composables/useAppToast'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {
   WarehouseOrder,
   WarehouseOrderItem,
-} from '@/types/warehouse/types/warehouse.response.types'
+} from '@/types/warehouse/responses/warehouse.response.types'
 
 type Filters = {
   search: string

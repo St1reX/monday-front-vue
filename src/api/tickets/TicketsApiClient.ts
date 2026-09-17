@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { Ticket, TicketMessage, TicketStatus } from '@/types/tickets/types/tickets.response.types'
+import type { Ticket, TicketMessage, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 
 export class TicketsApiClient extends ApiClient {
   getTickets(): Promise<Ticket[]> {

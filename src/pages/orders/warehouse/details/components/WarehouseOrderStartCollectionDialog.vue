@@ -7,7 +7,7 @@ import Message from 'primevue/message'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppToast } from '@/composables/useAppToast'
-import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{ order: WarehouseOrder | null }>()

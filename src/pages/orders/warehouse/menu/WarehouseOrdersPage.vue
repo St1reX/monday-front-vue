@@ -23,11 +23,12 @@ import {
   warehouseOrderStatusCodes,
   warehouseOrderTypes,
 } from '@/constants/warehouse/warehouseWorkflow.const'
-import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import WarehouseProgressBar from './components/WarehouseProgressBar.vue'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
 import { useWarehouseOrdersPage } from './composables/useWarehouseOrdersPage'
+import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
 type SortKey = 'order' | 'deadline' | 'status' | 'progress' | 'logistics'
 
@@ -35,11 +36,16 @@ const {
   filteredOrders,
   isPageLoadingVisible,
   loadPageData,
+  refreshOrder,
   search,
   selectedOrderType,
   selectedStatus,
   statusOptions,
 } = useWarehouseOrdersPage()
+useWarehouseOrderSocket({
+  page: 'warehouse-orders',
+  refresh: (event) => refreshOrder(event.warehouseOrderId),
+})
 const orderTypeOptions = [
   { label: 'Zamówienia normalne', value: warehouseOrderTypes.bulk },
   { label: 'Zamówienia małe', value: warehouseOrderTypes.small },

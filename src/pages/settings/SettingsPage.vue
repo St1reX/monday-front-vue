@@ -17,7 +17,7 @@ import type { AccessLevel } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { changePasswordFormSchema, changePasswordSchema } from '@/types/auth/schemas/auth.schema'
-import type { ChangePasswordFormInput } from '@/types/auth/types/auth.view.types'
+import type { ChangePasswordFormInput } from '@/types/auth/views/auth.view.types'
 import { avatarFileSchema } from '@/types/user-settings/schemas/userSettings.schema'
 
 type DepartmentAccessItem = {

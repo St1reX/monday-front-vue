@@ -7,8 +7,8 @@ import type {
   PrintJob,
   PrintSourceKind,
   PrintWarehouse,
-} from '@/types/print-jobs/types/printJobs.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+} from '@/types/print-jobs/responses/printJobs.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export function useAdminPrintJobsData(
   activeSource: ComputedRef<PrintSourceKind>,

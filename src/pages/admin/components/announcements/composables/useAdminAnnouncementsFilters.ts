@@ -1,6 +1,6 @@
 import { computed, ref, type Ref } from 'vue'
 
-import type { Announcement } from '@/types/announcements/types/announcements.response.types'
+import type { Announcement } from '@/types/announcements/responses/announcements.response.types'
 import { getPlainTextFromHtml } from '@/pages/announcements/announcementUtils'
 
 export const announcementSortOptions: { label: string; value: 'newest' | 'oldest' }[] = [

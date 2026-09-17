@@ -4,12 +4,12 @@ import type {
   ChangePasswordInput,
   LoginInput,
   RegisterInput,
-} from '@/types/auth/types/auth.request.types'
+} from '@/types/auth/requests/auth.request.types'
 import type {
   AuthCurrentUserResponse,
   AuthSuccessResponse,
   AuthUserResponse,
-} from '@/types/auth/types/auth.response.types'
+} from '@/types/auth/responses/auth.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
 
 export class AuthApiClient extends ApiClient {

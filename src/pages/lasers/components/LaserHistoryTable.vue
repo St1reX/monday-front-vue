@@ -2,7 +2,7 @@
 import { History } from '@lucide/vue'
 import Message from 'primevue/message'
 
-import type { LaserQueueItem } from '@/types/lasers/types/lasers.response.types'
+import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import moment from '@/utils/formatDate'
 
 defineProps<{

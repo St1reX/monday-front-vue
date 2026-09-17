@@ -12,8 +12,8 @@ import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
 import { useAuthStore } from '@/stores/auth.store'
 import { authCredentialsSchema, registerFormSchema } from '@/types/auth/schemas/auth.schema'
-import type { LoginInput } from '@/types/auth/types/auth.request.types'
-import type { RegisterFormInput } from '@/types/auth/types/auth.view.types'
+import type { LoginInput } from '@/types/auth/requests/auth.request.types'
+import type { RegisterFormInput } from '@/types/auth/views/auth.view.types'
 
 type AuthMode = 'login' | 'register'
 

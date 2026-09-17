@@ -5,8 +5,8 @@ import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 
-import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
 
 defineProps<{

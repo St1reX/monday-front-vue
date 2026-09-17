@@ -5,8 +5,8 @@ import type {
   WarehouseOrderItem,
   WarehousePackage,
   WarehousePallet,
-} from '@/types/warehouse/types/warehouse.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+} from '@/types/warehouse/responses/warehouse.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {
   WarehouseOrderImportRequest,
   WarehouseOrderImportValidation,
@@ -14,7 +14,7 @@ import type {
   WarehousePackagePatchInput,
   WarehousePalletInput,
   WarehousePalletPatchInput,
-} from '@/types/warehouse/types/warehouse.request.types'
+} from '@/types/warehouse/requests/warehouse.request.types'
 
 export class WarehouseApiClient extends ApiClient {
   getOrders(): Promise<WarehouseOrder[]> {

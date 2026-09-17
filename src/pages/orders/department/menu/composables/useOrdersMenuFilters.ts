@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from 'vue'
 
-import type { Order, OrderItem } from '@/types/orders/types/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
 
 type UseOrdersMenuFiltersOptions = {

@@ -11,7 +11,7 @@ import type {
   ChatUnreadCounts,
   ChatUser,
   PrivateChatMessage,
-} from '@/types/chat/types/chat.response.types'
+} from '@/types/chat/responses/chat.response.types'
 import type { ChatMessage, ChatTab, ChatWidgetRoom } from '../chatWidget.types'
 import {
   normalizeGroupMessage,

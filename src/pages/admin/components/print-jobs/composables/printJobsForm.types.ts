@@ -1,4 +1,4 @@
-import type { PrintSourceKind } from '@/types/print-jobs/types/printJobs.response.types'
+import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
 export type PrintJobForm = {
   sourceKind: PrintSourceKind

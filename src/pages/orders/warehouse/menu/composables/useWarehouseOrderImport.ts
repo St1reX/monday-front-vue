@@ -10,11 +10,11 @@ import { warehouseOrderTypes, type WarehouseOrderType } from '@/constants/wareho
 import type {
   Contractor,
   ContractorCourierOption,
-} from '@/types/contractors/types/contractors.response.types'
+} from '@/types/contractors/responses/contractors.response.types'
 import type {
   WarehouseOrderImportMapping,
   WarehouseOrderImportValidation,
-} from '@/types/warehouse/types/warehouse.request.types'
+} from '@/types/warehouse/requests/warehouse.request.types'
 
 type ImportSheet = {
   name: string

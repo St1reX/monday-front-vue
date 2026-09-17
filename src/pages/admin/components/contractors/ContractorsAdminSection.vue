@@ -22,7 +22,7 @@ import InputText from 'primevue/inputtext'
 import ContractorFormDialog from './ContractorFormDialog.vue'
 import { useAdminContractors } from './composables/useAdminContractors'
 import { contractorCourierMeta } from '@/constants/contractors/contractorCouriers.const'
-import type { Contractor } from '@/types/contractors/types/contractors.response.types'
+import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 

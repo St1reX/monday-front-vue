@@ -2,14 +2,14 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   ProductCreateRequest,
   ProductPatchRequest,
-} from '@/types/products/types/products.request.types'
+} from '@/types/products/requests/products.request.types'
 import type {
   Product,
   ProductAssignee,
   ProductAssignment,
   ProductFile,
   ProductsPage,
-} from '@/types/products/types/products.response.types'
+} from '@/types/products/responses/products.response.types'
 
 export type ProductsQuery = {
   departmentId?: number

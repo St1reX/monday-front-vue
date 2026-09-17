@@ -1,4 +1,4 @@
-import type { Order, Pallet, PalletItem } from '@/types/orders/types/orders.response.types'
+import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
 
 export function printPackingList(order: Order, pallet: Pallet): void {
   openPrintDocument('Packing list', buildPackingListHtml(order, pallet))

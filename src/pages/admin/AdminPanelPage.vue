@@ -47,7 +47,7 @@ import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
 import AdminChatSection from './components/chat/AdminChatSection.vue'
 import AdminPermissionsSection from './components/permissions/AdminPermissionsSection.vue'
-import type { PrintSourceKind } from '@/types/print-jobs/types/printJobs.response.types'
+import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
 type AdminSection =
   | 'products'

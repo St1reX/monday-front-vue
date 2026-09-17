@@ -8,7 +8,7 @@ import type {
   ChatActionResult,
   ChatUser,
   PrivateChatMessage,
-} from '@/types/chat/types/chat.response.types'
+} from '@/types/chat/responses/chat.response.types'
 import type {
   ChatHistoryQuery,
   ChatOrdersQuery,
@@ -17,7 +17,7 @@ import type {
   CreateOrderChatMessageInput,
   CreatePrivateMessageInput,
   PatchChatGroupInput,
-} from '@/types/chat/types/chat.request.types'
+} from '@/types/chat/requests/chat.request.types'
 
 export class ChatApiClient extends ApiClient {
   getUsers(): Promise<ChatUser[]> {

@@ -2,7 +2,7 @@ import { computed, type Ref } from 'vue'
 
 import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
 type UseOrdersArchiveAccessOptions = {
   departments: Ref<DepartmentResponse[]>

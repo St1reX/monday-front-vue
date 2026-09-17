@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { PublicWarehouseOrder } from '@/types/warehouse/types/warehousePublic.response.types'
+import type { PublicWarehouseOrder } from '@/types/warehouse/responses/warehousePublic.response.types'
 
 export class WarehousePublicApiClient extends ApiClient {
   getOrder(publicToken: string): Promise<PublicWarehouseOrder> {

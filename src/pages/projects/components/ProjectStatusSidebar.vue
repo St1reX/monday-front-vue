@@ -2,7 +2,7 @@
 import { Inbox } from '@lucide/vue'
 
 import { projectStatusFilterAll } from '@/constants/projects/projects.const'
-import type { ProjectStatus, Project } from '@/types/projects/types/projects.response.types'
+import type { ProjectStatus, Project } from '@/types/projects/responses/projects.response.types'
 
 const props = defineProps<{
   statuses: ProjectStatus[]

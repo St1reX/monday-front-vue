@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-import type { Order } from '@/types/orders/types/orders.response.types'
+import type { Order } from '@/types/orders/responses/orders.response.types'
 
 export function useOrdersArchiveDialogs() {
   const detailsOrder = ref<Order | null>(null)

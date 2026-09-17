@@ -13,15 +13,15 @@ import {
   projectCommentSchema,
   projectFormSchema,
 } from '@/types/projects/schemas/projects.schema'
-import type { ProjectInput } from '@/types/projects/types/projects.request.types'
+import type { ProjectInput } from '@/types/projects/requests/projects.request.types'
 import type {
   Project,
   ProjectComment,
   ProjectStatus,
   ProjectUnreadCounts,
   ProjectUser,
-} from '@/types/projects/types/projects.response.types'
-import type { ProjectFormValues } from '@/types/projects/types/projects.view.types'
+} from '@/types/projects/responses/projects.response.types'
+import type { ProjectFormValues } from '@/types/projects/views/projects.view.types'
 
 export function useProjectsPage() {
   const authStore = useAuthStore()

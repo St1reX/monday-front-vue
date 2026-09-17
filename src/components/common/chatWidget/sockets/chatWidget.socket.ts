@@ -6,8 +6,9 @@ import type {
   ChatGroupMessage,
   ChatUnreadCounts,
   PrivateChatMessage,
-} from '@/types/chat/types/chat.response.types'
+} from '@/types/chat/responses/chat.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
+import type { ChatGroupDeletedSocketEvent } from '@/types/chat/sockets/chat.socket.types'
 import type { ChatWidgetRoom } from '../chatWidget.types'
 
 type UseChatWidgetSocketOptions = {
@@ -108,7 +109,7 @@ export function useChatWidgetSocket({
     groups.value = upsertGroup(groups.value, group)
   })
 
-  useSocketEvent<{ id: string }>(chatWidgetSocketEvents.groupDeleted, ({ id }) => {
+  useSocketEvent<ChatGroupDeletedSocketEvent>(chatWidgetSocketEvents.groupDeleted, ({ id }) => {
     groups.value = groups.value.filter((group) => group.id !== id)
     const { [id]: _removedCount, ...nextUnreadCounts } = groupUnreadCounts.value
     const { [id]: _removedMessages, ...nextMessages } = groupMessages.value

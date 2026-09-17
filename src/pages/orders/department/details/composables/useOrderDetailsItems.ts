@@ -2,7 +2,7 @@ import { computed, reactive, ref, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
-import type { ReadyForWarehouseErrorDetails } from '@/types/orders/types/orders.response.types'
+import type { ReadyForWarehouseErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
@@ -12,15 +12,15 @@ import {
   laserStatusCodes,
   orderStatusCodes,
 } from '@/constants/orders/orders.const'
-import type { Laser } from '@/types/lasers/types/lasers.response.types'
+import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type {
   Order,
   OrderItem,
   OrderItemProduct,
   Pallet,
-} from '@/types/orders/types/orders.response.types'
-import type { Product, ProductAssignee } from '@/types/products/types/products.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+} from '@/types/orders/responses/orders.response.types'
+import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export type OrderItemFilters = {
   search: string

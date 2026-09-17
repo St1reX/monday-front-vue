@@ -11,7 +11,7 @@ import { healthApiClient } from '@/api/health/HealthApiClient'
 import type {
   HealthComponentStatus,
   HealthReadyResponse,
-} from '@/types/health/types/health.response.types'
+} from '@/types/health/responses/health.response.types'
 
 type BackendServiceRow = {
   key: 'api' | 'database' | 'redis'

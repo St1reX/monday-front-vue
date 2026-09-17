@@ -1,10 +1,10 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { SaveUserSettingInput } from '@/types/user-settings/types/userSettings.request.types'
+import type { SaveUserSettingInput } from '@/types/user-settings/requests/userSettings.request.types'
 import type {
   UploadAvatarResponse,
   UserSettingResponse,
   UserSettingsResponse,
-} from '@/types/user-settings/types/userSettings.response.types'
+} from '@/types/user-settings/responses/userSettings.response.types'
 
 export class UserSettingsApiClient extends ApiClient {
   getSettings(): Promise<UserSettingsResponse> {

@@ -6,7 +6,7 @@ import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 
 import { palletStatusCodes } from '@/constants/pallets/pallets.const'
-import type { Pallet } from '@/types/orders/types/orders.response.types'
+import type { Pallet } from '@/types/orders/responses/orders.response.types'
 import moment from '@/utils/formatDate'
 
 defineProps<{

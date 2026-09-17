@@ -4,7 +4,7 @@ import { MessageCircle, UserRound } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 
-import type { Project } from '@/types/projects/types/projects.response.types'
+import type { Project } from '@/types/projects/responses/projects.response.types'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 import { getUserInitial } from '@/utils/stringUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'

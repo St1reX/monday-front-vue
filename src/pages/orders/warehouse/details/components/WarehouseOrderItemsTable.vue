@@ -4,7 +4,7 @@ import DataTable from 'primevue/datatable'
 import { Check, Ellipsis, Split, X } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
-import type { WarehouseOrderItem } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrderItem } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 
 defineProps<{

@@ -2,12 +2,12 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   ContractorFormRequest,
   ContractorPatchRequest,
-} from '@/types/contractors/types/contractors.request.types'
+} from '@/types/contractors/requests/contractors.request.types'
 import type {
   ContractorCourierOption,
   Contractor,
   DeleteContractorResponse,
-} from '@/types/contractors/types/contractors.response.types'
+} from '@/types/contractors/responses/contractors.response.types'
 
 export type ContractorsQuery = {
   active?: boolean

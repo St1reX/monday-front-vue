@@ -2,7 +2,7 @@ import type { AxiosRequestConfig } from 'axios'
 import type {
   ReadyForWarehouseErrorDetails,
   PalletReadyErrorDetails,
-} from '@/types/orders/types/orders.response.types'
+} from '@/types/orders/responses/orders.response.types'
 
 export type ApiRequestConfig = AxiosRequestConfig & {
   redirectOnUnauthorized?: boolean

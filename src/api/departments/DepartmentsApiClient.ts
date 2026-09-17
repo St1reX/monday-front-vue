@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
 export class DepartmentsApiClient extends ApiClient {
   getDepartments(active = true): Promise<DepartmentResponse[]> {

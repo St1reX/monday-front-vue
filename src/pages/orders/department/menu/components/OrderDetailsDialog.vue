@@ -4,8 +4,8 @@ import { Building2, CalendarDays, ClipboardList, FileText, UserRound } from '@lu
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
-import type { Order } from '@/types/orders/types/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { Order } from '@/types/orders/responses/orders.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
 
 const visible = defineModel<boolean>('visible', { required: true })

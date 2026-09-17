@@ -2,11 +2,11 @@ import { computed, reactive, ref, watch, type Ref } from 'vue'
 
 import { ApiError } from '@/api/errors'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
-import type { PalletReadyErrorDetails } from '@/types/orders/types/orders.response.types'
+import type { PalletReadyErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
-import type { Order, Pallet, PalletItem } from '@/types/orders/types/orders.response.types'
+import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
 
 export type PalletForm = {
   id: number | null

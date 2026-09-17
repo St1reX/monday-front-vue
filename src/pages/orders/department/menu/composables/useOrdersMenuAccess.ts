@@ -3,7 +3,7 @@ import { computed, type Ref } from 'vue'
 import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
-import type { DepartmentResponse } from '@/types/departments/types/departments.response.types'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
 type UseOrdersMenuAccessOptions = {
   departments: Ref<DepartmentResponse[]>

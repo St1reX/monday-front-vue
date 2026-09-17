@@ -19,8 +19,8 @@ import type {
   AnnouncementReaction,
   AnnouncementStats,
   AnnouncementTarget,
-} from '@/types/announcements/types/announcements.response.types'
-import type { AnnouncementFormValues } from '@/types/announcements/types/announcements.view.types'
+} from '@/types/announcements/responses/announcements.response.types'
+import type { AnnouncementFormValues } from '@/types/announcements/views/announcements.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getPlainTextFromHtml, sanitizeAnnouncementContent } from '../announcementUtils'
 

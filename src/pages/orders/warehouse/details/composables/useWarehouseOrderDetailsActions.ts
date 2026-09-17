@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx'
 
 import { useAppToast } from '@/composables/useAppToast'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
-import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 export function useWarehouseOrderDetailsActions(
   order: () => WarehouseOrder | null,

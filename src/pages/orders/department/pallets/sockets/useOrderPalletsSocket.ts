@@ -3,23 +3,10 @@ import { onScopeDispose, type Ref } from 'vue'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
-import type { SocketActor } from '@/types/sockets/socket.types'
+import type { OrderPalletContentsSocketEvent, OrderPalletSocketEvent, OrderSocketEvent } from '@/types/orders/sockets/orders.socket.types'
 
 const orderPalletsSocketPage = 'orders-pallets'
 const refreshDelayMs = 3_000
-
-type PalletChangedEvent = {
-  orderId: number
-  palletId: number
-  actor: SocketActor | null
-}
-
-type PalletContentsUpdatedEvent = {
-  orderId: number
-  palletIds: number[]
-  itemIds: number[]
-  actor: SocketActor | null
-}
 
 type UseOrderPalletsSocketOptions = {
   orderId: Readonly<Ref<number>>
@@ -32,48 +19,64 @@ export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocke
 
   useSocketPresence(orderPalletsSocketPage, () => String(orderId.value || ''))
 
-  useSocketEvent<PalletChangedEvent>('pallets_pallet_created', handleExternalPalletCreated)
-  useSocketEvent<PalletChangedEvent>('pallets_pallet_updated', handleExternalPalletUpdated)
-  useSocketEvent<PalletChangedEvent>('pallets_pallet_deleted', handleExternalPalletDeleted)
-  useSocketEvent<PalletChangedEvent>('pallets_pallet_ready', handleExternalPalletReady)
-  useSocketEvent<PalletContentsUpdatedEvent>(
+  useSocketEvent<OrderPalletSocketEvent>('pallets_pallet_created', handleExternalPalletCreated)
+  useSocketEvent<OrderPalletSocketEvent>('pallets_pallet_updated', handleExternalPalletUpdated)
+  useSocketEvent<OrderPalletSocketEvent>('pallets_pallet_deleted', handleExternalPalletDeleted)
+  useSocketEvent<OrderPalletSocketEvent>('pallets_pallet_ready', handleExternalPalletReady)
+  useSocketEvent<OrderPalletContentsSocketEvent>(
     'pallets_pallet_contents_updated',
     handleExternalPalletContentsUpdated,
   )
+  useSocketEvent<OrderSocketEvent>('orders_item_completed', handleExternalOrderItemCompleted)
+  useSocketEvent<OrderSocketEvent>('orders_order_ready_for_warehouse', handleExternalOrderReadyForWarehouse)
 
-  function handleExternalPalletCreated(event: PalletChangedEvent): void {
+  function handleExternalPalletCreated(event: OrderPalletSocketEvent): void {
     if (event.orderId !== orderId.value) return
 
     showSocketRefreshToast({ title: 'Dodano paletę', action: 'dodał paletę', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
-  function handleExternalPalletUpdated(event: PalletChangedEvent): void {
+  function handleExternalPalletUpdated(event: OrderPalletSocketEvent): void {
     if (event.orderId !== orderId.value) return
 
     showSocketRefreshToast({ title: 'Zmieniono dane palety', action: 'zmienił dane palety', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
-  function handleExternalPalletDeleted(event: PalletChangedEvent): void {
+  function handleExternalPalletDeleted(event: OrderPalletSocketEvent): void {
     if (event.orderId !== orderId.value) return
 
     showSocketRefreshToast({ title: 'Usunięto paletę', action: 'usunął paletę', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
-  function handleExternalPalletReady(event: PalletChangedEvent): void {
+  function handleExternalPalletReady(event: OrderPalletSocketEvent): void {
     if (event.orderId !== orderId.value) return
 
     showSocketRefreshToast({ title: 'Paleta została ukończona', action: 'ukończył paletę', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
-  function handleExternalPalletContentsUpdated(event: PalletContentsUpdatedEvent): void {
+  function handleExternalPalletContentsUpdated(event: OrderPalletContentsSocketEvent): void {
     if (event.orderId !== orderId.value) return
 
     showSocketRefreshToast({ title: 'Zmieniono pozycje palety', action: 'zmienił pozycje palety', actor: event.actor, refreshDelayMs })
 
+    scheduleRefresh()
+  }
+
+  function handleExternalOrderItemCompleted(event: OrderSocketEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    showSocketRefreshToast({ title: 'Pozycja została ukończona', action: 'ukończył pozycję', actor: event.actor, refreshDelayMs })
+    scheduleRefresh()
+  }
+
+  function handleExternalOrderReadyForWarehouse(event: OrderSocketEvent): void {
+    if (event.orderId !== orderId.value) return
+
+    showSocketRefreshToast({ title: 'Zamówienie przekazano do magazynu', action: 'przekazał zamówienie do magazynu', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 

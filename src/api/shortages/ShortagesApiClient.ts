@@ -4,9 +4,9 @@ import type {
   ShortageInput,
   ShortagePatchInput,
   ShortagesQuery,
-} from '@/types/shortages/types/shortages.request.types'
-import type { Shortage } from '@/types/shortages/types/shortages.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+} from '@/types/shortages/requests/shortages.request.types'
+import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class ShortagesApiClient extends ApiClient {
   getShortages(query: ShortagesQuery = {}): Promise<Shortage[]> {

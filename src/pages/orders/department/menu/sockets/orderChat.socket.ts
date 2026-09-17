@@ -2,9 +2,9 @@ import { computed, onScopeDispose, type Ref } from 'vue'
 
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import type { ChatOrderMessage, ChatOrderTypingUser, ChatUnreadCounts } from '@/types/chat/types/chat.response.types'
+import type { ChatOrderMessage, ChatOrderTypingUser, ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
-import type { Order } from '@/types/orders/types/orders.response.types'
+import type { Order } from '@/types/orders/responses/orders.response.types'
 
 export const orderChatSocketEvents = {
   message: 'chat_order_message_created',

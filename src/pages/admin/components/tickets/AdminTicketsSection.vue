@@ -22,7 +22,7 @@ import Textarea from 'primevue/textarea'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
-import type { Ticket, TicketStatus } from '@/types/tickets/types/tickets.response.types'
+import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 import { useAdminTickets } from './composables/useAdminTickets'
 
 const {

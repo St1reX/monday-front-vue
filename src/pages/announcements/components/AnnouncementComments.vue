@@ -9,7 +9,7 @@ import InputText from 'primevue/inputtext'
 import type {
   Announcement,
   AnnouncementComment,
-} from '@/types/announcements/types/announcements.response.types'
+} from '@/types/announcements/responses/announcements.response.types'
 import { getUserInitial } from '@/utils/stringUtils'
 
 const props = defineProps<{

@@ -10,8 +10,8 @@ import { announcementFormSchema } from '@/types/announcements/schemas/announceme
 import type {
   Announcement,
   AnnouncementTarget,
-} from '@/types/announcements/types/announcements.response.types'
-import type { AnnouncementFormValues } from '@/types/announcements/types/announcements.view.types'
+} from '@/types/announcements/responses/announcements.response.types'
+import type { AnnouncementFormValues } from '@/types/announcements/views/announcements.view.types'
 import {
   getPlainTextFromHtml,
   sanitizeAnnouncementContent,

@@ -2,11 +2,9 @@ import { onScopeDispose } from 'vue'
 
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
-import type { SocketActor } from '@/types/sockets/socket.types'
+import type { OrderSocketEvent } from '@/types/orders/sockets/orders.socket.types'
 
 const refreshDelayMs = 3_000
-
-type OrderEvent = { orderId: number; actor: SocketActor | null }
 
 type UseOrdersMenuOrdersSocketOptions = {
   hasOrder: (orderId: number) => boolean
@@ -22,7 +20,7 @@ export function useOrdersMenuOrdersSocket({
   const { showSocketRefreshToast } = useSocketRefreshToast()
   let metadataRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
 
-  useSocketEvent<OrderEvent>('orders_order_metadata_updated', ({ orderId, actor }) => {
+  useSocketEvent<OrderSocketEvent>('orders_order_metadata_updated', ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
 
     if (!metadataRefreshTimer) {
@@ -35,7 +33,7 @@ export function useOrdersMenuOrdersSocket({
     }, refreshDelayMs)
   })
 
-  useSocketEvent<OrderEvent>('orders_item_completed', ({ orderId, actor }) => {
+  useSocketEvent<OrderSocketEvent>('orders_item_completed', ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
 
     showSocketRefreshToast({ title: 'Ukończono pozycję zamówienia', action: 'ukończył pozycję zamówienia', actor, refreshDelayMs: 0 })

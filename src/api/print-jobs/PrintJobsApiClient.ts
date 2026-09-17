@@ -2,15 +2,15 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   CreatePrintClientInput,
   UpdatePrintJobStatusInput,
-} from '@/types/print-jobs/types/printJobs.request.types'
+} from '@/types/print-jobs/requests/printJobs.request.types'
 import type {
   PrintClient,
   PrintDepartment,
   PrintJob,
   PrintJobsPage,
   PrintWarehouse,
-} from '@/types/print-jobs/types/printJobs.response.types'
-import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+} from '@/types/print-jobs/responses/printJobs.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class PrintJobsApiClient extends ApiClient {
   getDepartments(): Promise<PrintDepartment[]> {

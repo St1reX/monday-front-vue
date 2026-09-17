@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
-import type { AnnouncementStats } from '@/types/announcements/types/announcements.response.types'
+import type { AnnouncementStats } from '@/types/announcements/responses/announcements.response.types'
 
 export function useAdminAnnouncementReadChart(stats: Ref<AnnouncementStats[]>) {
   const chartElement = ref<HTMLElement>()

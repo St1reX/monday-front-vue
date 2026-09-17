@@ -6,7 +6,7 @@ import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 
-import type { LaserQueueItem } from '@/types/lasers/types/lasers.response.types'
+import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 
 const props = defineProps<{
   visible: boolean

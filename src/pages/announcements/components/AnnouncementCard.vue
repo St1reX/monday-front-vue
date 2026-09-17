@@ -13,7 +13,7 @@ import type {
   Announcement,
   AnnouncementReaction,
   AnnouncementReactionCounts,
-} from '@/types/announcements/types/announcements.response.types'
+} from '@/types/announcements/responses/announcements.response.types'
 import { sanitizeAnnouncementContent } from '../announcementUtils.ts'
 import AnnouncementComments from './AnnouncementComments.vue'
 

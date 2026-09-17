@@ -1,5 +1,5 @@
 import { projectStatusCodes } from '@/constants/projects/projects.const'
-import type { ProjectStatus } from '@/types/projects/types/projects.response.types'
+import type { ProjectStatus } from '@/types/projects/responses/projects.response.types'
 
 export function getStatusStyle(status: ProjectStatus): Record<string, string> {
   if (!status.color) {

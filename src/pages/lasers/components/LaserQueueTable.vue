@@ -6,8 +6,8 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
-import type { LaserQueueItem } from '@/types/lasers/types/lasers.response.types'
-import type { LaserOrderGroup } from '@/types/lasers/types/lasers.view.types'
+import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
+import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 

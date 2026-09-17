@@ -14,8 +14,8 @@ import type {
   ProjectStatus,
   Project,
   ProjectUser,
-} from '@/types/projects/types/projects.response.types'
-import type { ProjectFormValues } from '@/types/projects/types/projects.view.types'
+} from '@/types/projects/responses/projects.response.types'
+import type { ProjectFormValues } from '@/types/projects/views/projects.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getUserInitial } from '@/utils/stringUtils'
 
