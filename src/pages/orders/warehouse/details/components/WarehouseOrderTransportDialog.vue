@@ -9,7 +9,7 @@ import Message from 'primevue/message'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/types/warehouse.response.types'
 
 type TransportPallet = { palletId: number; palletName: string; manualWeightKg: number | null }
 type NewTransportPallet = { name: string; manualWeightKg: number | null }
@@ -22,9 +22,20 @@ const confirm = useAppConfirm()
 const toast = useAppToast()
 const noPalletRows = ref<NewTransportPallet[]>([])
 const palletWeights = ref<TransportPallet[]>([])
+const packageWeights = ref<Array<{ packageId: number; packageName: string; manualWeightKg: number | null }>>([])
 
 watch(visible, async (isVisible) => {
   if (!isVisible || !props.order) return
+
+  if (props.order.isSmallOrder) {
+    const packages = await warehouseApiClient.getPackages(props.order.id)
+    packageWeights.value = packages.map((warehousePackage: WarehousePackage) => ({
+      packageId: warehousePackage.id,
+      packageName: warehousePackage.name,
+      manualWeightKg: warehousePackage.manualWeightKg,
+    }))
+    return
+  }
 
   if (props.order.noPallets) {
     noPalletRows.value = [{ name: 'M01', manualWeightKg: null }]
@@ -55,6 +66,10 @@ function removePallet(index: number): void {
 function submit(): void {
   if (!props.order) return
   const pallets = props.order.noPallets ? noPalletRows.value : palletWeights.value
+  if (props.order.isSmallOrder && (!packageWeights.value.length || packageWeights.value.some((warehousePackage) => !Number.isFinite(warehousePackage.manualWeightKg) || warehousePackage.manualWeightKg! <= 0))) {
+    toast.warning('Uzupełnij dodatnie ręczne wagi wszystkich paczek przed przygotowaniem transportu.')
+    return
+  }
   if (!props.order.isSmallOrder && (!pallets.length || pallets.some((pallet) => !Number.isFinite(pallet.manualWeightKg)))) {
     toast.warning('Uzupełnij ręczne wagi wszystkich palet przed przygotowaniem transportu.')
     return
@@ -63,7 +78,7 @@ function submit(): void {
   confirm.require({
     header: 'Przygotować transport?',
     message: props.order.isSmallOrder
-      ? 'System sprawdzi gotowość paczek i wygenerowane etykiety.'
+      ? 'System zakończy paczki, wygeneruje brakujące etykiety i przełączy zamówienie do transportu.'
       : 'System zapisze ręczne wagi palet i przełączy zamówienie do transportu.',
     acceptLabel: 'Przygotuj transport',
     accept: async () => {
@@ -72,7 +87,10 @@ function submit(): void {
         : pallets.map((pallet) => 'name' in pallet
           ? { palletName: pallet.name, manualWeightKg: pallet.manualWeightKg! }
           : { palletId: pallet.palletId, palletName: pallet.palletName, manualWeightKg: pallet.manualWeightKg! })
-      emit('updated', await warehouseApiClient.markReadyForTransport(props.order!.id, transportPallets))
+      const transportPackages = props.order!.isSmallOrder
+        ? packageWeights.value.map((warehousePackage) => ({ packageId: warehousePackage.packageId, manualWeightKg: warehousePackage.manualWeightKg! }))
+        : []
+      emit('updated', await warehouseApiClient.markReadyForTransport(props.order!.id, transportPallets, transportPackages))
       visible.value = false
       toast.success('Zamówienie oczekuje na transport')
     },
@@ -90,7 +108,16 @@ function submit(): void {
           <p>{{ order?.isSmallOrder ? 'Przed przekazaniem do transportu sprawdzimy paczki i etykiety.' : order?.noPallets ? 'Podaj wagi palet, które zostaną utworzone na potrzeby transportu.' : 'Podaj ręczną wagę każdej palety przypisanej do tego zamówienia.' }}</p>
         </div>
       </header>
-      <Message v-if="order?.isSmallOrder" severity="info">Po potwierdzeniu system sprawdzi gotowość paczek oraz wygenerowane etykiety.</Message>
+      <template v-if="order?.isSmallOrder">
+        <Message severity="info">Potwierdzenie zakończy paczki i wygeneruje brakujące etykiety. Zlecenia druku nie będą jeszcze tworzone.</Message>
+        <div v-if="packageWeights.length" class="warehouse-order-transport-dialog__list">
+          <article v-for="(warehousePackage, index) in packageWeights" :key="warehousePackage.packageId">
+            <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>{{ warehousePackage.packageName }}</strong><small>Paczka zamówienia</small></div></div>
+            <label><span>Waga ręczna</span><InputNumber v-model="warehousePackage.manualWeightKg" :min="0.01" :max-fraction-digits="2" suffix=" kg" placeholder="np. 2,50" /></label>
+          </article>
+        </div>
+        <Message v-else severity="warn">Dodaj co najmniej jedną paczkę przed przygotowaniem transportu.</Message>
+      </template>
       <template v-else-if="order?.noPallets">
         <div class="warehouse-order-transport-dialog__list">
           <article v-for="(pallet, index) in noPalletRows" :key="pallet.name">

@@ -57,11 +57,12 @@ export function useWarehouseOrderDetailsItems(
     })
   }
 
-  async function collectItem(item: WarehouseOrderItem, quantity?: number, palletId?: number): Promise<void> {
+  async function collectItem(item: WarehouseOrderItem, quantity?: number, palletId?: number, packageId?: number): Promise<void> {
     if (!order.value) return
     const updatedItem = await warehouseApiClient.collectItem(order.value.id, item.id, {
       quantity,
       palletId,
+      packageId,
     })
     if (updatedItem.id === item.id) replaceItem(updatedItem)
     else {

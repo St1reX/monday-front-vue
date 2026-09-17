@@ -296,10 +296,11 @@ async function createOrder(): Promise<void> {
             type="button"
             severity="secondary"
             outlined
+            class="warehouse-import-dialog__validate-button"
             :disabled="!importer.canValidate.value"
             :loading="importer.isValidating.value"
             @click="importer.validate"
-            ><WandSparkles :size="17" /> Sprawdź plik</Button
+            ><WandSparkles :size="17" /> {{ importer.isSmallOrder.value ? 'Sprawdź pozycje' : 'Sprawdź plik' }}</Button
           >
           <Button
             type="button"
@@ -515,6 +516,24 @@ async function createOrder(): Promise<void> {
   justify-content: flex-end;
   gap: 8px;
   padding-top: 4px;
+}
+.warehouse-import-dialog__validate-button {
+  min-width: 168px;
+  font-weight: 850;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.warehouse-import-dialog__validate-button:not(:disabled) {
+  border-color: var(--app-primary) !important;
+  background: var(--app-primary) !important;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--app-primary) 28%, transparent);
+  color: var(--color-white) !important;
+}
+.warehouse-import-dialog__validate-button:disabled {
+  border-color: #cbd5e1 !important;
+  background: #e2e8f0 !important;
+  color: #64748b !important;
+  cursor: not-allowed;
+  opacity: 1 !important;
 }
 .warehouse-import-dialog__loading {
   padding: 36px;

@@ -73,7 +73,7 @@ export function useWarehouseOrderImport() {
       (orderType.value === 'SMALL' || Boolean(file.value)) &&
       selectedContractorId.value !== null &&
       (orderType.value !== 'SMALL' || hasValidManualItems.value) &&
-      requiredMappingFields.every((field) => mapping.value[field] >= 0) &&
+      (orderType.value === 'SMALL' || requiredMappingFields.every((field) => mapping.value[field] >= 0)) &&
       (orderType.value === 'SMALL' || Boolean(dateTo.value)) &&
       !isValidating.value,
   )

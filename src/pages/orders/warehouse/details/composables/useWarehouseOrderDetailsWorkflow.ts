@@ -6,9 +6,9 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import type { WarehouseOrder, WarehouseOrderItem } from '@/types/warehouse/types/warehouse.response.types'
+import type { WarehouseOrder, WarehouseOrderItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
 
-type CollectItem = (item: WarehouseOrderItem, quantity?: number, palletId?: number) => Promise<void>
+type CollectItem = (item: WarehouseOrderItem, quantity?: number, palletId?: number, packageId?: number) => Promise<void>
 
 export function useWarehouseOrderDetailsWorkflow(
   order: Ref<WarehouseOrder | null>,
@@ -20,6 +20,14 @@ export function useWarehouseOrderDetailsWorkflow(
   const confirm = useAppConfirm()
   const startCollectionVisible = ref(false)
   const transportDialogVisible = ref(false)
+  const smallPackageSelectionVisible = ref(false)
+  const selectedSmallCollectionItem = ref<WarehouseOrderItem | null>(null)
+  const smallCollectionQuantity = ref<number | undefined>()
+  const smallPackages = ref<WarehousePackage[]>([])
+  const palletSelectionVisible = ref(false)
+  const selectedPalletCollectionItem = ref<WarehouseOrderItem | null>(null)
+  const palletCollectionQuantity = ref<number | undefined>()
+  const warehousePallets = ref<WarehousePallet[]>([])
 
   const orderAction = computed(() => {
     switch (order.value?.status.code) {
@@ -34,18 +42,49 @@ export function useWarehouseOrderDetailsWorkflow(
 
   async function collectItem(item: WarehouseOrderItem, quantity?: number): Promise<void> {
     if (!order.value) return
-    if (!order.value.isSmallOrder && !order.value.noPallets) {
-      const pallets = await warehouseApiClient.getPallets(order.value.id)
-      const defaultPallet = pallets.find((pallet) => pallet.name === 'M01')
-      if (!defaultPallet) {
-        toast.warning('Utwórz paletę M01 przed zbieraniem pozycji w trybie paletowym.')
+    if (order.value.isSmallOrder) {
+      const packages = await warehouseApiClient.getPackages(order.value.id)
+      if (!packages.length) {
+        toast.warning('Utwórz paczkę przed zbieraniem pozycji. Przechodzę do zakładki paczek.')
         await router.push({ name: 'warehouse-order-containers', params: { id: order.value.id } })
         return
       }
-      await collectItemRequest(item, quantity, defaultPallet.id)
+      smallPackages.value = packages
+      selectedSmallCollectionItem.value = item
+      smallCollectionQuantity.value = quantity
+      smallPackageSelectionVisible.value = true
+      return
+    }
+    if (!order.value.isSmallOrder && !order.value.noPallets) {
+      const pallets = await warehouseApiClient.getPallets(order.value.id)
+      if (!pallets.length) {
+        toast.warning('Utwórz paletę przed zbieraniem pozycji. Przechodzę do zakładki palet.')
+        await router.push({ name: 'warehouse-order-containers', params: { id: order.value.id } })
+        return
+      }
+      warehousePallets.value = pallets
+      selectedPalletCollectionItem.value = item
+      palletCollectionQuantity.value = quantity
+      palletSelectionVisible.value = true
       return
     }
     await collectItemRequest(item, quantity)
+  }
+
+  async function confirmPalletCollection(palletId: number): Promise<void> {
+    if (!selectedPalletCollectionItem.value) return
+    await collectItemRequest(selectedPalletCollectionItem.value, palletCollectionQuantity.value, palletId)
+    palletSelectionVisible.value = false
+    selectedPalletCollectionItem.value = null
+    palletCollectionQuantity.value = undefined
+  }
+
+  async function confirmSmallPackageCollection(packageId: number): Promise<void> {
+    if (!selectedSmallCollectionItem.value) return
+    await collectItemRequest(selectedSmallCollectionItem.value, smallCollectionQuantity.value, undefined, packageId)
+    smallPackageSelectionVisible.value = false
+    selectedSmallCollectionItem.value = null
+    smallCollectionQuantity.value = undefined
   }
 
   async function runOrderAction(): Promise<void> {
@@ -81,5 +120,5 @@ export function useWarehouseOrderDetailsWorkflow(
     } })
   }
 
-  return { collectItem, deleteOrder, orderAction, runOrderAction, startCollectionVisible, transportDialogVisible }
+  return { collectItem, confirmPalletCollection, confirmSmallPackageCollection, deleteOrder, orderAction, runOrderAction, palletSelectionVisible, smallPackages, smallPackageSelectionVisible, startCollectionVisible, transportDialogVisible, warehousePallets }
 }

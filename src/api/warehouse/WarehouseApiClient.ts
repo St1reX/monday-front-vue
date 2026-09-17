@@ -150,8 +150,15 @@ export class WarehouseApiClient extends ApiClient {
     return this.post<WarehouseOrder, { force: boolean }>(`/warehouse/orders/${id}/finish-collection${force ? '/force' : ''}`, { force })
   }
 
-  markReadyForTransport(id: number, pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, { pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }> }>(`/warehouse/orders/${id}/mark-ready-for-transport`, { pallets })
+  markReadyForTransport(
+    id: number,
+    pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>,
+    packages: Array<{ packageId: number; manualWeightKg: number }> = [],
+  ): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, {
+      pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>
+      packages: Array<{ packageId: number; manualWeightKg: number }>
+    }>(`/warehouse/orders/${id}/mark-ready-for-transport`, { pallets, packages })
   }
 
   ship(id: number): Promise<WarehouseOrder> {
@@ -165,9 +172,9 @@ export class WarehouseApiClient extends ApiClient {
   collectItem(
     orderId: number,
     itemId: number,
-    input: { quantity?: number; palletId?: number } = {},
+    input: { quantity?: number; palletId?: number; packageId?: number } = {},
   ): Promise<WarehouseOrderItem> {
-    return this.post<WarehouseOrderItem, { quantity?: number; palletId?: number }>(
+    return this.post<WarehouseOrderItem, { quantity?: number; palletId?: number; packageId?: number }>(
       `/warehouse/orders/${orderId}/items/${itemId}/collect`,
       input,
     )

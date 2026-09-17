@@ -10,7 +10,7 @@ import {
   Timer,
   TriangleAlert,
 } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -97,12 +97,27 @@ const deadline = computed(() => {
 
 const {
   collectItem,
+  confirmPalletCollection,
+  confirmSmallPackageCollection,
   deleteOrder,
   orderAction,
+  palletSelectionVisible,
   runOrderAction,
+  smallPackages,
+  smallPackageSelectionVisible,
   startCollectionVisible,
   transportDialogVisible,
+  warehousePallets: collectionPallets,
 } = useWarehouseOrderDetailsWorkflow(order, setOrder, collectItemRequest)
+const selectedSmallPackageId = ref<number | null>(null)
+const selectedCollectionPalletId = ref<number | null>(null)
+
+watch(smallPackageSelectionVisible, (visible) => {
+  if (visible) selectedSmallPackageId.value = null
+})
+watch(palletSelectionVisible, (visible) => {
+  if (visible) selectedCollectionPalletId.value = null
+})
 const partialRemainingQuantity = computed(() => {
   if (!selectedItem.value || !partialQuantity.value) return null
   return selectedItem.value.quantity - partialQuantity.value
@@ -465,13 +480,63 @@ function goToPacking(): void {
     <WarehouseOrderFilesDialog v-if="order" v-model:visible="filesVisible" :order-id="order.id" />
     <WarehouseOrderStartCollectionDialog v-model:visible="startCollectionVisible" :order="order" @updated="setOrder" />
     <WarehouseOrderTransportDialog v-model:visible="transportDialogVisible" :order="order" @updated="setOrder" />
-    <Dialog v-model:visible="partialCollectionVisible" modal header="Zbierz częściowo" :draggable="false">
+    <Dialog v-model:visible="smallPackageSelectionVisible" modal header="Wybierz paczkę dla pozycji" :draggable="false" :style="{ width: 'min(520px, calc(100vw - 2rem))' }">
+      <div class="warehouse-order-details-page__package-selection">
+        <div class="warehouse-order-details-page__collection-intro">
+          <Package :size="22" />
+          <div><strong>{{ selectedItem?.product.skuCode ?? 'Pozycja magazynowa' }}</strong><span>Wybierz paczkę, do której trafi zbierana pozycja.</span></div>
+        </div>
+        <div class="warehouse-order-details-page__container-options">
+          <button v-for="warehousePackage in smallPackages" :key="warehousePackage.id" type="button" :class="{ 'is-selected': selectedSmallPackageId === warehousePackage.id }" @click="selectedSmallPackageId = warehousePackage.id">
+            <span class="warehouse-order-details-page__container-icon"><Package :size="20" /></span>
+            <span><strong>{{ warehousePackage.name }}</strong><small>{{ warehousePackage.summary.quantity }} szt. · {{ warehousePackage.summary.totalWeightKg.toFixed(2) }} kg</small></span>
+            <span class="warehouse-order-details-page__container-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+      <template #footer>
+        <Button label="Anuluj" severity="secondary" text @click="smallPackageSelectionVisible = false" />
+        <Button label="Oznacz jako zebrane" :disabled="!selectedSmallPackageId" @click="confirmSmallPackageCollection(selectedSmallPackageId!)" />
+      </template>
+    </Dialog>
+    <Dialog v-model:visible="palletSelectionVisible" modal header="Wybierz paletę dla pozycji" :draggable="false" :style="{ width: 'min(520px, calc(100vw - 2rem))' }">
+      <div class="warehouse-order-details-page__package-selection">
+        <div class="warehouse-order-details-page__collection-intro">
+          <Layers :size="22" />
+          <div><strong>{{ selectedItem?.product.skuCode ?? 'Pozycja magazynowa' }}</strong><span>Wybierz paletę, do której trafi zbierana pozycja.</span></div>
+        </div>
+        <div class="warehouse-order-details-page__container-options">
+          <button v-for="pallet in collectionPallets" :key="pallet.id" type="button" :class="{ 'is-selected': selectedCollectionPalletId === pallet.id }" @click="selectedCollectionPalletId = pallet.id">
+            <span class="warehouse-order-details-page__container-icon"><Layers :size="20" /></span>
+            <span><strong>{{ pallet.name }}</strong><small>{{ pallet.summary.quantity }} szt. · {{ pallet.summary.totalWeightKg.toFixed(2) }} kg</small></span>
+            <span class="warehouse-order-details-page__container-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+      <template #footer>
+        <Button label="Anuluj" severity="secondary" text @click="palletSelectionVisible = false" />
+        <Button label="Oznacz jako zebrane" :disabled="!selectedCollectionPalletId" @click="confirmPalletCollection(selectedCollectionPalletId!)" />
+      </template>
+    </Dialog>
+    <Dialog v-model:visible="partialCollectionVisible" modal header="Zbierz częściowo" :draggable="false" :style="{ width: 'min(460px, calc(100vw - 2rem))' }">
       <p>Pozycja: <strong>{{ selectedItem?.product.skuCode }}</strong>. Pozostała część nadal będzie niezebrana.</p>
       <div class="warehouse-order-details-page__partial-dialog">
         <div class="warehouse-order-details-page__partial-summary">
           <span>Do zebrania</span><strong>{{ selectedItem?.quantity ?? 0 }} szt.</strong>
         </div>
-        <label><span>Ilość zebrana</span><InputNumber v-model="partialQuantity" :min="1" :max="(selectedItem?.quantity ?? 1) - 1" show-buttons /></label>
+        <label>
+          <span>Ilość zebrana</span>
+          <input
+            v-model.number="partialQuantity"
+            class="warehouse-order-details-page__partial-quantity-input"
+            type="number"
+            min="1"
+            :max="(selectedItem?.quantity ?? 1) - 1"
+            step="1"
+            inputmode="numeric"
+            aria-label="Ilość zebrana"
+          />
+        </label>
         <Message v-if="partialRemainingQuantity !== null" severity="info">Niezebrane pozostanie: <strong>{{ partialRemainingQuantity }} szt.</strong></Message>
       </div>
       <template #footer><Button label="Anuluj" severity="secondary" text @click="partialCollectionVisible = false" /><Button label="Zapisz podział" :disabled="!partialQuantity" @click="submitPartialCollection" /></template>
@@ -868,10 +933,16 @@ function goToPacking(): void {
   color: var(--warehouse-detail-muted);
 }
 .warehouse-order-details-page__item-action-list { display: grid; gap: .65rem; margin-top: 1rem; }
+.warehouse-order-details-page__package-selection { display: grid; gap: 1rem; }
+.warehouse-order-details-page__collection-intro { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: .75rem; align-items: center; padding: .8rem; border: 1px solid var(--color-primary-200); border-radius: 10px; background: var(--color-primary-50); color: var(--app-primary); }
+.warehouse-order-details-page__collection-intro > svg { justify-self: center; }.warehouse-order-details-page__collection-intro strong, .warehouse-order-details-page__collection-intro span { display: block; }.warehouse-order-details-page__collection-intro strong { color: var(--warehouse-detail-text); font-size: .92rem; }.warehouse-order-details-page__collection-intro span { margin-top: .15rem; color: var(--warehouse-detail-muted); font-size: .8rem; font-weight: 650; }
+.warehouse-order-details-page__container-options { display: grid; gap: .55rem; max-height: 330px; overflow: auto; padding: .1rem; }
+.warehouse-order-details-page__container-options button { display: grid; grid-template-columns: 38px minmax(0, 1fr) 24px; gap: .7rem; align-items: center; width: 100%; padding: .75rem; border: 1px solid var(--warehouse-detail-border); border-radius: 9px; background: #fff; color: var(--warehouse-detail-text); text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }.warehouse-order-details-page__container-options button:hover { border-color: var(--app-primary); background: var(--color-primary-50); }.warehouse-order-details-page__container-options button.is-selected { border-color: var(--app-primary); background: var(--color-primary-50); box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary) 16%, transparent); }.warehouse-order-details-page__container-options strong, .warehouse-order-details-page__container-options small { display: block; }.warehouse-order-details-page__container-options strong { font-size: .9rem; }.warehouse-order-details-page__container-options small { margin-top: .16rem; color: var(--warehouse-detail-muted); font-size: .74rem; font-weight: 700; }.warehouse-order-details-page__container-icon, .warehouse-order-details-page__container-check { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 8px; background: var(--color-primary-100); color: var(--app-primary); }.warehouse-order-details-page__container-check { width: 22px; height: 22px; border-radius: 50%; background: #e2e8f0; color: transparent; font-size: .8rem; font-weight: 900; }.warehouse-order-details-page__container-options button.is-selected .warehouse-order-details-page__container-check { background: var(--app-primary); color: #fff; }
 .warehouse-order-details-page__partial-dialog { display: grid; gap: .9rem; min-width: min(390px, calc(100vw - 5rem)); }
 .warehouse-order-details-page__partial-summary { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--warehouse-detail-border-soft); border-radius: 8px; padding: .75rem; background: #f7f9fc; color: var(--warehouse-detail-muted); font-weight: 700; }
 .warehouse-order-details-page__partial-summary strong { color: var(--warehouse-detail-text); font-size: 1.15rem; }
 .warehouse-order-details-page__partial-dialog label { display: grid; gap: .4rem; color: var(--warehouse-detail-muted); font-size: .82rem; font-weight: 800; }
+.warehouse-order-details-page__partial-quantity-input { box-sizing: border-box; width: 100%; min-height: 44px; border: 2px solid var(--app-primary); border-radius: 8px; padding: .55rem .7rem; background: #fff; color: var(--warehouse-detail-text); font: inherit; font-size: 1rem; font-weight: 800; outline: none; }.warehouse-order-details-page__partial-quantity-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 20%, transparent); }
 @media (max-width: 760px) {
   .warehouse-order-details-page__status-toolbar {
     grid-template-columns: 1fr;
