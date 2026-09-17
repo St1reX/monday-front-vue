@@ -1,11 +1,12 @@
 import { onScopeDispose } from 'vue'
 
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import { useAppToast } from '@/composables/useAppToast'
+import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
+import type { SocketActor } from '@/types/sockets/socket.types'
 
-const refreshDelayMs = 5_000
+const refreshDelayMs = 3_000
 
-type OrderEvent = { orderId: number }
+type OrderEvent = { orderId: number; actor: SocketActor | null }
 
 type UseOrdersMenuOrdersSocketOptions = {
   hasOrder: (orderId: number) => boolean
@@ -18,14 +19,14 @@ export function useOrdersMenuOrdersSocket({
   refreshOrder,
   refreshOrderItems,
 }: UseOrdersMenuOrdersSocketOptions): void {
-  const toast = useAppToast()
+  const { showSocketRefreshToast } = useSocketRefreshToast()
   let metadataRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
 
-  useSocketEvent<OrderEvent>('orders_order_metadata_updated', ({ orderId }) => {
+  useSocketEvent<OrderEvent>('orders_order_metadata_updated', ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
 
     if (!metadataRefreshTimer) {
-      toast.warning('Zmieniono dane zamówienia', 'Odświeżę dane za 5 sekund.')
+      showSocketRefreshToast({ title: 'Zmieniono dane zamówienia', action: 'zmienił dane zamówienia', actor, refreshDelayMs })
     }
     if (metadataRefreshTimer) window.clearTimeout(metadataRefreshTimer)
     metadataRefreshTimer = window.setTimeout(() => {
@@ -34,10 +35,10 @@ export function useOrdersMenuOrdersSocket({
     }, refreshDelayMs)
   })
 
-  useSocketEvent<OrderEvent>('orders_item_completed', ({ orderId }) => {
+  useSocketEvent<OrderEvent>('orders_item_completed', ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
 
-    toast.success('Ukończono pozycję zamówienia', 'Aktualizuję licznik ukończenia.')
+    showSocketRefreshToast({ title: 'Ukończono pozycję zamówienia', action: 'ukończył pozycję zamówienia', actor, refreshDelayMs: 0 })
     void refreshOrderItems(orderId)
   })
 

@@ -2,17 +2,21 @@ import { computed, onScopeDispose, ref, type Ref } from 'vue'
 
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
+import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
 import { useAppToast } from '@/composables/useAppToast'
+import type { SocketActor } from '@/types/sockets/socket.types'
 
-const refreshDelayMs = 5_000
+const refreshDelayMs = 3_000
 
 type ShortageChangedEvent = {
   shortageId: number
+  actor: SocketActor | null
 }
 
 type ProductModifiedEvent = {
   productId: number
   shortageIds: number[]
+  actor: SocketActor | null
 }
 
 type UseShortagesSocketOptions = {
@@ -22,6 +26,7 @@ type UseShortagesSocketOptions = {
 
 export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSocketOptions) {
   const toast = useAppToast()
+  const { showSocketRefreshToast } = useSocketRefreshToast()
   const lockedShortageIds = ref(new Set<number>())
   let refreshTimer: ReturnType<typeof window.setTimeout> | undefined
 
@@ -41,18 +46,18 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   }
 
   function handleExternalShortageChange(event: ShortageChangedEvent): void {
-    handleExternalRowsChange(event.shortageId)
+    handleExternalRowsChange(event.shortageId, event.actor)
   }
 
   function handleExternalProductChange(event: ProductModifiedEvent): void {
-    event.shortageIds.forEach(handleExternalRowsChange)
+    event.shortageIds.forEach((shortageId) => handleExternalRowsChange(shortageId, event.actor))
   }
 
-  function handleExternalRowsChange(shortageId: number): void {
+  function handleExternalRowsChange(shortageId: number, actor: SocketActor | null): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
     lockShortage(shortageId)
     if (!isRefreshAlreadyScheduled) {
-      toast.warning('Lista braków została zaktualizowana', 'Odświeżę dane za 5 sekund.')
+      showSocketRefreshToast({ title: 'Zmieniono listę braków', action: 'zmienił dane braku', actor, refreshDelayMs })
     }
     scheduleRefresh()
   }

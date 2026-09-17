@@ -2,24 +2,23 @@ import { onScopeDispose, type Ref } from 'vue'
 
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
-import { useAppToast } from '@/composables/useAppToast'
+import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
+import type { SocketActor } from '@/types/sockets/socket.types'
 
 const orderPalletsSocketPage = 'orders-pallets'
-const refreshDelayMs = 250
+const refreshDelayMs = 3_000
 
 type PalletChangedEvent = {
   orderId: number
   palletId: number
-  createdBy?: number
-  updatedBy?: number
-  deletedBy?: number
+  actor: SocketActor | null
 }
 
 type PalletContentsUpdatedEvent = {
   orderId: number
   palletIds: number[]
   itemIds: number[]
-  updatedBy: number
+  actor: SocketActor | null
 }
 
 type UseOrderPalletsSocketOptions = {
@@ -28,7 +27,7 @@ type UseOrderPalletsSocketOptions = {
 }
 
 export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocketOptions): void {
-  const toast = useAppToast()
+  const { showSocketRefreshToast } = useSocketRefreshToast()
   let refreshTimer: ReturnType<typeof window.setTimeout> | undefined
 
   useSocketPresence(orderPalletsSocketPage, () => String(orderId.value || ''))
@@ -45,39 +44,35 @@ export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocke
   function handleExternalPalletCreated(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    toast.info('Dodano paletę', 'Odświeżam dane palet.')
+    showSocketRefreshToast({ title: 'Dodano paletę', action: 'dodał paletę', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
   function handleExternalPalletUpdated(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    toast.info('Zmieniono dane palety', 'Odświeżam dane palet.')
+    showSocketRefreshToast({ title: 'Zmieniono dane palety', action: 'zmienił dane palety', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
   function handleExternalPalletDeleted(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    toast.info('Usunięto paletę', 'Odświeżam dane palet.')
+    showSocketRefreshToast({ title: 'Usunięto paletę', action: 'usunął paletę', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
   function handleExternalPalletReady(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    toast.info('Paleta została ukończona', 'Odświeżam dane palet.')
+    showSocketRefreshToast({ title: 'Paleta została ukończona', action: 'ukończył paletę', actor: event.actor, refreshDelayMs })
     scheduleRefresh()
   }
 
   function handleExternalPalletContentsUpdated(event: PalletContentsUpdatedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    const itemCount = event.itemIds.length
-    toast.info(
-      'Zmieniono pozycje palety',
-      itemCount === 1 ? 'Zmieniono 1 pozycję. Odświeżam dane palet.' : `Zmieniono ${itemCount} pozycji. Odświeżam dane palet.`,
-    )
+    showSocketRefreshToast({ title: 'Zmieniono pozycje palety', action: 'zmienił pozycje palety', actor: event.actor, refreshDelayMs })
 
     scheduleRefresh()
   }

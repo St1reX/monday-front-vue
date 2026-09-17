@@ -2,32 +2,36 @@ import { computed, onScopeDispose, ref, type Ref } from 'vue'
 
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
+import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
 import { useAppToast } from '@/composables/useAppToast'
+import type { SocketActor } from '@/types/sockets/socket.types'
 
 const orderDetailsSocketPage = 'orders-details'
-const refreshDelayMs = 5_000
+const refreshDelayMs = 3_000
 
 type OrderItemChangedEvent = {
   orderId: number
   itemId: number
-  updatedBy: number
+  actor: SocketActor | null
 }
 
 type ProductModifiedEvent = {
   productId: number
   itemIds: number[]
+  actor: SocketActor | null
 }
 
 type PalletContentsUpdatedEvent = {
   orderId: number
   palletIds: number[]
   itemIds: number[]
-  updatedBy: number
+  actor: SocketActor | null
 }
 
 type PalletChangedEvent = {
   orderId: number
   palletId: number
+  actor: SocketActor | null
 }
 
 type UseOrderDetailsSocketOptions = {
@@ -44,6 +48,7 @@ export function useOrderDetailsSocket({
   refreshOrder,
 }: UseOrderDetailsSocketOptions) {
   const toast = useAppToast()
+  const { showSocketRefreshToast } = useSocketRefreshToast()
   const lockedItemIds = ref(new Set<number>())
   let refreshTimer: ReturnType<typeof window.setTimeout> | undefined
   let palletsRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
@@ -62,7 +67,10 @@ export function useOrderDetailsSocket({
   useSocketEvent<PalletChangedEvent>('pallets_pallet_updated', handleExternalPalletUpdated)
   useSocketEvent<PalletChangedEvent>('pallets_pallet_deleted', handleExternalPalletDeleted)
   useSocketEvent<PalletChangedEvent>('pallets_pallet_ready', handleExternalPalletReady)
-  useSocketEvent<{ orderId: number }>('orders_order_metadata_updated', handleExternalOrderMetadataChange)
+  useSocketEvent<{ orderId: number; actor: SocketActor | null }>(
+    'orders_order_metadata_updated',
+    handleExternalOrderMetadataChange,
+  )
   useSocketEvent<ProductModifiedEvent>('products_product_modified', handleExternalProductChange)
 
   function handleItemConflict(itemId: number): void {
@@ -73,11 +81,11 @@ export function useOrderDetailsSocket({
   function handleExternalItemChange(event: OrderItemChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    handleExternalRowsChange(event.itemId)
+    handleExternalRowsChange(event.itemId, event.actor)
   }
 
   function handleExternalProductChange(event: ProductModifiedEvent): void {
-    event.itemIds.forEach(handleExternalRowsChange)
+    event.itemIds.forEach((itemId) => handleExternalRowsChange(itemId, event.actor))
   }
 
   function handleExternalPalletContentsChange(event: PalletContentsUpdatedEvent): void {
@@ -86,11 +94,7 @@ export function useOrderDetailsSocket({
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
     event.itemIds.forEach(lockItem)
     if (!isRefreshAlreadyScheduled) {
-      const itemCount = event.itemIds.length
-      toast.warning(
-        'Zmieniono pozycje palety',
-        `${itemCount} ${itemCount === 1 ? 'wiersz został zablokowany' : 'wiersze zostały zablokowane'}. Odświeżę dane za 5 sekund.`,
-      )
+      showSocketRefreshToast({ title: 'Zmieniono pozycje palety', action: 'zmienił pozycje palety', actor: event.actor, refreshDelayMs })
     }
     scheduleRefresh()
   }
@@ -98,32 +102,32 @@ export function useOrderDetailsSocket({
   function handleExternalPalletCreated(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    schedulePalletsRefresh('Dodano paletę')
+    schedulePalletsRefresh('Dodano paletę', 'dodał paletę', event.actor)
   }
 
   function handleExternalPalletUpdated(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    schedulePalletsRefresh('Zmieniono dane palety')
+    schedulePalletsRefresh('Zmieniono dane palety', 'zmienił dane palety', event.actor)
   }
 
   function handleExternalPalletDeleted(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    schedulePalletsRefresh('Usunięto paletę')
+    schedulePalletsRefresh('Usunięto paletę', 'usunął paletę', event.actor)
   }
 
   function handleExternalPalletReady(event: PalletChangedEvent): void {
     if (event.orderId !== orderId.value) return
 
-    schedulePalletsRefresh('Paleta została zgłoszona jako gotowa')
+    schedulePalletsRefresh('Paleta została zgłoszona jako gotowa', 'zgłosił paletę jako gotową', event.actor)
   }
 
-  function handleExternalOrderMetadataChange(event: { orderId: number }): void {
+  function handleExternalOrderMetadataChange(event: { orderId: number; actor: SocketActor | null }): void {
     if (event.orderId !== orderId.value) return
 
     if (!orderRefreshTimer) {
-      toast.warning('Zmieniono dane zamówienia', 'Odświeżę dane za 5 sekund.')
+      showSocketRefreshToast({ title: 'Zmieniono dane zamówienia', action: 'zmienił dane zamówienia', actor: event.actor, refreshDelayMs })
     }
     if (orderRefreshTimer) window.clearTimeout(orderRefreshTimer)
     orderRefreshTimer = window.setTimeout(() => {
@@ -132,11 +136,11 @@ export function useOrderDetailsSocket({
     }, refreshDelayMs)
   }
 
-  function handleExternalRowsChange(itemId: number): void {
+  function handleExternalRowsChange(itemId: number, actor: SocketActor | null): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
     lockItem(itemId)
     if (!isRefreshAlreadyScheduled) {
-      toast.warning('Pozycja została zmieniona', 'Odświeżę dane za 5 sekund.')
+      showSocketRefreshToast({ title: 'Zmieniono pozycję zamówienia', action: 'zmienił pozycję zamówienia', actor, refreshDelayMs })
     }
     scheduleRefresh()
   }
@@ -167,10 +171,10 @@ export function useOrderDetailsSocket({
     }, refreshDelayMs)
   }
 
-  function schedulePalletsRefresh(toastTitle: string): void {
+  function schedulePalletsRefresh(toastTitle: string, action: string, actor: SocketActor | null): void {
     const isRefreshAlreadyScheduled = Boolean(palletsRefreshTimer)
     if (!isRefreshAlreadyScheduled) {
-      toast.warning(toastTitle, 'Odświeżę listę palet za 5 sekund.')
+      showSocketRefreshToast({ title: toastTitle, action, actor, refreshDelayMs })
     }
 
     if (palletsRefreshTimer) {
