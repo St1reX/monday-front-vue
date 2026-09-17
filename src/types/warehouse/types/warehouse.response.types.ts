@@ -1,4 +1,5 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 
 export type WarehouseDepartmentProgress = {
   orderId: number
@@ -24,7 +25,7 @@ export type WarehouseOrder = {
   id: number
   orderNumber: string
   company: string | null
-  orderType: 'BULK' | 'SMALL'
+  orderType: WarehouseOrderType
   isSmallOrder: boolean
   status: StatusResponse
   distributedAt: string | null

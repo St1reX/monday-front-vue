@@ -5,6 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { warehousePublicApiClient } from '@/api/warehouse/WarehousePublicApiClient'
+import { publicWarehouseItemReadiness, type PublicWarehouseItemReadiness } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { PublicWarehouseOrder } from '@/types/warehouse/types/warehousePublic.response.types'
 
 const route = useRoute()
@@ -43,8 +44,8 @@ function formatDate(value: string | null): string {
   return Number.isNaN(date.getTime()) ? 'Termin nieustalony' : new Intl.DateTimeFormat('pl-PL').format(date)
 }
 
-function itemReadiness(readiness: 'ready' | 'production'): string {
-  return readiness === 'ready' ? 'Gotowe' : 'W realizacji'
+function itemReadiness(readiness: PublicWarehouseItemReadiness): string {
+  return readiness === publicWarehouseItemReadiness.ready ? 'Gotowe' : 'W realizacji'
 }
 
 function containerLabel(name: string | null): string {

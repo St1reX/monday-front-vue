@@ -5,6 +5,7 @@ import { Check, Ellipsis, Split, X } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
 import type { WarehouseOrderItem } from '@/types/warehouse/types/warehouse.response.types'
+import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 
 defineProps<{
   canEditStatuses: boolean
@@ -55,13 +56,13 @@ const emit = defineEmits<{
     >
       <template #body="{ data }">
         <div v-if="canEditStatuses && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
-          <button class="item-action" :disabled="data.status.code === 'COLLECTED'" @click="emit('collect', data)">
+          <button class="item-action" :disabled="data.status.code === warehouseItemStatusCodes.collected" @click="emit('collect', data)">
             <Check :size="15" /> Zebrane
           </button>
-          <button class="item-action" :disabled="data.status.code !== 'NOT_COLLECTED' || data.quantity <= 1" @click="emit('collectPartially', data)">
+          <button class="item-action" :disabled="data.status.code !== warehouseItemStatusCodes.notCollected || data.quantity <= 1" @click="emit('collectPartially', data)">
             <Split :size="15" /> Częściowo
           </button>
-          <button class="item-action" :disabled="data.status.code === 'NOT_COLLECTED'" @click="emit('uncollect', data)">
+          <button class="item-action" :disabled="data.status.code === warehouseItemStatusCodes.notCollected" @click="emit('uncollect', data)">
             <X :size="15" /> Niezebrane
           </button>
           <button class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>

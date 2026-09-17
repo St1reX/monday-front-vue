@@ -8,7 +8,7 @@ export type Laser = {
   updatedAt: string
 }
 
-export type LaserQueueItemSource = 'order-item' | 'shortage'
+export type { LaserQueueItemSource }
 
 export type LaserQueueProduct = {
   id: number | null
@@ -52,3 +52,4 @@ export type LaserQueueItem = {
   cutAt: string | null
   updatedAt: string
 }
+import type { LaserQueueItemSource } from '@/constants/lasers/lasers.const'

@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx'
 
 import { useAppToast } from '@/composables/useAppToast'
+import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
 
 export function useWarehouseOrderDetailsActions(
@@ -25,7 +26,7 @@ export function useWarehouseOrderDetailsActions(
       const departmentItems = currentOrder.items!.filter(
         (item) =>
           item.product.department.id === department.department.id &&
-          item.status.code !== 'COLLECTED',
+          item.status.code !== warehouseItemStatusCodes.collected,
       )
       departmentItems.forEach((item) => assignedItemIds.add(item.id))
       XLSX.utils.book_append_sheet(

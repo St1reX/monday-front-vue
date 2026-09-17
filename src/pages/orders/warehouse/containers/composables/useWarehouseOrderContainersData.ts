@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
 
 type Container = WarehousePallet | WarehousePackage
@@ -11,7 +12,11 @@ export function useWarehouseOrderContainersData() {
   const orderId = computed(() => Number(route.params.id))
   const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
   const isPackages = computed(() => order.value?.isSmallOrder ?? false)
-  const canManageContainers = computed(() => ['READY_FOR_COLLECTION', 'COLLECTING', 'IN_PRODUCTION_SHORTAGES'].includes(order.value?.status.code ?? ''))
+  const canManageContainers = computed(() => [
+    warehouseOrderStatusCodes.readyForCollection,
+    warehouseOrderStatusCodes.collecting,
+    warehouseOrderStatusCodes.inProductionShortages,
+  ].includes(order.value?.status.code as never))
   const pallets = ref<WarehousePallet[]>([])
   const packages = ref<WarehousePackage[]>([])
   const selectedId = ref<number | null>(null)

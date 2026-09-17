@@ -11,3 +11,10 @@ export const palletTypes = {
 } as const
 
 export type PalletType = (typeof palletTypes)[keyof typeof palletTypes]
+
+export const palletItemSourceTypes = {
+  order: 'order',
+  warehouse: 'warehouse',
+} as const
+
+export type PalletItemSourceType = (typeof palletItemSourceTypes)[keyof typeof palletItemSourceTypes]

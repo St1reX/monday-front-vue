@@ -10,5 +10,20 @@ export const warehouseOrderStatusCodes = {
 export const warehouseItemStatusCodes = {
   notCollected: 'NOT_COLLECTED',
   collected: 'COLLECTED',
+  inProduction: 'IN_PRODUCTION',
+  productionReady: 'PRODUCTION_READY',
   error: 'ERROR',
 } as const
+
+export const warehouseOrderTypes = {
+  bulk: 'BULK',
+  small: 'SMALL',
+} as const
+
+export const publicWarehouseItemReadiness = {
+  ready: 'ready',
+  production: 'production',
+} as const
+
+export type WarehouseOrderType = (typeof warehouseOrderTypes)[keyof typeof warehouseOrderTypes]
+export type PublicWarehouseItemReadiness = (typeof publicWarehouseItemReadiness)[keyof typeof publicWarehouseItemReadiness]

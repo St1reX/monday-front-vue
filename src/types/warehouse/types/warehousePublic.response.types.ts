@@ -1,9 +1,11 @@
-export type PublicWarehouseItemReadiness = 'ready' | 'production'
+import type { PublicWarehouseItemReadiness, WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
+
+export type { PublicWarehouseItemReadiness }
 
 export type PublicWarehouseOrder = {
   orderNumber: string
   company: string | null
-  orderType: 'BULK' | 'SMALL'
+  orderType: WarehouseOrderType
   isSmallOrder: boolean
   noPallets: boolean
   status: string

@@ -9,7 +9,7 @@ export type WarehouseOrderImportMapping = {
 
 export type WarehouseOrderImportRequest = {
   contractorId: number
-  orderType: 'BULK' | 'SMALL'
+  orderType: WarehouseOrderType
   dateTo: string | null
   noPallets: boolean
   invertedPacking: boolean
@@ -29,3 +29,4 @@ export type WarehouseOrderImportValidation = {
   newProducts: Array<{ skuCode: string; model: string; department: string }>
   issues: WarehouseOrderImportIssue[]
 }
+import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'

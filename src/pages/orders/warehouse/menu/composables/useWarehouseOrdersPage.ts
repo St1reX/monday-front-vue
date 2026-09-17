@@ -1,6 +1,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
 
@@ -9,7 +10,7 @@ export function useWarehouseOrdersPage() {
   const orders = ref<WarehouseOrder[]>([])
   const search = ref('')
   const selectedStatus = ref<string | null>(null)
-  const selectedOrderType = ref<'BULK' | 'SMALL' | null>(null)
+  const selectedOrderType = ref<WarehouseOrderType | null>(null)
 
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
   const statusOptions = computed(() => {

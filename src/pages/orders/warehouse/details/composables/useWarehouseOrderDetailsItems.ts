@@ -1,6 +1,7 @@
 import { computed, reactive, type Ref } from 'vue'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppToast } from '@/composables/useAppToast'
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
 import type {
@@ -42,10 +43,10 @@ export function useWarehouseOrderDetailsItems(
     })
   })
   const isReadOnly = computed(() =>
-    Boolean(order.value?.archivedAt || order.value?.status.code === 'SHIPPED'),
+    Boolean(order.value?.archivedAt || order.value?.status.code === warehouseOrderStatusCodes.shipped),
   )
   const canEditItemStatuses = computed(() =>
-    order.value?.status.code === 'COLLECTING',
+    order.value?.status.code === warehouseOrderStatusCodes.collecting,
   )
   function replaceItem(updatedItem: WarehouseOrderItem): void {
     if (!order.value) return

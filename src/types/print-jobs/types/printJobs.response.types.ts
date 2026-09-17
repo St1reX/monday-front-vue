@@ -1,6 +1,6 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
 
-export type PrintSourceKind = 'department' | 'warehouse'
+export type { PrintSourceKind }
 
 export type PrintDepartment = {
   id: number
@@ -71,3 +71,4 @@ export type PrintJobsPage = {
     completedToday: number
   }
 }
+import type { PrintSourceKind } from '@/constants/print-jobs/printJobs.const'

@@ -19,6 +19,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import { warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/types/warehouse.response.types'
 import WarehouseProgressBar from './components/WarehouseProgressBar.vue'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
@@ -37,8 +38,8 @@ const {
   statusOptions,
 } = useWarehouseOrdersPage()
 const orderTypeOptions = [
-  { label: 'Zamówienia normalne', value: 'BULK' },
-  { label: 'Zamówienia małe', value: 'SMALL' },
+  { label: 'Zamówienia normalne', value: warehouseOrderTypes.bulk },
+  { label: 'Zamówienia małe', value: warehouseOrderTypes.small },
 ]
 const sortKey = ref<SortKey | null>(null)
 const sortDirection = ref<'asc' | 'desc'>('asc')

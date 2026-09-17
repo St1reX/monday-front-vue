@@ -1,4 +1,6 @@
-export type ChatOrderType = 'hurt' | 'braki'
+import type { ChatOrderType } from '@/constants/chat/chat.const'
+
+export type { ChatOrderType }
 
 export type ChatUser = {
   id: number

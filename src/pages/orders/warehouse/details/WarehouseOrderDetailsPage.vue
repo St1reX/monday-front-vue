@@ -32,7 +32,7 @@ import { useWarehouseOrderDetailsActions } from './composables/useWarehouseOrder
 import { useWarehouseOrderDetailsData } from './composables/useWarehouseOrderDetailsData'
 import { useWarehouseOrderDetailsItems } from './composables/useWarehouseOrderDetailsItems'
 import { useWarehouseOrderDetailsWorkflow } from './composables/useWarehouseOrderDetailsWorkflow'
-import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 
 const actionsVisible = ref(false)
@@ -139,7 +139,7 @@ async function submitPartialCollection(): Promise<void> {
 function openItemActions(item: import('@/types/warehouse/types/warehouse.response.types').WarehouseOrderItem): void {
   selectedItem.value = item
   errorPalletId.value = null
-  if (item.status.code === 'ERROR' && order.value && !order.value.isSmallOrder) {
+  if (item.status.code === warehouseItemStatusCodes.error && order.value && !order.value.isSmallOrder) {
     void warehouseApiClient.getPallets(order.value.id).then((pallets) => (warehousePallets.value = pallets))
   }
   itemActionsVisible.value = true
@@ -543,7 +543,7 @@ function goToPacking(): void {
     </Dialog>
     <Dialog v-model:visible="itemActionsVisible" modal header="Akcje pozycji" :draggable="false">
       <p><strong>{{ selectedItem?.product.skuCode }}</strong> — {{ selectedItem?.product.model }}</p>
-      <template v-if="selectedItem?.status.code === 'ERROR'">
+      <template v-if="selectedItem?.status.code === warehouseItemStatusCodes.error">
         <Message severity="error">{{ selectedItem.errorReason || 'Pozycja wymaga decyzji magazynu.' }}</Message>
         <div class="warehouse-order-details-page__item-action-list">
           <Button label="Usuń z zamówienia" severity="danger" outlined @click="deleteErrorItem" />

@@ -1,4 +1,5 @@
 import type { StatusResponse } from '@/types/statuses/types/statuses.response.types'
+import type { PalletItemSourceType } from '@/constants/pallets/pallets.const'
 import type { PalletType } from '@/constants/pallets/pallets.const'
 import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
 
@@ -84,7 +85,7 @@ export type OrderItem = {
   updatedAt: string
 }
 
-export type PalletItemSourceType = 'order' | 'warehouse'
+export type { PalletItemSourceType }
 
 export type PalletItem = {
   id: number

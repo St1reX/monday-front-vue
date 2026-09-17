@@ -4,6 +4,8 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 
 import type { WarehouseContainerItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/types/warehouse.response.types'
+import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { palletItemSourceTypes } from '@/constants/pallets/pallets.const'
 
 const search = defineModel<string>('search', { required: true })
 const props = defineProps<{
@@ -20,7 +22,7 @@ function itemLabel(item: WarehouseContainerItem): string {
 }
 
 function isLocked(item: WarehouseContainerItem): boolean {
-  return !props.isPackages && props.orderStatusCode === 'IN_PRODUCTION_SHORTAGES' && item.sourceType === 'warehouse' && item.status?.code === 'COLLECTED'
+  return !props.isPackages && props.orderStatusCode === warehouseOrderStatusCodes.inProductionShortages && item.sourceType === palletItemSourceTypes.warehouse && item.status?.code === warehouseItemStatusCodes.collected
 }
 
 function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] {
