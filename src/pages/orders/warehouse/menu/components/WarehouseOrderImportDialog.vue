@@ -15,6 +15,8 @@ import { useWarehouseOrderImport } from '../composables/useWarehouseOrderImport'
 
 const emit = defineEmits<{ created: [] }>()
 const importer = useWarehouseOrderImport()
+const minimumDate = new Date()
+minimumDate.setHours(0, 0, 0, 0)
 
 watch(importer.visible, (visible) => {
   if (visible) void importer.open()
@@ -76,6 +78,7 @@ async function createOrder(): Promise<void> {
               <span>Termin</span>
               <DatePicker
                 v-model="importer.dateTo.value"
+                :min-date="minimumDate"
                 date-format="dd.mm.yy"
                 show-icon
                 icon-display="input"

@@ -10,19 +10,11 @@ import type { StatusResponse } from '@/types/statuses/types/statuses.response.ty
 import type {
   WarehouseOrderImportRequest,
   WarehouseOrderImportValidation,
+  WarehousePackageInput,
+  WarehousePackagePatchInput,
+  WarehousePalletInput,
+  WarehousePalletPatchInput,
 } from '@/types/warehouse/types/warehouse.request.types'
-
-type WarehousePalletInput = {
-  name: string
-  type?: WarehousePallet['type']
-  extraWeight?: number | null
-  manualWeightKg?: number | null
-}
-
-type WarehousePackageInput = {
-  name?: string
-  weightKg?: number | null
-}
 
 export class WarehouseApiClient extends ApiClient {
   getOrders(): Promise<WarehouseOrder[]> {
@@ -47,9 +39,9 @@ export class WarehouseApiClient extends ApiClient {
   patchPallet(
     orderId: number,
     palletId: number,
-    input: Partial<WarehousePalletInput>,
+    input: WarehousePalletPatchInput,
   ): Promise<WarehousePallet> {
-    return this.patch<WarehousePallet, Partial<WarehousePalletInput>>(
+    return this.patch<WarehousePallet, WarehousePalletPatchInput>(
       `/warehouse/orders/${orderId}/pallets/${palletId}`,
       input,
     )
@@ -105,9 +97,9 @@ export class WarehouseApiClient extends ApiClient {
   patchPackage(
     orderId: number,
     packageId: number,
-    input: Partial<WarehousePackageInput>,
+    input: WarehousePackagePatchInput,
   ): Promise<WarehousePackage> {
-    return this.patch<WarehousePackage, Partial<WarehousePackageInput>>(
+    return this.patch<WarehousePackage, WarehousePackagePatchInput>(
       `/warehouse/orders/${orderId}/packages/${packageId}`,
       input,
     )
@@ -126,6 +118,10 @@ export class WarehouseApiClient extends ApiClient {
 
   removePackageItem(orderId: number, packageId: number, itemId: number): Promise<void> {
     return this.delete<void>(`/warehouse/orders/${orderId}/packages/${packageId}/items/${itemId}`)
+  }
+
+  generatePackageLabel(orderId: number, packageId: number): Promise<WarehousePackage> {
+    return this.post<WarehousePackage>(`/warehouse/orders/${orderId}/packages/${packageId}/label`)
   }
 
   getItemStatuses(): Promise<StatusResponse[]> {

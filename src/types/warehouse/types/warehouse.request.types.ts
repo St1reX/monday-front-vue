@@ -1,3 +1,6 @@
+import type { PalletType } from '@/constants/pallets/pallets.const'
+import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
+
 export type WarehouseOrderImportMapping = {
   sheetIndex: number
   dataStartRow: number
@@ -29,4 +32,19 @@ export type WarehouseOrderImportValidation = {
   newProducts: Array<{ skuCode: string; model: string; department: string }>
   issues: WarehouseOrderImportIssue[]
 }
-import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
+
+export type WarehousePalletInput = {
+  name: string
+  type?: PalletType | null
+  extraWeight?: number | null
+  manualWeightKg?: number | null
+}
+
+export type WarehousePalletPatchInput = Omit<Partial<WarehousePalletInput>, 'name'>
+
+export type WarehousePackageInput = {
+  name?: string
+  weightKg?: number | null
+}
+
+export type WarehousePackagePatchInput = Omit<Partial<WarehousePackageInput>, 'name'>

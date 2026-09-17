@@ -97,15 +97,13 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
 
   async function savePallet(): Promise<void> {
     if (isOrderLocked.value) return
-    if (!order.value || !form.name.trim()) {
-      formError.value = 'Podaj nazwę palety.'
+    if (!order.value) {
       return
     }
     isSaving.value = true
     formError.value = null
     try {
       const payload = {
-        name: form.name.trim(),
         type: form.type,
         extraWeight: form.extraWeight,
         manualWeightKg: form.manualWeightKg,
@@ -178,15 +176,13 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     pallet: Pallet,
     input: Omit<PalletForm, 'id'>,
   ): Promise<void> {
-    if (!order.value || isWorkspaceReadonly.value || !input.name.trim()) {
-      workspaceError.value = !input.name.trim() ? 'Podaj nazwę palety.' : null
+    if (!order.value || isWorkspaceReadonly.value) {
       return
     }
     isSaving.value = true
     workspaceError.value = null
     try {
       const savedPallet = await ordersApiClient.patchPallet(order.value.id, pallet.id, {
-        name: input.name.trim(),
         type: input.type,
         extraWeight: input.extraWeight,
         manualWeightKg: input.manualWeightKg,

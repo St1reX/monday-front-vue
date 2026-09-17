@@ -2,7 +2,6 @@
 import {
   Boxes,
   CheckCircle2,
-  History,
   Package,
   Pencil,
   Plus,
@@ -15,7 +14,6 @@ import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
-import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
@@ -31,6 +29,7 @@ import type {
   WarehousePackage,
   WarehousePallet,
 } from '@/types/warehouse/types/warehouse.response.types'
+import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
 
 const toast = useAppToast()
 const confirm = useAppConfirm()
@@ -38,8 +37,8 @@ const isSaving = ref(false)
 const actionDialogVisible = ref(false)
 const editDialogVisible = ref(false)
 const assignmentDialogVisible = ref(false)
-const containerName = ref('')
 const containerWeight = ref<number | null>(null)
+const palletType = ref<PalletType>(palletTypes.crate)
 const departmentOrderId = ref<number | null>(null)
 const itemSearch = ref('')
 const {
@@ -91,10 +90,8 @@ async function addContainer(): Promise<void> {
     const name = `${isPackages.value ? 'P' : 'M'}${String(number).padStart(2, '0')}`
     const saved = isPackages.value
       ? await warehouseApiClient.addPackage(orderId.value, { name })
-      : await warehouseApiClient.addPallet(orderId.value, { name, type: 'EuPaleta' })
-    if (isPackages.value) packages.value.push(saved as WarehousePackage)
-    else pallets.value.push(saved as WarehousePallet)
-    selectedId.value = saved.id
+      : await warehouseApiClient.addPallet(orderId.value, { name, type: palletTypes.crate })
+    await refreshContainers(saved.id)
     toast.success(isPackages.value ? 'Dodano paczkę' : 'Dodano paletę', name)
   } finally {
     isSaving.value = false
@@ -106,10 +103,10 @@ function openActions(): void {
 }
 function openEdit(): void {
   if (!selected.value) return
-  containerName.value = selected.value.name
   containerWeight.value = isPackages.value
     ? (selected.value as WarehousePackage).weightKg
     : (selected.value as WarehousePallet).manualWeightKg
+  palletType.value = (selected.value as WarehousePallet).type ?? palletTypes.crate
   actionDialogVisible.value = false
   editDialogVisible.value = true
 }
@@ -151,16 +148,15 @@ async function removePalletAssignment(departmentOrderId: number): Promise<void> 
   }
 }
 async function saveContainer(): Promise<void> {
-  if (!selected.value || !containerName.value.trim()) return
+  if (!selected.value) return
   isSaving.value = true
   try {
     const saved = isPackages.value
       ? await warehouseApiClient.patchPackage(orderId.value, selected.value.id, {
-          name: containerName.value.trim(),
           weightKg: containerWeight.value,
         })
       : await warehouseApiClient.patchPallet(orderId.value, selected.value.id, {
-          name: containerName.value.trim(),
+          type: palletType.value,
           manualWeightKg: containerWeight.value,
         })
     if (isPackages.value)
@@ -173,6 +169,18 @@ async function saveContainer(): Promise<void> {
       )
     editDialogVisible.value = false
     toast.success('Dane zapisane', saved.name)
+  } finally {
+    isSaving.value = false
+  }
+}
+async function generatePackageLabel(): Promise<void> {
+  if (!selected.value || !isPackages.value) return
+  isSaving.value = true
+  try {
+    const saved = await warehouseApiClient.generatePackageLabel(orderId.value, selected.value.id)
+    packages.value = packages.value.map((item) => (item.id === saved.id ? saved : item))
+    actionDialogVisible.value = false
+    toast.success('Wygenerowano etykietę', saved.name)
   } finally {
     isSaving.value = false
   }
@@ -222,14 +230,23 @@ async function moveItem(item: WarehouseContainerItem, add: boolean): Promise<voi
 function itemLabel(item: WarehouseContainerItem): string {
   return item.product?.skuCode ?? item.skuCode ?? `Pozycja #${item.id}`
 }
+function palletConstructionWeight(pallet: WarehousePallet): number {
+  return pallet.type === palletTypes.crate ? 65 : pallet.type === palletTypes.euroPallet ? 25 : 0
+}
 </script>
 
 <template>
   <main class="warehouse-containers-page">
     <section class="warehouse-containers-page__toolbar">
-      <div>
-        <h1>Pakowanie zamówienia {{ order?.orderNumber }}</h1>
-        <p>Palety i paczki w jednym widoku magazynu.</p>
+      <div class="warehouse-containers-page__title">
+        <span class="warehouse-containers-page__title-mark">
+          <component :is="isPackages ? Package : Boxes" :size="25" />
+        </span>
+        <div>
+          <span class="warehouse-containers-page__eyebrow">Magazyn · pakowanie</span>
+          <h1>{{ isPackages ? 'Paczki zamówienia' : 'Palety zamówienia' }}</h1>
+          <p>{{ order?.company || `Zamówienie ${order?.orderNumber ?? ''}` }}</p>
+        </div>
       </div>
       <div>
         <Button severity="secondary" outlined title="Odśwież" @click="loadPageData"
@@ -272,7 +289,7 @@ function itemLabel(item: WarehouseContainerItem): string {
         </article>
       </section>
       <Message v-if="!canManageContainers" severity="info">
-        Przygotowanie transportu zostało rozpoczęte — palety i przypisania są już tylko do odczytu.
+        Edycja palet i paczek będzie dostępna po rozpoczęciu zbierania zamówienia.
       </Message>
       <section class="warehouse-containers-page__layout">
         <aside class="warehouse-containers-page__panel warehouse-containers-page__sidebar">
@@ -293,7 +310,10 @@ function itemLabel(item: WarehouseContainerItem): string {
               :class="{ 'is-active': selectedId === container.id }"
               @click="selectedId = container.id"
             >
-              <span
+              <span class="warehouse-containers-page__container-icon">
+                <component :is="isPackages ? Package : Boxes" :size="18" />
+              </span>
+              <span class="warehouse-containers-page__container-info"
                 ><strong>{{ container.name }}</strong
                 ><small
                   >{{ container.summary.quantity }} szt. ·
@@ -310,8 +330,11 @@ function itemLabel(item: WarehouseContainerItem): string {
         >
           <header>
             <div>
+              <span class="warehouse-containers-page__eyebrow">
+                {{ isPackages ? 'Paczka' : 'Paleta' }}
+              </span>
               <h2>{{ selected.name }}</h2>
-              <p>{{ isPackages ? 'Paczka' : 'Paleta' }} · {{ selected.status.label }}</p>
+              <p>{{ selected.summary.quantity }} szt. · {{ selected.status.label }}</p>
             </div>
             <Button label="Akcje" :disabled="!canManageContainers" @click="openActions" />
           </header>
@@ -341,7 +364,7 @@ function itemLabel(item: WarehouseContainerItem): string {
                 ><span>Sztuki</span>
               </article>
               <article>
-                <strong>{{ ((selected as WarehousePallet).extraWeight ?? 0).toFixed(2) }} kg</strong
+                <strong>{{ palletConstructionWeight(selected as WarehousePallet).toFixed(2) }} kg</strong
                 ><span>Konstrukcja</span>
               </article>
               <article>
@@ -382,18 +405,22 @@ function itemLabel(item: WarehouseContainerItem): string {
       header="Akcje"
       :style="{ width: 'min(420px, 95vw)' }"
       ><div class="warehouse-containers-page__action-dialog">
-        <button type="button" disabled>
-          <History :size="18" /><span
-            ><strong>Historia dostarczenia</strong
-            ><small>Historia nie jest jeszcze dostępna w nowym API.</small></span
+        <button v-if="isPackages" type="button" @click="generatePackageLabel">
+          <Package :size="18" /><span
+            ><strong>Generuj etykietę</strong
+            ><small>Utwórz etykietę przewozową dla paczki.</small></span
+          >
+        </button>
+        <button v-if="isPackages" type="button" disabled>
+          <Package :size="18" /><span
+            ><strong>Drukuj etykietę</strong
+            ><small>Drukowanie etykiet będzie dostępne po przebudowie integracji.</small></span
           >
         </button>
         <button type="button" @click="openEdit">
           <Pencil :size="18" /><span
-            ><strong>Edytuj wagę i dane</strong
-            ><small
-              >Zmień nazwę oraz ręczną wagę {{ isPackages ? 'paczki' : 'palety' }}.</small
-            ></span
+            ><strong>Edytuj dane</strong
+            ><small>Zmień ręczną wagę {{ isPackages ? 'paczki' : 'palety' }}<template v-if="!isPackages"> oraz typ konstrukcji palety</template>.</small></span
           >
         </button>
         <button v-if="!isPackages" type="button" @click="openAssignments">
@@ -465,9 +492,12 @@ function itemLabel(item: WarehouseContainerItem): string {
       :header="`Edytuj ${isPackages ? 'paczkę' : 'paletę'}`"
       :style="{ width: 'min(440px, 95vw)' }"
       ><div class="warehouse-containers-page__edit-form">
-        <label>Nazwa<InputText v-model="containerName" /></label
-        ><label
-          >Waga ręczna kg<InputNumber
+        <label v-if="!isPackages">Typ konstrukcji
+          <Select v-model="palletType" :options="[
+            { label: 'Europaleta', value: palletTypes.euroPallet },
+            { label: 'Skrzynia', value: palletTypes.crate },
+          ]" option-label="label" option-value="value" />
+        </label><label>Waga ręczna kg<InputNumber
             v-model="containerWeight"
             :min="0"
             :max-fraction-digits="2" /></label
@@ -479,21 +509,48 @@ function itemLabel(item: WarehouseContainerItem): string {
 <style scoped>
 .warehouse-containers-page {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 .warehouse-containers-page__toolbar,
 .warehouse-containers-page__panel,
 .warehouse-containers-page__summary article {
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
+  border: 1px solid #dfe7f0;
+  border-radius: 14px;
   background: var(--color-white);
-  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
 }
 .warehouse-containers-page__toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px;
+  gap: 1rem;
+  padding: 24px;
+  background: linear-gradient(120deg, #fff 0%, #f7faff 100%);
+}
+.warehouse-containers-page__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.85rem;
+}
+.warehouse-containers-page__title-mark {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--app-primary);
+  color: #fff;
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--app-primary) 26%, transparent);
+}
+.warehouse-containers-page__eyebrow {
+  display: block;
+  color: var(--app-primary);
+  font-size: 0.73rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .warehouse-containers-page__toolbar h1,
 .warehouse-containers-page__toolbar p,
@@ -502,7 +559,10 @@ function itemLabel(item: WarehouseContainerItem): string {
   margin: 0;
 }
 .warehouse-containers-page__toolbar h1 {
-  font-size: 1.3rem;
+  margin-top: 0.25rem;
+  color: var(--app-text);
+  font-size: clamp(1.4rem, 2vw, 1.7rem);
+  letter-spacing: -0.025em;
 }
 .warehouse-containers-page__toolbar p,
 .warehouse-containers-page__panel p {
@@ -517,14 +577,24 @@ function itemLabel(item: WarehouseContainerItem): string {
 }
 .warehouse-containers-page__summary {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 .warehouse-containers-page__summary article {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 0.75rem;
   align-items: center;
-  padding: 14px;
+  min-height: 82px;
+  padding: 0.85rem 0.95rem;
+}
+.warehouse-containers-page__summary article > svg {
+  width: 42px;
+  height: 42px;
+  padding: 11px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--color-primary-50);
   color: var(--app-primary);
 }
 .warehouse-containers-page__summary strong,
@@ -533,7 +603,8 @@ function itemLabel(item: WarehouseContainerItem): string {
 }
 .warehouse-containers-page__summary strong {
   color: var(--app-text);
-  font-size: 1.05rem;
+  font-size: 1.25rem;
+  line-height: 1;
 }
 .warehouse-containers-page__summary span {
   color: var(--app-text-muted);
@@ -542,40 +613,65 @@ function itemLabel(item: WarehouseContainerItem): string {
 }
 .warehouse-containers-page__layout {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
+  gap: 18px;
 }
 .warehouse-containers-page__panel > header {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
-  padding: 16px;
-  border-bottom: 1px solid var(--color-neutral-100);
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid #edf1f6;
+  background: #fcfdff;
 }
 .warehouse-containers-page__sidebar {
   align-self: start;
 }
 .warehouse-containers-page__container-list {
   display: grid;
-  gap: 7px;
-  padding: 12px;
+  gap: 8px;
+  padding: 0.8rem;
 }
 .warehouse-containers-page__container-list button {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
   width: 100%;
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
-  padding: 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.7rem;
   background: #fff;
+  color: var(--app-text);
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.warehouse-containers-page__container-list button:hover {
+  border-color: color-mix(in srgb, var(--app-primary) 45%, #fff);
+  background: #f8fbff;
 }
 .warehouse-containers-page__container-list button.is-active {
   border-color: var(--app-primary);
-  background: color-mix(in srgb, var(--app-primary) 7%, #fff);
+  background: var(--color-primary-50);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary) 13%, transparent);
+}
+.warehouse-containers-page__container-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  background: #eef3f8;
+  color: var(--app-primary);
+}
+.warehouse-containers-page__container-list button.is-active .warehouse-containers-page__container-icon {
+  background: var(--app-primary);
+  color: #fff;
+}
+.warehouse-containers-page__container-info {
+  min-width: 0;
 }
 .warehouse-containers-page__container-list strong,
 .warehouse-containers-page__container-list small {
@@ -589,17 +685,17 @@ function itemLabel(item: WarehouseContainerItem): string {
 .warehouse-containers-page__stats {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  padding: 16px;
+  gap: 10px;
+  padding: 1rem 1.1rem;
 }
 .warehouse-containers-page__stats--package {
   grid-template-columns: repeat(3, 1fr);
 }
 .warehouse-containers-page__stats article {
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
-  padding: 12px;
-  background: var(--color-neutral-50);
+  border: 1px solid #e5ebf2;
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: #f8fafc;
 }
 .warehouse-containers-page__stats strong,
 .warehouse-containers-page__stats span {
@@ -631,8 +727,8 @@ function itemLabel(item: WarehouseContainerItem): string {
   gap: 10px;
   align-items: center;
   width: 100%;
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
   padding: 12px;
   background: var(--color-white);
   color: var(--app-text);
@@ -641,7 +737,7 @@ function itemLabel(item: WarehouseContainerItem): string {
 }
 .warehouse-containers-page__action-dialog > button:hover:not(:disabled) {
   border-color: var(--app-primary);
-  background: var(--color-neutral-50);
+  background: var(--color-primary-50);
 }
 .warehouse-containers-page__action-dialog > button:disabled {
   opacity: 0.55;

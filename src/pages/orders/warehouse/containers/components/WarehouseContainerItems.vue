@@ -39,23 +39,57 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
 
 <template>
   <div class="warehouse-container-items">
-    <div class="warehouse-container-items__filterbar"><label><Search :size="18" /><InputText v-model="search" placeholder="Filtruj SKU lub model" /></label></div>
+    <div class="warehouse-container-items__filterbar">
+      <label><Search :size="18" /><InputText v-model="search" placeholder="Filtruj SKU lub model" /></label>
+      <span>{{ selected.items.length }} przypisanych pozycji</span>
+    </div>
     <div class="warehouse-container-items__sections">
       <section>
-        <header><h3>Produkty w {{ isPackages ? 'paczce' : 'palecie' }}</h3></header>
+        <header>
+          <div>
+            <h3>Produkty w {{ isPackages ? 'paczce' : 'palecie' }}</h3>
+            <p>Pozycje przypisane do wybranego kontenera.</p>
+          </div>
+          <span>{{ filterItems(selected.items).length }}</span>
+        </header>
         <div v-if="filterItems(selected.items).length" class="warehouse-container-items__table-wrap">
-          <table><thead><tr><th>Produkt</th><th>Ilość</th><th>Waga</th><th>Akcje</th></tr></thead><tbody>
-            <tr v-for="item in filterItems(selected.items)" :key="item.id"><td><strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small><small v-if="isLocked(item)" class="warehouse-container-items__locked">Nie można zdjąć — zebrana w magazynie.</small></td><td>{{ item.quantity }}</td><td>{{ (item.totalWeightKg ?? 0).toFixed(2) }} kg</td><td><Button text rounded severity="danger" label="Usuń" :disabled="isSaving || !canManage || isLocked(item)" @click="emit('move', item, false)"><Trash2 :size="16" /></Button></td></tr>
-          </tbody></table>
+          <table>
+            <thead><tr><th>Produkt</th><th>Ilość</th><th>Waga</th><th>Akcje</th></tr></thead>
+            <tbody>
+              <tr v-for="item in filterItems(selected.items)" :key="item.id">
+                <td>
+                  <strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small>
+                  <small v-if="isLocked(item)" class="warehouse-container-items__locked">Nie można zdjąć — zebrana w magazynie.</small>
+                </td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ (item.totalWeightKg ?? 0).toFixed(2) }} kg</td>
+                <td><Button text rounded severity="danger" label="Usuń" :disabled="isSaving || !canManage || isLocked(item)" @click="emit('move', item, false)"><Trash2 :size="16" /></Button></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
         <p v-else>Brak produktów pasujących do filtra.</p>
       </section>
       <section>
-        <header><h3>Produkty możliwe do dodania</h3></header>
+        <header>
+          <div>
+            <h3>Produkty możliwe do dodania</h3>
+            <p>Pozycje dostępne do przypisania do tego kontenera.</p>
+          </div>
+          <span>{{ filterItems(selected.availableItems).length }}</span>
+        </header>
         <div v-if="filterItems(selected.availableItems).length" class="warehouse-container-items__table-wrap">
-          <table><thead><tr><th>Produkt</th><th>Ilość</th><th>Obecny kontener</th><th>Akcje</th></tr></thead><tbody>
-            <tr v-for="item in filterItems(selected.availableItems)" :key="item.id"><td><strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small></td><td>{{ item.quantity }}</td><td>-</td><td><Button text rounded severity="success" label="Dodaj" :disabled="isSaving || !canManage" @click="emit('move', item, true)"><Plus :size="16" /></Button></td></tr>
-          </tbody></table>
+          <table>
+            <thead><tr><th>Produkt</th><th>Ilość</th><th>Obecny kontener</th><th>Akcje</th></tr></thead>
+            <tbody>
+              <tr v-for="item in filterItems(selected.availableItems)" :key="item.id">
+                <td><strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small></td>
+                <td>{{ item.quantity }}</td>
+                <td>-</td>
+                <td><Button text rounded severity="success" label="Dodaj" :disabled="isSaving || !canManage" @click="emit('move', item, true)"><Plus :size="16" /></Button></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
         <p v-else>Brak produktów możliwych do dodania.</p>
       </section>
@@ -64,6 +98,121 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
 </template>
 
 <style scoped>
-.warehouse-container-items__filterbar { margin: 0 16px 16px; border: 1px solid var(--color-neutral-200); border-radius: 8px; padding: 10px; background: var(--color-neutral-50); }.warehouse-container-items__filterbar label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--color-neutral-300); border-radius: 8px; padding: 0 10px; background: var(--color-white); color: var(--app-text-muted); }.warehouse-container-items__filterbar :deep(.p-inputtext) { width: 100%; border: 0; box-shadow: none; background: transparent; }
-.warehouse-container-items__sections { display: grid; gap: 16px; padding: 0 16px 16px; }.warehouse-container-items__sections > section { border: 1px solid var(--color-neutral-200); border-radius: 8px; overflow: hidden; }.warehouse-container-items__sections header { padding: 11px; border-bottom: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); }.warehouse-container-items__sections h3 { margin: 0; font-size: .9rem; }.warehouse-container-items__table-wrap { overflow: auto; }.warehouse-container-items__table-wrap table { width: 100%; min-width: 680px; border-collapse: collapse; }.warehouse-container-items__table-wrap th, .warehouse-container-items__table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--color-neutral-100); text-align: left; vertical-align: middle; }.warehouse-container-items__table-wrap th { background: var(--color-neutral-50); color: var(--app-text-muted); font-size: .72rem; font-weight: 900; text-transform: uppercase; }.warehouse-container-items__table-wrap tr:last-child td { border-bottom: 0; }.warehouse-container-items__table-wrap strong, .warehouse-container-items__table-wrap small { display: block; }.warehouse-container-items__table-wrap small { color: var(--app-text-muted); font-size: .75rem; }.warehouse-container-items__locked { display: inline-flex; margin-top: .3rem; border-radius: 999px; padding: .16rem .42rem; background: #e2e8f0; color: #475569 !important; font-size: .66rem !important; font-weight: 800; }.warehouse-container-items__sections > section > p { padding: 12px; }
+.warehouse-container-items__filterbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 1.1rem 1rem;
+  border: 1px solid #e5ebf2;
+  border-radius: 11px;
+  padding: 0.65rem;
+  background: #f8fafc;
+}
+.warehouse-container-items__filterbar label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dce4ee;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fff;
+  color: var(--app-text-muted);
+}
+.warehouse-container-items__filterbar :deep(.p-inputtext) {
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.warehouse-container-items__filterbar > span {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.warehouse-container-items__sections {
+  display: grid;
+  gap: 1rem;
+  padding: 0 1.1rem 1.1rem;
+}
+.warehouse-container-items__sections > section {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+}
+.warehouse-container-items__sections header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid #e7edf4;
+  background: #fafcff;
+}
+.warehouse-container-items__sections h3,
+.warehouse-container-items__sections header p {
+  margin: 0;
+}
+.warehouse-container-items__sections h3 {
+  color: var(--app-text);
+  font-size: 0.9rem;
+}
+.warehouse-container-items__sections header p,
+.warehouse-container-items__sections > section > p {
+  margin-top: 0.2rem;
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.warehouse-container-items__sections header > span {
+  display: grid;
+  min-width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  padding-inline: 0.35rem;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+.warehouse-container-items__table-wrap { overflow: auto; }
+.warehouse-container-items__table-wrap table { width: 100%; min-width: 680px; border-collapse: collapse; }
+.warehouse-container-items__table-wrap th,
+.warehouse-container-items__table-wrap td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf1f6;
+  text-align: left;
+  vertical-align: middle;
+}
+.warehouse-container-items__table-wrap th {
+  background: #f8fafc;
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.warehouse-container-items__table-wrap tr:last-child td { border-bottom: 0; }
+.warehouse-container-items__table-wrap strong,
+.warehouse-container-items__table-wrap small { display: block; }
+.warehouse-container-items__table-wrap small { color: var(--app-text-muted); font-size: 0.75rem; }
+.warehouse-container-items__locked {
+  display: inline-flex;
+  margin-top: 0.3rem;
+  border-radius: 999px;
+  padding: 0.16rem 0.42rem;
+  background: #e2e8f0;
+  color: #475569 !important;
+  font-size: 0.66rem !important;
+  font-weight: 800;
+}
+.warehouse-container-items__sections > section > p { padding: 0.8rem; }
+@media (max-width: 600px) {
+  .warehouse-container-items__filterbar { align-items: stretch; flex-direction: column; }
+  .warehouse-container-items__filterbar > span { white-space: normal; }
+}
 </style>

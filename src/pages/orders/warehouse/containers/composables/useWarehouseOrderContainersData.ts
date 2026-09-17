@@ -12,11 +12,9 @@ export function useWarehouseOrderContainersData() {
   const orderId = computed(() => Number(route.params.id))
   const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
   const isPackages = computed(() => order.value?.isSmallOrder ?? false)
-  const canManageContainers = computed(() => [
-    warehouseOrderStatusCodes.readyForCollection,
-    warehouseOrderStatusCodes.collecting,
-    warehouseOrderStatusCodes.inProductionShortages,
-  ].includes(order.value?.status.code as never))
+  const canManageContainers = computed(() =>
+    order.value?.status.code === warehouseOrderStatusCodes.collecting,
+  )
   const pallets = ref<WarehousePallet[]>([])
   const packages = ref<WarehousePackage[]>([])
   const selectedId = ref<number | null>(null)

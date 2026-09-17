@@ -177,10 +177,6 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
         </header>
 
         <label>
-          <span>Nazwa</span>
-          <InputText v-model="form.name" :disabled="readonly" />
-        </label>
-        <label>
           <span>Typ</span>
           <Select
             v-model="form.type"

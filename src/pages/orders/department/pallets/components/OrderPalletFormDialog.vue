@@ -4,7 +4,6 @@ import { FilePlus2, Import, PackagePlus } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
-import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 
@@ -97,10 +96,6 @@ watch(visible, (isVisible) => {
       @submit.prevent="emit('save')"
     >
       <Message v-if="error" severity="error">{{ error }}</Message>
-      <label>
-        <span>Nazwa</span>
-        <InputText v-model="form.name" />
-      </label>
       <label>
         <span>Typ</span>
         <Select

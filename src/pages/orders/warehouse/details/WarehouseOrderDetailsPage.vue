@@ -248,6 +248,26 @@ function goToPacking(): void {
         <header
           class="warehouse-order-details-page__panel-header warehouse-order-details-page__panel-header--meta"
         >
+          <div class="warehouse-order-details-page__order-title">
+            <span class="warehouse-order-details-page__order-icon"><Boxes :size="25" /></span>
+            <div>
+              <span class="warehouse-order-details-page__eyebrow">
+                Magazyn · {{ order.isSmallOrder ? 'zamówienie małe' : 'zamówienie standardowe' }}
+              </span>
+              <h1>{{ order.company || order.orderNumber }}</h1>
+              <p>Nr {{ order.orderNumber }}</p>
+            </div>
+          </div>
+          <div class="warehouse-order-details-page__detail-actions">
+            <Button label="Pakowanie" severity="secondary" outlined @click="goToPacking"
+              ><Boxes :size="18"
+            /></Button>
+            <Button label="Akcje" @click="actionsVisible = true"
+              ><MoreHorizontal :size="18"
+            /></Button>
+          </div>
+        </header>
+        <div class="warehouse-order-details-page__panel-body">
           <div class="warehouse-order-details-page__meta-badges">
             <span class="warehouse-order-details-page__meta-badge"
               >Utworzone <strong>{{ formatDateTime(order.createdAt) }}</strong></span
@@ -271,16 +291,6 @@ function goToPacking(): void {
               >Inwersja pakowania</span
             >
           </div>
-          <div class="warehouse-order-details-page__detail-actions">
-            <Button label="Pakowanie" severity="secondary" outlined @click="goToPacking"
-              ><Boxes :size="18"
-            /></Button>
-            <Button label="Akcje" @click="actionsVisible = true"
-              ><MoreHorizontal :size="18"
-            /></Button>
-          </div>
-        </header>
-        <div class="warehouse-order-details-page__panel-body">
           <div v-if="order.noPallets" class="warehouse-order-details-page__no-pallets">
             <span><TriangleAlert :size="19" /></span>
             <div>
@@ -567,7 +577,7 @@ function goToPacking(): void {
   --warehouse-detail-muted: #607086;
   --warehouse-detail-text: #0b2742;
   display: grid;
-  gap: 1rem;
+  gap: 1.15rem;
 }
 .warehouse-order-details-page__detail-actions {
   display: flex;
@@ -578,13 +588,14 @@ function goToPacking(): void {
 }
 .warehouse-order-details-page__panel {
   min-width: 0;
-  border: 1px solid var(--warehouse-detail-border);
-  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #dfe7f0;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
 }
 .warehouse-order-details-page__panel-header {
-  padding: 1rem;
+  padding: 1.15rem 1.25rem;
   border-bottom: 1px solid var(--warehouse-detail-border-soft);
 }
 .warehouse-order-details-page__panel-header--meta {
@@ -592,6 +603,8 @@ function goToPacking(): void {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  border-bottom-color: #dfe7f0;
+  background: linear-gradient(120deg, #fff 0%, #f7faff 100%);
 }
 .warehouse-order-details-page__panel-header h1,
 .warehouse-order-details-page__panel-header h2,
@@ -600,12 +613,14 @@ function goToPacking(): void {
   margin: 0;
 }
 .warehouse-order-details-page__panel-header h1 {
-  font-size: 1.08rem;
+  color: var(--warehouse-detail-text);
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 .warehouse-order-details-page__panel-header h2 {
-  margin-top: 1rem;
-  font-size: 1rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
 }
 .warehouse-order-details-page__panel-header p,
 .warehouse-order-details-page__panel-header small {
@@ -616,12 +631,39 @@ function goToPacking(): void {
   font-weight: 700;
 }
 .warehouse-order-details-page__panel-body {
-  padding: 1rem;
+  padding: 1.15rem 1.25rem 1.25rem;
+}
+.warehouse-order-details-page__order-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.85rem;
+}
+.warehouse-order-details-page__order-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--app-primary);
+  color: #fff;
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--app-primary) 25%, transparent);
+}
+.warehouse-order-details-page__eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--app-primary);
+  font-size: 0.73rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .warehouse-order-details-page__meta-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 .warehouse-order-details-page__meta-badge {
   display: inline-flex;
@@ -629,7 +671,7 @@ function goToPacking(): void {
   min-height: 30px;
   align-items: center;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
+  border-radius: 999px;
   padding: 0.35rem 0.55rem;
   background: #f7f9fc;
   color: var(--warehouse-detail-muted);
@@ -684,9 +726,9 @@ function goToPacking(): void {
   align-items: center;
   margin-bottom: 1rem;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
-  padding: 0.8rem;
-  background: linear-gradient(180deg, #fff, #f7f9fc);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(180deg, #fff, #f7faff);
 }
 .warehouse-order-details-page__status-toolbar p {
   margin: 0;
@@ -713,7 +755,7 @@ function goToPacking(): void {
   align-items: center;
   margin-bottom: 1rem;
   border: 1px solid #fde68a;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 0.85rem;
   background: #fffbeb;
   color: #92400e;
@@ -770,7 +812,7 @@ function goToPacking(): void {
   gap: 0.75rem;
   align-items: center;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 0.85rem;
   background: #f7f9fc;
 }
@@ -780,7 +822,7 @@ function goToPacking(): void {
   width: 52px;
   height: 52px;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fff;
   color: var(--warehouse-detail-text);
 }
@@ -799,7 +841,7 @@ function goToPacking(): void {
 .warehouse-order-details-page__tabs {
   display: flex;
   gap: 0.4rem;
-  padding: 0.75rem 1rem 0;
+  padding: 0.8rem 1.25rem 0;
   border-bottom: 1px solid var(--warehouse-detail-border-soft);
   overflow-x: auto;
 }
@@ -811,7 +853,7 @@ function goToPacking(): void {
   gap: 0.4rem;
   border: 1px solid transparent;
   border-bottom: 0;
-  border-radius: 8px 8px 0 0;
+  border-radius: 9px 9px 0 0;
   padding: 0.55rem 0.8rem;
   background: transparent;
   color: var(--warehouse-detail-muted);
@@ -839,9 +881,9 @@ function goToPacking(): void {
   grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(170px, auto)) auto;
   gap: 0.65rem;
   align-items: center;
-  margin: 1rem;
+  margin: 1.15rem 1.25rem 1rem;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 0.75rem;
   background: #f7f9fc;
 }
@@ -851,7 +893,7 @@ function goToPacking(): void {
   gap: 0.5rem;
   min-width: 0;
   border: 1px solid var(--warehouse-detail-border);
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 0 0.7rem;
   background: #fff;
 }
@@ -871,18 +913,18 @@ function goToPacking(): void {
 }
 .warehouse-order-details-page__table-wrap {
   overflow: auto;
-  margin: 0 1rem 1rem;
+  margin: 0 1.25rem 1.25rem;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 .warehouse-order-details-page__empty-state {
   display: grid;
   place-items: center;
   gap: 0.45rem;
   min-height: 220px;
-  margin: 0 1rem 1rem;
+  margin: 0 1.25rem 1.25rem;
   border: 1px dashed var(--warehouse-detail-border);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 2rem 1rem;
   color: var(--warehouse-detail-muted);
   text-align: center;
@@ -944,6 +986,10 @@ function goToPacking(): void {
 .warehouse-order-details-page__partial-dialog label { display: grid; gap: .4rem; color: var(--warehouse-detail-muted); font-size: .82rem; font-weight: 800; }
 .warehouse-order-details-page__partial-quantity-input { box-sizing: border-box; width: 100%; min-height: 44px; border: 2px solid var(--app-primary); border-radius: 8px; padding: .55rem .7rem; background: #fff; color: var(--warehouse-detail-text); font: inherit; font-size: 1rem; font-weight: 800; outline: none; }.warehouse-order-details-page__partial-quantity-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 20%, transparent); }
 @media (max-width: 760px) {
+  .warehouse-order-details-page__panel-header--meta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
   .warehouse-order-details-page__status-toolbar {
     grid-template-columns: 1fr;
   }
@@ -958,9 +1004,21 @@ function goToPacking(): void {
   }
 }
 @media (max-width: 640px) {
+  .warehouse-order-details-page__panel-header,
+  .warehouse-order-details-page__panel-body {
+    padding-inline: 1rem;
+  }
   .warehouse-order-details-page__stats-grid,
   .warehouse-order-details-page__filters {
     grid-template-columns: 1fr;
+  }
+  .warehouse-order-details-page__tabs {
+    padding-inline: 1rem;
+  }
+  .warehouse-order-details-page__filters,
+  .warehouse-order-details-page__table-wrap,
+  .warehouse-order-details-page__empty-state {
+    margin-inline: 1rem;
   }
 }
 </style>
