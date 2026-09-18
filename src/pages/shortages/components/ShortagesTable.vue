@@ -16,7 +16,6 @@ import Tag from 'primevue/tag'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
-import moment from '@/utils/formatDate'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 const props = defineProps<{
@@ -195,12 +194,9 @@ function isShortageLocked(shortage: Shortage): boolean {
       </template>
     </Column>
 
-    <Column header="Aktualizacja">
+    <Column header="Uwagi" style="width: 240px; min-width: 240px; max-width: 240px">
       <template #body="{ data: shortage }">
-        <div class="shortages-table__date">
-          <strong>{{ moment(shortage.updatedAt).format('DD.MM.YYYY') }}</strong>
-          <span>{{ moment(shortage.updatedAt).format('HH:mm') }}</span>
-        </div>
+        <span class="shortages-table__notes">{{ shortage.reason || '-' }}</span>
       </template>
     </Column>
 
@@ -307,8 +303,7 @@ function isShortageLocked(shortage: Shortage): boolean {
   gap: 11px;
 }
 
-.shortages-table__product div,
-.shortages-table__date {
+.shortages-table__product div {
   display: grid;
   gap: 4px;
 }
@@ -324,7 +319,6 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 .shortages-table__product span,
 .shortages-table__product small,
-.shortages-table__date span,
 .shortages-table__muted {
   color: var(--app-text-muted);
   font-size: 0.78rem;
@@ -362,12 +356,6 @@ function isShortageLocked(shortage: Shortage): boolean {
   line-height: 1;
 }
 
-.shortages-table__date strong {
-  color: var(--app-text);
-  font-size: 0.88rem;
-  font-weight: 900;
-}
-
 .shortages-table__status-select {
   min-width: 160px;
 }
@@ -403,5 +391,18 @@ function isShortageLocked(shortage: Shortage): boolean {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.shortages-table__notes {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 </style>

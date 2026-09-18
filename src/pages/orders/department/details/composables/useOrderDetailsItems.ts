@@ -23,6 +23,7 @@ import type { Product, ProductAssignee } from '@/types/products/responses/produc
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export type OrderItemFilters = {
+  assignedToId: number | null
   search: string
   status: string | null
   laserId: number | null
@@ -84,6 +85,7 @@ export function useOrderDetailsItems({
   const lockedOrderDialogShownFor = ref<number | null>(null)
 
   const filters = reactive<OrderItemFilters>({
+    assignedToId: null,
     search: '',
     status: null,
     laserId: null,
@@ -165,6 +167,17 @@ export function useOrderDetailsItems({
     { label: 'Bez osoby', value: null },
     ...users.value.map((user) => ({ label: user.username, value: user.id })),
   ])
+  const assigneeFilterOptions = computed(() => [
+    { label: 'Wszystkie osoby', value: null },
+    ...[...new Map(
+      items.value
+        .map((item) => item.product.assignedTo)
+        .filter((assignee): assignee is ProductAssignee => Boolean(assignee))
+        .map((assignee) => [assignee.id, assignee]),
+    ).values()]
+      .sort((left, right) => left.username.localeCompare(right.username, 'pl'))
+      .map((assignee) => ({ label: assignee.username, value: assignee.id })),
+  ])
 
   const filteredItems = computed(() => {
     const query = normalize(filters.search)
@@ -182,8 +195,10 @@ export function useOrderDetailsItems({
         const matchesStatus = !filters.status || item.status?.code === filters.status
         const matchesLaser = filters.laserId === null || item.laserId === filters.laserId
         const matchesPallet = filters.palletId === null || item.palletId === filters.palletId
+        const matchesAssignee =
+          filters.assignedToId === null || item.product.assignedToId === filters.assignedToId
 
-        return matchesSearch && matchesStatus && matchesLaser && matchesPallet
+        return matchesSearch && matchesStatus && matchesLaser && matchesPallet && matchesAssignee
       })
       .sort(sortItems)
   })
@@ -437,6 +452,7 @@ export function useOrderDetailsItems({
   }
 
   function clearFilters(): void {
+    filters.assignedToId = null
     filters.search = ''
     filters.status = null
     filters.laserId = null
@@ -570,6 +586,7 @@ export function useOrderDetailsItems({
   }
 
   return {
+    assigneeFilterOptions,
     canSaveForm,
     canSendToWarehouse,
     changeItemLaser,

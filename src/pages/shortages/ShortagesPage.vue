@@ -61,10 +61,8 @@ const {
   saveShortage,
   search,
   selectedLaserId,
-  selectedSource,
   selectedStatus,
   shortageToArchive,
-  sourceOptions,
   statusOptions,
   statuses,
   totalQuantity,
@@ -158,7 +156,7 @@ const {
       <section class="shortages-page__filters">
         <span class="shortages-page__search">
           <Search :size="17" />
-          <InputText v-model="search" placeholder="Szukaj po SKU, nazwie, źródle lub autorze" />
+          <InputText v-model="search" placeholder="Szukaj po SKU, nazwie lub autorze" />
         </span>
 
         <Select
@@ -177,13 +175,6 @@ const {
           option-value="value"
           placeholder="Laser"
           :show-clear="Boolean(selectedLaserId)"
-        />
-
-        <Select
-          v-model="selectedSource"
-          :options="sourceOptions"
-          placeholder="Źródło"
-          :show-clear="Boolean(selectedSource)"
         />
 
         <Button

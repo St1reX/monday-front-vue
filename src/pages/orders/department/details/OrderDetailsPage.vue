@@ -29,6 +29,7 @@ import { getDepartmentBadgeStyle } from '@/constants/departments'
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 
 const {
+  assigneeFilterOptions,
   canSaveForm,
   canSendToWarehouse,
   changeItemLaser,
@@ -213,6 +214,13 @@ const {
             option-label="label"
             option-value="value"
             placeholder="Paleta"
+          />
+          <Select
+            v-model="filters.assignedToId"
+            :options="assigneeFilterOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Osoba"
           />
           <Button
             type="button"
@@ -502,7 +510,7 @@ const {
 .order-details-page__filters {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 190px)) auto;
+  grid-template-columns: minmax(280px, 1fr) repeat(4, minmax(150px, 190px)) auto;
   gap: 9px;
 }
 

@@ -83,7 +83,7 @@ function isItemLocked(item: OrderItem): boolean {
     :row-style="getRowStyle"
     :virtual-scroller-options="virtualScrollerOptions"
   >
-    <Column header="Produkt">
+    <Column header="Produkt" style="width: 50%; min-width: 320px">
       <template #body="{ data: item }">
         <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
@@ -158,7 +158,7 @@ function isItemLocked(item: OrderItem): boolean {
       </template>
     </Column>
 
-    <Column header="Uwagi">
+    <Column header="Uwagi" style="width: 108px; min-width: 108px; max-width: 108px">
       <template #body="{ data: item }">
         <span class="order-items-table__notes">{{ item.notes || '-' }}</span>
       </template>
@@ -229,14 +229,13 @@ function isItemLocked(item: OrderItem): boolean {
 }
 
 .order-items-table__product {
-  min-width: 220px;
+  min-width: 0;
   display: grid;
   gap: 2px;
   padding-left: 8px;
   border-left: 3px solid transparent;
 }
 
-.order-items-table__product strong,
 .order-items-table__product span,
 .order-items-table__notes {
   overflow: hidden;
@@ -248,6 +247,9 @@ function isItemLocked(item: OrderItem): boolean {
   color: var(--app-text);
   font-size: 0.88rem;
   font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .order-items-table__product span,
@@ -276,7 +278,7 @@ function isItemLocked(item: OrderItem): boolean {
 
 .order-items-table__notes {
   display: block;
-  max-width: 220px;
+  max-width: 100%;
 }
 
 .order-items-table__actions {

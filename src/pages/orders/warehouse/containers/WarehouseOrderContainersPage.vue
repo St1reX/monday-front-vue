@@ -44,6 +44,7 @@ const departmentOrderId = ref<number | null>(null)
 const itemSearch = ref('')
 const {
   canManageContainers,
+  containerManagementMessage,
   containerLabel,
   containers,
   isLoading,
@@ -294,8 +295,8 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
           </div>
         </article>
       </section>
-      <Message v-if="!canManageContainers" severity="info">
-        Edycja palet i paczek będzie dostępna po rozpoczęciu zbierania zamówienia.
+      <Message v-if="containerManagementMessage" severity="info">
+        {{ containerManagementMessage }}
       </Message>
       <section class="warehouse-containers-page__layout">
         <aside class="warehouse-containers-page__panel warehouse-containers-page__sidebar">

@@ -22,7 +22,6 @@ export function useShortagesFilters({
   const search = ref('')
   const selectedStatus = ref<string | null>(null)
   const selectedLaserId = ref<number | null>(null)
-  const selectedSource = ref<string | null>(null)
 
   const activeShortages = computed(() => shortages.value.filter((shortage) => !shortage.isArchived))
   const statusOptions = computed(() =>
@@ -39,13 +38,6 @@ export function useShortagesFilters({
         value: laser.id,
       })),
   )
-  const sourceOptions = computed(() =>
-    [
-      ...new Set(
-        activeShortages.value.map((shortage) => shortage.source).filter(Boolean) as string[],
-      ),
-    ].sort((left, right) => left.localeCompare(right, 'pl')),
-  )
   const filteredShortages = computed(() => {
     const normalizedSearch = normalizeSearch(search.value)
 
@@ -54,18 +46,16 @@ export function useShortagesFilters({
         const product = shortage.productId ? productsById.value.get(shortage.productId) : null
         const matchesStatus = !selectedStatus.value || shortage.status.code === selectedStatus.value
         const matchesLaser = !selectedLaserId.value || shortage.laserId === selectedLaserId.value
-        const matchesSource = !selectedSource.value || shortage.source === selectedSource.value
         const matchesSearch =
           !normalizedSearch ||
           normalizeSearch(shortage.productName).includes(normalizedSearch) ||
           normalizeSearch(shortage.skuCode).includes(normalizedSearch) ||
           normalizeSearch(shortage.dimension).includes(normalizedSearch) ||
           normalizeSearch(shortage.reason).includes(normalizedSearch) ||
-          normalizeSearch(shortage.source).includes(normalizedSearch) ||
           normalizeSearch(shortage.creatorName).includes(normalizedSearch) ||
           normalizeSearch(product?.model).includes(normalizedSearch)
 
-        return matchesStatus && matchesLaser && matchesSource && matchesSearch
+        return matchesStatus && matchesLaser && matchesSearch
       })
       .sort(sortShortages)
   })
@@ -85,7 +75,6 @@ export function useShortagesFilters({
     search.value = ''
     selectedStatus.value = null
     selectedLaserId.value = null
-    selectedSource.value = null
   }
 
   function sortShortages(left: Shortage, right: Shortage): number {
@@ -111,9 +100,7 @@ export function useShortagesFilters({
     manualCount,
     search,
     selectedLaserId,
-    selectedSource,
     selectedStatus,
-    sourceOptions,
     statusOptions,
     totalQuantity,
   }

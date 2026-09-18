@@ -13,8 +13,21 @@ export function useWarehouseOrderContainersData() {
   const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
   const isPackages = computed(() => order.value?.isSmallOrder ?? false)
   const canManageContainers = computed(() =>
-    order.value?.status.code === warehouseOrderStatusCodes.collecting,
+    [
+      warehouseOrderStatusCodes.collecting,
+      warehouseOrderStatusCodes.inProductionShortages,
+    ].includes(order.value?.status.code as never),
   )
+  const containerManagementMessage = computed(() => {
+    if (!order.value || canManageContainers.value) return null
+
+    if ([warehouseOrderStatusCodes.new, warehouseOrderStatusCodes.readyForCollection]
+      .includes(order.value.status.code as never)) {
+      return 'Edycja palet i paczek będzie dostępna po rozpoczęciu zbierania zamówienia.'
+    }
+
+    return 'Edycja palet i paczek nie jest dostępna po przygotowaniu transportu.'
+  })
   const pallets = ref<WarehousePallet[]>([])
   const packages = ref<WarehousePackage[]>([])
   const selectedId = ref<number | null>(null)
@@ -45,5 +58,5 @@ export function useWarehouseOrderContainersData() {
     return container.status.color ? { background: `${container.status.color}1f`, color: container.status.color } : {}
   }
 
-  return { canManageContainers, containerLabel, containers, isLoading, isPackages, order, orderId, packages, pallets, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
+  return { canManageContainers, containerManagementMessage, containerLabel, containers, isLoading, isPackages, order, orderId, packages, pallets, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
 }
