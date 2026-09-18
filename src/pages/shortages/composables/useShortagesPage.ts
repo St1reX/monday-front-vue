@@ -172,9 +172,6 @@ export function useShortagesPage() {
     isSaving.value = true
 
     try {
-      const previousShortage = form.id
-        ? shortages.value.find((shortage) => shortage.id === form.id) ?? null
-        : null
       const input = buildShortageInput(allowDuplicate)
       let savedShortage = form.id
         ? await shortagesApiClient.patchShortage(
@@ -195,7 +192,7 @@ export function useShortagesPage() {
       pendingDuplicateInput.value = null
       duplicateVisible.value = false
       if (form.id) {
-        showShortageFieldChanged(getChangedShortageFields(previousShortage), savedShortage)
+        showShortageUpdated(savedShortage)
       } else {
         toast.success('Brak został dodany', getShortageLabel(savedShortage))
       }
@@ -364,28 +361,16 @@ export function useShortagesPage() {
     toast.error('Nie udało się zapisać braku', error instanceof ApiError ? error.message : undefined)
   }
 
-  function getChangedShortageFields(previousShortage: Shortage | null): string[] {
-    if (!previousShortage) return ['Pozycja']
-
-    const fields: string[] = []
-    if (previousShortage.productId !== form.productId) fields.push('Produkt')
-    if (previousShortage.skuCode !== (normalizeText(form.skuCode) ?? null)) fields.push('SKU')
-    if (previousShortage.productName !== (normalizeText(form.productName) ?? null)) fields.push('Nazwa')
-    if (previousShortage.dimension !== (normalizeText(form.dimension) ?? null)) fields.push('Wymiar')
-    if (previousShortage.quantity !== Number(form.quantity)) fields.push('Ilość')
-    if (previousShortage.reason !== (normalizeText(form.reason) ?? null)) fields.push('Powód')
-    if (previousShortage.source !== form.source) fields.push('Źródło')
-    if (previousShortage.laserId !== form.laserId) fields.push('Laser')
-    if (previousShortage.status.code !== form.status) fields.push('Status')
-
-    return fields.length ? fields : ['Pozycja']
+  function showShortageUpdated(shortage: Shortage): void {
+    toast.success(
+      `Zmieniono brak ${getShortageLabel(shortage)}`,
+      `Brak ${getShortageLabel(shortage)} został zmieniony.`,
+    )
   }
 
-  function showShortageFieldChanged(fields: string | string[], shortage: Shortage): void {
-    const changedFields = Array.isArray(fields) ? fields : [fields]
-    const fieldLabels = changedFields.map((field) => `„${field}”`).join(', ')
+  function showShortageFieldChanged(field: string, shortage: Shortage): void {
     toast.success(
-      `${changedFields.length === 1 ? 'Pole' : 'Pola'} ${fieldLabels} ${changedFields.length === 1 ? 'zostało' : 'zostały'} zmienione`,
+      `Pole „${field}” zostało zmienione`,
       `Brak ${getShortageLabel(shortage)} został zmieniony przez użytkownika ${authStore.user?.username ?? 'nieznany'}.`,
     )
   }

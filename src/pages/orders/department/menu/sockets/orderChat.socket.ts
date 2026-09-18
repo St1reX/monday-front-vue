@@ -22,6 +22,7 @@ type UseOrdersMenuChatBadgesSocketOptions = {
 
 type UseOrderChatDialogSocketOptions = {
   orderId: Ref<string | null>
+  visible: Ref<boolean>
   messages: Ref<ChatOrderMessage[]>
   user: Ref<AppUser | null>
   markAsRead: (orderId: string) => Promise<void>
@@ -52,6 +53,7 @@ export function useOrdersMenuChatBadgesSocket({
 
 export function useOrderChatDialogSocket({
   orderId,
+  visible,
   messages,
   user,
   markAsRead,
@@ -61,7 +63,7 @@ export function useOrderChatDialogSocket({
   const typingTimers = new Map<number, ReturnType<typeof window.setTimeout>>()
 
   useSocketEvent<ChatOrderTypingUser>(orderChatSocketEvents.typingStarted, (typing) => {
-    if (typing.orderId !== orderId.value || typing.userId === user.value?.id) return
+    if (!visible.value || typing.orderId !== orderId.value || typing.userId === user.value?.id) return
 
     typingUsers.value = [...typingUsers.value.filter((item) => item.userId !== typing.userId), typing]
     const existingTimer = typingTimers.get(typing.userId)
@@ -70,7 +72,7 @@ export function useOrderChatDialogSocket({
   })
 
   useSocketEvent<ChatOrderMessage>(orderChatSocketEvents.message, (message) => {
-    if (String(message.orderId) !== orderId.value) return
+    if (!visible.value || String(message.orderId) !== orderId.value) return
 
     removeTypingUser(message.userId)
     upsertMessage(messages, normalizeMessage(message, user.value))
@@ -79,7 +81,7 @@ export function useOrderChatDialogSocket({
   })
 
   useSocketEvent<ChatOrderMessage>(orderChatSocketEvents.messageDeleted, (message) => {
-    if (String(message.orderId) !== orderId.value) return
+    if (!visible.value || String(message.orderId) !== orderId.value) return
 
     upsertMessage(messages, normalizeMessage(message, user.value))
   })

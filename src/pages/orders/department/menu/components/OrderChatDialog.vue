@@ -88,6 +88,7 @@ watch(
 
 useOrderChatDialogSocket({
   orderId: computed(() => props.orderId),
+  visible,
   messages,
   user,
   markAsRead,
