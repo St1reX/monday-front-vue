@@ -4,7 +4,7 @@ import type {
   PermissionAccessOptions,
   PermissionUser,
   PermissionUserInput,
-} from '@/types/permissions/types/permissions.types'
+} from '@/types/globals/types/permissions.types'
 
 export class PermissionsApiClient extends ApiClient {
   getAccessOptions(): Promise<PermissionAccessOptions> {
@@ -24,7 +24,10 @@ export class PermissionsApiClient extends ApiClient {
   }
 
   updatePassword(id: number, password: string): Promise<{ success: true }> {
-    return this.patch<{ success: true }, { password: string }>(`/permissions/users/${id}/password`, { password })
+    return this.patch<{ success: true }, { password: string }>(
+      `/permissions/users/${id}/password`,
+      { password },
+    )
   }
 
   deleteUser(id: number): Promise<{ message: string }> {

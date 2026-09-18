@@ -1,10 +1,3 @@
-import type { ChatOrderType } from '../responses/chat.response.types'
-
-export type ChatOrdersQuery = {
-  department: string
-  type: ChatOrderType
-}
-
 export type ChatHistoryQuery = {
   limit?: number
 }

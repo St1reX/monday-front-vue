@@ -2,7 +2,6 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   ChatGroup,
   ChatGroupMessage,
-  ChatOrder,
   ChatOrderMessage,
   ChatUnreadCounts,
   ChatActionResult,
@@ -11,7 +10,6 @@ import type {
 } from '@/types/chat/responses/chat.response.types'
 import type {
   ChatHistoryQuery,
-  ChatOrdersQuery,
   CreateChatGroupInput,
   CreateGroupMessageInput,
   CreateOrderChatMessageInput,
@@ -97,12 +95,6 @@ export class ChatApiClient extends ApiClient {
 
   markGroupAsRead(groupId: string): Promise<ChatActionResult> {
     return this.post<ChatActionResult>(`/chat/groups/${encodeURIComponent(groupId)}/read`)
-  }
-
-  getOrderChats(query: ChatOrdersQuery): Promise<ChatOrder[]> {
-    return this.get<ChatOrder[]>('/chat/orders', {
-      params: query,
-    })
   }
 
   getOrderUnreadCounts(): Promise<ChatUnreadCounts> {

@@ -9,7 +9,7 @@ import type {
   PermissionAccessOptions,
   PermissionUser,
   PermissionUserInput,
-} from '@/types/permissions/types/permissions.types'
+} from '@/types/globals/types/permissions.types'
 
 export function useAdminPermissions() {
   const toast = useAppToast()

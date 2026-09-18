@@ -1,7 +1,3 @@
-import type { ChatOrderType } from '@/constants/chat/chat.const'
-
-export type { ChatOrderType }
-
 export type ChatUser = {
   id: number
   username: string
@@ -38,14 +34,6 @@ export type ChatGroupMessage = {
   text: string
   isMine: boolean
   createdAt: string
-}
-
-export type ChatOrder = {
-  id: string
-  name: string | null
-  customer: string | null
-  department: string
-  type: ChatOrderType
 }
 
 export type ChatOrderMessage = {
