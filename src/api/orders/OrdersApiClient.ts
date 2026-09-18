@@ -8,7 +8,6 @@ import type {
   Pallet,
 } from '@/types/orders/responses/orders.response.types'
 import type {
-  OrderItemInput,
   OrderItemPatchInput,
   OrderInput,
   OrderPatchInput,
@@ -78,20 +77,12 @@ export class OrdersApiClient extends ApiClient {
     })
   }
 
-  addItem(orderId: number, input: OrderItemInput): Promise<OrderItem> {
-    return this.post<OrderItem, OrderItemInput>(`/orders/${orderId}/items`, input)
-  }
-
   patchItem(orderId: number, itemId: number, input: OrderItemPatchInput): Promise<OrderItem> {
     return this.patch<OrderItem, OrderItemPatchInput>(`/orders/${orderId}/items/${itemId}`, input)
   }
 
   patchItemStatus(orderId: number, itemId: number, status: string | null, expectedUpdatedAt?: string): Promise<OrderItem> {
     return this.patch<OrderItem, { status: string | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/status`, { status, expectedUpdatedAt })
-  }
-
-  deleteItem(orderId: number, itemId: number): Promise<DeleteOrderResult> {
-    return this.delete<DeleteOrderResult>(`/orders/${orderId}/items/${itemId}`)
   }
 
   getPallets(orderId: number): Promise<Pallet[]> {

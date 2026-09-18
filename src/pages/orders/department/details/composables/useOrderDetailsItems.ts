@@ -5,21 +5,16 @@ import { ApiError } from '@/api/errors'
 import type { ReadyForWarehouseErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
-import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useAuthStore } from '@/stores/auth.store'
-import {
-  laserStatusCodes,
-  orderStatusCodes,
-} from '@/constants/orders/orders.const'
+import { orderStatusCodes } from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type {
   Order,
   OrderItem,
-  OrderItemProduct,
   Pallet,
 } from '@/types/orders/responses/orders.response.types'
-import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
+import type { ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export type OrderItemFilters = {
@@ -32,8 +27,6 @@ export type OrderItemFilters = {
 
 export type OrderItemForm = {
   id: number | null
-  product: Product | OrderItemProduct | null
-  quantity: number
   manualDimensions: string
   status: string | null
   laserId: number | null
@@ -50,7 +43,6 @@ type UseOrderDetailsItemsOptions = {
   lasers: Ref<Laser[]>
   users: Ref<ProductAssignee[]>
   refreshItemsAndPallets: (orderId: number) => Promise<void>
-  removeItem: (itemId: number) => void
   setItems: (items: OrderItem[]) => void
   setOrder: (order: Order) => void
   upsertItem: (item: OrderItem) => void
@@ -65,7 +57,6 @@ export function useOrderDetailsItems({
   lasers,
   users,
   refreshItemsAndPallets,
-  removeItem,
   setItems,
   setOrder,
   upsertItem,
@@ -73,7 +64,6 @@ export function useOrderDetailsItems({
 }: UseOrderDetailsItemsOptions) {
   const router = useRouter()
   const toast = useAppToast()
-  const confirm = useAppConfirm()
   const authStore = useAuthStore()
   const dialogVisible = ref(false)
   const readyForWarehouseDialogVisible = ref(false)
@@ -94,8 +84,6 @@ export function useOrderDetailsItems({
 
   const form = reactive<OrderItemForm>({
     id: null,
-    product: null,
-    quantity: 1,
     manualDimensions: '',
     status: null,
     laserId: null,
@@ -104,7 +92,7 @@ export function useOrderDetailsItems({
     notes: '',
   })
 
-  const canSaveForm = computed(() => Boolean(form.product && form.quantity > 0))
+  const canSaveForm = computed(() => form.id !== null)
   const isOrderLocked = computed(() =>
     Boolean(
       order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse,
@@ -116,13 +104,6 @@ export function useOrderDetailsItems({
       !isOrderLocked.value &&
       order.value.status?.code !== orderStatusCodes.sentToWarehouse,
     ),
-  )
-
-  watch(
-    () => form.product?.id,
-    () => {
-      form.assignedToId = form.product?.assignedToId ?? null
-    },
   )
 
   watch(
@@ -218,32 +199,12 @@ export function useOrderDetailsItems({
     }
   })
 
-  function openAddDialog(): void {
-    if (isOrderLocked.value) return
-
-    formError.value = null
-    Object.assign(form, {
-      id: null,
-      product: null,
-      quantity: 1,
-      manualDimensions: '',
-      status: null,
-      laserId: null,
-      palletId: null,
-      assignedToId: null,
-      notes: '',
-    })
-    dialogVisible.value = true
-  }
-
   function openEditDialog(item: OrderItem): void {
     if (isOrderLocked.value) return
 
     formError.value = null
     Object.assign(form, {
       id: item.id,
-      product: item.product,
-      quantity: item.quantity,
       manualDimensions: item.product.manualDimensions ?? '',
       status: item.status?.code ?? null,
       laserId: item.laserId,
@@ -257,9 +218,8 @@ export function useOrderDetailsItems({
   async function saveItem(): Promise<void> {
     if (isOrderLocked.value) return
 
-    const status = form.status
-    if (!order.value || !canSaveForm.value || !form.product || !status) {
-      formError.value = 'Uzupełnij produkt, ilość i status.'
+    if (!order.value || !canSaveForm.value || form.id === null) {
+      formError.value = 'Nie udało się ustalić edytowanej pozycji.'
       return
     }
 
@@ -267,29 +227,24 @@ export function useOrderDetailsItems({
     formError.value = null
 
     try {
-      const previousItem = form.id
-        ? items.value.find((item) => item.id === form.id) ?? null
-        : null
+      const previousItem = items.value.find((item) => item.id === form.id) ?? null
+      if (!previousItem) {
+        formError.value = 'Edytowana pozycja nie istnieje.'
+        return
+      }
       const manualDimensions = form.manualDimensions.trim() || null
       const payload = {
-        productId: form.product.id,
-        quantity: form.quantity,
-        status,
-        laserStatus: laserStatusCodes.waiting,
+        status: form.status,
         laserId: form.laserId,
         assignedToId: form.assignedToId,
         notes: form.notes.trim() || null,
-        cutAt: null,
-        finishedAt: null,
       }
-      let savedItem = form.id
-        ? await ordersApiClient.patchItem(order.value.id, form.id, {
-            ...payload,
-            expectedUpdatedAt: items.value.find((item) => item.id === form.id)?.updatedAt,
-          })
-        : await ordersApiClient.addItem(order.value.id, payload)
+      let savedItem = await ordersApiClient.patchItem(order.value.id, form.id, {
+        ...payload,
+        expectedUpdatedAt: previousItem.updatedAt,
+      })
 
-      if (form.id && manualDimensions !== form.product.manualDimensions) {
+      if (manualDimensions !== previousItem.product.manualDimensions) {
         const product = await productsApiClient.patchProduct(savedItem.productId, { manualDimensions })
         setItems(
           items.value.map((candidate) => {
@@ -319,11 +274,7 @@ export function useOrderDetailsItems({
       }
 
       dialogVisible.value = false
-      if (form.id) {
-        showItemFieldChanged(getChangedItemFields(previousItem, manualDimensions), savedItem)
-      } else {
-        toast.success('Pozycja została dodana', `SKU ${savedItem.product.skuCode}`)
-      }
+      showItemFieldChanged(getChangedItemFields(previousItem, manualDimensions), savedItem)
     } catch (error) {
       if (form.id && error instanceof ApiError && error.status === 409) {
         handleItemConflict(form.id)
@@ -388,27 +339,6 @@ export function useOrderDetailsItems({
       }),
     )
     showItemFieldChanged('Osoba', item)
-  }
-
-  function confirmDeleteItem(item: OrderItem): void {
-    if (!order.value || isOrderLocked.value) return
-
-    confirm.require({
-      header: 'Usunąć pozycję?',
-      message: `Czy na pewno usunąć ${item.product.model} (${item.product.skuCode})?`,
-      acceptLabel: 'Usuń',
-      accept: async () => {
-        if (!order.value) return
-
-        try {
-          await ordersApiClient.deleteItem(order.value.id, item.id)
-          removeItem(item.id)
-          toast.success('Pozycja usunięta', item.product.skuCode)
-        } catch (error) {
-          handleItemUpdateError(error, item.id)
-        }
-      },
-    })
   }
 
   async function confirmReadyForWarehouse(): Promise<void> {
@@ -503,8 +433,6 @@ export function useOrderDetailsItems({
     if (!previousItem) return ['Pozycja']
 
     const fields: string[] = []
-    if (previousItem.productId !== form.product?.id) fields.push('Produkt')
-    if (previousItem.quantity !== form.quantity) fields.push('Ilość')
     if ((previousItem.status?.code ?? null) !== form.status) fields.push('Status')
     if (previousItem.laserId !== form.laserId) fields.push('Laser')
     if (previousItem.product.assignedToId !== form.assignedToId) fields.push('Osoba')
@@ -594,7 +522,6 @@ export function useOrderDetailsItems({
     changeItemStatus,
     changeProductAssignee,
     clearFilters,
-    confirmDeleteItem,
     confirmReadyForWarehouse,
     dialogVisible,
     filteredItems,
@@ -607,7 +534,6 @@ export function useOrderDetailsItems({
     isSaving,
     laserOptions,
     lockedOrderDialogVisible,
-    openAddDialog,
     openEditDialog,
     palletAssignmentOptions,
     palletOptions,

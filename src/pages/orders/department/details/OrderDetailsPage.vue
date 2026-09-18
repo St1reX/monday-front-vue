@@ -5,7 +5,6 @@ import {
   ClipboardList,
   ClipboardCheck,
   FilterX,
-  PackagePlus,
   RefreshCw,
   Search,
   Truck,
@@ -37,7 +36,6 @@ const {
   changeItemStatus,
   changeProductAssignee,
   clearFilters,
-  confirmDeleteItem,
   confirmReadyForWarehouse,
   dialogVisible,
   filteredItems,
@@ -56,14 +54,11 @@ const {
   laserOptions,
   loadPageData,
   lockedOrderDialogVisible,
-  openAddDialog,
   openEditDialog,
   order,
   palletAssignmentOptions,
   palletOptions,
-  productSuggestions,
   saveItem,
-  searchProducts,
   statusOptions,
   summary,
   userOptions,
@@ -172,7 +167,6 @@ const {
             :class="{ 'is-active': activePanel === 'actions' }"
             @click="activePanel = 'actions'"
           >
-            <PackagePlus :size="16" />
             <span>Akcje</span>
           </button>
           <button
@@ -236,15 +230,6 @@ const {
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <button
-            type="button"
-            class="order-details-page__action-card"
-            :disabled="isOrderLocked"
-            @click="openAddDialog"
-          >
-            <PackagePlus :size="18" />
-            <strong>Dodaj pozycję</strong>
-          </button>
           <button type="button" class="order-details-page__action-card" @click="goToPallets">
             <Boxes :size="18" />
             <strong>Palety</strong>
@@ -280,7 +265,6 @@ const {
           :pallet-options="palletAssignmentOptions"
           :status-options="statusOptions"
           :user-options="userOptions"
-          @delete="confirmDeleteItem"
           @edit="openEditDialog"
           @update-assignee="changeProductAssignee"
           @update-laser="changeItemLaser"
@@ -298,11 +282,9 @@ const {
       :is-saving="isSaving"
       :laser-options="laserOptions"
       :pallet-options="palletAssignmentOptions"
-      :product-suggestions="productSuggestions"
       :status-options="statusOptions"
       :user-options="userOptions"
       @save="saveItem"
-      @search-products="searchProducts"
     />
 
     <BlockingActionDialog

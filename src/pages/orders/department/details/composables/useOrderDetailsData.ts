@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
@@ -7,7 +7,7 @@ import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
-import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
+import type { ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export function useOrderDetailsData() {
@@ -20,10 +20,7 @@ export function useOrderDetailsData() {
   const statuses = ref<StatusResponse[]>([])
   const lasers = ref<Laser[]>([])
   const users = ref<ProductAssignee[]>([])
-  const productSuggestions = ref<Product[]>([])
   const isLoadingPage = ref(false)
-  let productSearchTimeout: ReturnType<typeof window.setTimeout> | undefined
-  let productSearchRequestId = 0
 
   const orderId = computed(() => Number(route.params.id))
   const isPageLoadingVisible = computed(() => isLoadingPage.value && !order.value)
@@ -101,42 +98,6 @@ export function useOrderDetailsData() {
     order.value = await ordersApiClient.getOrder(id)
   }
 
-  function searchProducts(event: { query: string }): void {
-    const query = event.query.trim()
-    productSearchRequestId += 1
-
-    if (productSearchTimeout) {
-      window.clearTimeout(productSearchTimeout)
-    }
-
-    if (!order.value || query.length < 2) {
-      productSuggestions.value = []
-      return
-    }
-
-    const requestId = productSearchRequestId
-    const departmentId = order.value.departmentId
-
-    productSearchTimeout = window.setTimeout(() => {
-      void productsApiClient
-        .getProducts({
-          departmentId,
-          search: query,
-        })
-        .then((products) => {
-          if (requestId === productSearchRequestId) {
-            productSuggestions.value = products
-          }
-        })
-    }, 500)
-  }
-
-  onBeforeUnmount(() => {
-    if (productSearchTimeout) {
-      window.clearTimeout(productSearchTimeout)
-    }
-  })
-
   function upsertItem(item: OrderItem): void {
     const index = items.value.findIndex((candidate) => candidate.id === item.id)
     if (index === -1) {
@@ -147,10 +108,6 @@ export function useOrderDetailsData() {
     items.value = items.value.map((candidate) => (candidate.id === item.id ? item : candidate))
   }
 
-  function removeItem(itemId: number): void {
-    items.value = items.value.filter((candidate) => candidate.id !== itemId)
-  }
-
   return {
     isPageLoadingVisible,
     items,
@@ -159,12 +116,9 @@ export function useOrderDetailsData() {
     order,
     orderId,
     pallets,
-    productSuggestions,
     refreshItemsAndPallets,
     refreshOrder,
     refreshPallets,
-    removeItem,
-    searchProducts,
     statuses,
     upsertItem,
     users,

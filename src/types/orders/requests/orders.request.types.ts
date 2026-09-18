@@ -22,21 +22,13 @@ export type OrderInput = {
 
 export type OrderPatchInput = Partial<OrderInput>
 
-export type OrderItemInput = {
-  productId: number
+export type OrderItemPatchInput = {
   laserId?: number | null
-  status: string
-  laserStatus: string
-  quantity: number
+  status?: string | null
   assignedToId?: number | null
-  notes: string | null
-  sortOrder?: number | null
-  cutAt: string | null
-  finishedAt: string | null
+  notes?: string | null
+  expectedUpdatedAt?: string
 }
-
-export type OrderItemPatchInput = Partial<OrderItemInput>
-  & { expectedUpdatedAt?: string }
 
 export type PalletInput = {
   name?: string

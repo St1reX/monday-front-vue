@@ -35,9 +35,7 @@ export function useOrderDetailsSocket({
   )
   useSocketPresence(orderDetailsSocketPage, orderSocketTab)
 
-  useSocketEvent<OrderItemSocketEvent>('orders_item_created', handleExternalItemChange)
   useSocketEvent<OrderItemSocketEvent>('orders_item_updated', handleExternalItemChange)
-  useSocketEvent<OrderItemSocketEvent>('orders_item_deleted', handleExternalItemChange)
   useSocketEvent<OrderItemSocketEvent>('orders_item_completed', handleExternalItemChange)
   useSocketEvent<OrderPalletContentsSocketEvent>('pallets_pallet_contents_updated', handleExternalPalletContentsChange)
   useSocketEvent<OrderPalletSocketEvent>('pallets_pallet_created', handleExternalPalletCreated)

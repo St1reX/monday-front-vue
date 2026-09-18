@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MessageCircleWarning, Pencil, Trash2 } from '@lucide/vue'
+import { MessageCircleWarning, Pencil } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -28,7 +28,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   edit: [item: OrderItem]
-  delete: [item: OrderItem]
   updateStatus: [item: OrderItem, status: string | null]
   updateLaser: [item: OrderItem, laserId: number | null]
   updatePallet: [item: OrderItem, palletId: number | null]
@@ -169,18 +168,6 @@ function isItemLocked(item: OrderItem): boolean {
         <div class="order-items-table__actions">
           <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="isItemLocked(item)" @click="emit('edit', item)">
             <Pencil :size="16" />
-          </Button>
-          <Button
-            type="button"
-            text
-            rounded
-            severity="danger"
-            title="Usuń"
-            aria-label="Usuń"
-            :disabled="isItemLocked(item)"
-            @click="emit('delete', item)"
-          >
-            <Trash2 :size="16" />
           </Button>
         </div>
       </template>
