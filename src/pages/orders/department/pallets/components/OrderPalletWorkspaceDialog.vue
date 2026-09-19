@@ -30,6 +30,7 @@ const props = defineProps<{
   isSaving: boolean
   orderLocked: boolean
   order: Order
+  parametersReadonly: boolean
   pallet: Pallet | null
   readonly: boolean
   typeOptions: Array<Option<PalletType>>
@@ -50,11 +51,20 @@ const pickedItems = ref<[PalletItem[], PalletItem[]]>([[], []])
 const sourceFilter = ref('')
 const targetFilter = ref('')
 
-const orderItems = computed(
-  () => props.pallet?.items.filter((item) => item.sourceType === 'order') ?? [],
+const ownOrderItems = computed(
+  () =>
+    props.pallet?.items.filter(
+      (item) => item.sourceType === 'order' && item.orderId === props.order.id,
+    ) ?? [],
+)
+const otherDepartmentItems = computed(
+  () =>
+    props.pallet?.items.filter(
+      (item) => item.sourceType === 'order' && item.orderId !== props.order.id,
+    ) ?? [],
 )
 const availableOrderItems = computed(() => {
-  const selectedIds = new Set(orderItems.value.map((item) => item.id))
+  const selectedIds = new Set(ownOrderItems.value.map((item) => item.id))
 
   return (
     props.pallet?.availableItems.filter(
@@ -76,7 +86,7 @@ const readonlyMessage = computed(() => {
     : 'Ta paleta jest już ukończona. Parametry i zawartość palety są tylko do podglądu.'
 })
 const hasItemChanges = computed(() => {
-  const initialIds = orderItems.value
+  const initialIds = ownOrderItems.value
     .map((item) => item.id)
     .sort()
     .join(',')
@@ -97,7 +107,7 @@ watch(
     form.type = props.pallet.type ?? palletTypes.crate
     form.extraWeight = props.pallet.extraWeight
     form.manualWeightKg = props.pallet.manualWeightKg
-    pickedItems.value = [[...availableOrderItems.value], [...orderItems.value]]
+    pickedItems.value = [[...availableOrderItems.value], [...ownOrderItems.value]]
     sourceFilter.value = ''
     targetFilter.value = ''
   },
@@ -105,7 +115,7 @@ watch(
 )
 
 function saveParams(): void {
-  if (!props.pallet || props.readonly) return
+  if (!props.pallet || props.parametersReadonly) return
 
   emit('saveParams', props.pallet, { ...form })
 }
@@ -170,8 +180,11 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 
       <form class="order-pallet-workspace__form" @submit.prevent="saveParams">
         <header>
-          <strong>Parametry palety</strong>
-          <Button type="submit" label="Zapisz" :disabled="readonly" :loading="isSaving">
+          <div>
+            <strong>Parametry palety</strong>
+            <small v-if="parametersReadonly && !readonly">Tylko dział-właściciel może zmieniać parametry palety.</small>
+          </div>
+          <Button type="submit" label="Zapisz" :disabled="parametersReadonly" :loading="isSaving">
             <Save :size="16" />
           </Button>
         </header>
@@ -183,16 +196,16 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
             :options="typeOptions"
             option-label="label"
             option-value="value"
-            :disabled="readonly"
+            :disabled="parametersReadonly"
           />
         </label>
         <label>
           <span>Dodatkowa waga</span>
-          <InputNumber v-model="form.extraWeight" :min="0" suffix=" kg" :disabled="readonly" />
+          <InputNumber v-model="form.extraWeight" :min="0" suffix=" kg" :disabled="parametersReadonly" />
         </label>
         <label>
           <span>Waga ręczna</span>
-          <InputNumber v-model="form.manualWeightKg" :min="0" suffix=" kg" :disabled="readonly" />
+          <InputNumber v-model="form.manualWeightKg" :min="0" suffix=" kg" :disabled="parametersReadonly" />
         </label>
       </form>
 
@@ -277,6 +290,14 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
         </div>
       </section>
 
+      <section v-if="otherDepartmentItems.length" class="order-pallet-workspace__external">
+        <strong>Pozycje innych działów na palecie</strong>
+        <div v-for="item in otherDepartmentItems" :key="item.id">
+          <span>{{ item.skuCode || '-' }}</span>
+          <small>{{ item.department?.name || `Zamówienie #${item.orderId}` }} · {{ item.model || '-' }} · {{ item.quantity }} szt.</small>
+        </div>
+      </section>
+
       <section v-if="warehouseItems.length" class="order-pallet-workspace__warehouse">
         <strong>Pozycje magazynowe na palecie</strong>
         <div v-for="item in warehouseItems" :key="item.id">
@@ -314,6 +335,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 .order-pallet-workspace__header div,
 .order-pallet-workspace__form,
 .order-pallet-workspace__items,
+.order-pallet-workspace__external,
 .order-pallet-workspace__warehouse {
   display: grid;
 }
@@ -347,6 +369,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 
 .order-pallet-workspace__form,
 .order-pallet-workspace__items,
+.order-pallet-workspace__external,
 .order-pallet-workspace__warehouse {
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
@@ -378,6 +401,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 }
 
 .order-pallet-workspace__items,
+.order-pallet-workspace__external,
 .order-pallet-workspace__warehouse {
   min-width: 0;
   width: 100%;
@@ -395,11 +419,22 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   font-weight: 950;
 }
 
+.order-pallet-workspace__form header div {
+  display: grid;
+  gap: 4px;
+}
+
 .order-pallet-workspace__items header span {
   color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 750;
   line-height: 1.35;
+}
+
+.order-pallet-workspace__form header small {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  font-weight: 750;
 }
 
 .order-pallet-workspace__transfer {
@@ -523,6 +558,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 
 .order-pallet-workspace__item span,
 .order-pallet-workspace__item small,
+.order-pallet-workspace__external small,
 .order-pallet-workspace__warehouse small {
   overflow: hidden;
   color: var(--app-text-muted);
@@ -540,6 +576,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   text-align: center;
 }
 
+.order-pallet-workspace__external div,
 .order-pallet-workspace__warehouse div {
   display: grid;
   gap: 2px;

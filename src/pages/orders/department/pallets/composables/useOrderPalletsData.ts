@@ -33,7 +33,7 @@ export function useOrderPalletsData() {
         ]),
       )
       order.value = loadedOrder
-      pallets.value = loadedPallets
+      pallets.value = sortPallets(loadedPallets, loadedOrder.departmentId)
     } finally {
       isLoadingPage.value = false
     }
@@ -41,9 +41,21 @@ export function useOrderPalletsData() {
 
   function upsertPallet(pallet: Pallet): void {
     const exists = pallets.value.some((candidate) => candidate.id === pallet.id)
-    pallets.value = exists
+    const updatedPallets = exists
       ? pallets.value.map((candidate) => (candidate.id === pallet.id ? pallet : candidate))
       : [...pallets.value, pallet]
+    pallets.value = sortPallets(updatedPallets, order.value?.departmentId)
+  }
+
+  function sortPallets(rows: Pallet[], departmentId: number | undefined): Pallet[] {
+    return [...rows].sort((first, second) => {
+      const firstIsOwned = first.ownerDepartmentId === departmentId
+      const secondIsOwned = second.ownerDepartmentId === departmentId
+
+      if (firstIsOwned === secondIsOwned) return 0
+
+      return firstIsOwned ? -1 : 1
+    })
   }
 
   function nextPalletName(): string {

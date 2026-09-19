@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Boxes, CheckCircle2, FileText, Pencil, Trash2 } from '@lucide/vue'
+import { Boxes, CheckCircle2, FileText, Pencil, Share2, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -9,8 +9,9 @@ import { palletStatusCodes } from '@/constants/pallets/pallets.const'
 import type { Pallet } from '@/types/orders/responses/orders.response.types'
 import moment from '@/utils/formatDate'
 
-defineProps<{
+const props = defineProps<{
   canManagePallets: boolean
+  departmentId: number
   isOrderLocked: boolean
   pallets: Pallet[]
 }>()
@@ -40,6 +41,10 @@ function getReadyButtonTitle(pallet: Pallet): string {
 
   return 'Zakończ paletę'
 }
+
+function isPalletOwner(pallet: Pallet): boolean {
+  return pallet.ownerDepartmentId === props.departmentId
+}
 </script>
 
 <template>
@@ -56,6 +61,10 @@ function getReadyButtonTitle(pallet: Pallet): string {
           <div class="order-pallets-table__name">
             <strong>{{ pallet.name }}</strong>
             <span>{{ pallet.type || 'Bez typu' }}</span>
+            <span v-if="!isPalletOwner(pallet)" class="order-pallets-table__shared-badge">
+              <Share2 :size="12" />
+              Współdzielone
+            </span>
           </div>
         </template>
       </Column>
@@ -109,7 +118,7 @@ function getReadyButtonTitle(pallet: Pallet): string {
               <Pencil :size="16" />
             </Button>
             <Button
-              v-if="!isOrderLocked"
+              v-if="canManagePallets && !isOrderLocked && isPalletOwner(pallet)"
               type="button"
               text
               rounded
@@ -122,7 +131,7 @@ function getReadyButtonTitle(pallet: Pallet): string {
               <CheckCircle2 :size="16" />
             </Button>
             <Button
-              v-if="canManagePallets && !isOrderLocked"
+              v-if="canManagePallets && !isOrderLocked && isPalletOwner(pallet)"
               type="button"
               text
               rounded
@@ -174,6 +183,22 @@ function getReadyButtonTitle(pallet: Pallet): string {
   color: var(--app-text-muted);
   font-size: 0.78rem;
   font-weight: 750;
+}
+
+.order-pallets-table__shared-badge {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-primary) 7%, transparent);
+  color: var(--app-primary);
+  font-size: 0.68rem;
+  font-weight: 850;
+  line-height: 1.2;
 }
 
 .order-pallets-table__actions {

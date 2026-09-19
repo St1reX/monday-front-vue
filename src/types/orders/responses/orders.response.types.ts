@@ -92,6 +92,11 @@ export type PalletItem = {
   sourceType: PalletItemSourceType
   orderId: number | null
   warehouseOrderId: number | null
+  department: {
+    id: number
+    slug: string
+    name: string
+  } | null
   productId: number | null
   skuCode: string | null
   model: string | null

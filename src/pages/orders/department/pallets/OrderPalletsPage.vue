@@ -27,6 +27,7 @@ const {
   isOrderLocked,
   isLoadingImportablePallets,
   isSaving,
+  isWorkspaceParametersReadonly,
   isWorkspaceReadonly,
   loadImportablePallets,
   loadPageData,
@@ -111,6 +112,7 @@ const {
 
       <OrderPalletsTable
         :can-manage-pallets="canManagePallets"
+        :department-id="order.departmentId"
         :is-order-locked="isOrderLocked"
         :pallets="pallets"
         @delete="confirmDeletePallet"
@@ -142,6 +144,7 @@ const {
       :order="order"
       :order-locked="isOrderLocked"
       :pallet="workspacePallet"
+      :parameters-readonly="isWorkspaceParametersReadonly"
       :readonly="isWorkspaceReadonly"
       :type-options="typeOptions"
       @save-items="saveWorkspacePalletItems"

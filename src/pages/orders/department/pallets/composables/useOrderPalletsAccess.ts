@@ -36,5 +36,17 @@ export function useOrderPalletsAccess({
   const isWorkspaceReadonly = computed(() =>
     Boolean(isOrderLocked.value || workspacePallet.value?.locked || workspacePallet.value?.ready),
   )
-  return { canManagePallets, isOrderLocked, isWorkspaceReadonly }
+  const isWorkspaceOwner = computed(
+    () => workspacePallet.value?.ownerDepartmentId === order.value?.departmentId,
+  )
+  const isWorkspaceParametersReadonly = computed(
+    () => isWorkspaceReadonly.value || !isWorkspaceOwner.value,
+  )
+
+  return {
+    canManagePallets,
+    isOrderLocked,
+    isWorkspaceParametersReadonly,
+    isWorkspaceReadonly,
+  }
 }

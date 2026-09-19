@@ -4,6 +4,7 @@ import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
 import type { OrderPalletContentsSocketEvent, OrderPalletSocketEvent, OrderSocketEvent } from '@/types/orders/sockets/orders.socket.types'
+import type { WarehouseSocketEvent } from '@/types/warehouse/sockets/warehouse.socket.types'
 
 const orderPalletsSocketPage = 'orders-pallets'
 const refreshDelayMs = 3_000
@@ -29,6 +30,14 @@ export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocke
   )
   useSocketEvent<OrderSocketEvent>('orders_item_completed', handleExternalOrderItemCompleted)
   useSocketEvent<OrderSocketEvent>('orders_order_ready_for_warehouse', handleExternalOrderReadyForWarehouse)
+  useSocketEvent<WarehouseSocketEvent>(
+    'warehouse_pallet_department_order_assigned',
+    handlePalletAssignmentChange,
+  )
+  useSocketEvent<WarehouseSocketEvent>(
+    'warehouse_pallet_department_order_unassigned',
+    handlePalletAssignmentChange,
+  )
 
   function handleExternalPalletCreated(event: OrderPalletSocketEvent): void {
     if (event.orderId !== orderId.value) return
@@ -77,6 +86,12 @@ export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocke
     if (event.orderId !== orderId.value) return
 
     showSocketRefreshToast({ title: 'Zamówienie przekazano do magazynu', action: 'przekazał zamówienie do magazynu', actor: event.actor, refreshDelayMs })
+    scheduleRefresh()
+  }
+
+  function handlePalletAssignmentChange(event: WarehouseSocketEvent): void {
+    if (event.departmentOrderId !== orderId.value) return
+
     scheduleRefresh()
   }
 
