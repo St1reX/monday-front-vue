@@ -17,6 +17,12 @@ const containers = computed(() => order.value?.isSmallOrder ? order.value.packag
 const containerName = computed(() => order.value?.isSmallOrder ? 'Paczki' : 'Palety')
 const readyContainers = computed(() => order.value?.isSmallOrder ? order.value.summary.readyPackageCount : order.value?.summary.readyPalletCount ?? 0)
 const totalContainers = computed(() => order.value?.isSmallOrder ? order.value.summary.packageCount : order.value?.summary.palletCount ?? 0)
+const itemSectionDescription = computed(() => {
+  if (!order.value) return ''
+  if (order.value.noPallets) return 'Statusy produkcji i ilości pozycji.'
+
+  return `Statusy produkcji i przypisanie do ${order.value.isSmallOrder ? 'paczek' : 'palet'}.`
+})
 const readyPercent = computed(() => {
   if (!order.value?.counts.totalQuantity) return 0
   return Math.round((order.value.counts.readyQuantity / order.value.counts.totalQuantity) * 100)
@@ -86,7 +92,7 @@ function formatWeight(weight: number): string {
 
       <div class="warehouse-public-page__grid" :class="{ 'warehouse-public-page__grid--single': order.noPallets }">
         <section class="warehouse-public-page__section">
-          <header><div><h2>Pozycje zamówienia</h2><p>Statusy produkcji i przypisanie do {{ order.isSmallOrder ? 'paczek' : 'palet' }}.</p></div></header>
+          <header><div><h2>Pozycje zamówienia</h2><p>{{ itemSectionDescription }}</p></div></header>
           <div v-if="order.items.length" class="warehouse-public-page__items">
             <article v-for="item in order.items" :key="`${item.skuCode}-${item.model}`" class="warehouse-public-page__item" :class="{ 'is-ready': item.readiness === 'ready' }">
               <div><strong><em :class="`is-${item.readiness}`">{{ itemReadiness(item.readiness) }}</em>{{ item.skuCode }}</strong><p>{{ item.model }}<span v-if="item.departmentName">{{ item.departmentName }}</span></p></div>

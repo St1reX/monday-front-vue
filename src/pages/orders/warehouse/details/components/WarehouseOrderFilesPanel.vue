@@ -1,0 +1,86 @@
+<script setup lang="ts">
+import { Download, FileUp } from '@lucide/vue'
+import Button from 'primevue/button'
+import { ref } from 'vue'
+
+import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { useAppToast } from '@/composables/useAppToast'
+
+const props = defineProps<{ orderId: number }>()
+const fileInput = ref<HTMLInputElement | null>(null)
+const isUploading = ref(false)
+const isDownloading = ref(false)
+const toast = useAppToast()
+
+function selectFiles(): void {
+  fileInput.value?.click()
+}
+
+async function uploadFiles(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const files = [...(input.files ?? [])]
+  input.value = ''
+  if (!files.length) return
+
+  isUploading.value = true
+  try {
+    await warehouseApiClient.uploadOrderFiles(props.orderId, files)
+    toast.success('Pliki dodane', `Dodano ${files.length} ${files.length === 1 ? 'plik' : 'pliki'} do zamówienia.`)
+  } finally {
+    isUploading.value = false
+  }
+}
+
+async function downloadFiles(): Promise<void> {
+  isDownloading.value = true
+  try {
+    const { blob, filename } = await warehouseApiClient.downloadOrderFiles(props.orderId)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.click()
+    URL.revokeObjectURL(url)
+  } finally {
+    isDownloading.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="warehouse-order-files-panel">
+    <p>Możesz dodać maksymalnie 20 plików naraz, po 50 MB każdy.</p>
+    <input
+      ref="fileInput"
+      class="warehouse-order-files-panel__input"
+      type="file"
+      multiple
+      accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,.ods,.odt,.jpg,.jpeg,.png,.webp,.zip"
+      @change="uploadFiles"
+    >
+    <div class="warehouse-order-files-panel__actions">
+      <Button label="Dodaj pliki" :loading="isUploading" @click="selectFiles"><FileUp :size="17" /></Button>
+      <Button label="Pobierz wszystkie" severity="secondary" outlined :loading="isDownloading" @click="downloadFiles"><Download :size="17" /></Button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.warehouse-order-files-panel {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #f7f9fc;
+}
+.warehouse-order-files-panel > p {
+  margin: 0;
+  color: #607086;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.warehouse-order-files-panel__input { display: none; }
+.warehouse-order-files-panel__actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+</style>

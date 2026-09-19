@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import {
   Boxes,
+  Download,
+  FilePlus2,
+  FolderOpen,
   Layers,
+  Link,
   ListChecks,
-  MoreHorizontal,
   Package,
   PackageSearch,
+  RefreshCw,
   Search,
+  Settings2,
   Timer,
+  Trash2,
   TriangleAlert,
 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
@@ -16,15 +22,13 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
-import ProgressBar from 'primevue/progressbar'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppToast } from '@/composables/useAppToast'
-import WarehouseOrderActionsDialog from './components/WarehouseOrderActionsDialog.vue'
-import WarehouseOrderFilesDialog from './components/WarehouseOrderFilesDialog.vue'
+import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'
 import WarehouseOrderStartCollectionDialog from './components/WarehouseOrderStartCollectionDialog.vue'
 import WarehouseOrderTransportDialog from './components/WarehouseOrderTransportDialog.vue'
@@ -36,8 +40,6 @@ import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
-const actionsVisible = ref(false)
-const filesVisible = ref(false)
 const itemActionsVisible = ref(false)
 const partialCollectionVisible = ref(false)
 const selectedItem = ref<import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem | null>(null)
@@ -46,7 +48,7 @@ const errorPalletId = ref<number | null>(null)
 const warehousePallets = ref<import('@/types/warehouse/responses/warehouse.response.types').WarehousePallet[]>([])
 const router = useRouter()
 const toast = useAppToast()
-const activeTab = ref<'items' | 'departments'>('items')
+const activeTab = ref<'items' | 'files' | 'management'>('items')
 const {
   isPageLoadingVisible,
   itemStatuses,
@@ -265,12 +267,13 @@ function goToPacking(): void {
             </div>
           </div>
           <div class="warehouse-order-details-page__detail-actions">
-            <Button label="Pakowanie" severity="secondary" outlined @click="goToPacking"
-              ><Boxes :size="18"
-            /></Button>
-            <Button label="Akcje" @click="actionsVisible = true"
-              ><MoreHorizontal :size="18"
-            /></Button>
+            <Button severity="secondary" outlined @click="goToPacking">
+              <Boxes :size="18" />
+              <span>Palety</span>
+            </Button>
+            <Button aria-label="Odśwież dane" severity="secondary" outlined @click="actions.refresh">
+              <RefreshCw :size="18" />
+            </Button>
           </div>
         </header>
         <div class="warehouse-order-details-page__panel-body">
@@ -363,7 +366,7 @@ function goToPacking(): void {
         <header class="warehouse-order-details-page__panel-header">
           <div>
             <h2>Szczegóły zamówienia</h2>
-            <small>Pozycje magazynu oraz postęp działów.</small>
+            <small>Pozycje magazynu, pliki i narzędzia administracyjne.</small>
           </div>
         </header>
         <nav class="warehouse-order-details-page__tabs" aria-label="Zakładki szczegółów zamówienia">
@@ -377,17 +380,35 @@ function goToPacking(): void {
             <Package :size="17" /> Pozycje
           </button>
           <button
-            v-if="!order.isSmallOrder"
             type="button"
             class="warehouse-order-details-page__tab"
-            :class="{ 'is-active': activeTab === 'departments' }"
-            :aria-selected="activeTab === 'departments'"
-            @click="activeTab = 'departments'"
+            :class="{ 'is-active': activeTab === 'files' }"
+            :aria-selected="activeTab === 'files'"
+            @click="activeTab = 'files'"
           >
-            <ListChecks :size="17" /> Postęp działów
+            <FolderOpen :size="17" /> Pliki
+          </button>
+          <button
+            type="button"
+            class="warehouse-order-details-page__tab"
+            :class="{ 'is-active': activeTab === 'management' }"
+            :aria-selected="activeTab === 'management'"
+            @click="activeTab = 'management'"
+          >
+            <Settings2 :size="17" /> Zarządzanie
           </button>
         </nav>
         <template v-if="activeTab === 'items'">
+          <div class="warehouse-order-details-page__tab-toolbar">
+            <div>
+              <h3>Pozycje magazynowe</h3>
+              <p>Przeglądaj i obsługuj produkty przypisane do zamówienia.</p>
+            </div>
+            <div class="warehouse-order-details-page__disabled-action">
+              <Button label="Dodaj pozycję ręcznie" disabled><FilePlus2 :size="17" /></Button>
+              <small>Wkrótce dostępne</small>
+            </div>
+          </div>
           <div class="warehouse-order-details-page__filters">
             <label
               ><Search :size="18" /><InputText
@@ -430,70 +451,45 @@ function goToPacking(): void {
             <span>Zmień wyszukiwaną frazę albo wyczyść filtry działu i statusu.</span>
           </div>
         </template>
-        <div
-          v-else-if="order.departmentProgress.length"
-          class="warehouse-order-details-page__table-wrap"
-        >
-          <table class="warehouse-order-details-page__department-table">
-            <thead>
-              <tr>
-                <th>Dział</th>
-                <th>Zamówienie</th>
-                <th>Gotowe</th>
-                <th>Status</th>
-                <th>Pozycje</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="department in order.departmentProgress" :key="department.orderId">
-                <td>{{ department.department.name }}</td>
-                <td>{{ department.orderName || '-' }}</td>
-                <td>
-                  <strong
-                    >{{ department.completedQuantity }} / {{ department.totalQuantity }}</strong
-                  ><ProgressBar
-                    :value="
-                      department.totalQuantity
-                        ? Math.round(
-                            (department.completedQuantity / department.totalQuantity) * 100,
-                          )
-                        : 0
-                    "
-                    :show-value="false"
-                  />
-                </td>
-                <td>
-                  <Tag
-                    :value="
-                      department.isReadyForWarehouse
-                        ? 'Gotowe dla magazynu'
-                        : department.status?.label || 'Brak statusu'
-                    "
-                    :severity="department.isReadyForWarehouse ? 'success' : 'secondary'"
-                  />
-                </td>
-                <td>{{ department.itemCount }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div v-else class="warehouse-order-details-page__empty-state">
-          <ListChecks :size="30" />
-          <strong>Brak zamówień działowych</strong>
-          <span>Pozycje nie zostały jeszcze przekazane do żadnego działu produkcyjnego.</span>
-        </div>
+        <section v-else-if="activeTab === 'files'" class="warehouse-order-details-page__tab-content">
+          <header class="warehouse-order-details-page__tab-content-header">
+            <span><FolderOpen :size="19" /></span>
+            <div>
+              <h3>Pliki zamówienia</h3>
+              <p>Dokumenty, zestawienia i materiały potrzebne do realizacji.</p>
+            </div>
+          </header>
+          <WarehouseOrderFilesPanel :order-id="order.id" />
+        </section>
+        <section v-else class="warehouse-order-details-page__tab-content">
+          <header class="warehouse-order-details-page__tab-content-header">
+            <span><Settings2 :size="19" /></span>
+            <div>
+              <h3>Zarządzanie zamówieniem</h3>
+              <p>Narzędzia administracyjne i akcje pomocnicze.</p>
+            </div>
+          </header>
+          <div class="warehouse-order-details-page__management-actions">
+            <Button outlined @click="actions.exportProducts">
+              <Download :size="18" />
+              <span><strong>Pobierz zestawienie produktów</strong><small>Utwórz plik XLSX z pozycjami magazynu.</small></span>
+            </Button>
+            <Button outlined @click="copyPublicLink">
+              <Link :size="18" />
+              <span><strong>Kopiuj link dla kontrahenta</strong><small>Udostępnij publiczny podgląd realizacji zamówienia.</small></span>
+            </Button>
+          </div>
+          <div class="warehouse-order-details-page__danger-zone">
+            <div>
+              <strong>Strefa niebezpieczna</strong>
+              <small>Usunięcie zamówienia jest trwałe i obejmuje jego powiązane dane.</small>
+            </div>
+            <Button label="Usuń zamówienie" severity="danger" outlined @click="deleteOrder"><Trash2 :size="17" /></Button>
+          </div>
+        </section>
       </section>
     </template>
 
-    <WarehouseOrderActionsDialog
-      v-model:visible="actionsVisible"
-      @refresh="actions.refresh"
-      @export="actions.exportProducts"
-      @manage-files="filesVisible = true"
-      @copy-public-link="copyPublicLink"
-      @delete="deleteOrder"
-    />
-    <WarehouseOrderFilesDialog v-if="order" v-model:visible="filesVisible" :order-id="order.id" />
     <WarehouseOrderStartCollectionDialog v-model:visible="startCollectionVisible" :order="order" @updated="setOrder" />
     <WarehouseOrderTransportDialog v-model:visible="transportDialogVisible" :order="order" @updated="setOrder" />
     <Dialog v-model:visible="smallPackageSelectionVisible" modal header="Wybierz paczkę dla pozycji" :draggable="false" :style="{ width: 'min(520px, calc(100vw - 2rem))' }">
@@ -882,6 +878,105 @@ function goToPacking(): void {
   background: #fff;
   color: var(--warehouse-detail-text);
 }
+.warehouse-order-details-page__tab-toolbar,
+.warehouse-order-details-page__tab-content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.warehouse-order-details-page__tab-toolbar {
+  margin: 1.15rem 1.25rem 0;
+}
+.warehouse-order-details-page__tab-toolbar h3,
+.warehouse-order-details-page__tab-toolbar p,
+.warehouse-order-details-page__tab-content-header h3,
+.warehouse-order-details-page__tab-content-header p {
+  margin: 0;
+}
+.warehouse-order-details-page__tab-toolbar h3,
+.warehouse-order-details-page__tab-content-header h3 {
+  color: var(--warehouse-detail-text);
+  font-size: 1rem;
+}
+.warehouse-order-details-page__tab-toolbar p,
+.warehouse-order-details-page__tab-content-header p {
+  margin-top: 0.25rem;
+  color: var(--warehouse-detail-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.warehouse-order-details-page__disabled-action {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+.warehouse-order-details-page__disabled-action small {
+  color: var(--warehouse-detail-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.warehouse-order-details-page__tab-content {
+  display: grid;
+  gap: 1rem;
+  margin: 1.15rem 1.25rem 1.25rem;
+}
+.warehouse-order-details-page__tab-content-header {
+  justify-content: flex-start;
+}
+.warehouse-order-details-page__tab-content-header > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+.warehouse-order-details-page__management-actions {
+  display: grid;
+  gap: 0.65rem;
+}
+.warehouse-order-details-page__management-actions :deep(.p-button) {
+  min-height: 68px;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  text-align: left;
+}
+.warehouse-order-details-page__management-actions strong,
+.warehouse-order-details-page__management-actions small {
+  display: block;
+}
+.warehouse-order-details-page__management-actions small {
+  margin-top: 0.18rem;
+  color: var(--warehouse-detail-muted);
+  font-weight: 600;
+}
+.warehouse-order-details-page__danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #fff7f7;
+}
+.warehouse-order-details-page__danger-zone strong,
+.warehouse-order-details-page__danger-zone small {
+  display: block;
+}
+.warehouse-order-details-page__danger-zone strong { color: #991b1b; }
+.warehouse-order-details-page__danger-zone small {
+  margin-top: 0.2rem;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
 .warehouse-order-details-page__filters {
   display: grid;
   grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(170px, auto)) auto;
@@ -947,32 +1042,6 @@ function goToPacking(): void {
   font-weight: 700;
   line-height: 1.4;
 }
-.warehouse-order-details-page__department-table {
-  width: 100%;
-  min-width: 820px;
-  border-collapse: collapse;
-}
-.warehouse-order-details-page__department-table th,
-.warehouse-order-details-page__department-table td {
-  padding: 0.72rem 0.8rem;
-  border-bottom: 1px solid var(--warehouse-detail-border-soft);
-  text-align: left;
-  vertical-align: middle;
-}
-.warehouse-order-details-page__department-table th {
-  background: #f7f9fc;
-  color: var(--warehouse-detail-muted);
-  font-size: 0.76rem;
-  text-transform: uppercase;
-}
-.warehouse-order-details-page__department-table tr:last-child td {
-  border-bottom: 0;
-}
-.warehouse-order-details-page__department-table :deep(.p-progressbar) {
-  width: min(180px, 100%);
-  height: 7px;
-  margin-top: 0.4rem;
-}
 .warehouse-order-details-page__state {
   display: grid;
   place-items: center;
@@ -1008,6 +1077,14 @@ function goToPacking(): void {
   .warehouse-order-details-page__filters {
     grid-template-columns: 1fr 1fr;
   }
+  .warehouse-order-details-page__tab-toolbar,
+  .warehouse-order-details-page__danger-zone {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .warehouse-order-details-page__disabled-action {
+    justify-items: start;
+  }
 }
 @media (max-width: 640px) {
   .warehouse-order-details-page__panel-header,
@@ -1023,7 +1100,9 @@ function goToPacking(): void {
   }
   .warehouse-order-details-page__filters,
   .warehouse-order-details-page__table-wrap,
-  .warehouse-order-details-page__empty-state {
+  .warehouse-order-details-page__empty-state,
+  .warehouse-order-details-page__tab-content,
+  .warehouse-order-details-page__tab-toolbar {
     margin-inline: 1rem;
   }
 }
