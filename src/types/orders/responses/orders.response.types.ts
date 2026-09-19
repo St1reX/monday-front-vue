@@ -158,6 +158,35 @@ export type Pallet = {
   }
 }
 
+export type CuttingPalletItem = {
+  id: number
+  orderItemId: number | null
+  sortOrder: number | null
+  orderItem: {
+    id: number
+    quantity: number
+    sortOrder: number | null
+    status: StatusResponse | null
+    product: {
+      id: number
+      skuCode: string
+      model: string
+    }
+  } | null
+}
+
+export type CuttingPallet = {
+  id: number
+  orderId: number | null
+  departmentId: number
+  name: string
+  person: string | null
+  sortOrder: number | null
+  createdAt: string
+  updatedAt: string
+  items: CuttingPalletItem[]
+}
+
 export type DeleteOrderResult = {
   message: string
 }

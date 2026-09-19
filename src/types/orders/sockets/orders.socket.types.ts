@@ -9,6 +9,10 @@ export type OrderItemSocketEvent = OrderSocketEvent & {
   itemId: number
 }
 
+export type CuttingPalletSocketEvent = OrderSocketEvent & {
+  cuttingPalletId: number
+}
+
 export type OrderPalletSocketEvent = OrderSocketEvent & {
   palletId: number
 }

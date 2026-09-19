@@ -48,3 +48,8 @@ export type PalletItemsInput = {
 export type ImportPalletInput = {
   palletId: number
 }
+
+export type CuttingPalletInput = {
+  name: string
+  person?: string | null
+}

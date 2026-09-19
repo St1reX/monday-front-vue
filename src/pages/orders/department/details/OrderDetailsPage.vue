@@ -7,6 +7,7 @@ import {
   FilterX,
   RefreshCw,
   Search,
+  Scissors,
   Truck,
 } from '@lucide/vue'
 import { ref } from 'vue'
@@ -22,10 +23,12 @@ import Tag from 'primevue/tag'
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
+import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
+const cuttingPalletsVisible = ref(false)
 
 const {
   assigneeFilterOptions,
@@ -234,6 +237,10 @@ const {
             <Boxes :size="18" />
             <strong>Palety</strong>
           </button>
+          <button type="button" class="order-details-page__action-card" @click="cuttingPalletsVisible = true">
+            <Scissors :size="18" />
+            <strong>Palety cięcia</strong>
+          </button>
         </div>
 
         <div v-else class="order-details-page__panel-actions">
@@ -285,6 +292,13 @@ const {
       :status-options="statusOptions"
       :user-options="userOptions"
       @save="saveItem"
+    />
+
+    <CuttingPalletsDialog
+      v-model:visible="cuttingPalletsVisible"
+      :disabled="isOrderLocked"
+      :order="order"
+      @updated="loadPageData"
     />
 
     <BlockingActionDialog

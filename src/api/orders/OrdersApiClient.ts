@@ -5,6 +5,7 @@ import type {
   Order,
   OrderContractor,
   OrderItem,
+  CuttingPallet,
   Pallet,
 } from '@/types/orders/responses/orders.response.types'
 import type {
@@ -13,6 +14,7 @@ import type {
   OrderPatchInput,
   OrdersQuery,
   ImportPalletInput,
+  CuttingPalletInput,
   PalletItemsInput,
   PalletInput,
   PalletPatchInput,
@@ -123,6 +125,22 @@ export class OrdersApiClient extends ApiClient {
 
   assignItemPallet(orderId: number, itemId: number, palletId: number | null, expectedUpdatedAt?: string): Promise<void> {
     return this.put<void, { palletId: number | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/pallet`, { palletId, expectedUpdatedAt })
+  }
+
+  getCuttingPallets(orderId: number): Promise<CuttingPallet[]> {
+    return this.get<CuttingPallet[]>(`/orders/${orderId}/cutting-pallets`)
+  }
+
+  createCuttingPallet(orderId: number, input: CuttingPalletInput): Promise<CuttingPallet> {
+    return this.post<CuttingPallet, CuttingPalletInput>(`/orders/${orderId}/cutting-pallets`, input)
+  }
+
+  deleteCuttingPallet(orderId: number, cuttingPalletId: number): Promise<void> {
+    return this.delete<void>(`/orders/${orderId}/cutting-pallets/${cuttingPalletId}`)
+  }
+
+  assignItemCuttingPallet(orderId: number, itemId: number, cuttingPalletId: number | null, expectedUpdatedAt?: string): Promise<void> {
+    return this.put<void, { cuttingPalletId: number | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/cutting-pallet`, { cuttingPalletId, expectedUpdatedAt })
   }
 }
 
