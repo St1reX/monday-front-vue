@@ -35,7 +35,7 @@ export type WarehouseOrderImportValidation = {
 
 export type WarehousePalletInput = {
   name: string
-  type?: PalletType | null
+  type: PalletType
   extraWeight?: number | null
   manualWeightKg?: number | null
 }

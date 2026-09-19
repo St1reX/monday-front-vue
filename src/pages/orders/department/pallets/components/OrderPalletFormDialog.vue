@@ -24,7 +24,7 @@ const props = defineProps<{
   importPalletId: number | null
   isLoadingImportablePallets: boolean
   isSaving: boolean
-  typeOptions: Array<Option<PalletType | null>>
+  typeOptions: Array<Option<PalletType>>
 }>()
 
 const emit = defineEmits<{

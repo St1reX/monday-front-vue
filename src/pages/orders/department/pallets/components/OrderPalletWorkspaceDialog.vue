@@ -8,7 +8,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 
-import type { PalletType } from '@/constants/pallets/pallets.const'
+import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
 import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
 
 type Option<TValue> = {
@@ -18,7 +18,7 @@ type Option<TValue> = {
 
 type PalletFormInput = {
   name: string
-  type: PalletType | null
+  type: PalletType
   extraWeight: number | null
   manualWeightKg: number | null
 }
@@ -32,7 +32,7 @@ const props = defineProps<{
   order: Order
   pallet: Pallet | null
   readonly: boolean
-  typeOptions: Array<Option<PalletType | null>>
+  typeOptions: Array<Option<PalletType>>
 }>()
 
 const emit = defineEmits<{
@@ -42,7 +42,7 @@ const emit = defineEmits<{
 
 const form = reactive<PalletFormInput>({
   name: '',
-  type: null,
+  type: palletTypes.crate,
   extraWeight: null,
   manualWeightKg: null,
 })
@@ -94,7 +94,7 @@ watch(
     if (!props.pallet || !visible.value) return
 
     form.name = props.pallet.name
-    form.type = props.pallet.type
+    form.type = props.pallet.type ?? palletTypes.crate
     form.extraWeight = props.pallet.extraWeight
     form.manualWeightKg = props.pallet.manualWeightKg
     pickedItems.value = [[...availableOrderItems.value], [...orderItems.value]]

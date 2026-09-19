@@ -31,8 +31,8 @@ export type OrderItemPatchInput = {
 }
 
 export type PalletInput = {
-  name?: string
-  type?: PalletType | null
+  name: string
+  type: PalletType
   weight?: number | null
   extraWeight?: number | null
   manualWeightKg?: number | null

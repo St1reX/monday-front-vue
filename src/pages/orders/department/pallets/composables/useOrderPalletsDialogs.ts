@@ -11,7 +11,7 @@ import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.
 export type PalletForm = {
   id: number | null
   name: string
-  type: PalletType | null
+  type: PalletType
   extraWeight: number | null
   manualWeightKg: number | null
 }
@@ -55,12 +55,11 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   const form = reactive<PalletForm>({
     id: null,
     name: '',
-    type: null,
+    type: palletTypes.crate,
     extraWeight: null,
     manualWeightKg: null,
   })
   const typeOptions = [
-    { label: 'Bez typu', value: null },
     { label: 'Europaleta', value: palletTypes.euroPallet },
     { label: 'Skrzynia', value: palletTypes.crate },
   ]
@@ -82,7 +81,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     Object.assign(form, {
       id: null,
       name: nextPalletName(),
-      type: null,
+      type: palletTypes.crate,
       extraWeight: null,
       manualWeightKg: null,
     })
@@ -110,7 +109,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
       }
       const savedPallet = form.id
         ? await ordersApiClient.patchPallet(order.value.id, form.id, payload)
-        : await ordersApiClient.addPallet(order.value.id, payload)
+        : await ordersApiClient.addPallet(order.value.id, { ...payload, name: form.name })
       upsertPallet(savedPallet)
       dialogVisible.value = false
       toast.success('Paleta zapisana', savedPallet.name)
