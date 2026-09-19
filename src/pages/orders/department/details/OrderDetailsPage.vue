@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   Boxes,
-  CheckCircle2,
   ClipboardList,
   ClipboardCheck,
   FilterX,
@@ -9,8 +8,9 @@ import {
   Search,
   Scissors,
   Truck,
+  Zap,
 } from '@lucide/vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -68,6 +68,28 @@ const {
   summary,
   userOptions,
 } = useOrderDetailsPage()
+
+const requiredPace = computed(() => {
+  if (!order.value?.dateTo) return 'Brak dat'
+
+  const end = new Date(`${order.value.dateTo.slice(0, 10)}T00:00:00.000Z`)
+  if (Number.isNaN(end.getTime())) return 'Brak dat'
+
+  const today = new Date()
+  const todayStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+  const daysLeft = Math.ceil((end.getTime() - todayStart.getTime()) / 86_400_000) + 1
+
+  if (daysLeft <= 0) return 'Brak czasu'
+
+  const totalQuantity = items.value.reduce((sum, item) => sum + item.quantity, 0)
+  const finishedItems = items.value.filter((item) => item.status?.isTerminal)
+  const finishedQuantity = finishedItems.reduce((sum, item) => sum + item.quantity, 0)
+  const finishedTodayQuantity = finishedItems
+    .filter((item) => item.finishedAt?.slice(0, 10) === todayStart.toISOString().slice(0, 10))
+    .reduce((sum, item) => sum + item.quantity, 0)
+
+  return `${((totalQuantity - finishedQuantity + finishedTodayQuantity) / daysLeft).toFixed(2)} szt./dzień`
+})
 
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
@@ -134,9 +156,9 @@ function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
           <strong>{{ summary.totalItems }}</strong>
         </div>
         <div>
-          <CheckCircle2 :size="18" />
-          <span>Postęp</span>
-          <strong>{{ summary.progress }}%</strong>
+          <Zap :size="18" />
+          <span>Tempo wymagane</span>
+          <strong>{{ requiredPace }}</strong>
         </div>
         <div>
           <Boxes :size="18" />
