@@ -9,6 +9,8 @@ import { socketClient } from '@/sockets/SocketClient'
 import type { ApiRequestConfig } from './api.types'
 import { normalizeApiError } from './errors'
 
+let isUnauthorizedRedirectInProgress = false
+
 export class ApiClient {
   protected readonly http: AxiosInstance
 
@@ -91,20 +93,31 @@ export class ApiClient {
   }
 
   private redirectUnauthorizedUser(status?: number): void {
-    if (status !== 401) {
+    if (status !== 401 || isUnauthorizedRedirectInProgress) {
       return
     }
 
-    void import('@/router').then(({ default: router }) => {
-      if (router.currentRoute.value.path === appConfig.loginRoute) {
-        return
-      }
+    isUnauthorizedRedirectInProgress = true
 
-      void router.replace({
-        path: appConfig.loginRoute,
-        query: { redirect: router.currentRoute.value.fullPath },
+    void Promise.all([import('@/router'), import('@/stores/auth.store')])
+      .then(([{ default: router }, { useAuthStore }]) => {
+        useAuthStore().clearUser()
+
+        if (router.currentRoute.value.path === appConfig.loginRoute) {
+          return
+        }
+
+        return router.replace({
+          path: appConfig.loginRoute,
+          query: { redirect: router.currentRoute.value.fullPath },
+        })
       })
-    })
+      .catch((error: unknown) => {
+        console.error('Unauthorized redirect failed.', error)
+      })
+      .finally(() => {
+        isUnauthorizedRedirectInProgress = false
+      })
   }
 }
 
