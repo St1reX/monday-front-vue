@@ -153,15 +153,22 @@ function openItemActions(item: import('@/types/warehouse/responses/warehouse.res
   itemActionsVisible.value = true
 }
 
-async function deleteErrorItem(): Promise<void> {
+function deleteItem(): void {
   if (!order.value || !selectedItem.value) return
+  const item = selectedItem.value
+  const departmentOrder = item.departmentOrder
+  const deletesDepartmentOrder = departmentOrder?.itemCount === 1
   confirm.require({
     header: 'Usunąć pozycję z zamówienia?',
-    message: 'Pozycja zostanie trwale usunięta z tego zamówienia magazynowego.',
+    message: deletesDepartmentOrder
+      ? `To ostatnia pozycja zamówienia działowego ${departmentOrder?.name ?? `#${departmentOrder?.id}`}. Usunięte zostanie również całe zamówienie działowe wraz z jego przypisaniami.`
+      : departmentOrder
+        ? 'Pozycja zostanie trwale usunięta z zamówienia magazynowego oraz z powiązanego zamówienia działowego.'
+        : 'Pozycja zostanie trwale usunięta z zamówienia magazynowego.',
     acceptLabel: 'Usuń',
     accept: async () => {
-      await warehouseApiClient.deleteErrorItem(order.value!.id, selectedItem.value!.id)
-      setOrder({ ...order.value!, items: order.value!.items?.filter((item) => item.id !== selectedItem.value!.id) })
+      await warehouseApiClient.deleteItem(order.value!.id, item.id)
+      await loadPageData()
       toast.success('Pozycja została usunięta')
       itemActionsVisible.value = false
     },
@@ -555,10 +562,12 @@ function goToPacking(): void {
     </Dialog>
     <Dialog v-model:visible="itemActionsVisible" modal header="Akcje pozycji" :draggable="false">
       <p><strong>{{ selectedItem?.product.skuCode }}</strong> — {{ selectedItem?.product.model }}</p>
+      <div class="warehouse-order-details-page__item-action-list">
+        <Button label="Usuń z zamówienia" severity="danger" outlined @click="deleteItem" />
+      </div>
       <template v-if="selectedItem?.status.code === warehouseItemStatusCodes.error">
         <Message severity="error">{{ selectedItem.errorReason || 'Pozycja wymaga decyzji magazynu.' }}</Message>
         <div class="warehouse-order-details-page__item-action-list">
-          <Button label="Usuń z zamówienia" severity="danger" outlined @click="deleteErrorItem" />
           <Button v-if="canSendErrorToDepartment" label="Wyślij do działu" severity="secondary" outlined @click="sendErrorItemToDepartment" />
           <template v-if="!order?.isSmallOrder && canAddErrorToPallet">
             <Select v-model="errorPalletId" :options="warehousePallets" option-label="name" option-value="id" placeholder="Wybierz paletę" />
@@ -566,7 +575,7 @@ function goToPacking(): void {
           </template>
         </div>
       </template>
-      <p v-else>Ta pozycja nie ma dodatkowych akcji. Zbieranie wykonaj przyciskami w tabeli.</p>
+      <p v-else>Usunięcie pozycji jest trwałe. Zbieranie wykonaj przyciskami w tabeli.</p>
       <template #footer><Button label="Zamknij" severity="secondary" text @click="itemActionsVisible = false" /></template>
     </Dialog>
   </main>
