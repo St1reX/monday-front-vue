@@ -2,6 +2,7 @@
 import {
   Boxes,
   ClipboardList,
+  Download,
   ClipboardCheck,
   FilterX,
   RefreshCw,
@@ -26,10 +27,14 @@ import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { ordersApiClient } from '@/api/orders/OrdersApiClient'
+import { useAppToast } from '@/composables/useAppToast'
 import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
+const isDownloadingDxfArchive = ref(false)
+const toast = useAppToast()
 
 const {
   assigneeFilterOptions,
@@ -97,6 +102,28 @@ function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
       ? { ...item, status: updatedItem.status, updatedAt: updatedItem.updatedAt }
       : item,
   )
+}
+
+async function downloadDxfArchive(): Promise<void> {
+  if (!order.value || isDownloadingDxfArchive.value) return
+
+  isDownloadingDxfArchive.value = true
+  try {
+    const archive = await ordersApiClient.downloadOrderDxfArchive(order.value.id)
+    if (!archive) {
+      toast.warning('Brak plików DXF', 'Żadna pozycja tego zamówienia nie ma dostępnego pliku DXF.')
+      return
+    }
+
+    const url = URL.createObjectURL(archive.blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = archive.filename
+    link.click()
+    URL.revokeObjectURL(url)
+  } finally {
+    isDownloadingDxfArchive.value = false
+  }
 }
 </script>
 
@@ -272,6 +299,15 @@ function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
           <button type="button" class="order-details-page__action-card" @click="cuttingPalletsVisible = true">
             <Scissors :size="18" />
             <strong>Palety cięcia</strong>
+          </button>
+          <button
+            type="button"
+            class="order-details-page__action-card"
+            :disabled="isDownloadingDxfArchive"
+            @click="downloadDxfArchive"
+          >
+            <Download :size="18" />
+            <strong>{{ isDownloadingDxfArchive ? 'Przygotowuję DXF...' : 'Pobierz wszystkie DXF' }}</strong>
           </button>
         </div>
 

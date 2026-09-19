@@ -132,6 +132,19 @@ export class OrdersApiClient extends ApiClient {
     return this.get<CuttingPallet[]>(`/orders/${orderId}/cutting-pallets`)
   }
 
+  async downloadOrderDxfArchive(orderId: number): Promise<{ blob: Blob; filename: string } | null> {
+    const response = await this.http.get<Blob>(`/orders/${orderId}/dxf/download`, {
+      responseType: 'blob',
+    })
+
+    if (response.status === 204) return null
+
+    const contentDisposition = response.headers['content-disposition']
+    const filename = getDownloadFilename(contentDisposition) ?? `zamowienie-${orderId}.zip`
+
+    return { blob: response.data, filename }
+  }
+
   createCuttingPallet(orderId: number, input: CuttingPalletInput): Promise<CuttingPallet> {
     return this.post<CuttingPallet, CuttingPalletInput>(`/orders/${orderId}/cutting-pallets`, input)
   }
@@ -154,3 +167,11 @@ export class OrdersApiClient extends ApiClient {
 }
 
 export const ordersApiClient = new OrdersApiClient()
+
+function getDownloadFilename(contentDisposition: string | undefined): string | null {
+  const encodedMatch = contentDisposition?.match(/filename\*=UTF-8''([^;]+)/i)
+  if (encodedMatch?.[1]) return decodeURIComponent(encodedMatch[1])
+
+  const match = contentDisposition?.match(/filename="?([^";]+)"?/i)
+  return match?.[1] ?? null
+}
