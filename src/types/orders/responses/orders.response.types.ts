@@ -187,6 +187,8 @@ export type CuttingPallet = {
   items: CuttingPalletItem[]
 }
 
+export type CuttingPalletItemUpdate = Pick<OrderItem, 'id' | 'status' | 'updatedAt'>
+
 export type DeleteOrderResult = {
   message: string
 }

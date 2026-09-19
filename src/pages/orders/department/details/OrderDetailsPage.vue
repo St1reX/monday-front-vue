@@ -26,6 +26,7 @@ import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
@@ -54,6 +55,7 @@ const {
   readyForWarehouseDialogVisible,
   readyForWarehouseErrors,
   isSaving,
+  items,
   laserOptions,
   loadPageData,
   lockedOrderDialogVisible,
@@ -66,6 +68,14 @@ const {
   summary,
   userOptions,
 } = useOrderDetailsPage()
+
+function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
+  items.value = items.value.map((item) =>
+    item.id === updatedItem.id
+      ? { ...item, status: updatedItem.status, updatedAt: updatedItem.updatedAt }
+      : item,
+  )
+}
 </script>
 
 <template>
@@ -298,7 +308,7 @@ const {
       v-model:visible="cuttingPalletsVisible"
       :disabled="isOrderLocked"
       :order="order"
-      @updated="loadPageData"
+      @item-updated="updateCuttingPalletItem"
     />
 
     <BlockingActionDialog

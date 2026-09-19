@@ -6,6 +6,7 @@ import type {
   OrderContractor,
   OrderItem,
   CuttingPallet,
+  CuttingPalletItemUpdate,
   Pallet,
 } from '@/types/orders/responses/orders.response.types'
 import type {
@@ -139,8 +140,16 @@ export class OrdersApiClient extends ApiClient {
     return this.delete<void>(`/orders/${orderId}/cutting-pallets/${cuttingPalletId}`)
   }
 
-  assignItemCuttingPallet(orderId: number, itemId: number, cuttingPalletId: number | null, expectedUpdatedAt?: string): Promise<void> {
-    return this.put<void, { cuttingPalletId: number | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/cutting-pallet`, { cuttingPalletId, expectedUpdatedAt })
+  assignItemCuttingPallet(
+    orderId: number,
+    itemId: number,
+    cuttingPalletId: number | null,
+    expectedUpdatedAt?: string,
+  ): Promise<CuttingPalletItemUpdate> {
+    return this.put<CuttingPalletItemUpdate, { cuttingPalletId: number | null; expectedUpdatedAt?: string }>(
+      `/orders/${orderId}/items/${itemId}/cutting-pallet`,
+      { cuttingPalletId, expectedUpdatedAt },
+    )
   }
 }
 

@@ -22,7 +22,7 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import type { CuttingPallet, CuttingPalletItem, Order, OrderItem } from '@/types/orders/responses/orders.response.types'
+import type { CuttingPallet, CuttingPalletItem, CuttingPalletItemUpdate, Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { CuttingPalletSocketEvent } from '@/types/orders/sockets/orders.socket.types'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -33,7 +33,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  updated: []
+  'item-updated': [item: CuttingPalletItemUpdate]
 }>()
 
 const confirm = useAppConfirm()
@@ -169,19 +169,18 @@ async function assignItem(item: OrderItem): Promise<void> {
   if (!props.order || !activePallet.value || props.disabled || pendingItemIds.value.has(item.id)) return
 
   setItemPending(item.id, true)
-  const previousPallets = pallets.value
   applyLocalAssignment(item.id, activePallet.value.id)
   try {
-    await ordersApiClient.assignItemCuttingPallet(
+    const updatedItem = await ordersApiClient.assignItemCuttingPallet(
       props.order.id,
       item.id,
       activePallet.value.id,
       item.updatedAt,
     )
-    emit('updated')
-  } catch (error) {
-    pallets.value = previousPallets
-    throw error
+    applyLocalItemUpdate(updatedItem)
+    emit('item-updated', updatedItem)
+  } catch {
+    await restoreWorkspaceAfterFailedAssignment()
   } finally {
     setItemPending(item.id, false)
   }
@@ -191,17 +190,41 @@ async function unassignItem(item: NonNullable<CuttingPallet['items'][number]['or
   if (!props.order || props.disabled || pendingItemIds.value.has(item.id)) return
 
   setItemPending(item.id, true)
-  const previousPallets = pallets.value
   applyLocalAssignment(item.id, null)
   try {
-    await ordersApiClient.assignItemCuttingPallet(props.order.id, item.id, null, item.updatedAt)
-    emit('updated')
-  } catch (error) {
-    pallets.value = previousPallets
-    throw error
+    const updatedItem = await ordersApiClient.assignItemCuttingPallet(props.order.id, item.id, null, item.updatedAt)
+    applyLocalItemUpdate(updatedItem)
+    emit('item-updated', updatedItem)
+  } catch {
+    await restoreWorkspaceAfterFailedAssignment()
   } finally {
     setItemPending(item.id, false)
   }
+}
+
+async function restoreWorkspaceAfterFailedAssignment(): Promise<void> {
+  try {
+    await loadWorkspace(false)
+  } catch {
+    // Interceptor API wyświetla komunikat o błędzie pobierania aktualnego stanu.
+  }
+}
+
+function applyLocalItemUpdate(updatedItem: CuttingPalletItemUpdate): void {
+  items.value = items.value.map((item) =>
+    item.id === updatedItem.id
+      ? { ...item, status: updatedItem.status, updatedAt: updatedItem.updatedAt }
+      : item,
+  )
+
+  pallets.value = pallets.value.map((pallet) => ({
+    ...pallet,
+    items: pallet.items.map((entry) =>
+      entry.orderItemId === updatedItem.id && entry.orderItem
+        ? { ...entry, orderItem: { ...entry.orderItem, status: updatedItem.status } }
+        : entry,
+    ),
+  }))
 }
 
 function applyLocalAssignment(itemId: number, targetPalletId: number | null): void {
@@ -279,7 +302,6 @@ function normalizeFirst(first: number, itemsCount: number): number {
 function handleExternalChange(event: CuttingPalletSocketEvent): void {
   if (!visible.value || event.orderId !== props.order?.id) return
   void loadWorkspace(false)
-  emit('updated')
 }
 
 function printActivePallet(): void {
@@ -421,7 +443,7 @@ function escapeHtml(value: string): string {
                   </div>
                   <div class="cutting-pallets-dialog__item-actions">
                     <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: '#fff' }" />
-                    <Button type="button" rounded title="Dodaj do palety" aria-label="Dodaj do palety" :disabled="!canEdit" :loading="pendingItemIds.has(item.id)" @click="assignItem(item)">
+                    <Button type="button" rounded title="Dodaj do palety" aria-label="Dodaj do palety" :disabled="!canEdit || pendingItemIds.has(item.id)" @click="assignItem(item)">
                       <ArrowRight :size="17" />
                     </Button>
                   </div>
@@ -450,7 +472,7 @@ function escapeHtml(value: string): string {
                   </div>
                   <div class="cutting-pallets-dialog__item-actions">
                     <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: '#fff' }" />
-                    <Button type="button" rounded severity="secondary" outlined title="Wyjmij z palety" aria-label="Wyjmij z palety" :disabled="disabled || isSaving" :loading="pendingItemIds.has(item.id)" @click="unassignItem(item)">
+                    <Button type="button" rounded severity="secondary" outlined title="Wyjmij z palety" aria-label="Wyjmij z palety" :disabled="disabled || isSaving || pendingItemIds.has(item.id)" @click="unassignItem(item)">
                       <ArrowLeft :size="17" />
                     </Button>
                   </div>
