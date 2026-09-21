@@ -30,6 +30,7 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppToast } from '@/composables/useAppToast'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'
+import WarehouseOrderItemFormDialog from './components/WarehouseOrderItemFormDialog.vue'
 import WarehouseOrderStartCollectionDialog from './components/WarehouseOrderStartCollectionDialog.vue'
 import WarehouseOrderTransportDialog from './components/WarehouseOrderTransportDialog.vue'
 import { useWarehouseOrderDetailsActions } from './composables/useWarehouseOrderDetailsActions'
@@ -44,6 +45,7 @@ import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
 const itemActionsVisible = ref(false)
+const itemFormVisible = ref(false)
 const partialCollectionVisible = ref(false)
 const selectedItem = ref<
   import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem | null
@@ -91,6 +93,12 @@ const canAddErrorToPallet = computed(() =>
     order.value?.status.code as never,
   ),
 )
+const canAddItem = computed(() => {
+  const status = order.value?.status.code
+  if (!status) return false
+  if (status === warehouseOrderStatusCodes.inProductionShortages) return !order.value?.isSmallOrder
+  return [warehouseOrderStatusCodes.new, warehouseOrderStatusCodes.readyForCollection, warehouseOrderStatusCodes.collecting].includes(status as never)
+})
 const deadline = computed(() => {
   const value = order.value?.dateTo
   if (!value) return { label: 'Brak wyznaczonego terminu', tone: 'muted' }
@@ -138,6 +146,13 @@ function collectPartially(
   selectedItem.value = item
   partialQuantity.value = 1
   partialCollectionVisible.value = true
+}
+
+async function addItem(input: { productId: number; quantity: number }): Promise<void> {
+  if (!order.value) return
+  setOrder(await warehouseApiClient.addItem(order.value.id, input))
+  itemFormVisible.value = false
+  toast.success('Dodano pozycję', 'Produkt został dodany do zamówienia.')
 }
 
 async function submitPartialCollection(): Promise<void> {
@@ -443,10 +458,7 @@ function goToPacking(): void {
               <h3>Pozycje magazynowe</h3>
               <p>Przeglądaj i obsługuj produkty przypisane do zamówienia.</p>
             </div>
-            <div class="warehouse-order-details-page__disabled-action">
-              <Button label="Dodaj pozycję ręcznie" disabled><FilePlus2 :size="17" /></Button>
-              <small>Wkrótce dostępne</small>
-            </div>
+            <Button v-if="canAddItem" label="Dodaj pozycję ręcznie" @click="itemFormVisible = true"><FilePlus2 :size="17" /></Button>
           </div>
           <div class="warehouse-order-details-page__filters">
             <label
@@ -545,6 +557,7 @@ function goToPacking(): void {
       :order="order"
       @updated="setOrder"
     />
+    <WarehouseOrderItemFormDialog v-model:visible="itemFormVisible" @save="addItem" />
     <WarehouseOrderTransportDialog
       v-model:visible="transportDialogVisible"
       :order="order"

@@ -25,6 +25,13 @@ export class WarehouseApiClient extends ApiClient {
     return this.get<WarehouseOrder>(`/warehouse/orders/${id}`)
   }
 
+  addItem(orderId: number, input: { productId: number; quantity: number }): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, { productId: number; quantity: number }>(
+      `/warehouse/orders/${orderId}/items`,
+      input,
+    )
+  }
+
   getPallets(orderId: number): Promise<WarehousePallet[]> {
     return this.get<WarehousePallet[]>(`/warehouse/orders/${orderId}/pallets`)
   }
