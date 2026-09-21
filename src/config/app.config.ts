@@ -12,10 +12,18 @@ function getApiBaseUrl(): string {
   return import.meta.env.VITE_DEV_API_URL ?? '/api'
 }
 
+function getSocketUrl(): string {
+  if (environment === 'prod' || environment === 'production') {
+    return import.meta.env.VITE_PROD_SOCKET_URL ?? ''
+  }
+
+  return import.meta.env.VITE_DEV_SOCKET_URL ?? ''
+}
+
 export const appConfig = {
   environment,
   apiBaseUrl: getApiBaseUrl(),
-  socketUrl: import.meta.env.VITE_SOCKET_URL,
+  socketUrl: getSocketUrl(),
   routerBaseUrl: import.meta.env.BASE_URL,
   loginRoute: '/login',
 } as const

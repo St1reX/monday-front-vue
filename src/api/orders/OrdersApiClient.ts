@@ -3,7 +3,6 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 import type {
   DeleteOrderResult,
   Order,
-  OrderContractor,
   OrderItem,
   CuttingPallet,
   CuttingPalletItemUpdate,
@@ -11,8 +10,6 @@ import type {
 } from '@/types/orders/responses/orders.response.types'
 import type {
   OrderItemPatchInput,
-  OrderInput,
-  OrderPatchInput,
   OrdersQuery,
   ImportPalletInput,
   CuttingPalletInput,
@@ -42,24 +39,11 @@ export class OrdersApiClient extends ApiClient {
     })
   }
 
-  getContractors(): Promise<OrderContractor[]> {
-    return this.get<OrderContractor[]>('/orders/contractors')
-  }
-
-  createOrder(input: OrderInput): Promise<Order> {
-    return this.post<Order, OrderInput>('/orders', input)
-  }
-
-  patchOrder(id: number, input: OrderPatchInput): Promise<Order> {
-    return this.patch<Order, OrderPatchInput>(`/orders/${id}`, input)
-  }
-
-  patchOrderFromMenu(id: number, input: Pick<OrderPatchInput, 'dateTo' | 'notes'>): Promise<Order> {
-    return this.patch<Order, Pick<OrderPatchInput, 'dateTo' | 'notes'>>(`/orders/${id}/menu`, input)
-  }
-
-  deleteOrder(id: number): Promise<DeleteOrderResult> {
-    return this.delete<DeleteOrderResult>(`/orders/${id}`)
+  patchOrderFromMenu(
+    id: number,
+    input: { dateTo?: string | null; notes?: string | null },
+  ): Promise<Order> {
+    return this.patch<Order, { dateTo?: string | null; notes?: string | null }>(`/orders/${id}/menu`, input)
   }
 
   deleteOrderPermanently(id: number): Promise<DeleteOrderResult> {
@@ -102,10 +86,6 @@ export class OrdersApiClient extends ApiClient {
 
   patchPallet(orderId: number, palletId: number, input: PalletPatchInput): Promise<Pallet> {
     return this.patch<Pallet, PalletPatchInput>(`/orders/${orderId}/pallets/${palletId}`, input)
-  }
-
-  patchPalletStatus(orderId: number, palletId: number, status: string): Promise<Pallet> {
-    return this.patch<Pallet, { status: string }>(`/orders/${orderId}/pallets/${palletId}/status`, { status })
   }
 
   markPalletReady(orderId: number, palletId: number): Promise<Pallet> {

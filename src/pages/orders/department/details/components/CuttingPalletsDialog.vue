@@ -192,7 +192,7 @@ async function unassignItem(item: NonNullable<CuttingPallet['items'][number]['or
   setItemPending(item.id, true)
   applyLocalAssignment(item.id, null)
   try {
-    const updatedItem = await ordersApiClient.assignItemCuttingPallet(props.order.id, item.id, null, item.updatedAt)
+    const updatedItem = await ordersApiClient.assignItemCuttingPallet(props.order.id, item.id, null)
     applyLocalItemUpdate(updatedItem)
     emit('item-updated', updatedItem)
   } catch {

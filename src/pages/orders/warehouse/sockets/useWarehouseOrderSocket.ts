@@ -42,7 +42,10 @@ export function useWarehouseOrderSocket({ page, warehouseOrderId, refresh }: Opt
   Object.keys(eventMessages).forEach((eventName) => {
     useSocketEvent<WarehouseSocketEvent>(eventName, (event) => {
       if (warehouseOrderId && event.warehouseOrderId !== toValue(warehouseOrderId)) return
-      const [title, action] = eventMessages[eventName]
+      const eventMessage = eventMessages[eventName]
+      if (!eventMessage) return
+
+      const [title, action] = eventMessage
       if (!timer) showSocketRefreshToast({ title, action, actor: event.actor, refreshDelayMs })
       if (timer) window.clearTimeout(timer)
       timer = window.setTimeout(() => {

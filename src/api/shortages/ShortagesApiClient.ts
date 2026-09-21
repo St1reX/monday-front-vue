@@ -1,6 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
-  MoveShortageDepartmentInput,
   ShortageInput,
   ShortagePatchInput,
   ShortagesQuery,
@@ -34,10 +33,6 @@ export class ShortagesApiClient extends ApiClient {
       `/shortages/${id}/status`,
       { status, expectedUpdatedAt },
     )
-  }
-
-  moveShortageDepartment(id: number, input: MoveShortageDepartmentInput): Promise<Shortage> {
-    return this.patch<Shortage, MoveShortageDepartmentInput>(`/shortages/${id}/department`, input)
   }
 
   archiveShortage(id: number): Promise<Shortage> {

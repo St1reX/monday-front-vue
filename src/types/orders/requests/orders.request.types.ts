@@ -8,20 +8,6 @@ export type OrdersQuery = {
   isArchived?: boolean
 }
 
-export type OrderInput = {
-  departmentId: number
-  contractorId?: number | null
-  status: string | null
-  type?: string
-  name: string | null
-  company: string | null
-  dateFrom: string | null
-  dateTo: string | null
-  notes: string | null
-}
-
-export type OrderPatchInput = Partial<OrderInput>
-
 export type OrderItemPatchInput = {
   laserId?: number | null
   status?: string | null

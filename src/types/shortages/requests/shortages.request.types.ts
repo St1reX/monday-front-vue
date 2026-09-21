@@ -28,8 +28,3 @@ export type ShortageInput = {
 export type ShortagePatchInput = Partial<Omit<ShortageInput, 'allowDuplicate'>> & {
   expectedUpdatedAt?: string
 }
-
-export type MoveShortageDepartmentInput = {
-  departmentId?: number
-  departmentSlug?: string
-}
