@@ -3,16 +3,26 @@ import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import { Check, Ellipsis, Split, X } from '@lucide/vue'
 import Tag from 'primevue/tag'
+import { ref, watch } from 'vue'
 
 import type { WarehouseOrderItem } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 
-defineProps<{
+const props = defineProps<{
   canEditStatuses: boolean
   isSmallOrder: boolean
   isReadOnly: boolean
   items: WarehouseOrderItem[]
 }>()
+
+const first = ref(0)
+
+watch(
+  () => props.items,
+  () => {
+    first.value = 0
+  },
+)
 
 const emit = defineEmits<{
   collect: [item: WarehouseOrderItem]
@@ -23,7 +33,16 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <DataTable :value="items" striped-rows class="warehouse-order-items-table">
+  <DataTable
+    v-model:first="first"
+    :value="items"
+    paginator
+    :rows="25"
+    :rows-per-page-options="[10, 25, 50, 100]"
+    paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+    striped-rows
+    class="warehouse-order-items-table"
+  >
     <Column header="SKU / model" style="min-width: 230px">
       <template #body="{ data }">
         <strong>{{ data.product.skuCode }}</strong>
@@ -79,6 +98,11 @@ const emit = defineEmits<{
 }
 .warehouse-order-items-table :deep(.warehouse-order-items-table__actions-header .p-column-header-content) {
   justify-content: flex-end;
+}
+.warehouse-order-items-table :deep(.p-paginator) {
+  gap: .3rem;
+  border-top: 1px solid var(--app-border-color, #e2e8f0);
+  padding: .75rem;
 }
 
 strong,
