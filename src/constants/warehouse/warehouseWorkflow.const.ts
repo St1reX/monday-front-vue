@@ -18,6 +18,7 @@ export const warehouseItemStatusCodes = {
 export const warehouseOrderTypes = {
   bulk: 'BULK',
   small: 'SMALL',
+  internal: 'INTERNAL',
 } as const
 
 export const publicWarehouseItemReadiness = {
