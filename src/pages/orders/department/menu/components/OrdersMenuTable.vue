@@ -53,17 +53,16 @@ function getOrderName(order: Order): string {
 }
 
 function getWarehouseOrderLabel(order: Order): string | null {
-  if (
-    order.sourceWarehouseOrderType === warehouseOrderTypes.small ||
-    order.sourceWarehouseOrderType === warehouseOrderTypes.internal
-  ) {
-    return warehouseOrderTypeLabel(order.sourceWarehouseOrderType)
-  }
-
-  return null
+  return order.sourceWarehouseOrderType
+    ? warehouseOrderTypeLabel(order.sourceWarehouseOrderType)
+    : null
 }
 
 function getWarehouseOrderBadgeClass(order: Order): string | null {
+  if (order.sourceWarehouseOrderType === warehouseOrderTypes.bulk) {
+    return 'orders-table__source-badge--bulk'
+  }
+
   if (order.sourceWarehouseOrderType === warehouseOrderTypes.small) {
     return 'orders-table__source-badge--small'
   }
@@ -76,6 +75,10 @@ function getWarehouseOrderBadgeClass(order: Order): string | null {
 }
 
 function getContractorName(order: Order): string {
+  if (order.sourceWarehouseOrderType === warehouseOrderTypes.internal) {
+    return 'Zamówienie Wewnętrzne'
+  }
+
   return order.company || order.contractor?.name || 'Bez kontrahenta'
 }
 
@@ -187,15 +190,15 @@ function isOrderReady(order: Order): boolean {
           <RouterLink :to="getOrderDetailsLocation(order)">
             {{ getContractorName(order) }}
           </RouterLink>
-          <span>
-            {{ getOrderName(order) }}
+          <div class="orders-table__order-meta">
             <Tag
               v-if="getWarehouseOrderLabel(order)"
               :value="getWarehouseOrderLabel(order)!"
               class="orders-table__source-badge"
               :class="getWarehouseOrderBadgeClass(order)"
             />
-          </span>
+            <span class="orders-table__order-name">{{ getOrderName(order) }}</span>
+          </div>
         </div>
       </template>
     </Column>
@@ -374,18 +377,22 @@ function isOrderReady(order: Order): boolean {
   text-underline-offset: 4px;
 }
 
-.orders-table__order span {
-  overflow: hidden;
-  max-width: 280px;
+.orders-table__order-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--app-text-muted);
+}
+
+.orders-table__order-name {
+  overflow-wrap: anywhere;
   color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 750;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .orders-table__order .orders-table__source-badge {
-  margin-left: 7px;
   padding: 3px 8px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -401,6 +408,12 @@ function isOrderReady(order: Order): boolean {
   border-color: #60a5fa;
   background: #dbeafe;
   color: #1d4ed8;
+}
+
+.orders-table__order .orders-table__source-badge--bulk {
+  border-color: #94a3b8;
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .orders-table__order .orders-table__source-badge--internal {

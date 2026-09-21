@@ -329,7 +329,7 @@ function openDepartmentOrder(
                   Produkty {{ orderProgress(order).ready }} / {{ orderProgress(order).total }}
                 </div>
                 <div
-                  v-if="!order.isSmallOrder"
+                  v-if="progressSegments(order).length"
                   class="warehouse-progress-departments"
                   :style="{ '--department-count': progressSegments(order).length }"
                 >
