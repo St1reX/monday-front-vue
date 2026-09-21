@@ -11,9 +11,10 @@ export function useWarehouseOrderContainersData() {
   const route = useRoute()
   const orderId = computed(() => Number(route.params.id))
   const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
+  const isInternalOrder = computed(() => order.value?.isInternalOrder ?? false)
   const isPackages = computed(() => order.value?.isSmallOrder ?? false)
   const canManageContainers = computed(() =>
-    [
+    !isInternalOrder.value && [
       warehouseOrderStatusCodes.collecting,
       warehouseOrderStatusCodes.inProductionShortages,
     ].includes(order.value?.status.code as never),
@@ -49,6 +50,13 @@ export function useWarehouseOrderContainersData() {
   }
 
   async function refreshContainers(preferredContainerId: number | null = selectedId.value): Promise<void> {
+    if (isInternalOrder.value) {
+      pallets.value = []
+      packages.value = []
+      selectedId.value = null
+      return
+    }
+
     if (isPackages.value) { packages.value = await warehouseApiClient.getPackages(orderId.value); pallets.value = [] }
     else { pallets.value = await warehouseApiClient.getPallets(orderId.value); packages.value = [] }
     selectedId.value = containers.value.some((container) => container.id === preferredContainerId) ? preferredContainerId : (containers.value[0]?.id ?? null)
@@ -58,5 +66,5 @@ export function useWarehouseOrderContainersData() {
     return container.status.color ? { background: `${container.status.color}1f`, color: container.status.color } : {}
   }
 
-  return { canManageContainers, containerManagementMessage, containerLabel, containers, isLoading, isPackages, order, orderId, packages, pallets, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
+  return { canManageContainers, containerManagementMessage, containerLabel, containers, isInternalOrder, isLoading, isPackages, order, orderId, packages, pallets, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
 }

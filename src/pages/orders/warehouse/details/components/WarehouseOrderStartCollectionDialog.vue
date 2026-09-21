@@ -7,6 +7,7 @@ import Message from 'primevue/message'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -55,7 +56,10 @@ async function startCollection(): Promise<void> {
           <span><strong>Inwersja pakowania</strong><small>Wszystkie pozycje od razu będą oznaczone jako zebrane i przypisane do M01.</small></span>
         </label>
       </template>
-      <Message v-else severity="info">Małe zamówienie używa paczek, dlatego tryby paletowe nie są dostępne.</Message>
+      <Message v-else severity="info">
+        {{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }} zamówienie używa paczek,
+        dlatego tryby paletowe nie są dostępne.
+      </Message>
     </div>
     <template #footer>
       <Button label="Anuluj" severity="secondary" text @click="visible = false" />

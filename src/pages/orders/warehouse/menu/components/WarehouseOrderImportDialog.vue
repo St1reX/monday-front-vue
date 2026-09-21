@@ -47,12 +47,12 @@ async function createOrder(): Promise<void> {
   <Dialog
     v-model:visible="importer.visible.value"
     modal
-    header="Dodaj zamówienie z XLSX"
+    header="Dodaj zamówienie"
     :style="{ width: 'min(1040px, calc(100vw - 32px))' }"
   >
     <div class="warehouse-import-dialog">
       <p class="warehouse-import-dialog__intro">
-        Po wczytaniu pliku kliknij „Sprawdź”. Dopiero poprawna walidacja serwera odblokuje
+        Wypełnij dane i kliknij „Sprawdź”. Dopiero poprawna walidacja serwera odblokuje
         utworzenie zamówienia.
       </p>
       <div v-if="importer.isLoading.value" class="warehouse-import-dialog__loading">
@@ -63,6 +63,16 @@ async function createOrder(): Promise<void> {
           <h3>Podstawowe dane</h3>
           <div class="warehouse-import-dialog__grid">
             <label>
+              <span>Typ zamówienia</span>
+              <Select
+                :model-value="importer.orderType.value"
+                :options="importer.orderTypeOptions"
+                option-label="label"
+                option-value="value"
+                @update:model-value="importer.changeOrderType"
+              />
+            </label>
+            <label v-if="!importer.isInternalOrder.value">
               <span>Kontrahent</span>
               <Select
                 v-model="importer.selectedContractorId.value"
@@ -74,7 +84,7 @@ async function createOrder(): Promise<void> {
                 @update:model-value="importer.clearValidation"
               />
             </label>
-            <label v-if="!importer.isSmallOrder.value">
+            <label v-if="!importer.isManualOrder.value">
               <span>Termin</span>
               <DatePicker
                 v-model="importer.dateTo.value"
@@ -87,7 +97,7 @@ async function createOrder(): Promise<void> {
               />
             </label>
           </div>
-          <aside class="warehouse-import-dialog__new-contractor">
+          <aside v-if="!importer.isInternalOrder.value" class="warehouse-import-dialog__new-contractor">
             <div>
               <strong>Nie ma kontrahenta na liście?</strong>
               <span>Dodaj go bez wychodzenia z formularza zamówienia.</span>
@@ -100,20 +110,9 @@ async function createOrder(): Promise<void> {
               ><Plus :size="16" /> Utwórz kontrahenta</Button
             >
           </aside>
-          <label class="warehouse-import-dialog__small-order">
-            <Checkbox
-              :model-value="importer.isSmallOrder.value"
-              binary
-              @update:model-value="importer.setSmallOrder"
-            />
-            <span
-              ><strong>Małe zamówienie pakowane do paczek</strong
-              ><small>Pozycje wpisujesz ręcznie. Termin i plik XLSX nie są wymagane.</small></span
-            >
-          </label>
         </section>
 
-        <section v-if="!importer.isSmallOrder.value" class="warehouse-import-dialog__section">
+        <section v-if="!importer.isManualOrder.value" class="warehouse-import-dialog__section">
           <h3>Plik XLSX</h3>
           <FileUpload
             class="warehouse-import-dialog__upload"
@@ -226,8 +225,13 @@ async function createOrder(): Promise<void> {
         <section v-else class="warehouse-import-dialog__section">
           <div class="warehouse-import-dialog__section-heading">
             <div>
-              <h3>Pozycje małego zamówienia</h3>
-              <p>Wpisz SKU i ilość. Dane przejdą tę samą walidację serwera co import XLSX.</p>
+              <h3>
+                {{ importer.isInternalOrder.value ? 'Pozycje zamówienia wewnętrznego' : 'Pozycje małego zamówienia' }}
+              </h3>
+              <p v-if="importer.isInternalOrder.value">
+                Wpisz SKU i ilość. Po sprawdzeniu i utworzeniu zamówienie od razu trafi do odpowiednich działów.
+              </p>
+              <p v-else>Wpisz SKU i ilość. Dane przejdą tę samą walidację serwera co import XLSX.</p>
             </div>
             <Button type="button" severity="secondary" outlined @click="importer.addManualItem"
               ><Plus :size="16" /> Dodaj pozycję</Button
@@ -303,7 +307,7 @@ async function createOrder(): Promise<void> {
             :disabled="!importer.canValidate.value"
             :loading="importer.isValidating.value"
             @click="importer.validate"
-            ><WandSparkles :size="17" /> {{ importer.isSmallOrder.value ? 'Sprawdź pozycje' : 'Sprawdź plik' }}</Button
+            ><WandSparkles :size="17" /> {{ importer.isManualOrder.value ? 'Sprawdź pozycje' : 'Sprawdź plik' }}</Button
           >
           <Button
             type="button"
@@ -362,24 +366,6 @@ async function createOrder(): Promise<void> {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-.warehouse-import-dialog__small-order {
-  display: flex !important;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 10px !important;
-  padding: 11px 12px;
-  border-radius: 10px;
-  background: var(--color-neutral-50);
-}
-.warehouse-import-dialog__small-order strong,
-.warehouse-import-dialog__small-order small {
-  display: block;
-}
-.warehouse-import-dialog__small-order small {
-  margin-top: 3px;
-  color: var(--app-text-muted);
-  font-weight: 600;
 }
 .warehouse-import-dialog__mapping-intro {
   grid-column: 1 / -1;

@@ -2,6 +2,7 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 import type { PalletItemSourceType } from '@/constants/pallets/pallets.const'
 import type { PalletType } from '@/constants/pallets/pallets.const'
 import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
+import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 
 export type OrderDepartment = {
   id: number
@@ -32,6 +33,7 @@ export type Order = {
   contractorId: number | null
   contractor: OrderContractor | null
   sourceWarehouseOrderId: number | null
+  sourceWarehouseOrderType: WarehouseOrderType | null
   status: StatusResponse | null
   type: string
   name: string | null

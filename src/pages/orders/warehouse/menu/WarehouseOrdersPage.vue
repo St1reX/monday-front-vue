@@ -21,6 +21,7 @@ import Select from 'primevue/select'
 
 import {
   warehouseOrderStatusCodes,
+  warehouseOrderTypeLabel,
   warehouseOrderTypes,
 } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
@@ -47,8 +48,18 @@ useWarehouseOrderSocket({
   refresh: (event) => refreshOrder(event.warehouseOrderId),
 })
 const orderTypeOptions = [
-  { label: 'Zamówienia normalne', value: warehouseOrderTypes.bulk },
-  { label: 'Zamówienia małe', value: warehouseOrderTypes.small },
+  {
+    label: `Zamówienia ${warehouseOrderTypeLabel(warehouseOrderTypes.bulk).toLowerCase()}`,
+    value: warehouseOrderTypes.bulk,
+  },
+  {
+    label: `Zamówienia ${warehouseOrderTypeLabel(warehouseOrderTypes.small).toLowerCase()}`,
+    value: warehouseOrderTypes.small,
+  },
+  {
+    label: `Zamówienia ${warehouseOrderTypeLabel(warehouseOrderTypes.internal).toLowerCase()}`,
+    value: warehouseOrderTypes.internal,
+  },
 ]
 const sortKey = ref<SortKey | null>(null)
 const sortDirection = ref<'asc' | 'desc'>('asc')
@@ -174,7 +185,7 @@ function openDepartmentOrder(
       </article>
       <article>
         <span><Package :size="19" /></span>
-        <div><small>Małe zamówienia</small><strong>{{ overview.small }}</strong></div>
+        <div><small>{{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }} zamówienia</small><strong>{{ overview.small }}</strong></div>
       </article>
       <article>
         <span><RefreshCw :size="19" /></span>
@@ -275,7 +286,7 @@ function openDepartmentOrder(
                       {{ order.company || order.orderNumber }}
                     </div>
                     <div class="warehouse-compact-subname">
-                      {{ order.isSmallOrder ? 'Małe' : 'Normalne' }} •
+                      {{ warehouseOrderTypeLabel(order.orderType) }} •
                       {{
                         formatDate(order.createdAt, {
                           day: '2-digit',

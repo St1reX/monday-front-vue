@@ -17,6 +17,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
+import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useOrdersMenuPage } from './composables/useOrdersMenuPage'
 import OrderChatDialog from './components/OrderChatDialog.vue'
 import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
@@ -55,6 +56,7 @@ const {
   saveOrder,
   search,
   selectedCompany,
+  selectedSegment,
   selectedStatus,
   showStatusDetails,
   statusOptions,
@@ -145,6 +147,12 @@ const {
       </section>
 
       <section class="orders-menu-page__filters">
+        <div class="orders-menu-page__segments" aria-label="Rodzaj zamówienia">
+          <button type="button" :class="{ 'is-active': selectedSegment === 'all' }" @click="selectedSegment = 'all'">Wszystkie</button>
+          <button type="button" :class="{ 'is-active': selectedSegment === 'standard' }" @click="selectedSegment = 'standard'">Standardowe</button>
+          <button type="button" :class="{ 'is-active': selectedSegment === 'small' }" @click="selectedSegment = 'small'">{{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }}</button>
+          <button type="button" :class="{ 'is-active': selectedSegment === 'internal' }" @click="selectedSegment = 'internal'">{{ warehouseOrderTypeLabel(warehouseOrderTypes.internal) }}</button>
+        </div>
         <span class="orders-menu-page__search">
           <Search :size="17" />
           <InputText v-model="search" placeholder="Szukaj po zamówieniu, firmie, SKU lub modelu" />
@@ -386,6 +394,30 @@ const {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(170px, 240px) minmax(170px, 240px);
   gap: 10px;
+}
+
+.orders-menu-page__segments {
+  display: flex;
+  gap: 6px;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+}
+
+.orders-menu-page__segments button {
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: var(--color-white);
+  color: var(--app-text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.orders-menu-page__segments button.is-active {
+  border-color: var(--app-primary);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
 }
 
 .orders-menu-page__search {

@@ -55,6 +55,7 @@ export function useOrdersMenuPage() {
     overallProgressPercent,
     search,
     selectedCompany,
+    selectedSegment,
     selectedStatus,
     statusOptions,
   } = useOrdersMenuFilters({
@@ -204,6 +205,7 @@ export function useOrdersMenuPage() {
     saveOrder,
     search,
     selectedCompany,
+    selectedSegment,
     selectedStatus,
     showStatusDetails,
     statusOptions,

@@ -6,7 +6,11 @@ import {
   type ContractorSavePayload,
 } from '@/api/contractors/ContractorsApiClient'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
-import { warehouseOrderTypes, type WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
+import {
+  warehouseOrderTypeLabel,
+  warehouseOrderTypes,
+  type WarehouseOrderType,
+} from '@/constants/warehouse/warehouseWorkflow.const'
 import type {
   Contractor,
   ContractorCourierOption,
@@ -67,19 +71,43 @@ export function useWarehouseOrderImport() {
       value: index,
     })),
   )
+  const orderTypeOptions = [
+    {
+      label: warehouseOrderTypeLabel(warehouseOrderTypes.bulk),
+      value: warehouseOrderTypes.bulk,
+    },
+    {
+      label: warehouseOrderTypeLabel(warehouseOrderTypes.small),
+      value: warehouseOrderTypes.small,
+    },
+    {
+      label: warehouseOrderTypeLabel(warehouseOrderTypes.internal),
+      value: warehouseOrderTypes.internal,
+    },
+  ]
+  const isSmallOrder = computed(() => orderType.value === warehouseOrderTypes.small)
+  const isInternalOrder = computed(() => orderType.value === warehouseOrderTypes.internal)
+  const isManualOrder = computed(() => isSmallOrder.value || isInternalOrder.value)
+  const hasValidManualItems = computed(() =>
+    manualItems.value.length > 0 &&
+    manualItems.value.every(
+      (item) =>
+        item.skuCode.trim() &&
+        Number.isInteger(Number(item.quantity)) &&
+        Number(item.quantity) > 0,
+    ),
+  )
   const canValidate = computed(
     () =>
-      (orderType.value === warehouseOrderTypes.small || Boolean(file.value)) &&
-      selectedContractorId.value !== null &&
-      (orderType.value !== warehouseOrderTypes.small || hasValidManualItems.value) &&
-      (orderType.value === warehouseOrderTypes.small || requiredMappingFields.every((field) => mapping.value[field] >= 0)) &&
-      (orderType.value === warehouseOrderTypes.small || Boolean(dateTo.value)) &&
+      (isManualOrder.value || Boolean(file.value)) &&
+      (isInternalOrder.value || selectedContractorId.value !== null) &&
+      (!isManualOrder.value || hasValidManualItems.value) &&
+      (isManualOrder.value || requiredMappingFields.every((field) => mapping.value[field] >= 0)) &&
+      (isManualOrder.value || Boolean(dateTo.value)) &&
       !isValidating.value,
   )
-  const canCreate = computed(() => validation.value?.valid === true && !isCreating.value)
-  const isSmallOrder = computed(() => orderType.value === warehouseOrderTypes.small)
-  const hasValidManualItems = computed(() =>
-    manualItems.value.some((item) => item.skuCode.trim() && Number(item.quantity) > 0),
+  const canCreate = computed(
+    () => validation.value?.valid === true && !isCreating.value,
   )
 
   async function open(): Promise<void> {
@@ -166,10 +194,15 @@ export function useWarehouseOrderImport() {
     if (value) applyAutoMapping()
   }
 
-  function setSmallOrder(value: boolean): void {
-    orderType.value = value ? warehouseOrderTypes.small : warehouseOrderTypes.bulk
+  function changeOrderType(value: WarehouseOrderType): void {
+    orderType.value = value
     validation.value = null
-    if (value && !manualItems.value.length) manualItems.value = [{ skuCode: '', quantity: '' }]
+    if (
+      (value === warehouseOrderTypes.small || value === warehouseOrderTypes.internal) &&
+      !manualItems.value.length
+    ) {
+      manualItems.value = [{ skuCode: '', quantity: '' }]
+    }
   }
 
   function addManualItem(): void {
@@ -231,12 +264,12 @@ export function useWarehouseOrderImport() {
 
   function buildRequest() {
     return {
-      contractorId: selectedContractorId.value!,
+      ...(isInternalOrder.value ? {} : { contractorId: selectedContractorId.value! }),
       orderType: orderType.value,
-      dateTo: orderType.value === warehouseOrderTypes.small ? null : toIsoDate(dateTo.value),
+      dateTo: isManualOrder.value ? null : toIsoDate(dateTo.value),
       noPallets: false,
       invertedPacking: false,
-      mapping: isSmallOrder.value
+      mapping: isManualOrder.value
         ? {
             sheetIndex: 0,
             dataStartRow: 1,
@@ -254,7 +287,7 @@ export function useWarehouseOrderImport() {
   }
 
   async function buildImportFile(): Promise<File> {
-    if (!isSmallOrder.value) {
+    if (!isManualOrder.value) {
       if (!file.value) throw new Error('Wybierz plik XLSX.')
       return file.value
     }
@@ -312,19 +345,22 @@ export function useWarehouseOrderImport() {
     isLoading,
     isValidating,
     isMapperVisible,
+    isInternalOrder,
+    isManualOrder,
     isSmallOrder,
     manualItems,
     mapping,
     open,
     openContractorDialog,
     orderType,
+    orderTypeOptions,
     previewRows,
     selectedContractorId,
     selectedSheetIndex,
     sheetOptions,
     selectFile,
     selectSheet,
-    setSmallOrder,
+    changeOrderType,
     setFirstRowIsHeader,
     contractors,
     validation,

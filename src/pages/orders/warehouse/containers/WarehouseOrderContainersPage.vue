@@ -47,6 +47,7 @@ const {
   containerManagementMessage,
   containerLabel,
   containers,
+  isInternalOrder,
   isLoading,
   isPackages,
   loadPageData,
@@ -265,6 +266,9 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
       <ProgressSpinner /><span>Ładuję pakowanie...</span>
     </div>
     <Message v-else-if="!order" severity="error">Nie znaleziono zamówienia.</Message>
+    <Message v-else-if="isInternalOrder" severity="info">
+      Zamówienie wewnętrzne nie korzysta z paczek ani palet.
+    </Message>
     <template v-else>
       <section class="warehouse-containers-page__summary">
         <article>

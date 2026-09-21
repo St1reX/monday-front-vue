@@ -39,6 +39,8 @@ import { useWarehouseOrderDetailsItems } from './composables/useWarehouseOrderDe
 import { useWarehouseOrderDetailsWorkflow } from './composables/useWarehouseOrderDetailsWorkflow'
 import {
   warehouseItemStatusCodes,
+  warehouseOrderTypeLabel,
+  warehouseOrderUsesPallets,
   warehouseOrderStatusCodes,
 } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
@@ -175,7 +177,7 @@ function openItemActions(
   if (
     item.status.code === warehouseItemStatusCodes.error &&
     order.value &&
-    !order.value.isSmallOrder
+    warehouseOrderUsesPallets(order.value.orderType)
   ) {
     void warehouseApiClient
       .getPallets(order.value.id)
@@ -306,16 +308,16 @@ function goToPacking(): void {
             <span class="warehouse-order-details-page__order-icon"><Boxes :size="25" /></span>
             <div>
               <span class="warehouse-order-details-page__eyebrow">
-                Magazyn · {{ order.isSmallOrder ? 'zamówienie małe' : 'zamówienie standardowe' }}
+                Magazyn · zamówienie {{ warehouseOrderTypeLabel(order.orderType).toLowerCase() }}
               </span>
               <h1>{{ order.company || order.orderNumber }}</h1>
               <p>Nr {{ order.orderNumber }}</p>
             </div>
           </div>
           <div class="warehouse-order-details-page__detail-actions">
-            <Button severity="secondary" outlined @click="goToPacking">
-              <Boxes :size="18" />
-              <span>Palety</span>
+            <Button v-if="!order.isInternalOrder" severity="secondary" outlined @click="goToPacking">
+              <component :is="order.isSmallOrder ? Package : Boxes" :size="18" />
+              <span>{{ order.isSmallOrder ? 'Paczki' : 'Palety' }}</span>
             </Button>
             <Button
               aria-label="Odśwież dane"
@@ -741,7 +743,7 @@ function goToPacking(): void {
             >
               <span>Wyślij do działu</span>
             </Button>
-            <template v-if="!order?.isSmallOrder && canAddErrorToPallet">
+            <template v-if="order && warehouseOrderUsesPallets(order.orderType) && canAddErrorToPallet">
               <Select
                 v-model="errorPalletId"
                 :options="warehousePallets"

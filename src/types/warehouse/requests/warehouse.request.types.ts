@@ -11,7 +11,7 @@ export type WarehouseOrderImportMapping = {
 }
 
 export type WarehouseOrderImportRequest = {
-  contractorId: number
+  contractorId?: number
   orderType: WarehouseOrderType
   dateTo: string | null
   noPallets: boolean

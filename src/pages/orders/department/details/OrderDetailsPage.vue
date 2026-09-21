@@ -27,6 +27,7 @@ import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppToast } from '@/composables/useAppToast'
 import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
@@ -95,6 +96,10 @@ const requiredPace = computed(() => {
 
   return `${((totalQuantity - finishedQuantity + finishedTodayQuantity) / daysLeft).toFixed(2)} szt./dzień`
 })
+
+const canUsePallets = computed(() =>
+  !order.value?.sourceWarehouseOrderType || warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType),
+)
 
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
@@ -187,7 +192,7 @@ async function downloadDxfArchive(): Promise<void> {
           <span>Tempo wymagane</span>
           <strong>{{ requiredPace }}</strong>
         </div>
-        <div>
+        <div v-if="canUsePallets">
           <Boxes :size="18" />
           <span>Palety</span>
           <strong>{{ summary.palletCount }}</strong>
@@ -265,6 +270,7 @@ async function downloadDxfArchive(): Promise<void> {
             placeholder="Laser"
           />
           <Select
+            v-if="canUsePallets"
             v-model="filters.palletId"
             :options="palletOptions"
             option-label="label"
@@ -292,7 +298,7 @@ async function downloadDxfArchive(): Promise<void> {
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <button type="button" class="order-details-page__action-card" @click="goToPallets">
+          <button v-if="canUsePallets" type="button" class="order-details-page__action-card" @click="goToPallets">
             <Boxes :size="18" />
             <strong>Palety</strong>
           </button>

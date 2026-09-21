@@ -2,7 +2,10 @@ import { computed, ref, type Ref } from 'vue'
 
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import moment from '@/utils/formatDate'
+
+export type DepartmentOrderSegment = 'all' | 'standard' | 'small' | 'internal'
 
 type UseOrdersMenuFiltersOptions = {
   orders: Ref<Order[]>
@@ -18,6 +21,7 @@ export function useOrdersMenuFilters({
   const search = ref('')
   const selectedCompany = ref<string | null>(null)
   const selectedStatus = ref<string | null>(null)
+  const selectedSegment = ref<DepartmentOrderSegment>('all')
 
   const activeOrders = computed(() => orders.value.filter((order) => !order.isArchived))
   const companyOptions = computed(() =>
@@ -39,6 +43,11 @@ export function useOrdersMenuFilters({
         const items = itemsByOrder.value[order.id] ?? []
         const matchesCompany = !selectedCompany.value || order.company === selectedCompany.value
         const matchesStatus = !selectedStatus.value || order.status?.code === selectedStatus.value
+        const matchesSegment =
+          selectedSegment.value === 'all' ||
+          (selectedSegment.value === 'standard' && order.sourceWarehouseOrderType !== warehouseOrderTypes.small && order.sourceWarehouseOrderType !== warehouseOrderTypes.internal) ||
+          (selectedSegment.value === 'small' && order.sourceWarehouseOrderType === warehouseOrderTypes.small) ||
+          (selectedSegment.value === 'internal' && order.sourceWarehouseOrderType === warehouseOrderTypes.internal)
         const matchesSearch =
           !normalizedSearch ||
           normalizeSearch(order.name).includes(normalizedSearch) ||
@@ -50,7 +59,7 @@ export function useOrdersMenuFilters({
             ).includes(normalizedSearch),
           )
 
-        return matchesCompany && matchesStatus && matchesSearch
+        return matchesCompany && matchesStatus && matchesSegment && matchesSearch
       })
       .sort(sortOrders)
   })
@@ -95,6 +104,9 @@ export function useOrdersMenuFilters({
   }
 
   function sortOrders(left: Order, right: Order): number {
+    const typeDiff = getOrderTypeRank(left) - getOrderTypeRank(right)
+    if (typeDiff !== 0) return typeDiff
+
     const readyDiff = Number(isOrderReady(left)) - Number(isOrderReady(right))
     if (readyDiff !== 0) return readyDiff
 
@@ -103,6 +115,13 @@ export function useOrdersMenuFilters({
     if (leftDate !== rightDate) return leftDate - rightDate
 
     return getOrderName(left).localeCompare(getOrderName(right), 'pl')
+  }
+
+  function getOrderTypeRank(order: Order): number {
+    if (order.sourceWarehouseOrderType === warehouseOrderTypes.small) return 1
+    if (order.sourceWarehouseOrderType === warehouseOrderTypes.internal) return 2
+
+    return 0
   }
 
   function isOrderReady(order: Order): boolean {
@@ -125,6 +144,7 @@ export function useOrdersMenuFilters({
     overallProgressPercent,
     search,
     selectedCompany,
+    selectedSegment,
     selectedStatus,
     statusOptions,
   }

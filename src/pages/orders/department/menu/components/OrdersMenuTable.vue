@@ -10,6 +10,7 @@ import Tag from 'primevue/tag'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import moment from '@/utils/formatDate'
 
 export type OrderProgressSummary = {
@@ -49,6 +50,29 @@ const emit = defineEmits<{
 
 function getOrderName(order: Order): string {
   return order.name || `Zamówienie #${order.id}`
+}
+
+function getWarehouseOrderLabel(order: Order): string | null {
+  if (
+    order.sourceWarehouseOrderType === warehouseOrderTypes.small ||
+    order.sourceWarehouseOrderType === warehouseOrderTypes.internal
+  ) {
+    return warehouseOrderTypeLabel(order.sourceWarehouseOrderType)
+  }
+
+  return null
+}
+
+function getWarehouseOrderBadgeClass(order: Order): string | null {
+  if (order.sourceWarehouseOrderType === warehouseOrderTypes.small) {
+    return 'orders-table__source-badge--small'
+  }
+
+  if (order.sourceWarehouseOrderType === warehouseOrderTypes.internal) {
+    return 'orders-table__source-badge--internal'
+  }
+
+  return null
 }
 
 function getContractorName(order: Order): string {
@@ -163,7 +187,15 @@ function isOrderReady(order: Order): boolean {
           <RouterLink :to="getOrderDetailsLocation(order)">
             {{ getContractorName(order) }}
           </RouterLink>
-          <span>{{ getOrderName(order) }}</span>
+          <span>
+            {{ getOrderName(order) }}
+            <Tag
+              v-if="getWarehouseOrderLabel(order)"
+              :value="getWarehouseOrderLabel(order)!"
+              class="orders-table__source-badge"
+              :class="getWarehouseOrderBadgeClass(order)"
+            />
+          </span>
         </div>
       </template>
     </Column>
@@ -350,6 +382,31 @@ function isOrderReady(order: Order): boolean {
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.orders-table__order .orders-table__source-badge {
+  margin-left: 7px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.orders-table__order .orders-table__source-badge--small {
+  border-color: #60a5fa;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.orders-table__order .orders-table__source-badge--internal {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .orders-table__notes {

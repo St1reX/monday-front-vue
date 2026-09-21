@@ -5,6 +5,7 @@ import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
 import type { ProductAssignee } from '@/types/products/responses/products.response.types'
@@ -52,7 +53,9 @@ export function useOrderDetailsData() {
       const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] =
         await Promise.all([
           ordersApiClient.getItems(loadedOrder.id),
-          ordersApiClient.getPallets(loadedOrder.id),
+          loadedOrder.sourceWarehouseOrderType && !warehouseOrderUsesPallets(loadedOrder.sourceWarehouseOrderType)
+            ? Promise.resolve([])
+            : ordersApiClient.getPallets(loadedOrder.id),
           ordersApiClient.getItemStatuses(loadedOrder.departmentId),
           lasersApiClient.getLasers(),
           productsApiClient.getAssignees(),
@@ -81,9 +84,12 @@ export function useOrderDetailsData() {
   }
 
   async function refreshItemsAndPallets(id: number): Promise<void> {
+    const loadedOrder = order.value
     const [loadedItems, loadedPallets] = await Promise.all([
       ordersApiClient.getItems(id),
-      ordersApiClient.getPallets(id),
+      loadedOrder?.sourceWarehouseOrderType && !warehouseOrderUsesPallets(loadedOrder.sourceWarehouseOrderType)
+        ? Promise.resolve([])
+        : ordersApiClient.getPallets(id),
     ])
 
     items.value = loadedItems
@@ -91,6 +97,11 @@ export function useOrderDetailsData() {
   }
 
   async function refreshPallets(id: number): Promise<void> {
+    if (order.value?.sourceWarehouseOrderType && !warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType)) {
+      pallets.value = []
+      return
+    }
+
     pallets.value = await ordersApiClient.getPallets(id)
   }
 
