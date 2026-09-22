@@ -2,6 +2,7 @@ import { computed, ref, type Ref } from 'vue'
 
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import moment from '@/utils/formatDate'
 
@@ -125,7 +126,7 @@ export function useOrdersMenuFilters({
   }
 
   function isOrderReady(order: Order): boolean {
-    return order.status?.code === 'SENT_TO_WAREHOUSE' || Boolean(order.status?.isTerminal)
+    return order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
   }
 
   function getOrderName(order: Order): string {

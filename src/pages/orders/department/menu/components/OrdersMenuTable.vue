@@ -10,6 +10,7 @@ import Tag from 'primevue/tag'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import moment from '@/utils/formatDate'
 
@@ -163,7 +164,7 @@ function getStatusSegmentStyle(status: OrderProgressSummary['statusCounts'][numb
 }
 
 function isOrderReady(order: Order): boolean {
-  return order.status?.code === 'SENT_TO_WAREHOUSE' || Boolean(order.status?.isTerminal)
+  return order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
 }
 </script>
 

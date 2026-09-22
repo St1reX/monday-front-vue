@@ -29,6 +29,7 @@ import Tag from 'primevue/tag'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppToast } from '@/composables/useAppToast'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
+import WarehouseOrderItemActionsDialog from './components/WarehouseOrderItemActionsDialog.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'
 import WarehouseOrderItemFormDialog from './components/WarehouseOrderItemFormDialog.vue'
 import WarehouseOrderStartCollectionDialog from './components/WarehouseOrderStartCollectionDialog.vue'
@@ -38,12 +39,9 @@ import { useWarehouseOrderDetailsData } from './composables/useWarehouseOrderDet
 import { useWarehouseOrderDetailsItems } from './composables/useWarehouseOrderDetailsItems'
 import { useWarehouseOrderDetailsWorkflow } from './composables/useWarehouseOrderDetailsWorkflow'
 import {
-  warehouseItemStatusCodes,
   warehouseOrderTypeLabel,
-  warehouseOrderUsesPallets,
   warehouseOrderStatusCodes,
 } from '@/constants/warehouse/warehouseWorkflow.const'
-import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
 const itemActionsVisible = ref(false)
@@ -53,10 +51,6 @@ const selectedItem = ref<
   import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem | null
 >(null)
 const partialQuantity = ref<number | null>(null)
-const errorPalletId = ref<number | null>(null)
-const warehousePallets = ref<
-  import('@/types/warehouse/responses/warehouse.response.types').WarehousePallet[]
->([])
 const router = useRouter()
 const toast = useAppToast()
 const activeTab = ref<'items' | 'files' | 'management'>('items')
@@ -76,7 +70,6 @@ const {
   collectItem: collectItemRequest,
   uncollectItem,
 } = useWarehouseOrderDetailsItems(order, itemStatuses, setOrder)
-const confirm = useAppConfirm()
 const actions = useWarehouseOrderDetailsActions(() => order.value, setOrder, loadPageData)
 const progress = computed(() => {
   const counts = order.value?.counts
@@ -86,14 +79,6 @@ const progress = computed(() => {
 })
 const logistics = computed(() =>
   order.value?.isSmallOrder ? order.value.packageProgress : order.value?.palletProgress,
-)
-const canSendErrorToDepartment = computed(
-  () => order.value?.status.code === warehouseOrderStatusCodes.inProductionShortages,
-)
-const canAddErrorToPallet = computed(() =>
-  [warehouseOrderStatusCodes.collecting, warehouseOrderStatusCodes.inProductionShortages].includes(
-    order.value?.status.code as never,
-  ),
 )
 const canAddItem = computed(() => {
   const status = order.value?.status.code
@@ -184,89 +169,7 @@ function openItemActions(
   item: import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem,
 ): void {
   selectedItem.value = item
-  errorPalletId.value = null
-  if (
-    item.status.code === warehouseItemStatusCodes.error &&
-    order.value &&
-    warehouseOrderUsesPallets(order.value.orderType)
-  ) {
-    void warehouseApiClient
-      .getPallets(order.value.id)
-      .then((pallets) => (warehousePallets.value = pallets))
-  }
   itemActionsVisible.value = true
-}
-
-function deleteItem(): void {
-  if (!order.value || !selectedItem.value) return
-  const item = selectedItem.value
-  const departmentOrder = item.departmentOrder
-  const deletesDepartmentOrder = departmentOrder?.itemCount === 1
-  confirm.require({
-    header: 'Usunąć pozycję z zamówienia?',
-    message: deletesDepartmentOrder
-      ? `To ostatnia pozycja zamówienia działowego ${departmentOrder?.name ?? `#${departmentOrder?.id}`}. Usunięte zostanie również całe zamówienie działowe wraz z jego przypisaniami.`
-      : departmentOrder
-        ? 'Pozycja zostanie trwale usunięta z zamówienia magazynowego oraz z powiązanego zamówienia działowego.'
-        : 'Pozycja zostanie trwale usunięta z zamówienia magazynowego.',
-    acceptLabel: 'Usuń',
-    accept: async () => {
-      await warehouseApiClient.deleteItem(order.value!.id, item.id)
-      await loadPageData()
-      toast.success('Pozycja została usunięta')
-      itemActionsVisible.value = false
-    },
-  })
-}
-
-function sendErrorItemToDepartment(): void {
-  if (!order.value || !selectedItem.value) return
-  const existingDepartmentOrder = order.value.departmentProgress.some(
-    (departmentOrder) =>
-      departmentOrder.department.id === selectedItem.value!.product.department.id &&
-      departmentOrder.status?.code !== 'SENT_TO_WAREHOUSE',
-  )
-  confirm.require({
-    header: existingDepartmentOrder ? 'Wysłać pozycję do działu?' : 'Utworzyć zamówienie działowe?',
-    message: existingDepartmentOrder
-      ? 'Pozycja wróci do aktywnego zamówienia wybranego działu.'
-      : `Dla działu ${selectedItem.value.product.department.name} nie ma aktywnego zamówienia. System utworzy je i przekaże do niego pozycję.`,
-    acceptLabel: existingDepartmentOrder ? 'Wyślij do działu' : 'Utwórz i wyślij',
-    accept: async () => {
-      await warehouseApiClient.sendErrorItemToDepartment(
-        order.value!.id,
-        selectedItem.value!.id,
-        !existingDepartmentOrder,
-      )
-      await loadPageData()
-      toast.success(
-        existingDepartmentOrder
-          ? 'Pozycja została wysłana do działu'
-          : 'Utworzono zamówienie działowe i wysłano pozycję',
-      )
-      itemActionsVisible.value = false
-    },
-  })
-}
-
-function addErrorItemToPallet(): void {
-  if (!order.value || !selectedItem.value || !errorPalletId.value) return
-  const pallet = warehousePallets.value.find((candidate) => candidate.id === errorPalletId.value)
-  confirm.require({
-    header: 'Dodać pozycję do palety?',
-    message: `Pozycja zostanie oznaczona jako zebrana i przypisana do palety ${pallet?.name ?? '-'}.`,
-    acceptLabel: 'Dodaj do palety',
-    accept: async () => {
-      await warehouseApiClient.addErrorItemToPallet(
-        order.value!.id,
-        selectedItem.value!.id,
-        errorPalletId.value!,
-      )
-      await loadPageData()
-      toast.success('Pozycja została dodana do palety')
-      itemActionsVisible.value = false
-    },
-  })
 }
 
 async function copyPublicLink(): Promise<void> {
@@ -713,83 +616,12 @@ function goToPacking(): void {
           @click="submitPartialCollection"
       /></template>
     </Dialog>
-    <Dialog
+    <WarehouseOrderItemActionsDialog
       v-model:visible="itemActionsVisible"
-      modal
-      header="Akcje pozycji"
-      :draggable="false"
-      class="warehouse-order-item-actions-dialog"
-    >
-      <div class="warehouse-order-details-page__item-actions-dialog">
-        <header class="warehouse-order-details-page__item-actions-summary">
-          <div class="warehouse-order-details-page__item-actions-icon"><Package :size="21" /></div>
-          <div>
-            <strong>{{ selectedItem?.product.skuCode }}</strong>
-            <span>{{ selectedItem?.product.model }}</span>
-            <small
-              >{{ selectedItem?.product.department.name }} ·
-              {{ selectedItem?.quantity }} szt.</small
-            >
-          </div>
-          <Tag
-            v-if="selectedItem"
-            :value="selectedItem.status.label"
-            :style="{ backgroundColor: selectedItem.status.color || '#607086' }"
-            class="warehouse-order-details-page__item-actions-status"
-          />
-        </header>
-
-        <section
-          v-if="selectedItem?.status.code === warehouseItemStatusCodes.error"
-          class="warehouse-order-details-page__item-actions-section"
-        >
-          <Message severity="error">{{
-            selectedItem.errorReason || 'Pozycja wymaga decyzji magazynu.'
-          }}</Message>
-          <div class="warehouse-order-details-page__item-action-list">
-            <Button
-              v-if="canSendErrorToDepartment"
-              severity="secondary"
-              outlined
-              @click="sendErrorItemToDepartment"
-            >
-              <span>Wyślij do działu</span>
-            </Button>
-            <template v-if="order && warehouseOrderUsesPallets(order.orderType) && canAddErrorToPallet">
-              <Select
-                v-model="errorPalletId"
-                :options="warehousePallets"
-                option-label="name"
-                option-value="id"
-                placeholder="Wybierz paletę magazynową"
-              />
-              <Button
-                severity="secondary"
-                outlined
-                :disabled="!errorPalletId"
-                @click="addErrorItemToPallet"
-              >
-                <span>Dodaj do palety magazynowej</span>
-              </Button>
-            </template>
-          </div>
-        </section>
-
-        <section class="warehouse-order-details-page__item-actions-danger-zone">
-          <div>
-            <strong>Usunięcie pozycji</strong>
-            <p>Akcja jest trwała i usuwa także wszystkie jej powiązania.</p>
-          </div>
-          <Button severity="danger" outlined @click="deleteItem">
-            <Trash2 :size="17" />
-            <span>Usuń z zamówienia</span>
-          </Button>
-        </section>
-      </div>
-      <template #footer
-        ><Button label="Zamknij" severity="secondary" text @click="itemActionsVisible = false"
-      /></template>
-    </Dialog>
+      :order="order"
+      :item="selectedItem"
+      :refresh-order="loadPageData"
+    />
   </main>
 </template>
 
@@ -1272,108 +1104,6 @@ function goToPacking(): void {
   min-height: 300px;
   color: var(--warehouse-detail-muted);
 }
-.warehouse-order-details-page__item-actions-dialog {
-  display: grid;
-  gap: 1rem;
-  min-width: min(460px, calc(100vw - 4rem));
-}
-.warehouse-order-details-page__item-actions-summary {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  align-items: center;
-  padding: 0.85rem;
-  border: 1px solid var(--warehouse-detail-border);
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f8fbff, #fff);
-}
-.warehouse-order-details-page__item-actions-icon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--color-primary-100);
-  color: var(--app-primary);
-  line-height: 0;
-}
-.warehouse-order-details-page__item-actions-icon :deep(svg) {
-  display: block;
-}
-.warehouse-order-details-page__item-actions-summary strong,
-.warehouse-order-details-page__item-actions-summary span,
-.warehouse-order-details-page__item-actions-summary small {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.warehouse-order-details-page__item-actions-summary strong {
-  color: var(--warehouse-detail-text);
-  font-size: 0.95rem;
-}
-.warehouse-order-details-page__item-actions-summary span {
-  margin-top: 0.12rem;
-  color: var(--warehouse-detail-muted);
-  font-size: 0.81rem;
-  font-weight: 700;
-}
-.warehouse-order-details-page__item-actions-summary small {
-  margin-top: 0.24rem;
-  color: #8492a5;
-  font-size: 0.72rem;
-  font-weight: 750;
-}
-.warehouse-order-details-page__item-actions-status,
-.warehouse-order-details-page__item-actions-status :deep(.p-tag-label) {
-  color: #fff !important;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.warehouse-order-details-page__item-actions-section {
-  display: grid;
-  gap: 0.75rem;
-}
-.warehouse-order-details-page__item-actions-section :deep(.p-message) {
-  margin: 0;
-}
-.warehouse-order-details-page__item-action-list {
-  display: grid;
-  gap: 0.55rem;
-}
-.warehouse-order-details-page__item-action-list :deep(.p-button),
-.warehouse-order-details-page__item-actions-danger-zone :deep(.p-button) {
-  justify-content: center;
-  width: 100%;
-}
-.warehouse-order-details-page__item-actions-danger-zone {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem;
-  align-items: center;
-  border: 1px solid #fecaca;
-  border-radius: 12px;
-  padding: 0.85rem;
-  background: #fff8f8;
-}
-.warehouse-order-details-page__item-actions-danger-zone strong {
-  display: block;
-  color: #991b1b;
-  font-size: 0.88rem;
-}
-.warehouse-order-details-page__item-actions-danger-zone p {
-  margin: 0.2rem 0 0;
-  color: #b45353;
-  font-size: 0.75rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-.warehouse-order-details-page__item-actions-danger-zone :deep(.p-button) {
-  width: auto;
-  white-space: nowrap;
-}
 .warehouse-order-details-page__package-selection {
   display: grid;
   gap: 1rem;
@@ -1523,16 +1253,6 @@ function goToPacking(): void {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 20%, transparent);
 }
 @media (max-width: 760px) {
-  .warehouse-order-details-page__item-actions-dialog {
-    min-width: 0;
-  }
-  .warehouse-order-details-page__item-actions-danger-zone {
-    grid-template-columns: 1fr;
-    gap: 0.7rem;
-  }
-  .warehouse-order-details-page__item-actions-danger-zone :deep(.p-button) {
-    width: 100%;
-  }
   .warehouse-order-details-page__panel-header--meta {
     align-items: flex-start;
     flex-direction: column;
