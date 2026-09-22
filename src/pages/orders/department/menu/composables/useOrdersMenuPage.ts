@@ -32,6 +32,7 @@ export function useOrdersMenuPage() {
   const itemsByOrder = ref<Record<number, OrderItem[]>>({})
   const unreadCounts = ref<ChatUnreadCounts>({})
   const showStatusDetails = ref(false)
+  let dataRevision = 0
 
   const departmentSlug = computed(() => String(route.params.department || '').trim().toLowerCase())
   const {
@@ -95,6 +96,7 @@ export function useOrdersMenuPage() {
     refreshUnreadCounts: () => chatApiClient.getOrderUnreadCounts(),
   })
   useOrdersMenuOrdersSocket({
+    getCurrentDepartmentSlug: () => departmentSlug.value,
     hasOrder: (orderId) => orders.value.some((order) => order.id === orderId),
     refreshOrder,
     refreshOrderItems,
@@ -103,22 +105,26 @@ export function useOrdersMenuPage() {
 
   watch(
     () => departmentSlug.value,
-    () => {
-      void loadPageData()
+    (slug) => {
+      void loadPageData(slug)
     },
   )
 
   onMounted(() => {
-    void loadPageData()
+    void loadPageData(departmentSlug.value)
   })
 
-  async function loadPageData(): Promise<void> {
+  async function loadPageData(targetDepartmentSlug = departmentSlug.value): Promise<void> {
+    const requestRevision = ++dataRevision
+
     await pageLoader.run(async () => {
       const departmentRows = await departmentsApiClient.getDepartments()
-      departments.value = departmentRows
 
-      const department = departmentRows.find((item) => item.slug === departmentSlug.value)
+      const department = departmentRows.find((item) => item.slug === targetDepartmentSlug)
       if (!department || !canAccessDepartment(department.slug, accessLevels.read)) {
+        if (!isCurrentRequest(requestRevision, targetDepartmentSlug)) return
+
+        departments.value = departmentRows
         orders.value = []
         itemsByOrder.value = {}
         return
@@ -133,20 +139,20 @@ export function useOrdersMenuPage() {
         ordersApiClient.getStatuses(),
         canUseChat.value ? chatApiClient.getOrderUnreadCounts() : Promise.resolve({}),
       ])
+      const orderItems = await ordersApiClient.getItemsBatch(orderRows.map((order) => order.id))
 
+      if (!isCurrentRequest(requestRevision, targetDepartmentSlug)) return
+
+      departments.value = departmentRows
       orders.value = orderRows
       statuses.value = statusRows
       unreadCounts.value = unreadRows
-      await loadOrderItems(orderRows)
+      itemsByOrder.value = orderItems
     })
   }
 
-  async function loadOrderItems(orderRows: Order[]): Promise<void> {
-    const entries = await Promise.all(
-      orderRows.map(async (order) => [order.id, await ordersApiClient.getItems(order.id)] as const),
-    )
-
-    itemsByOrder.value = Object.fromEntries(entries)
+  function isCurrentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {
+    return requestRevision === dataRevision && targetDepartmentSlug === departmentSlug.value
   }
 
   async function upsertOrder(order: Order): Promise<void> {
@@ -158,14 +164,35 @@ export function useOrdersMenuPage() {
   }
 
   async function refreshOrder(orderId: number): Promise<void> {
+    const requestRevision = dataRevision
+    const targetDepartmentSlug = departmentSlug.value
     const updatedOrder = await ordersApiClient.getOrder(orderId)
+
+    if (
+      !isCurrentRequest(requestRevision, targetDepartmentSlug) ||
+      !orders.value.some((order) => order.id === orderId)
+    ) {
+      return
+    }
+
     orders.value = orders.value.map((order) => (order.id === orderId ? updatedOrder : order))
   }
 
   async function refreshOrderItems(orderId: number): Promise<void> {
+    const requestRevision = dataRevision
+    const targetDepartmentSlug = departmentSlug.value
+    const orderItems = await ordersApiClient.getItems(orderId)
+
+    if (
+      !isCurrentRequest(requestRevision, targetDepartmentSlug) ||
+      !orders.value.some((order) => order.id === orderId)
+    ) {
+      return
+    }
+
     itemsByOrder.value = {
       ...itemsByOrder.value,
-      [orderId]: await ordersApiClient.getItems(orderId),
+      [orderId]: orderItems,
     }
   }
 

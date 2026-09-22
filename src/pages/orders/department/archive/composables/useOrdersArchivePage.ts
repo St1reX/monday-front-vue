@@ -21,6 +21,7 @@ export function useOrdersArchivePage() {
   const orders = ref<Order[]>([])
   const statuses = ref<StatusResponse[]>([])
   const itemsByOrder = ref<Record<number, OrderItem[]>>({})
+  let dataRevision = 0
 
   const departmentSlug = computed(() => String(route.params.department || '').trim().toLowerCase())
   const {
@@ -57,22 +58,26 @@ export function useOrdersArchivePage() {
 
   watch(
     () => departmentSlug.value,
-    () => {
-      void loadPageData()
+    (slug) => {
+      void loadPageData(slug)
     },
   )
 
   onMounted(() => {
-    void loadPageData()
+    void loadPageData(departmentSlug.value)
   })
 
-  async function loadPageData(): Promise<void> {
+  async function loadPageData(targetDepartmentSlug = departmentSlug.value): Promise<void> {
+    const requestRevision = ++dataRevision
+
     await pageLoader.run(async () => {
       const departmentRows = await departmentsApiClient.getDepartments()
-      departments.value = departmentRows
 
-      const department = departmentRows.find((item) => item.slug === departmentSlug.value)
+      const department = departmentRows.find((item) => item.slug === targetDepartmentSlug)
       if (!department || !canAccessDepartment(department.slug, accessLevels.read)) {
+        if (!isCurrentRequest(requestRevision, targetDepartmentSlug)) return
+
+        departments.value = departmentRows
         orders.value = []
         itemsByOrder.value = {}
         return
@@ -86,15 +91,19 @@ export function useOrdersArchivePage() {
         }),
         ordersApiClient.getStatuses(),
       ])
+      const orderItems = await ordersApiClient.getItemsBatch(orderRows.map((order) => order.id))
 
+      if (!isCurrentRequest(requestRevision, targetDepartmentSlug)) return
+
+      departments.value = departmentRows
       orders.value = orderRows
       statuses.value = statusRows
-      await loadOrderItems(orderRows)
+      itemsByOrder.value = orderItems
     })
   }
 
-  async function loadOrderItems(orderRows: Order[]): Promise<void> {
-    itemsByOrder.value = await ordersApiClient.getItemsBatch(orderRows.map((order) => order.id))
+  function isCurrentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {
+    return requestRevision === dataRevision && targetDepartmentSlug === departmentSlug.value
   }
 
   function goToDepartment(slug: string): void {

@@ -74,6 +74,7 @@ export function useShortagesPage() {
   const isLoadingPage = ref(false)
   const isSaving = ref(false)
   const uploadingDxfShortageId = ref<number | null>(null)
+  let departmentDataRevision = 0
 
   const departmentSlug = computed(() => String(route.params.department ?? ''))
   const productsById = computed(() => new Map(products.value.map((product) => [product.id, product])))
@@ -93,8 +94,8 @@ export function useShortagesPage() {
 
   onMounted(loadPageData)
 
-  watch(departmentSlug, async () => {
-    await loadDepartmentData()
+  watch(departmentSlug, async (slug) => {
+    await loadDepartmentData(slug)
   })
 
   async function loadPageData(): Promise<void> {
@@ -110,14 +111,19 @@ export function useShortagesPage() {
       departments.value = departmentList
       statuses.value = statusList
       lasers.value = laserList
-      await loadDepartmentData()
+      await loadDepartmentData(departmentSlug.value)
     } finally {
       isLoadingPage.value = false
     }
   }
 
-  async function loadDepartmentData(): Promise<void> {
-    if (!currentDepartment.value) {
+  async function loadDepartmentData(targetDepartmentSlug = departmentSlug.value): Promise<void> {
+    const requestRevision = ++departmentDataRevision
+    const department = currentDepartment.value
+
+    if (!department) {
+      if (!isCurrentDepartmentRequest(requestRevision, targetDepartmentSlug)) return
+
       shortages.value = []
       products.value = []
       return
@@ -125,16 +131,22 @@ export function useShortagesPage() {
 
     const [shortageList, productList] = await Promise.all([
       shortagesApiClient.getShortages({
-        departmentSlug: currentDepartment.value.slug,
+        departmentSlug: department.slug,
         isArchived: false,
       }),
       productsApiClient.getProducts({
-        departmentSlug: currentDepartment.value.slug,
+        departmentSlug: department.slug,
       }),
     ])
 
+    if (!isCurrentDepartmentRequest(requestRevision, targetDepartmentSlug)) return
+
     shortages.value = shortageList
     products.value = productList
+  }
+
+  function isCurrentDepartmentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {
+    return requestRevision === departmentDataRevision && targetDepartmentSlug === departmentSlug.value
   }
 
   function openCreateDialog(): void {

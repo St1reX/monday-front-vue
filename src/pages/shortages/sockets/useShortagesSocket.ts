@@ -18,6 +18,7 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   const { showSocketRefreshToast } = useSocketRefreshToast()
   const lockedShortageIds = ref(new Set<number>())
   let refreshTimer: ReturnType<typeof window.setTimeout> | undefined
+  let refreshDepartmentSlug: string | null = null
 
   const shortageSocketPage = computed(() =>
     departmentSlug.value ? `${departmentSlug.value}-braki` : null,
@@ -58,8 +59,13 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
       window.clearTimeout(refreshTimer)
     }
 
+    refreshDepartmentSlug = departmentSlug.value
     refreshTimer = window.setTimeout(() => {
       refreshTimer = undefined
+      const targetDepartmentSlug = refreshDepartmentSlug
+      refreshDepartmentSlug = null
+      if (targetDepartmentSlug !== departmentSlug.value) return
+
       void refresh()
         .then(() => {
           lockedShortageIds.value = new Set()

@@ -8,6 +8,7 @@ import type { WarehouseSocketEvent } from '@/types/warehouse/sockets/warehouse.s
 const refreshDelayMs = 3_000
 
 type UseOrdersMenuOrdersSocketOptions = {
+  getCurrentDepartmentSlug: () => string
   hasOrder: (orderId: number) => boolean
   refreshOrder: (orderId: number) => Promise<void>
   refreshOrderItems: (orderId: number) => Promise<void>
@@ -15,6 +16,7 @@ type UseOrdersMenuOrdersSocketOptions = {
 }
 
 export function useOrdersMenuOrdersSocket({
+  getCurrentDepartmentSlug,
   hasOrder,
   refreshOrder,
   refreshOrderItems,
@@ -23,6 +25,8 @@ export function useOrdersMenuOrdersSocket({
   const { showSocketRefreshToast } = useSocketRefreshToast()
   let metadataRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
   let ordersRefreshTimer: ReturnType<typeof window.setTimeout> | undefined
+  let metadataRefreshDepartmentSlug: string | null = null
+  let ordersRefreshDepartmentSlug: string | null = null
 
   useSocketEvent<OrderSocketEvent>('department_orders_changed', ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
@@ -36,8 +40,13 @@ export function useOrdersMenuOrdersSocket({
       })
     }
     if (metadataRefreshTimer) window.clearTimeout(metadataRefreshTimer)
+    metadataRefreshDepartmentSlug = getCurrentDepartmentSlug()
     metadataRefreshTimer = window.setTimeout(() => {
       metadataRefreshTimer = undefined
+      const targetDepartmentSlug = metadataRefreshDepartmentSlug
+      metadataRefreshDepartmentSlug = null
+      if (targetDepartmentSlug !== getCurrentDepartmentSlug()) return
+
       void refreshOrder(orderId)
     }, refreshDelayMs)
   })
@@ -67,8 +76,13 @@ export function useOrdersMenuOrdersSocket({
       showSocketRefreshToast({ title, action, actor, refreshDelayMs })
     }
     if (ordersRefreshTimer) window.clearTimeout(ordersRefreshTimer)
+    ordersRefreshDepartmentSlug = getCurrentDepartmentSlug()
     ordersRefreshTimer = window.setTimeout(() => {
       ordersRefreshTimer = undefined
+      const targetDepartmentSlug = ordersRefreshDepartmentSlug
+      ordersRefreshDepartmentSlug = null
+      if (targetDepartmentSlug !== getCurrentDepartmentSlug()) return
+
       void refreshOrders()
     }, refreshDelayMs)
   }
