@@ -22,6 +22,7 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
+import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
 import type { CuttingPallet, CuttingPalletItem, CuttingPalletItemUpdate, Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { CuttingPalletSocketEvent } from '@/types/orders/sockets/orders.socket.types'
 
@@ -38,6 +39,7 @@ const emit = defineEmits<{
 
 const confirm = useAppConfirm()
 const toast = useAppToast()
+const { showSocketRefreshToast } = useSocketRefreshToast()
 const pallets = ref<CuttingPallet[]>([])
 const items = ref<OrderItem[]>([])
 const activePalletId = ref<number | null>(null)
@@ -100,9 +102,7 @@ watch([filteredAvailableItems, filteredPalletItems], () => {
   palletFirst.value = normalizeFirst(palletFirst.value, filteredPalletItems.value.length)
 })
 
-useSocketEvent<CuttingPalletSocketEvent>('orders_cutting_pallet_created', handleExternalChange)
-useSocketEvent<CuttingPalletSocketEvent>('orders_cutting_pallet_deleted', handleExternalChange)
-useSocketEvent<CuttingPalletSocketEvent>('orders_cutting_pallet_items_updated', handleExternalChange)
+useSocketEvent<CuttingPalletSocketEvent>('cutting_pallets_changed', handleExternalChange)
 
 async function loadWorkspace(showLoader = true): Promise<void> {
   if (!props.order) return
@@ -301,6 +301,13 @@ function normalizeFirst(first: number, itemsCount: number): number {
 
 function handleExternalChange(event: CuttingPalletSocketEvent): void {
   if (!visible.value || event.orderId !== props.order?.id) return
+
+  showSocketRefreshToast({
+    title: 'Zmieniono palety cięcia',
+    action: 'zmienił palety cięcia',
+    actor: event.actor,
+    refreshDelayMs: 3_000,
+  })
   void loadWorkspace(false)
 }
 

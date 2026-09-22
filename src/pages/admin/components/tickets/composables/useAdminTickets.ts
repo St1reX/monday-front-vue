@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { ticketsApiClient } from '@/api/tickets/TicketsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
-import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 
 export function useAdminTickets() {
@@ -104,8 +103,6 @@ export function useAdminTickets() {
       },
     })
   }
-
-  useSocketEvent('tickets_update', () => { void loadTickets() })
 
   return {
     changeStatus,

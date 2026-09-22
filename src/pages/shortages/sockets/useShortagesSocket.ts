@@ -2,9 +2,8 @@ import { computed, onScopeDispose, ref, type Ref } from 'vue'
 
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
-import { useSocketRefreshToast } from '@/composables/sockets/useSocketRefreshToast'
+import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
 import { useAppToast } from '@/composables/useAppToast'
-import type { ProductShortageModifiedSocketEvent } from '@/types/products/sockets/products.socket.types'
 import type { ShortageSocketEvent } from '@/types/shortages/sockets/shortages.socket.types'
 
 const refreshDelayMs = 3_000
@@ -25,10 +24,7 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   )
   useSocketPresence(shortageSocketPage)
 
-  useSocketEvent<ShortageSocketEvent>('shortages_shortage_created', handleExternalShortageChange)
-  useSocketEvent<ShortageSocketEvent>('shortages_shortage_updated', handleExternalShortageChange)
-  useSocketEvent<ShortageSocketEvent>('shortages_shortage_archived', handleExternalShortageChange)
-  useSocketEvent<ProductShortageModifiedSocketEvent>('products_product_modified', handleExternalProductChange)
+  useSocketEvent<ShortageSocketEvent>('shortages_changed', handleExternalShortageChange)
 
   function handleShortageConflict(shortageId: number): void {
     lockShortage(shortageId)
@@ -39,15 +35,16 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
     handleExternalRowsChange(event.shortageId, event.actor)
   }
 
-  function handleExternalProductChange(event: ProductShortageModifiedSocketEvent): void {
-    event.shortageIds.forEach((shortageId) => handleExternalRowsChange(shortageId, event.actor))
-  }
-
   function handleExternalRowsChange(shortageId: number, actor: ShortageSocketEvent['actor']): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
     lockShortage(shortageId)
     if (!isRefreshAlreadyScheduled) {
-      showSocketRefreshToast({ title: 'Zmieniono listę braków', action: 'zmienił dane braku', actor, refreshDelayMs })
+      showSocketRefreshToast({
+        title: 'Zmieniono listę braków',
+        action: 'zmienił dane braku',
+        actor,
+        refreshDelayMs,
+      })
     }
     scheduleRefresh()
   }

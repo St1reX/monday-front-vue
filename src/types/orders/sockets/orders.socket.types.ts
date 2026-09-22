@@ -5,19 +5,10 @@ export type OrderSocketEvent = {
   actor: SocketActor | null
 }
 
-export type OrderItemSocketEvent = OrderSocketEvent & {
-  itemId: number
+export type OrderItemsSocketEvent = OrderSocketEvent & {
+  itemIds: number[]
 }
 
 export type CuttingPalletSocketEvent = OrderSocketEvent & {
   cuttingPalletId: number
-}
-
-export type OrderPalletSocketEvent = OrderSocketEvent & {
-  palletId: number
-}
-
-export type OrderPalletContentsSocketEvent = OrderSocketEvent & {
-  palletIds: number[]
-  itemIds: number[]
 }
