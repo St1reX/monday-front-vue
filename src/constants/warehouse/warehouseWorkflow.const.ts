@@ -22,7 +22,7 @@ export const warehouseOrderTypes = {
 } as const
 
 export const warehouseOrderTypeLabels = {
-  [warehouseOrderTypes.bulk]: 'Normalne',
+  [warehouseOrderTypes.bulk]: 'Standardowe',
   [warehouseOrderTypes.small]: 'Małe',
   [warehouseOrderTypes.internal]: 'Wewnętrzne',
 } as const
@@ -33,7 +33,8 @@ export const publicWarehouseItemReadiness = {
 } as const
 
 export type WarehouseOrderType = (typeof warehouseOrderTypes)[keyof typeof warehouseOrderTypes]
-export type PublicWarehouseItemReadiness = (typeof publicWarehouseItemReadiness)[keyof typeof publicWarehouseItemReadiness]
+export type PublicWarehouseItemReadiness =
+  (typeof publicWarehouseItemReadiness)[keyof typeof publicWarehouseItemReadiness]
 
 export function warehouseOrderUsesPackages(orderType: WarehouseOrderType): boolean {
   return orderType === warehouseOrderTypes.small

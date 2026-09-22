@@ -345,7 +345,8 @@ function goToPacking(): void {
               >Gotowe <strong>{{ formatDateTime(order.readyAt) }}</strong></span
             >
             <span v-if="order.archivedAt" class="warehouse-order-details-page__meta-badge"
-              >Wysłane <strong>{{ formatDateTime(order.archivedAt) }}</strong></span
+              >{{ order.isInternalOrder ? 'Zarchiwizowane' : 'Wysłane' }}
+              <strong>{{ formatDateTime(order.archivedAt) }}</strong></span
             >
             <span v-if="order.noPallets" class="warehouse-order-details-page__meta-badge is-mode"
               >Bez palet</span

@@ -1,4 +1,4 @@
-import { CircleCheck, Play, Send, Truck } from '@lucide/vue'
+import { Archive, CircleCheck, Play, Send, Truck } from '@lucide/vue'
 import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -34,7 +34,10 @@ export function useWarehouseOrderDetailsWorkflow(
       case warehouseOrderStatusCodes.new: return { label: 'Przekaż do zbierania', icon: Send, run: () => warehouseApiClient.sendToCollection(order.value!.id) }
       case warehouseOrderStatusCodes.readyForCollection: return { label: 'Rozpocznij zbieranie', icon: Play, run: () => warehouseApiClient.startCollection(order.value!.id, { createSession: false }) }
       case warehouseOrderStatusCodes.collecting: return { label: 'Zakończ zbieranie', icon: CircleCheck, run: () => warehouseApiClient.finishCollection(order.value!.id, true) }
-      case warehouseOrderStatusCodes.inProductionShortages: return { label: 'Przygotuj transport', icon: Truck, run: async () => order.value! }
+      case warehouseOrderStatusCodes.inProductionShortages:
+        return order.value?.isInternalOrder
+          ? { label: 'Archiwizuj zamówienie', icon: Archive, run: () => warehouseApiClient.ship(order.value!.id) }
+          : { label: 'Przygotuj transport', icon: Truck, run: async () => order.value! }
       case warehouseOrderStatusCodes.waitingForTransport: return { label: 'Wyślij zamówienie', icon: Send, run: () => warehouseApiClient.ship(order.value!.id) }
       default: return null
     }
@@ -90,7 +93,23 @@ export function useWarehouseOrderDetailsWorkflow(
   async function runOrderAction(): Promise<void> {
     if (!orderAction.value || !order.value) return
     if (order.value.status.code === warehouseOrderStatusCodes.readyForCollection) { startCollectionVisible.value = true; return }
-    if (order.value.status.code === warehouseOrderStatusCodes.inProductionShortages) { transportDialogVisible.value = true; return }
+    if (order.value.status.code === warehouseOrderStatusCodes.inProductionShortages) {
+      if (!order.value.isInternalOrder) {
+        transportDialogVisible.value = true
+        return
+      }
+      confirm.require({
+        header: 'Zarchiwizować zamówienie?',
+        message: 'Zamówienie wewnętrzne zostanie zarchiwizowane wraz z aktywnymi elementami powiązanymi.',
+        acceptLabel: 'Archiwizuj',
+        rejectLabel: 'Anuluj',
+        accept: async () => {
+          setOrder(await orderAction.value!.run())
+          toast.success('Zamówienie zostało zarchiwizowane')
+        },
+      })
+      return
+    }
     if (order.value.status.code === warehouseOrderStatusCodes.waitingForTransport) {
       confirm.require({ header: 'Wysłać zamówienie?', message: 'Zamówienie zostanie zarchiwizowane wraz z aktywnymi elementami powiązanymi.', acceptLabel: 'Wyślij', accept: async () => { setOrder(await orderAction.value!.run()); toast.success('Zamówienie zostało wysłane') } })
       return
@@ -107,7 +126,13 @@ export function useWarehouseOrderDetailsWorkflow(
       const updatedOrder = await orderAction.value!.run()
       setOrder(updatedOrder)
       toast.success(confirmation.toast)
-      if (wasCollecting && wasEverythingCollected && updatedOrder.status.code === warehouseOrderStatusCodes.inProductionShortages && updatedOrder.counts.departmentOrdersCount === 0) transportDialogVisible.value = true
+      if (
+        wasCollecting &&
+        wasEverythingCollected &&
+        !updatedOrder.isInternalOrder &&
+        updatedOrder.status.code === warehouseOrderStatusCodes.inProductionShortages &&
+        updatedOrder.counts.departmentOrdersCount === 0
+      ) transportDialogVisible.value = true
     } })
   }
 

@@ -39,7 +39,9 @@ export function useOrderDetailsSocket({
   useSocketPresence(orderDetailsSocketPage, orderSocketTab)
 
   useSocketEvent<OrderItemsSocketEvent>('orders_items_changed', handleExternalItemChange)
-  useSocketEvent<WarehouseSocketEvent | { orderId: number; actor: WarehouseSocketEvent['actor'] }>(
+  useSocketEvent<
+    WarehouseSocketEvent | { orderId: number; itemIds?: number[]; actor: WarehouseSocketEvent['actor'] }
+  >(
     'pallets_changed',
     handleExternalPalletChange,
   )
@@ -57,9 +59,16 @@ export function useOrderDetailsSocket({
     event.itemIds.forEach((itemId) => handleExternalRowsChange(itemId, event.actor))
   }
 
-  function handleExternalPalletChange(event: WarehouseSocketEvent | { orderId: number; actor: WarehouseSocketEvent['actor'] }): void {
+  function handleExternalPalletChange(
+    event: WarehouseSocketEvent | { orderId: number; itemIds?: number[]; actor: WarehouseSocketEvent['actor'] },
+  ): void {
     const changedOrderId = 'orderId' in event ? event.orderId : event.departmentOrderId
     if (changedOrderId !== orderId.value) return
+
+    if ('itemIds' in event && event.itemIds?.length) {
+      event.itemIds.forEach((itemId) => handleExternalRowsChange(itemId, event.actor))
+      return
+    }
 
     schedulePalletsRefresh('Zmieniono palety', 'zmienił układ palet', event.actor)
   }
