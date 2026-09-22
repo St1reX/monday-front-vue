@@ -239,34 +239,11 @@ export function useOrderDetailsItems({
         assignedToId: form.assignedToId,
         notes: form.notes.trim() || null,
       }
-      let savedItem = await ordersApiClient.patchItem(order.value.id, form.id, {
+      const savedItem = await ordersApiClient.patchItem(order.value.id, form.id, {
         ...payload,
+        manualDimensions,
         expectedUpdatedAt: previousItem.updatedAt,
       })
-
-      if (manualDimensions !== previousItem.product.manualDimensions) {
-        const product = await productsApiClient.patchProduct(savedItem.productId, { manualDimensions })
-        setItems(
-          items.value.map((candidate) => {
-            if (candidate.productId !== product.id) return candidate
-
-            return {
-              ...candidate,
-              product: {
-                ...candidate.product,
-                manualDimensions: product.manualDimensions,
-              },
-            }
-          }),
-        )
-        savedItem = {
-          ...savedItem,
-          product: {
-            ...savedItem.product,
-            manualDimensions: product.manualDimensions,
-          },
-        }
-      }
 
       upsertItem(savedItem)
       if (form.palletId !== savedItem.palletId) {

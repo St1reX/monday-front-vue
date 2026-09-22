@@ -12,6 +12,7 @@ export type OrderItemPatchInput = {
   laserId?: number | null
   status?: string | null
   assignedToId?: number | null
+  manualDimensions?: string | null
   notes?: string | null
   expectedUpdatedAt?: string
 }

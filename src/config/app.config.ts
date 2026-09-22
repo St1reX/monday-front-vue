@@ -1,4 +1,4 @@
-const environment = import.meta.env.VITE_ENVIRONMENT!.toLowerCase()
+const environment = (import.meta.env.VITE_ENVIRONMENT ?? 'development').toLowerCase()
 
 function getApiBaseUrl(): string {
   if (import.meta.env.VITE_API_BASE_URL) {
