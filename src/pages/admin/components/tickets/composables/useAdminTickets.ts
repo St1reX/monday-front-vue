@@ -4,7 +4,6 @@ import { ticketsApiClient } from '@/api/tickets/TicketsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 
 export function useAdminTickets() {
@@ -106,7 +105,6 @@ export function useAdminTickets() {
     })
   }
 
-  useSocketPresence('admin-projects')
   useSocketEvent('tickets_update', () => { void loadTickets() })
 
   return {

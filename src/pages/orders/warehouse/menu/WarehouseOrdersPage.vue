@@ -37,7 +37,6 @@ const {
   filteredOrders,
   isPageLoadingVisible,
   loadPageData,
-  refreshOrder,
   search,
   selectedOrderType,
   selectedStatus,
@@ -45,7 +44,7 @@ const {
 } = useWarehouseOrdersPage()
 useWarehouseOrderSocket({
   page: 'warehouse-orders',
-  refresh: (event) => refreshOrder(event.warehouseOrderId),
+  refresh: () => loadPageData(),
 })
 const orderTypeOptions = [
   {

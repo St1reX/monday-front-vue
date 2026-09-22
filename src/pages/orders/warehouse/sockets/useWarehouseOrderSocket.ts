@@ -27,6 +27,8 @@ const eventMessages: Record<string, [string, string]> = {
   warehouse_package_item_added: ['Dodano pozycję do paczki', 'dodał pozycję do paczki'],
   warehouse_package_item_removed: ['Usunięto pozycję z paczki', 'usunął pozycję z paczki'],
   warehouse_package_label_generated: ['Wygenerowano etykietę', 'wygenerował etykietę paczki'],
+  warehouse_department_orders_created: ['Utworzono zamówienia działowe', 'przekazał braki do produkcji'],
+  warehouse_department_orders_archived: ['Zarchiwizowano zamówienia działowe', 'zakończył realizację zamówienia'],
   department_order_pallet_created: ['Dodano paletę działową', 'dodał paletę działową'],
   department_order_pallet_updated: ['Zmieniono paletę działową', 'zmienił paletę działową'],
   department_order_pallet_deleted: ['Usunięto paletę działową', 'usunął paletę działową'],

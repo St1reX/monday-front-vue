@@ -98,6 +98,7 @@ export function useOrdersMenuPage() {
     hasOrder: (orderId) => orders.value.some((order) => order.id === orderId),
     refreshOrder,
     refreshOrderItems,
+    refreshOrders: loadPageData,
   })
 
   watch(

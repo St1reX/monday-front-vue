@@ -44,18 +44,10 @@ export function useWarehouseOrdersPage() {
     })
   }
 
-  async function refreshOrder(orderId: number): Promise<void> {
-    const index = orders.value.findIndex((order) => order.id === orderId)
-    if (index < 0) return
-
-    orders.value.splice(index, 1, await warehouseApiClient.getOrder(orderId))
-  }
-
   return {
     filteredOrders,
     isPageLoadingVisible,
     loadPageData,
-    refreshOrder,
     search,
     selectedOrderType,
     selectedStatus,
