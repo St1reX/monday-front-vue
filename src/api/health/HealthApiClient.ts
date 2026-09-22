@@ -1,17 +1,13 @@
 import { ApiClient } from '@/api/ApiClient'
-import { appConfig } from '@/config/app.config'
+import { backendHttp } from '@/api/http'
 import type {
   HealthLiveResponse,
   HealthReadyResponse,
 } from '@/types/health/responses/health.response.types'
 
-function getBackendBaseUrl(): string {
-  return appConfig.apiBaseUrl.replace(/\/api\/?$/, '')
-}
-
 export class HealthApiClient extends ApiClient {
   constructor() {
-    super(getBackendBaseUrl())
+    super(backendHttp)
   }
 
   live(): Promise<HealthLiveResponse> {
