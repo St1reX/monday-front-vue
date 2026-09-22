@@ -19,7 +19,7 @@ export function useAdminPrintJobsForms(input: {
     sourceId: null,
     name: '',
   })
-  const jobForm = ref<PrintJobForm>(createPrintJobForm('department'))
+  const jobForm = ref<PrintJobForm>(createPrintJobForm())
 
   function openClientDialog(): void {
     clientForm.value = { sourceKind: input.activeSource.value, sourceId: null, name: '' }
@@ -27,7 +27,7 @@ export function useAdminPrintJobsForms(input: {
   }
 
   function openJobDialog(): void {
-    jobForm.value = createPrintJobForm(input.activeSource.value)
+    jobForm.value = createPrintJobForm()
     jobDialogVisible.value = true
   }
 
@@ -57,17 +57,13 @@ export function useAdminPrintJobsForms(input: {
 
   async function saveJob(): Promise<void> {
     const form = jobForm.value
-    if (!form.sourceId || !form.clientId || (!form.skuCode.trim() && !form.file)) {
-      toast.warning('Uzupełnij zadanie', 'Wybierz źródło i klienta oraz podaj SKU lub załącz plik.')
+    if (!form.clientId || (!form.skuCode.trim() && !form.file)) {
+      toast.warning('Uzupełnij zadanie', 'Wybierz klienta oraz podaj SKU lub załącz plik.')
       return
     }
     isSaving.value = true
     try {
       const request = new FormData()
-      request.append(
-        form.sourceKind === 'department' ? 'departmentId' : 'warehouseId',
-        String(form.sourceId),
-      )
       request.append('printClientId', String(form.clientId))
       request.append('quantity', String(form.quantity))
       request.append('isColor', String(form.isColor))

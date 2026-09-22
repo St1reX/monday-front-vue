@@ -5,6 +5,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
+import Select from 'primevue/select'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
@@ -23,17 +24,24 @@ const toast = useAppToast()
 const noPalletRows = ref<NewTransportPallet[]>([])
 const palletWeights = ref<TransportPallet[]>([])
 const packageWeights = ref<Array<{ packageId: number; packageName: string; manualWeightKg: number | null }>>([])
+const warehousePrintClients = ref<Array<{ id: number; name: string }>>([])
+const selectedPrintClientId = ref<number | null>(null)
 
 watch(visible, async (isVisible) => {
   if (!isVisible || !props.order) return
 
   if (props.order.isSmallOrder) {
-    const packages = await warehouseApiClient.getPackages(props.order.id)
+    const [packages, clients] = await Promise.all([
+      warehouseApiClient.getPackages(props.order.id),
+      warehouseApiClient.getPackagePrintClients(props.order.id),
+    ])
     packageWeights.value = packages.map((warehousePackage: WarehousePackage) => ({
       packageId: warehousePackage.id,
       packageName: warehousePackage.name,
       manualWeightKg: warehousePackage.manualWeightKg,
     }))
+    warehousePrintClients.value = clients
+    selectedPrintClientId.value = null
     return
   }
 
@@ -70,6 +78,10 @@ function submit(): void {
     toast.warning('Uzupełnij dodatnie ręczne wagi wszystkich paczek przed przygotowaniem transportu.')
     return
   }
+  if (props.order.isSmallOrder && !selectedPrintClientId.value) {
+    toast.warning('Wybierz klienta druku dla etykiet paczek.')
+    return
+  }
   if (!props.order.isSmallOrder && (!pallets.length || pallets.some((pallet) => !Number.isFinite(pallet.manualWeightKg)))) {
     toast.warning('Uzupełnij ręczne wagi wszystkich palet przed przygotowaniem transportu.')
     return
@@ -90,7 +102,7 @@ function submit(): void {
       const transportPackages = props.order!.isSmallOrder
         ? packageWeights.value.map((warehousePackage) => ({ packageId: warehousePackage.packageId, manualWeightKg: warehousePackage.manualWeightKg! }))
         : []
-      emit('updated', await warehouseApiClient.markReadyForTransport(props.order!.id, transportPallets, transportPackages))
+      emit('updated', await warehouseApiClient.markReadyForTransport(props.order!.id, transportPallets, transportPackages, selectedPrintClientId.value ?? undefined))
       visible.value = false
       toast.success('Zamówienie oczekuje na transport')
     },
@@ -109,7 +121,9 @@ function submit(): void {
         </div>
       </header>
       <template v-if="order?.isSmallOrder">
-        <Message severity="info">Potwierdzenie zakończy paczki i wygeneruje brakujące etykiety. Zlecenia druku nie będą jeszcze tworzone.</Message>
+        <Message severity="info">Potwierdzenie zakończy paczki, wygeneruje brakujące etykiety i wyśle je do wybranego klienta druku.</Message>
+        <label class="warehouse-order-transport-dialog__print-client"><span>Klient druku</span><Select v-model="selectedPrintClientId" :options="warehousePrintClients" option-label="name" option-value="id" placeholder="Wybierz klienta druku" filter fluid /></label>
+        <Message v-if="!warehousePrintClients.length" severity="warn">Brak aktywnych klientów druku przypisanych do magazynu.</Message>
         <div v-if="packageWeights.length" class="warehouse-order-transport-dialog__list">
           <article v-for="(warehousePackage, index) in packageWeights" :key="warehousePackage.packageId">
             <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>{{ warehousePackage.packageName }}</strong><small>Paczka zamówienia</small></div></div>
@@ -150,5 +164,6 @@ function submit(): void {
 .warehouse-order-transport-dialog__list { display: grid; gap: .55rem; }.warehouse-order-transport-dialog__list article { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, .9fr) auto; gap: .75rem; align-items: end; border: 1px solid var(--app-border-color, #e8edf5); border-radius: 10px; padding: .7rem .75rem; background: #fff; }
 .warehouse-order-transport-dialog__pallet { display: flex; gap: .6rem; align-items: center; min-width: 0; }.warehouse-order-transport-dialog__pallet > span { display: grid; flex: 0 0 auto; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: var(--color-primary-100); color: var(--app-primary); font-size: .78rem; font-weight: 900; }.warehouse-order-transport-dialog__pallet strong, .warehouse-order-transport-dialog__pallet small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.warehouse-order-transport-dialog__pallet small { margin-top: .1rem; color: var(--app-text-muted); font-size: .72rem; font-weight: 700; }
 .warehouse-order-transport-dialog__list label { display: grid; gap: .3rem; color: var(--app-text-muted); font-size: .72rem; font-weight: 850; text-transform: uppercase; }.warehouse-order-transport-dialog__list label :deep(.p-inputnumber), .warehouse-order-transport-dialog__list label :deep(.p-inputtext) { width: 100%; }.warehouse-order-transport-dialog__add { justify-self: start; }
+.warehouse-order-transport-dialog__print-client { display: grid; gap: .35rem; color: var(--app-text-muted); font-size: .72rem; font-weight: 850; text-transform: uppercase; }.warehouse-order-transport-dialog__print-client :deep(.p-select) { width: 100%; }
 @media (max-width: 760px) { .warehouse-order-transport-dialog__list article { grid-template-columns: 1fr auto; }.warehouse-order-transport-dialog__list label { grid-column: 1 / -1; } }
 </style>

@@ -30,7 +30,6 @@ export class PrintJobsApiClient extends ApiClient {
   }
 
   getJobs(params: {
-    source: 'department' | 'warehouse'
     clientId?: number
     page: number
     pageSize: number

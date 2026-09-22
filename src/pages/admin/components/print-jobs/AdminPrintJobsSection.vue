@@ -58,12 +58,11 @@ const {
   saveClient,
   saveJob,
   selectedClientId,
+  selectedClient,
   selectedSourceClients,
   setJobStatus,
   sourceClients,
-  sourceOptions,
   statuses,
-  switchSource,
   totalRecords,
 } = useAdminPrintJobs()
 
@@ -120,11 +119,7 @@ function closeJobDialog(): void {
       <div>
         <p>Operacje</p>
         <h1>Kolejka druku</h1>
-        <span>{{
-          activeSource === 'department'
-            ? 'Zadania i klienci przypisani do produkcji.'
-            : 'Zadania i klienci przypisani do magazynów.'
-        }}</span>
+        <span>Zadania są przypisane bezpośrednio do klientów druku.</span>
       </div>
       <div class="print-jobs-admin__header-actions">
         <Button
@@ -179,22 +174,19 @@ function closeJobDialog(): void {
           </Button>
         </div>
         <p class="print-clients-panel__hint">
-          Widok obejmuje wyłącznie klientów dla
-          {{ activeSource === 'department' ? 'produkcji' : 'magazynów' }}.
+          {{ activeSource === 'department' ? 'Klienci przypisani do działów produkcyjnych.' : 'Klienci przypisani do magazynów.' }}
         </p>
         <div v-if="sourceClients.length" class="print-clients-list">
-          <article v-for="client in sourceClients" :key="client.id" class="print-client-card">
+          <article v-for="client in sourceClients" :key="client.id" class="print-client-card" :class="{ 'is-selected': selectedClientId === client.id }" role="button" tabindex="0" @click="selectedClientId = client.id" @keydown.enter="selectedClientId = client.id">
             <div class="print-client-card__top">
-              <span class="print-client-card__source">{{
-                activeSource === 'department' ? 'Produkcja' : 'Magazyn'
-              }}</span
+              <span class="print-client-card__source">{{ activeSource === 'department' ? 'Produkcja' : 'Magazyn' }}</span
               ><Button
                 type="button"
                 severity="danger"
                 text
                 rounded
                 aria-label="Usuń klienta"
-                @click="confirmDeleteClient(client)"
+                @click.stop="confirmDeleteClient(client)"
                 ><template #icon><Trash2 :size="15" /></template
               ></Button>
             </div>
@@ -208,7 +200,7 @@ function closeJobDialog(): void {
               type="button"
               class="print-client-card__key"
               title="Kopiuj klucz API"
-              @click="copyApiKey(client.apiKey)"
+              @click.stop="copyApiKey(client.apiKey)"
             >
               <code>{{ client.apiKey }}</code
               ><Clipboard :size="14" />
@@ -231,33 +223,7 @@ function closeJobDialog(): void {
         <div class="print-jobs-list-panel__toolbar">
           <div>
             <span>Kolejka</span>
-            <h2>{{ activeSource === 'department' ? 'Produkcja' : 'Magazyn' }}</h2>
-          </div>
-          <div class="print-jobs-filters">
-            <div class="print-jobs-source-switch" aria-label="Źródło kolejki">
-              <button
-                type="button"
-                :class="{ 'is-active': activeSource === 'department' }"
-                @click="switchSource('department')"
-              >
-                <Package :size="14" />Produkcja
-              </button>
-              <button
-                type="button"
-                :class="{ 'is-active': activeSource === 'warehouse' }"
-                @click="switchSource('warehouse')"
-              >
-                <Warehouse :size="14" />Magazyn
-              </button>
-            </div>
-            <Select
-              v-model="selectedClientId"
-              :options="sourceClients"
-              option-label="name"
-              option-value="id"
-              placeholder="Klient"
-              show-clear
-            />
+            <h2>{{ selectedClient?.name || 'Wybierz klienta druku' }}</h2>
           </div>
         </div>
         <DataTable
@@ -411,27 +377,8 @@ function closeJobDialog(): void {
             <Printer :size="18" />
             <div>
               <h3>Cel wydruku</h3>
-              <p>Wybierz konkretne źródło i klienta, który odbierze zadanie.</p>
+              <p>Wybierz klienta, który odbierze zadanie.</p>
             </div>
-          </div>
-          <div class="print-jobs-form__two-columns">
-            <label
-              ><span>Źródło</span
-              ><InputText
-                :model-value="activeSource === 'department' ? 'Produkcja' : 'Magazyn'"
-                disabled
-                fluid /></label
-            ><label
-              ><span>{{ activeSource === 'department' ? 'Dział' : 'Magazyn' }}</span
-              ><Select
-                v-model="jobForm.sourceId"
-                :options="sourceOptions"
-                option-label="label"
-                option-value="value"
-                placeholder="Wybierz źródło"
-                filter
-                fluid
-            /></label>
           </div>
           <label
             ><span>Klient druku</span
@@ -441,7 +388,7 @@ function closeJobDialog(): void {
               option-label="name"
               option-value="id"
               placeholder="Wybierz klienta"
-              :disabled="!jobForm.sourceId"
+              filter
               fluid
           /></label>
         </section>
@@ -543,7 +490,6 @@ function closeJobDialog(): void {
 .print-jobs-admin__header-actions,
 .print-jobs-list-panel__toolbar,
 .print-clients-panel__heading,
-.print-jobs-filters,
 .print-jobs-form__actions {
   display: flex;
   align-items: center;
@@ -663,6 +609,12 @@ function closeJobDialog(): void {
   border: 1px solid #e6ebf3;
   border-radius: 8px;
   background: #fbfcfe;
+  cursor: pointer;
+}
+.print-client-card.is-selected {
+  border-color: var(--app-primary);
+  background: var(--color-primary-50);
+  box-shadow: 0 0 0 1px var(--app-primary);
 }
 .print-client-card__top {
   display: flex;
@@ -732,12 +684,6 @@ function closeJobDialog(): void {
   padding: 16px;
   border-bottom: 1px solid #e8ecf3;
 }
-.print-jobs-filters {
-  justify-content: flex-end;
-}
-.print-jobs-filters :deep(.p-select) {
-  width: 155px;
-}
 .print-jobs-table {
   font-size: 0.84rem;
 }
@@ -788,30 +734,6 @@ function closeJobDialog(): void {
 }
 .print-job-status-select {
   width: 130px;
-}
-.print-jobs-source-switch {
-  display: flex;
-  padding: 3px;
-  border-radius: 7px;
-  background: #edf1f7;
-}
-.print-jobs-source-switch button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  border-radius: 5px;
-  padding: 7px 10px;
-  background: transparent;
-  color: #66768d;
-  font-size: 0.76rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-.print-jobs-source-switch button.is-active {
-  background: #fff;
-  color: var(--app-primary);
-  box-shadow: 0 1px 3px rgba(25, 42, 77, 0.14);
 }
 .print-job-file {
   width: 31px;
@@ -963,13 +885,6 @@ function closeJobDialog(): void {
   .print-jobs-list-panel__toolbar {
     align-items: stretch;
     flex-direction: column;
-  }
-  .print-jobs-filters {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .print-jobs-filters :deep(.p-select) {
-    width: 100%;
   }
   .print-clients-list,
   .print-jobs-form__two-columns {

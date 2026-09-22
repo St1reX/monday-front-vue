@@ -1,17 +1,15 @@
-import { onMounted, ref, watch, type ComputedRef, type Ref } from 'vue'
+import { onMounted, ref, watch, type Ref } from 'vue'
 
 import { printJobsApiClient } from '@/api/print-jobs/PrintJobsApiClient'
 import type {
   PrintClient,
   PrintDepartment,
   PrintJob,
-  PrintSourceKind,
   PrintWarehouse,
 } from '@/types/print-jobs/responses/printJobs.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export function useAdminPrintJobsData(
-  activeSource: ComputedRef<PrintSourceKind>,
   selectedClientId: Ref<number | null>,
 ) {
   const departments = ref<PrintDepartment[]>([])
@@ -25,11 +23,6 @@ export function useAdminPrintJobsData(
   const totalRecords = ref(0)
   const summary = ref({ pending: 0, claimed: 0, completedToday: 0 })
 
-  watch(activeSource, () => {
-    selectedClientId.value = null
-    page.value = 1
-    void loadJobs()
-  })
   watch(selectedClientId, () => {
     page.value = 1
     void loadJobs()
@@ -61,11 +54,17 @@ export function useAdminPrintJobsData(
   }
 
   async function loadJobs(): Promise<void> {
+    if (!selectedClientId.value) {
+      jobs.value = []
+      totalRecords.value = 0
+      summary.value = { pending: 0, claimed: 0, completedToday: 0 }
+      return
+    }
+
     isLoading.value = true
     try {
       const jobsPage = await printJobsApiClient.getJobs({
-        source: activeSource.value,
-        clientId: selectedClientId.value || undefined,
+        clientId: selectedClientId.value,
         page: page.value,
         pageSize: pageSize.value,
       })

@@ -37,14 +37,10 @@ export type PrintClient = {
 
 export type PrintJob = {
   id: number
-  departmentId: number | null
-  departmentSlug: string | null
-  departmentName: string | null
-  warehouseId: number | null
-  warehouseSlug: string | null
-  warehouseName: string | null
-  printClientId: number | null
-  printClientName: string | null
+  printClientId: number
+  printClientName: string
+  printClientDepartmentName: string | null
+  printClientWarehouseName: string | null
   claimedByClientId: number | null
   claimedByClientName: string | null
   skuCode: string | null

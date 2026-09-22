@@ -131,6 +131,10 @@ export class WarehouseApiClient extends ApiClient {
     return this.post<WarehousePackage>(`/warehouse/orders/${orderId}/packages/${packageId}/label`)
   }
 
+  getPackagePrintClients(orderId: number): Promise<Array<{ id: number; name: string }>> {
+    return this.get<Array<{ id: number; name: string }>>(`/warehouse/orders/${orderId}/packages/print-clients`)
+  }
+
   getItemStatuses(): Promise<StatusResponse[]> {
     return this.get<StatusResponse[]>('/warehouse/orders/item-statuses')
   }
@@ -157,11 +161,13 @@ export class WarehouseApiClient extends ApiClient {
     id: number,
     pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>,
     packages: Array<{ packageId: number; manualWeightKg: number }> = [],
+    printClientId?: number,
   ): Promise<WarehouseOrder> {
     return this.post<WarehouseOrder, {
       pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>
       packages: Array<{ packageId: number; manualWeightKg: number }>
-    }>(`/warehouse/orders/${id}/mark-ready-for-transport`, { pallets, packages })
+      printClientId?: number
+    }>(`/warehouse/orders/${id}/mark-ready-for-transport`, { pallets, packages, printClientId })
   }
 
   ship(id: number): Promise<WarehouseOrder> {

@@ -1,8 +1,4 @@
-import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
-
 export type PrintJobForm = {
-  sourceKind: PrintSourceKind
-  sourceId: number | null
   clientId: number | null
   skuCode: string
   productName: string
@@ -12,10 +8,8 @@ export type PrintJobForm = {
   file: File | null
 }
 
-export function createPrintJobForm(sourceKind: PrintSourceKind): PrintJobForm {
+export function createPrintJobForm(): PrintJobForm {
   return {
-    sourceKind,
-    sourceId: null,
     clientId: null,
     skuCode: '',
     productName: '',

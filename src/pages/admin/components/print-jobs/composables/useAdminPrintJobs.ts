@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { printJobsApiClient } from '@/api/print-jobs/PrintJobsApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
@@ -15,14 +15,13 @@ import { useAdminPrintJobsForms } from './useAdminPrintJobsForms'
 
 export function useAdminPrintJobs() {
   const route = useRoute()
-  const router = useRouter()
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const selectedClientId = ref<number | null>(null)
   const activeSource = computed<PrintSourceKind>(() =>
     route.query.source === 'warehouse' ? 'warehouse' : 'department',
   )
-  const data = useAdminPrintJobsData(activeSource, selectedClientId)
+  const data = useAdminPrintJobsData(selectedClientId)
   const sourceOptions = computed(() =>
     [
       ...data.departments.value
@@ -37,25 +36,22 @@ export function useAdminPrintJobs() {
     activeSource,
     loadData: data.loadData,
   })
-  const selectedSourceClients = computed(() =>
-    data.clients.value.filter((client) => {
-      if (!forms.jobForm.value.sourceId) return false
-      return forms.jobForm.value.sourceKind === 'department'
-        ? client.department?.id === forms.jobForm.value.sourceId
-        : client.warehouse?.id === forms.jobForm.value.sourceId
-    }),
-  )
-  const sourceClients = computed(() =>
-    data.clients.value.filter((client) =>
-      activeSource.value === 'department' ? Boolean(client.department) : Boolean(client.warehouse),
-    ),
+  const selectedSourceClients = computed(() => data.clients.value)
+  const sourceClients = computed(() => data.clients.value.filter((client) =>
+    activeSource.value === 'department' ? Boolean(client.department) : Boolean(client.warehouse),
+  ))
+  const selectedClient = computed(() =>
+    sourceClients.value.find((client) => client.id === selectedClientId.value) ?? null,
   )
 
   watch(
-    () => forms.jobForm.value.sourceId,
+    [activeSource, sourceClients],
     () => {
-      forms.jobForm.value.clientId = null
+      if (!sourceClients.value.some((client) => client.id === selectedClientId.value)) {
+        selectedClientId.value = sourceClients.value[0]?.id ?? null
+      }
     },
+    { immediate: true },
   )
 
   async function setJobStatus(
@@ -80,10 +76,6 @@ export function useAdminPrintJobs() {
     })
   }
 
-  async function switchSource(source: PrintSourceKind): Promise<void> {
-    await router.replace({ query: { ...route.query, source } })
-  }
-
   return {
     ...data,
     ...forms,
@@ -96,10 +88,9 @@ export function useAdminPrintJobs() {
     inProgressCount: computed(() => data.summary.value.claimed),
     pendingCount: computed(() => data.summary.value.pending),
     selectedClientId,
+    selectedClient,
     selectedSourceClients,
     setJobStatus,
     sourceClients,
-    sourceOptions,
-    switchSource,
   }
 }
