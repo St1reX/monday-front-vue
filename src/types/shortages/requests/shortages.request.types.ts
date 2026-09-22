@@ -21,7 +21,7 @@ export type ShortageInput = {
   imagePath: string | null
   source: ShortageSourceCode | null
   laserId?: number | null
-  status: string
+  status?: string
   allowDuplicate?: boolean
 }
 

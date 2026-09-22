@@ -153,7 +153,7 @@ export function useShortagesPage() {
     Object.assign(form, {
       ...emptyForm,
       departmentSlug: currentDepartment.value?.slug ?? departmentSlug.value,
-      status: statuses.value[0]?.code ?? '',
+      status: statuses.value.find((status) => status.isDefault)?.code ?? '',
       imageFile: null,
     })
     formError.value = null
@@ -332,7 +332,7 @@ export function useShortagesPage() {
       imagePath: null,
       source: form.source,
       laserId: form.laserId,
-      status: form.status || statuses.value[0]?.code || 'TODO',
+      ...(form.status ? { status: form.status } : {}),
       allowDuplicate,
     }
   }
