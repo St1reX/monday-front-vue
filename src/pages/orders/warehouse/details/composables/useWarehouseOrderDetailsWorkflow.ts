@@ -14,6 +14,7 @@ export function useWarehouseOrderDetailsWorkflow(
   order: Ref<WarehouseOrder | null>,
   setOrder: (order: WarehouseOrder) => void,
   collectItemRequest: CollectItem,
+  refreshOrder: () => Promise<void>,
 ) {
   const router = useRouter()
   const toast = useAppToast()
@@ -72,11 +73,13 @@ export function useWarehouseOrderDetailsWorkflow(
       return
     }
     await collectItemRequest(item, quantity)
+    await refreshOrder()
   }
 
   async function confirmPalletCollection(palletId: number): Promise<void> {
     if (!selectedPalletCollectionItem.value) return
     await collectItemRequest(selectedPalletCollectionItem.value, palletCollectionQuantity.value, palletId)
+    await refreshOrder()
     palletSelectionVisible.value = false
     selectedPalletCollectionItem.value = null
     palletCollectionQuantity.value = undefined
@@ -85,6 +88,7 @@ export function useWarehouseOrderDetailsWorkflow(
   async function confirmSmallPackageCollection(packageId: number): Promise<void> {
     if (!selectedSmallCollectionItem.value) return
     await collectItemRequest(selectedSmallCollectionItem.value, smallCollectionQuantity.value, undefined, packageId)
+    await refreshOrder()
     smallPackageSelectionVisible.value = false
     selectedSmallCollectionItem.value = null
     smallCollectionQuantity.value = undefined

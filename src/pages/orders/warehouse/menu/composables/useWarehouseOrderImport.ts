@@ -103,7 +103,7 @@ export function useWarehouseOrderImport() {
       (isInternalOrder.value || selectedContractorId.value !== null) &&
       (!isManualOrder.value || hasValidManualItems.value) &&
       (isManualOrder.value || requiredMappingFields.every((field) => mapping.value[field] >= 0)) &&
-      (isManualOrder.value || Boolean(dateTo.value)) &&
+      Boolean(dateTo.value) &&
       !isValidating.value,
   )
   const canCreate = computed(
@@ -266,7 +266,7 @@ export function useWarehouseOrderImport() {
     return {
       ...(isInternalOrder.value ? {} : { contractorId: selectedContractorId.value! }),
       orderType: orderType.value,
-      dateTo: isManualOrder.value ? null : toIsoDate(dateTo.value),
+      dateTo: toRequiredIsoDate(dateTo.value),
       noPallets: false,
       invertedPacking: false,
       mapping: isManualOrder.value
@@ -406,4 +406,11 @@ function toIsoDate(date: Date | null): string | null {
   const day = String(date.getDate()).padStart(2, '0')
 
   return `${year}-${month}-${day}`
+}
+
+function toRequiredIsoDate(date: Date | null): string {
+  const value = toIsoDate(date)
+  if (value) return value
+
+  throw new Error('Wybierz termin realizacji.')
 }

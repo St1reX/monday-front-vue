@@ -127,7 +127,7 @@ const {
   startCollectionVisible,
   transportDialogVisible,
   warehousePallets: collectionPallets,
-} = useWarehouseOrderDetailsWorkflow(order, setOrder, collectItemRequest)
+} = useWarehouseOrderDetailsWorkflow(order, setOrder, collectItemRequest, loadPageData)
 const selectedSmallPackageId = ref<number | null>(null)
 const selectedCollectionPalletId = ref<number | null>(null)
 
@@ -165,7 +165,18 @@ async function submitPartialCollection(): Promise<void> {
   )
     return
   await collectItem(selectedItem.value, partialQuantity.value)
-  await loadPageData()
+  if (!palletSelectionVisible.value && !smallPackageSelectionVisible.value) {
+    partialCollectionVisible.value = false
+  }
+}
+
+async function completePalletCollection(palletId: number): Promise<void> {
+  await confirmPalletCollection(palletId)
+  partialCollectionVisible.value = false
+}
+
+async function completeSmallPackageCollection(packageId: number): Promise<void> {
+  await confirmSmallPackageCollection(packageId)
   partialCollectionVisible.value = false
 }
 
@@ -611,7 +622,7 @@ function goToPacking(): void {
         <Button
           label="Oznacz jako zebrane"
           :disabled="!selectedSmallPackageId"
-          @click="confirmSmallPackageCollection(selectedSmallPackageId!)"
+          @click="completeSmallPackageCollection(selectedSmallPackageId!)"
         />
       </template>
     </Dialog>
@@ -655,7 +666,7 @@ function goToPacking(): void {
         <Button
           label="Oznacz jako zebrane"
           :disabled="!selectedCollectionPalletId"
-          @click="confirmPalletCollection(selectedCollectionPalletId!)"
+          @click="completePalletCollection(selectedCollectionPalletId!)"
         />
       </template>
     </Dialog>

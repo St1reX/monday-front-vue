@@ -3,7 +3,7 @@ import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import { Check, Ellipsis, Split, X } from '@lucide/vue'
 import Tag from 'primevue/tag'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import type { WarehouseOrderItem } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
@@ -16,6 +16,22 @@ const props = defineProps<{
 }>()
 
 const first = ref(0)
+
+const partiallyCollectedProductIds = computed(() => {
+  const occurrences = new Map<number, number>()
+
+  for (const item of props.items) {
+    occurrences.set(item.productId, (occurrences.get(item.productId) ?? 0) + 1)
+  }
+
+  return new Set(
+    [...occurrences].filter(([, count]) => count > 1).map(([productId]) => productId),
+  )
+})
+
+function isPartiallyCollected(item: WarehouseOrderItem): boolean {
+  return partiallyCollectedProductIds.value.has(item.productId)
+}
 
 watch(
   () => props.items,
@@ -47,6 +63,7 @@ const emit = defineEmits<{
       <template #body="{ data }">
         <strong>{{ data.product.skuCode }}</strong>
         <small>{{ data.product.model }}</small>
+        <span v-if="isPartiallyCollected(data)" class="warehouse-item-partial">Produkt częściowo zrealizowany</span>
       </template>
     </Column>
     <Column field="product.department.name" header="Dział" style="min-width: 150px" />
@@ -117,6 +134,18 @@ small {
 
 .warehouse-item-error {
   color: var(--p-red-600);
+}
+.warehouse-item-partial {
+  display: inline-flex;
+  margin-top: 6px;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 22%, transparent);
+  border-radius: 999px;
+  padding: 3px 7px;
+  background: color-mix(in srgb, var(--app-primary) 9%, var(--color-white));
+  color: var(--app-primary);
+  font-size: 0.7rem;
+  font-weight: 850;
+  line-height: 1.2;
 }
 .warehouse-item-status, .warehouse-item-status :deep(.p-tag-label) { color: #fff !important; font-weight: 800; }
 .row-actions { display: inline-grid; grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px; gap: .25rem; padding: .25rem; border: 1px solid var(--app-border-color, #e2e8f0); border-radius: 8px; background: #f8fafc; text-align: left; }

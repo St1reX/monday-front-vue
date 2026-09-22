@@ -84,8 +84,8 @@ async function createOrder(): Promise<void> {
                 @update:model-value="importer.clearValidation"
               />
             </label>
-            <label v-if="!importer.isManualOrder.value">
-              <span>Termin</span>
+            <label>
+              <span>Termin realizacji</span>
               <DatePicker
                 v-model="importer.dateTo.value"
                 :min-date="minimumDate"
