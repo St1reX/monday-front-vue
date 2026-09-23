@@ -12,11 +12,16 @@ export type ApiRequestConfig = AxiosRequestConfig & {
 export type BackendErrorResponse =
   BackendAppErrorResponse | BackendValidationErrorResponse | BackendMessageErrorResponse
 
+export type BackendAppErrorDetails =
+  | ReadyForWarehouseErrorDetails
+  | PalletReadyErrorDetails
+  | Record<string, unknown>
+
 export interface BackendAppErrorResponse {
   error: {
     message: string
     name?: string
-    details?: ReadyForWarehouseErrorDetails | PalletReadyErrorDetails
+    details?: BackendAppErrorDetails
   }
 }
 
@@ -41,7 +46,7 @@ export interface ApiErrorDetails {
   message: string
   name?: string
   code?: string
-  details?: ReadyForWarehouseErrorDetails | PalletReadyErrorDetails
+  details?: BackendAppErrorDetails
   validationIssues?: BackendValidationIssue[]
   raw?: unknown
 }

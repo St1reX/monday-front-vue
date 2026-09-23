@@ -35,6 +35,7 @@ import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 const toast = useAppToast()
 const confirm = useAppConfirm()
 const isSaving = ref(false)
+const isGeneratingPackageLabel = ref(false)
 const actionDialogVisible = ref(false)
 const editDialogVisible = ref(false)
 const assignmentDialogVisible = ref(false)
@@ -108,6 +109,9 @@ async function addContainer(): Promise<void> {
 
 function openActions(): void {
   if (selected.value) actionDialogVisible.value = true
+}
+function updateActionDialogVisibility(visible: boolean): void {
+  if (!isGeneratingPackageLabel.value) actionDialogVisible.value = visible
 }
 function openEdit(): void {
   if (!selected.value) return
@@ -183,14 +187,14 @@ async function saveContainer(): Promise<void> {
 }
 async function generatePackageLabel(): Promise<void> {
   if (!selected.value || !isPackages.value) return
-  isSaving.value = true
+  isGeneratingPackageLabel.value = true
   try {
     const saved = await warehouseApiClient.generatePackageLabel(orderId.value, selected.value.id)
     packages.value = packages.value.map((item) => (item.id === saved.id ? saved : item))
     actionDialogVisible.value = false
     toast.success('Wygenerowano etykietę', saved.name)
   } finally {
-    isSaving.value = false
+    isGeneratingPackageLabel.value = false
   }
 }
 function deleteContainer(): void {
@@ -411,11 +415,20 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
       </section>
     </template>
     <Dialog
-      v-model:visible="actionDialogVisible"
+      :visible="actionDialogVisible"
       modal
-      header="Akcje"
+      :header="isGeneratingPackageLabel ? 'Generowanie etykiety' : 'Akcje'"
+      :closable="!isGeneratingPackageLabel"
+      :close-on-escape="!isGeneratingPackageLabel"
+      :dismissable-mask="!isGeneratingPackageLabel"
       :style="{ width: 'min(420px, 95vw)' }"
-      ><div class="warehouse-containers-page__action-dialog">
+      @update:visible="updateActionDialogVisibility"
+      ><div v-if="isGeneratingPackageLabel" class="warehouse-containers-page__label-generation">
+        <ProgressSpinner :stroke-width="4" aria-label="Generowanie etykiety" />
+        <strong>Generowanie etykiety</strong>
+        <span>Trwa komunikacja z przewoźnikiem. Nie zamykaj tego okna.</span>
+      </div>
+      <div v-else class="warehouse-containers-page__action-dialog">
         <button v-if="isPackages" type="button" @click="generatePackageLabel">
           <Package :size="18" /><span
             ><strong>Generuj etykietę</strong
@@ -731,6 +744,22 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
 .warehouse-containers-page__edit-form {
   display: grid;
   gap: 10px;
+}
+.warehouse-containers-page__label-generation {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.warehouse-containers-page__label-generation :deep(.p-progressspinner) {
+  width: 42px;
+  height: 42px;
+}
+.warehouse-containers-page__label-generation span {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
 }
 .warehouse-containers-page__action-dialog > button {
   display: grid;

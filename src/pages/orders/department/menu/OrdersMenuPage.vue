@@ -85,7 +85,7 @@ const {
           outlined
           title="Odśwież"
           aria-label="Odśwież"
-          @click="loadPageData"
+          @click="() => loadPageData()"
         >
           <RefreshCw :size="18" />
         </Button>
