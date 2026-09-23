@@ -52,7 +52,7 @@ function formatNotificationTime(createdAt: string): string {
       <div v-if="notifications.length" class="notifications-drawer__list">
         <button v-for="notification in notifications" :key="notification.id" class="notifications-drawer__item" :class="`notifications-drawer__item--${notification.type}`" type="button" @click="emit('open', notification)">
           <span class="notifications-drawer__item-icon"><component :is="getNotificationIcon(notification.type)" :size="18" /></span>
-          <span class="notifications-drawer__item-content"><strong>{{ notification.title }}</strong><span>{{ notification.message }}</span><small>{{ formatNotificationTime(notification.createdAt) }}</small></span>
+          <span class="notifications-drawer__item-content"><strong>{{ notification.title }}</strong><span>{{ notification.message }}</span><small>{{ formatNotificationTime(notification.createdAt) }} · Kliknij, aby oznaczyć jako przeczytane</small></span>
           <ArrowUpRight v-if="notification.link" class="notifications-drawer__item-link" :size="16" />
         </button>
       </div>

@@ -6,8 +6,11 @@ import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
 
 import AppLayout from '@/layouts/AppLayout.vue'
+import UnreadAnnouncementsDialog from '@/components/announcements/UnreadAnnouncementsDialog.vue'
+import { useAuthStore } from '@/stores/auth.store'
 
 const route = useRoute()
+const authStore = useAuthStore()
 const usesAppLayout = computed(() => route.meta.layout === 'app')
 </script>
 
@@ -21,6 +24,7 @@ const usesAppLayout = computed(() => route.meta.layout === 'app')
   </ConfirmDialog>
   <Toast />
   <Toast group="notifications" position="bottom-center" />
+  <UnreadAnnouncementsDialog v-if="authStore.isAuthenticated" />
   <AppLayout v-if="usesAppLayout">
     <RouterView />
   </AppLayout>
