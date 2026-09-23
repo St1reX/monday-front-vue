@@ -247,7 +247,8 @@ function createPopupContent(point: ResolvedMapPoint): string {
 }
 
 :global(.company-location-marker) {
-  position: relative;
+  /* MapLibre positions markers with transforms; keep them out of document flow. */
+  position: absolute;
   width: 20px;
   height: 26px;
   display: flex;
