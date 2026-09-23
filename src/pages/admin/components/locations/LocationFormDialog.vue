@@ -43,7 +43,19 @@ const dialogHeader = computed(() =>
   props.location ? `Edytuj: ${props.location.name}` : `Nowy ${locationLabel.value}`,
 )
 const submitLabel = computed(() => (props.location ? 'Zapisz zmiany' : `Dodaj ${locationLabel.value}`))
-const canSave = computed(() => form.name.trim().length > 0 && form.slug.trim().length > 0 && !props.saving)
+const hasCompleteAddress = computed(() => Boolean(
+  form.street?.trim() && form.buildingNumber?.trim() && form.city?.trim() && form.postalCode?.trim(),
+))
+const hasLatitude = computed(() => form.latitude !== null)
+const hasLongitude = computed(() => form.longitude !== null)
+const hasCompleteCoordinates = computed(() => hasLatitude.value && hasLongitude.value)
+const hasPartialCoordinates = computed(() => hasLatitude.value !== hasLongitude.value)
+const hasLocationPosition = computed(() =>
+  !hasPartialCoordinates.value && (hasCompleteAddress.value || hasCompleteCoordinates.value),
+)
+const canSave = computed(() =>
+  form.name.trim().length > 0 && form.slug.trim().length > 0 && hasLocationPosition.value && !props.saving,
+)
 let isFillingForm = false
 
 watch(
@@ -199,6 +211,10 @@ function submit(): void {
             <InputNumber v-model="form.longitude" :min="-180" :max="180" :min-fraction-digits="0" :max-fraction-digits="7" :use-grouping="false" placeholder="np. 20.632" />
           </label>
         </div>
+
+        <p v-if="!hasLocationPosition" class="location-form__validation-error">
+          Uzupełnij ulicę, numer, kod pocztowy i miasto albo podaj obie współrzędne geograficzne.
+        </p>
       </section>
 
       <div class="location-form__actions">
@@ -278,6 +294,16 @@ function submit(): void {
   font-size: 0.74rem;
   font-weight: 650;
   line-height: 1.35;
+}
+
+.location-form__validation-error {
+  margin: 0;
+  border-left: 3px solid var(--app-danger);
+  padding-left: 10px;
+  color: var(--app-danger);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .location-form :deep(.p-inputtext),

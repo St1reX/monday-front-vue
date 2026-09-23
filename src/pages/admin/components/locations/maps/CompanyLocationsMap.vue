@@ -17,13 +17,16 @@ type ResolvedMapPoint = CompanyLocationMapPoint & {
 const props = withDefaults(defineProps<{
   points: CompanyLocationMapPoint[]
   focusedPointId?: string | null
+  isLoading?: boolean
 }>(), {
   focusedPointId: null,
+  isLoading: false,
 })
 
 const mapContainer = ref<HTMLDivElement | null>(null)
 const isResolving = ref(false)
 const hasVisiblePoints = ref(false)
+const isMapReady = ref(false)
 let map: MapLibreMap | null = null
 let markers: maplibregl.Marker[] = []
 let activePopup: maplibregl.Popup | null = null
@@ -48,6 +51,7 @@ watch(mapContainer, (container) => {
   map = createdMap
   createdMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
   createdMap.on('load', () => {
+    isMapReady.value = true
     void renderPoints()
   })
 })
@@ -197,7 +201,9 @@ function createPopupContent(point: ResolvedMapPoint): string {
 <template>
   <div class="company-locations-map">
     <div ref="mapContainer" class="company-locations-map__canvas" />
-    <div v-if="isResolving" class="company-locations-map__status">Ustalanie pozycji lokalizacji…</div>
+    <div v-if="isLoading || !isMapReady || isResolving" class="company-locations-map__status">
+      Ładowanie mapy…
+    </div>
     <div v-else-if="!hasVisiblePoints && points.length" class="company-locations-map__status">
       Brak współrzędnych lub danych adresowych do wyświetlenia na mapie.
     </div>

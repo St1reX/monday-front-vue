@@ -371,7 +371,7 @@ function formatDate(value: string): string {
 .locations-workspace {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 420px;
   gap: 18px;
 }
 
@@ -497,7 +497,9 @@ function formatDate(value: string): string {
 
 .location-card__heading :deep(.p-tag),
 .location-details__hero :deep(.p-tag) {
-  flex: 0 0 auto;
+  width: fit-content;
+  display: inline-flex;
+  align-self: flex-start;
   font-size: 0.64rem;
   font-weight: 800;
 }
@@ -635,8 +637,12 @@ function formatDate(value: string): string {
 }
 
 .location-details__actions {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 9px;
+}
+
+.location-details__actions :deep(.p-button) {
+  white-space: nowrap;
 }
 
 @media (max-width: 1080px) {
