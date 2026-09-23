@@ -33,6 +33,14 @@ function isPartiallyCollected(item: WarehouseOrderItem): boolean {
   return partiallyCollectedProductIds.value.has(item.productId)
 }
 
+function containerNames(item: WarehouseOrderItem): string {
+  if (props.isSmallOrder) return item.package?.name ?? '-'
+
+  return [item.pallet?.name, ...item.departmentPallets.map((pallet) => pallet.name)]
+    .filter((name, index, names): name is string => Boolean(name) && names.indexOf(name) === index)
+    .join(', ') || '-'
+}
+
 watch(
   () => props.items,
   () => {
@@ -70,7 +78,7 @@ const emit = defineEmits<{
     <Column field="quantity" header="Ilość" style="width: 90px" />
     <Column :header="isSmallOrder ? 'Paczka' : 'Paleta'" style="min-width: 130px">
       <template #body="{ data }">
-        {{ isSmallOrder ? (data.package?.name ?? '-') : (data.pallet?.name ?? '-') }}
+        {{ containerNames(data) }}
       </template>
     </Column>
     <Column header="Status" style="min-width: 180px">

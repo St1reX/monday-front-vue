@@ -71,6 +71,7 @@ export type WarehouseOrderItem = {
   }
   palletId: number | null
   pallet: { id: number; name: string } | null
+  departmentPallets: Array<{ id: number; name: string }>
   packageId: number | null
   package: { id: number; name: string } | null
   status: StatusResponse

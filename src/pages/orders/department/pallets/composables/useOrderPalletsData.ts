@@ -62,7 +62,7 @@ export function useOrderPalletsData() {
     const departmentShortcut = order.value?.department.shortcut ?? 'PAL'
     const palletNumber =
       pallets.value.length < 10 ? `0${pallets.value.length + 1}` : `${pallets.value.length + 1}`
-    return `${departmentShortcut}-${palletNumber}`
+    return `${departmentShortcut}${palletNumber}`
   }
 
   function keepPalletLists(savedPallet: Pallet, currentPallet: Ref<Pallet | null>): Pallet {
