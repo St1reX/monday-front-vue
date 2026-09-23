@@ -1,7 +1,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import ContextMenu from 'primevue/contextmenu'
 
-import { contractorsApiClient, type ContractorSavePayload } from '@/api/contractors/ContractorsApiClient'
+import { contractorsApiClient } from '@/api/contractors/ContractorsApiClient'
+import type { ContractorSavePayload } from '@/types/contractors/requests/contractors.request.types'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import type {

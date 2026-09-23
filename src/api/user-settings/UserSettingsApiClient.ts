@@ -16,10 +16,7 @@ export class UserSettingsApiClient extends ApiClient {
   }
 
   uploadAvatar(file: File): Promise<UploadAvatarResponse> {
-    const formData = new FormData()
-    formData.append('avatar', file)
-
-    return this.post<UploadAvatarResponse, FormData>('/user-settings/avatar', formData)
+    return this.postMultipart<UploadAvatarResponse>('/user-settings/avatar', { avatar: file })
   }
 }
 

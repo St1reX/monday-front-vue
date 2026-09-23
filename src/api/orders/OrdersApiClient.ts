@@ -1,4 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
+import type { DownloadedFile } from '@/api/files/download'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {
   DeleteOrderResult,
@@ -13,9 +14,13 @@ import type {
   OrdersQuery,
   ImportPalletInput,
   CuttingPalletInput,
+  OrderItemCuttingPalletAssignmentInput,
   PalletItemsInput,
   PalletInput,
   PalletPatchInput,
+  OrderItemPalletAssignmentInput,
+  OrderItemStatusPatchInput,
+  OrderMenuPatchInput,
 } from '@/types/orders/requests/orders.request.types'
 
 export class OrdersApiClient extends ApiClient {
@@ -41,9 +46,9 @@ export class OrdersApiClient extends ApiClient {
 
   patchOrderFromMenu(
     id: number,
-    input: { dateTo?: string | null; notes?: string | null },
+    input: OrderMenuPatchInput,
   ): Promise<Order> {
-    return this.patch<Order, { dateTo?: string | null; notes?: string | null }>(`/orders/${id}/menu`, input)
+    return this.patch<Order, OrderMenuPatchInput>(`/orders/${id}/menu`, input)
   }
 
   deleteOrderPermanently(id: number): Promise<DeleteOrderResult> {
@@ -69,7 +74,10 @@ export class OrdersApiClient extends ApiClient {
   }
 
   patchItemStatus(orderId: number, itemId: number, status: string | null, expectedUpdatedAt?: string): Promise<OrderItem> {
-    return this.patch<OrderItem, { status: string | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/status`, { status, expectedUpdatedAt })
+    return this.patch<OrderItem, OrderItemStatusPatchInput>(
+      `/orders/${orderId}/items/${itemId}/status`,
+      { status, expectedUpdatedAt },
+    )
   }
 
   getPallets(orderId: number): Promise<Pallet[]> {
@@ -105,24 +113,18 @@ export class OrdersApiClient extends ApiClient {
   }
 
   assignItemPallet(orderId: number, itemId: number, palletId: number | null, expectedUpdatedAt?: string): Promise<void> {
-    return this.put<void, { palletId: number | null; expectedUpdatedAt?: string }>(`/orders/${orderId}/items/${itemId}/pallet`, { palletId, expectedUpdatedAt })
+    return this.put<void, OrderItemPalletAssignmentInput>(
+      `/orders/${orderId}/items/${itemId}/pallet`,
+      { palletId, expectedUpdatedAt },
+    )
   }
 
   getCuttingPallets(orderId: number): Promise<CuttingPallet[]> {
     return this.get<CuttingPallet[]>(`/orders/${orderId}/cutting-pallets`)
   }
 
-  async downloadOrderDxfArchive(orderId: number): Promise<{ blob: Blob; filename: string } | null> {
-    const response = await this.http.get<Blob>(`/orders/${orderId}/dxf/download`, {
-      responseType: 'blob',
-    })
-
-    if (response.status === 204) return null
-
-    const contentDisposition = response.headers['content-disposition']
-    const filename = getDownloadFilename(contentDisposition) ?? `zamowienie-${orderId}.zip`
-
-    return { blob: response.data, filename }
+  downloadOrderDxfArchive(orderId: number): Promise<DownloadedFile | null> {
+    return this.downloadOrNull(`/orders/${orderId}/dxf/download`, `zamowienie-${orderId}.zip`)
   }
 
   createCuttingPallet(orderId: number, input: CuttingPalletInput): Promise<CuttingPallet> {
@@ -139,7 +141,7 @@ export class OrdersApiClient extends ApiClient {
     cuttingPalletId: number | null,
     expectedUpdatedAt?: string,
   ): Promise<CuttingPalletItemUpdate> {
-    return this.put<CuttingPalletItemUpdate, { cuttingPalletId: number | null; expectedUpdatedAt?: string }>(
+    return this.put<CuttingPalletItemUpdate, OrderItemCuttingPalletAssignmentInput>(
       `/orders/${orderId}/items/${itemId}/cutting-pallet`,
       { cuttingPalletId, expectedUpdatedAt },
     )
@@ -147,11 +149,3 @@ export class OrdersApiClient extends ApiClient {
 }
 
 export const ordersApiClient = new OrdersApiClient()
-
-function getDownloadFilename(contentDisposition: string | undefined): string | null {
-  const encodedMatch = contentDisposition?.match(/filename\*=UTF-8''([^;]+)/i)
-  if (encodedMatch?.[1]) return decodeURIComponent(encodedMatch[1])
-
-  const match = contentDisposition?.match(/filename="?([^";]+)"?/i)
-  return match?.[1] ?? null
-}

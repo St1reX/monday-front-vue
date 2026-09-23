@@ -15,3 +15,15 @@ export type ContractorFormRequest = {
 }
 
 export type ContractorPatchRequest = Partial<ContractorFormRequest>
+
+export type ContractorsQuery = {
+  active?: boolean
+}
+
+export type ContractorSavePayload = ContractorFormRequest & {
+  photo?: File | null
+}
+
+export type ContractorPatchPayload = ContractorPatchRequest & {
+  photo?: File | null
+}

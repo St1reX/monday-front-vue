@@ -1,7 +1,8 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
-  ProductCreateRequest,
+  ProductCreatePayload,
   ProductPatchRequest,
+  ProductsQuery,
 } from '@/types/products/requests/products.request.types'
 import type {
   Product,
@@ -10,20 +11,6 @@ import type {
   ProductFile,
   ProductsPage,
 } from '@/types/products/responses/products.response.types'
-
-export type ProductsQuery = {
-  departmentId?: number
-  departmentSlug?: string
-  search?: string
-  page?: number
-  pageSize?: 20 | 30 | 40
-}
-
-export type ProductCreatePayload = ProductCreateRequest & {
-  image?: File | null
-  dxfFiles?: File[]
-  manufacturingFiles?: File[]
-}
 
 export class ProductsApiClient extends ApiClient {
   getProducts(query: ProductsQuery = {}): Promise<Product[]> {
@@ -43,15 +30,11 @@ export class ProductsApiClient extends ApiClient {
   }
 
   addProduct(payload: ProductCreatePayload): Promise<Product> {
-    const { image, dxfFiles, manufacturingFiles, ...productPayload } = payload
-    const formData = new FormData()
-    appendProductPayload(formData, productPayload)
-
-    image && formData.append('image', image)
-    dxfFiles?.forEach((file) => formData.append('dxf', file))
-    manufacturingFiles?.forEach((file) => formData.append('manufacturingFiles', file))
-
-    return this.post<Product, FormData>('/products', formData)
+    return this.postMultipart<Product>('/products', payload, {
+      fileFields: {
+        dxfFiles: 'dxf',
+      },
+    })
   }
 
   patchProduct(productId: number, payload: ProductPatchRequest): Promise<Product> {
@@ -67,10 +50,7 @@ export class ProductsApiClient extends ApiClient {
   }
 
   setProductImage(productId: number, file: File): Promise<Product> {
-    const formData = new FormData()
-    formData.append('image', file)
-
-    return this.post<Product, FormData>(`/products/${productId}/images`, formData)
+    return this.postMultipart<Product>(`/products/${productId}/images`, { image: file })
   }
 
   deleteProductImage(productId: number): Promise<Product> {
@@ -82,10 +62,7 @@ export class ProductsApiClient extends ApiClient {
   }
 
   addDxfFile(productId: number, file: File): Promise<ProductFile> {
-    const formData = new FormData()
-    formData.append('dxf', file)
-
-    return this.post<ProductFile, FormData>(`/products/${productId}/dxf`, formData)
+    return this.postMultipart<ProductFile>(`/products/${productId}/dxf`, { dxf: file })
   }
 
   deleteDxfFile(productId: number, fileId: number): Promise<{ message: string }> {
@@ -97,10 +74,7 @@ export class ProductsApiClient extends ApiClient {
   }
 
   addManufacturingFile(productId: number, file: File): Promise<ProductFile> {
-    const formData = new FormData()
-    formData.append('file', file)
-
-    return this.post<ProductFile, FormData>(`/products/${productId}/manufacturing-files`, formData)
+    return this.postMultipart<ProductFile>(`/products/${productId}/manufacturing-files`, { file })
   }
 
   deleteManufacturingFile(productId: number, fileId: number): Promise<{ message: string }> {
@@ -116,13 +90,3 @@ export class ProductsApiClient extends ApiClient {
 }
 
 export const productsApiClient = new ProductsApiClient()
-
-function appendProductPayload(formData: FormData, payload: ProductCreateRequest): void {
-  Object.entries(payload).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === '') {
-      return
-    }
-
-    formData.append(key, String(value))
-  })
-}

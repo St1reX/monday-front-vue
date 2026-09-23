@@ -4,6 +4,7 @@ import Button from 'primevue/button'
 import { ref } from 'vue'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/useAppToast'
 
 const props = defineProps<{ orderId: number }>()
@@ -34,13 +35,8 @@ async function uploadFiles(event: Event): Promise<void> {
 async function downloadFiles(): Promise<void> {
   isDownloading.value = true
   try {
-    const { blob, filename } = await warehouseApiClient.downloadOrderFiles(props.orderId)
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = filename
-    link.click()
-    URL.revokeObjectURL(url)
+    const file = await warehouseApiClient.downloadOrderFiles(props.orderId)
+    saveDownloadedFile(file)
   } finally {
     isDownloading.value = false
   }

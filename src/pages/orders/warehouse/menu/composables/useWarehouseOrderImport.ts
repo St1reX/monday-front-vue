@@ -1,10 +1,8 @@
 import { computed, ref } from 'vue'
 import * as XLSX from 'xlsx'
 
-import {
-  contractorsApiClient,
-  type ContractorSavePayload,
-} from '@/api/contractors/ContractorsApiClient'
+import { contractorsApiClient } from '@/api/contractors/ContractorsApiClient'
+import type { ContractorSavePayload } from '@/types/contractors/requests/contractors.request.types'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import {
   warehouseOrderTypeLabel,

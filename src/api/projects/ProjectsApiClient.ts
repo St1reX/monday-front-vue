@@ -80,11 +80,10 @@ export class ProjectsApiClient extends ApiClient {
       )
     }
 
-    const formData = new FormData()
-    formData.append('comment', input.comment)
-    formData.append('image', image)
-
-    return this.post<ProjectComment, FormData>(`/projects/${id}/comments`, formData)
+    return this.postMultipart<ProjectComment>(`/projects/${id}/comments`, {
+      comment: input.comment,
+      image,
+    })
   }
 
   deleteComment(id: string, commentId: number): Promise<ProjectActionResult> {

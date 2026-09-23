@@ -63,15 +63,15 @@ export function useAdminPrintJobsForms(input: {
     }
     isSaving.value = true
     try {
-      const request = new FormData()
-      request.append('printClientId', String(form.clientId))
-      request.append('quantity', String(form.quantity))
-      request.append('isColor', String(form.isColor))
-      request.append('printSize', form.printSize)
-      if (form.skuCode.trim()) request.append('skuCode', form.skuCode.trim())
-      if (form.productName.trim()) request.append('productName', form.productName.trim())
-      if (form.file) request.append('file', form.file)
-      await printJobsApiClient.createJob(request)
+      await printJobsApiClient.createJob({
+        printClientId: form.clientId,
+        quantity: form.quantity,
+        isColor: form.isColor,
+        printSize: form.printSize,
+        skuCode: form.skuCode.trim() || undefined,
+        productName: form.productName.trim() || undefined,
+        file: form.file,
+      })
       jobDialogVisible.value = false
       toast.success('Dodano zadanie do kolejki')
       await input.loadData()

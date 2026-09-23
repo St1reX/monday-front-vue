@@ -40,3 +40,23 @@ export type CuttingPalletInput = {
   name: string
   person?: string | null
 }
+
+export type OrderMenuPatchInput = {
+  dateTo?: string | null
+  notes?: string | null
+}
+
+export type OrderItemStatusPatchInput = {
+  status: string | null
+  expectedUpdatedAt?: string
+}
+
+export type OrderItemPalletAssignmentInput = {
+  palletId: number | null
+  expectedUpdatedAt?: string
+}
+
+export type OrderItemCuttingPalletAssignmentInput = {
+  cuttingPalletId: number | null
+  expectedUpdatedAt?: string
+}

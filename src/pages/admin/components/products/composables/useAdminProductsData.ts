@@ -1,11 +1,11 @@
 import { computed, ref, type Ref } from 'vue'
 
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
-import {
-  productsApiClient,
-  type ProductCreatePayload,
-  type ProductsQuery,
-} from '@/api/products/ProductsApiClient'
+import { productsApiClient } from '@/api/products/ProductsApiClient'
+import type {
+  ProductCreatePayload,
+  ProductsQuery,
+} from '@/types/products/requests/products.request.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { ProductPatchRequest } from '@/types/products/requests/products.request.types'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'

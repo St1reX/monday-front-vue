@@ -48,3 +48,57 @@ export type WarehousePackageInput = {
 }
 
 export type WarehousePackagePatchInput = Omit<Partial<WarehousePackageInput>, 'name'>
+
+export type WarehouseOrderItemInput = {
+  productId: number
+  quantity: number
+}
+
+export type WarehouseItemIdInput = {
+  itemId: number
+}
+
+export type WarehousePalletAssignmentInput = {
+  departmentOrderId: number
+}
+
+export type WarehouseStartCollectionInput = {
+  createSession?: boolean
+  noPallets?: boolean
+  invertedPacking?: boolean
+}
+
+export type WarehouseStartCollectionRequest = Omit<WarehouseStartCollectionInput, 'createSession'> & {
+  createSession: boolean
+}
+
+export type WarehouseTransportPalletInput = {
+  palletId?: number
+  palletName?: string
+  manualWeightKg: number
+}
+
+export type WarehouseTransportPackageInput = {
+  packageId: number
+  manualWeightKg: number
+}
+
+export type WarehouseMarkReadyForTransportInput = {
+  pallets: WarehouseTransportPalletInput[]
+  packages: WarehouseTransportPackageInput[]
+  printClientId?: number
+}
+
+export type WarehouseCollectItemInput = {
+  quantity?: number
+  palletId?: number
+  packageId?: number
+}
+
+export type WarehouseSendErrorItemInput = {
+  createIfMissing: boolean
+}
+
+export type WarehousePalletItemInput = {
+  palletId: number
+}

@@ -11,7 +11,7 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
-import type { ContractorSavePayload } from '@/api/contractors/ContractorsApiClient'
+import type { ContractorSavePayload } from '@/types/contractors/requests/contractors.request.types'
 import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
 import type {
   Contractor,

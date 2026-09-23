@@ -1,21 +1,14 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
-  ContractorFormRequest,
-  ContractorPatchRequest,
+  ContractorsQuery,
+  ContractorPatchPayload,
+  ContractorSavePayload,
 } from '@/types/contractors/requests/contractors.request.types'
 import type {
   ContractorCourierOption,
   Contractor,
   DeleteContractorResponse,
 } from '@/types/contractors/responses/contractors.response.types'
-
-export type ContractorsQuery = {
-  active?: boolean
-}
-
-export type ContractorSavePayload = ContractorFormRequest & {
-  photo?: File | null
-}
 
 export class ContractorsApiClient extends ApiClient {
   getContractors(query: ContractorsQuery = {}): Promise<Contractor[]> {
@@ -33,11 +26,11 @@ export class ContractorsApiClient extends ApiClient {
   }
 
   addContractor(payload: ContractorSavePayload): Promise<Contractor> {
-    return this.post<Contractor, FormData>('/contractors', toContractorFormData(payload))
+    return this.postMultipart<Contractor>('/contractors', payload)
   }
 
-  patchContractor(contractorId: number, payload: ContractorPatchRequest & { photo?: File | null }): Promise<Contractor> {
-    return this.patch<Contractor, FormData>(`/contractors/${contractorId}`, toContractorFormData(payload))
+  patchContractor(contractorId: number, payload: ContractorPatchPayload): Promise<Contractor> {
+    return this.patchMultipart<Contractor>(`/contractors/${contractorId}`, payload)
   }
 
   deleteContractor(contractorId: number): Promise<DeleteContractorResponse> {
@@ -46,22 +39,3 @@ export class ContractorsApiClient extends ApiClient {
 }
 
 export const contractorsApiClient = new ContractorsApiClient()
-
-function toContractorFormData(payload: ContractorPatchRequest & { photo?: File | null }): FormData {
-  const formData = new FormData()
-  const { photo, ...contractorPayload } = payload
-
-  Object.entries(contractorPayload).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === '') {
-      return
-    }
-
-    formData.append(key, String(value))
-  })
-
-  if (photo) {
-    formData.append('photo', photo)
-  }
-
-  return formData
-}

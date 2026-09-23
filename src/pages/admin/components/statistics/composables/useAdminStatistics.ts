@@ -1,10 +1,10 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
-import {
-  adminStatisticsApiClient,
-  type AdminStatistics,
-  type CurrentProductionStatistics,
-} from '@/api/admin/AdminStatisticsApiClient'
+import { adminStatisticsApiClient } from '@/api/admin/AdminStatisticsApiClient'
+import type {
+  AdminStatistics,
+  CurrentProductionStatistics,
+} from '@/types/admin/responses/adminStatistics.response.types'
 
 const emptyStatistics: AdminStatistics = {
   totalOrders: 0,

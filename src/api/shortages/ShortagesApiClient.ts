@@ -2,6 +2,7 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   ShortageInput,
   ShortagePatchInput,
+  ShortageStatusPatchInput,
   ShortagesQuery,
 } from '@/types/shortages/requests/shortages.request.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
@@ -29,7 +30,7 @@ export class ShortagesApiClient extends ApiClient {
   }
 
   patchShortageStatus(id: number, status: string, expectedUpdatedAt?: string): Promise<Shortage> {
-    return this.patch<Shortage, { status: string; expectedUpdatedAt?: string }>(
+    return this.patch<Shortage, ShortageStatusPatchInput>(
       `/shortages/${id}/status`,
       { status, expectedUpdatedAt },
     )
@@ -40,10 +41,7 @@ export class ShortagesApiClient extends ApiClient {
   }
 
   uploadShortageImage(id: number, file: File): Promise<Shortage> {
-    const formData = new FormData()
-    formData.append('image', file)
-
-    return this.post<Shortage, FormData>(`/shortages/${id}/image`, formData)
+    return this.postMultipart<Shortage>(`/shortages/${id}/image`, { image: file })
   }
 }
 

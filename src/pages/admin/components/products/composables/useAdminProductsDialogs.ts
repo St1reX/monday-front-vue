@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 
-import type { ProductCreatePayload } from '@/api/products/ProductsApiClient'
+import type { ProductCreatePayload } from '@/types/products/requests/products.request.types'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import type { ProductPatchRequest } from '@/types/products/requests/products.request.types'

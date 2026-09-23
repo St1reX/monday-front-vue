@@ -29,6 +29,7 @@ import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
+import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/useAppToast'
 import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
 
@@ -120,12 +121,7 @@ async function downloadDxfArchive(): Promise<void> {
       return
     }
 
-    const url = URL.createObjectURL(archive.blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = archive.filename
-    link.click()
-    URL.revokeObjectURL(url)
+    saveDownloadedFile(archive)
   } finally {
     isDownloadingDxfArchive.value = false
   }

@@ -1,6 +1,8 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
   CreatePrintClientInput,
+  CreatePrintJobInput,
+  PrintJobsQuery,
   UpdatePrintJobStatusInput,
 } from '@/types/print-jobs/requests/printJobs.request.types'
 import type {
@@ -29,11 +31,7 @@ export class PrintJobsApiClient extends ApiClient {
     return this.get<PrintClient[]>('/print-jobs/clients')
   }
 
-  getJobs(params: {
-    clientId?: number
-    page: number
-    pageSize: number
-  }): Promise<PrintJobsPage> {
+  getJobs(params: PrintJobsQuery): Promise<PrintJobsPage> {
     return this.get<PrintJobsPage>('/print-jobs/jobs', { params })
   }
 
@@ -45,8 +43,8 @@ export class PrintJobsApiClient extends ApiClient {
     return this.delete<{ message: string }>(`/print-jobs/clients/${id}`)
   }
 
-  createJob(input: FormData): Promise<PrintJob> {
-    return this.post<PrintJob, FormData>('/print-jobs/jobs', input)
+  createJob(input: CreatePrintJobInput): Promise<PrintJob> {
+    return this.postMultipart<PrintJob>('/print-jobs/jobs', input)
   }
 
   updateJobStatus(id: number, input: UpdatePrintJobStatusInput): Promise<PrintJob> {

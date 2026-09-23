@@ -8,7 +8,7 @@ import type {
   MonthlyStatistics,
   StatisticsCompany,
   StatisticsProduct,
-} from '@/api/admin/AdminStatisticsApiClient'
+} from '@/types/admin/responses/adminStatistics.response.types'
 
 type StatisticsChartsInput = {
   formatNumber: (value: number) => string

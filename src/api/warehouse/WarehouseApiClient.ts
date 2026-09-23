@@ -1,4 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
+import type { DownloadedFile } from '@/api/files/download'
 import type {
   WarehouseOrder,
   WarehouseOrderFilesUploadResponse,
@@ -10,6 +11,17 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 import type {
   WarehouseOrderImportRequest,
   WarehouseOrderImportValidation,
+  WarehouseOrderItemInput,
+  WarehouseItemIdInput,
+  WarehousePalletAssignmentInput,
+  WarehousePalletItemInput,
+  WarehouseStartCollectionInput,
+  WarehouseStartCollectionRequest,
+  WarehouseMarkReadyForTransportInput,
+  WarehouseTransportPackageInput,
+  WarehouseTransportPalletInput,
+  WarehouseCollectItemInput,
+  WarehouseSendErrorItemInput,
   WarehousePackageInput,
   WarehousePackagePatchInput,
   WarehousePalletInput,
@@ -25,8 +37,8 @@ export class WarehouseApiClient extends ApiClient {
     return this.get<WarehouseOrder>(`/warehouse/orders/${id}`)
   }
 
-  addItem(orderId: number, input: { productId: number; quantity: number }): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, { productId: number; quantity: number }>(
+  addItem(orderId: number, input: WarehouseOrderItemInput): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, WarehouseOrderItemInput>(
       `/warehouse/orders/${orderId}/items`,
       input,
     )
@@ -59,7 +71,7 @@ export class WarehouseApiClient extends ApiClient {
   }
 
   addPalletItem(orderId: number, palletId: number, itemId: number): Promise<void> {
-    return this.post<void, { itemId: number }>(
+    return this.post<void, WarehouseItemIdInput>(
       `/warehouse/orders/${orderId}/pallets/${palletId}/items`,
       { itemId },
     )
@@ -74,7 +86,7 @@ export class WarehouseApiClient extends ApiClient {
     palletId: number,
     departmentOrderId: number,
   ): Promise<WarehousePallet> {
-    return this.post<WarehousePallet, { departmentOrderId: number }>(
+    return this.post<WarehousePallet, WarehousePalletAssignmentInput>(
       `/warehouse/orders/${orderId}/pallets/${palletId}/assignments`,
       { departmentOrderId },
     )
@@ -117,7 +129,7 @@ export class WarehouseApiClient extends ApiClient {
   }
 
   addPackageItem(orderId: number, packageId: number, itemId: number): Promise<void> {
-    return this.post<void, { itemId: number }>(
+    return this.post<void, WarehouseItemIdInput>(
       `/warehouse/orders/${orderId}/packages/${packageId}/items`,
       { itemId },
     )
@@ -145,9 +157,9 @@ export class WarehouseApiClient extends ApiClient {
 
   startCollection(
     id: number,
-    input: { createSession?: boolean; noPallets?: boolean; invertedPacking?: boolean } = {},
+    input: WarehouseStartCollectionInput = {},
   ): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, { createSession: boolean; noPallets?: boolean; invertedPacking?: boolean }>(
+    return this.post<WarehouseOrder, WarehouseStartCollectionRequest>(
       `/warehouse/orders/${id}/start-collection`,
       { createSession: input.createSession ?? true, noPallets: input.noPallets, invertedPacking: input.invertedPacking },
     )
@@ -159,15 +171,14 @@ export class WarehouseApiClient extends ApiClient {
 
   markReadyForTransport(
     id: number,
-    pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>,
-    packages: Array<{ packageId: number; manualWeightKg: number }> = [],
+    pallets: WarehouseTransportPalletInput[],
+    packages: WarehouseTransportPackageInput[] = [],
     printClientId?: number,
   ): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, {
-      pallets: Array<{ palletId?: number; palletName?: string; manualWeightKg: number }>
-      packages: Array<{ packageId: number; manualWeightKg: number }>
-      printClientId?: number
-    }>(`/warehouse/orders/${id}/mark-ready-for-transport`, { pallets, packages, printClientId })
+    return this.post<WarehouseOrder, WarehouseMarkReadyForTransportInput>(
+      `/warehouse/orders/${id}/mark-ready-for-transport`,
+      { pallets, packages, printClientId },
+    )
   }
 
   ship(id: number): Promise<WarehouseOrder> {
@@ -181,9 +192,9 @@ export class WarehouseApiClient extends ApiClient {
   collectItem(
     orderId: number,
     itemId: number,
-    input: { quantity?: number; palletId?: number; packageId?: number } = {},
+    input: WarehouseCollectItemInput = {},
   ): Promise<WarehouseOrderItem> {
-    return this.post<WarehouseOrderItem, { quantity?: number; palletId?: number; packageId?: number }>(
+    return this.post<WarehouseOrderItem, WarehouseCollectItemInput>(
       `/warehouse/orders/${orderId}/items/${itemId}/collect`,
       input,
     )
@@ -198,66 +209,48 @@ export class WarehouseApiClient extends ApiClient {
   }
 
   sendErrorItemToDepartment(orderId: number, itemId: number, createIfMissing: boolean): Promise<void> {
-    return this.post<void, { createIfMissing: boolean }>(`/warehouse/orders/${orderId}/items/${itemId}/send-to-department`, { createIfMissing })
-  }
-
-  addErrorItemToPallet(orderId: number, itemId: number, palletId: number): Promise<WarehouseOrderItem> {
-    return this.post<WarehouseOrderItem, { palletId: number }>(`/warehouse/orders/${orderId}/items/${itemId}/add-to-warehouse-pallet`, { palletId })
-  }
-
-  uploadOrderFiles(id: number, files: File[]): Promise<WarehouseOrderFilesUploadResponse> {
-    const formData = new FormData()
-
-    files.forEach((file) => formData.append('files', file))
-
-    return this.post<WarehouseOrderFilesUploadResponse, FormData>(
-      `/warehouse/orders/${id}/files`,
-      formData,
+    return this.post<void, WarehouseSendErrorItemInput>(
+      `/warehouse/orders/${orderId}/items/${itemId}/send-to-department`,
+      { createIfMissing },
     )
   }
 
-  async downloadOrderFiles(id: number): Promise<{ blob: Blob; filename: string }> {
-    const response = await this.http.get<Blob>(`/warehouse/orders/${id}/files/download`, {
-      responseType: 'blob',
-    })
-    const contentDisposition = response.headers['content-disposition']
-    const filename = getDownloadFilename(contentDisposition) ?? `zamowienie-${id}-pliki.zip`
+  addErrorItemToPallet(orderId: number, itemId: number, palletId: number): Promise<WarehouseOrderItem> {
+    return this.post<WarehouseOrderItem, WarehousePalletItemInput>(
+      `/warehouse/orders/${orderId}/items/${itemId}/add-to-warehouse-pallet`,
+      { palletId },
+    )
+  }
 
-    return { blob: response.data, filename }
+  uploadOrderFiles(id: number, files: File[]): Promise<WarehouseOrderFilesUploadResponse> {
+    return this.postMultipart<WarehouseOrderFilesUploadResponse>(
+      `/warehouse/orders/${id}/files`,
+      { files },
+    )
+  }
+
+  downloadOrderFiles(id: number): Promise<DownloadedFile> {
+    return this.download(`/warehouse/orders/${id}/files/download`, `zamowienie-${id}-pliki.zip`)
   }
 
   validateImport(
     file: File,
     input: WarehouseOrderImportRequest,
   ): Promise<WarehouseOrderImportValidation> {
-    return this.post<WarehouseOrderImportValidation, FormData>(
+    return this.postMultipart<WarehouseOrderImportValidation>(
       '/warehouse/orders/import/validate',
-      toImportFormData(file, input),
+      { file, import: input },
+      { jsonFields: ['import'] },
     )
   }
 
   createOrderFromImport(file: File, input: WarehouseOrderImportRequest): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, FormData>(
+    return this.postMultipart<WarehouseOrder>(
       '/warehouse/orders/import',
-      toImportFormData(file, input),
+      { file, import: input },
+      { jsonFields: ['import'] },
     )
   }
 }
 
 export const warehouseApiClient = new WarehouseApiClient()
-
-function toImportFormData(file: File, input: WarehouseOrderImportRequest): FormData {
-  const formData = new FormData()
-  formData.append('file', file)
-  formData.append('import', JSON.stringify(input))
-
-  return formData
-}
-
-function getDownloadFilename(contentDisposition: string | undefined): string | null {
-  const encodedMatch = contentDisposition?.match(/filename\*=UTF-8''([^;]+)/i)
-  if (encodedMatch?.[1]) return decodeURIComponent(encodedMatch[1])
-
-  const match = contentDisposition?.match(/filename="?([^";]+)"?/i)
-  return match?.[1] ?? null
-}

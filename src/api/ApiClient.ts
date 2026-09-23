@@ -1,5 +1,7 @@
-import type { AxiosInstance } from 'axios'
+import type { AxiosInstance, AxiosResponse } from 'axios'
 
+import { toDownloadedFile, type DownloadedFile } from './files/download'
+import { createMultipartFormData, type MultipartOptions, type MultipartPayload } from './files/multipart'
 import type { ApiRequestConfig } from './api.types'
 import { apiHttp } from './http'
 
@@ -52,5 +54,47 @@ export class ApiClient {
     config?: ApiRequestConfig,
   ): Promise<TResponse> {
     return this.request<TResponse>({ ...config, method: 'DELETE', url })
+  }
+
+  protected postMultipart<TResponse>(
+    url: string,
+    payload: MultipartPayload,
+    options?: MultipartOptions,
+    config?: ApiRequestConfig,
+  ): Promise<TResponse> {
+    return this.post<TResponse, FormData>(url, createMultipartFormData(payload, options), config)
+  }
+
+  protected patchMultipart<TResponse>(
+    url: string,
+    payload: MultipartPayload,
+    options?: MultipartOptions,
+    config?: ApiRequestConfig,
+  ): Promise<TResponse> {
+    return this.patch<TResponse, FormData>(url, createMultipartFormData(payload, options), config)
+  }
+
+  protected async download(
+    url: string,
+    fallbackFilename: string,
+    config?: ApiRequestConfig,
+  ): Promise<DownloadedFile> {
+    const response = await this.requestDownload(url, config)
+
+    return toDownloadedFile(response, fallbackFilename)
+  }
+
+  protected async downloadOrNull(
+    url: string,
+    fallbackFilename: string,
+    config?: ApiRequestConfig,
+  ): Promise<DownloadedFile | null> {
+    const response = await this.requestDownload(url, config)
+
+    return response.status === 204 ? null : toDownloadedFile(response, fallbackFilename)
+  }
+
+  private requestDownload(url: string, config?: ApiRequestConfig): Promise<AxiosResponse<Blob>> {
+    return this.http.get<Blob>(url, { ...config, responseType: 'blob' })
   }
 }

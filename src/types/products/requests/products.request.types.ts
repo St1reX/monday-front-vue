@@ -18,3 +18,17 @@ export type ProductCreateRequest = {
 }
 
 export type ProductPatchRequest = Partial<ProductCreateRequest>
+
+export type ProductsQuery = {
+  departmentId?: number
+  departmentSlug?: string
+  search?: string
+  page?: number
+  pageSize?: 20 | 30 | 40
+}
+
+export type ProductCreatePayload = ProductCreateRequest & {
+  image?: File | null
+  dxfFiles?: File[]
+  manufacturingFiles?: File[]
+}
