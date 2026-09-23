@@ -20,6 +20,7 @@ const usesAppLayout = computed(() => route.meta.layout === 'app')
     </template>
   </ConfirmDialog>
   <Toast />
+  <Toast group="notifications" position="bottom-center" />
   <AppLayout v-if="usesAppLayout">
     <RouterView />
   </AppLayout>

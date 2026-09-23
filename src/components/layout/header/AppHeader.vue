@@ -20,6 +20,7 @@ import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import OverlayBadge from 'primevue/overlaybadge'
+import { useToast } from 'primevue/usetoast'
 
 import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
 import { type DepartmentSlug } from '@/constants/departments'
@@ -49,6 +50,7 @@ type DepartmentNavigationOption = {
 
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 const authStore = useAuthStore()
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
@@ -114,14 +116,30 @@ onMounted(() => {
 })
 
 useSocketEvent('notification_created', () => {
-  void loadUnreadNotifications()
+  void loadUnreadNotifications(true)
 })
 
-async function loadUnreadNotifications(): Promise<void> {
+async function loadUnreadNotifications(showNewNotifications = false): Promise<void> {
   notificationsLoading.value = true
 
   try {
-    notifications.value = await notificationsApiClient.getUnreadNotifications()
+    const previousNotificationIds = new Set(notifications.value.map(({ id }) => id))
+    const unreadNotifications = await notificationsApiClient.getUnreadNotifications()
+    notifications.value = unreadNotifications
+
+    if (showNewNotifications) {
+      unreadNotifications
+        .filter((notification) => !previousNotificationIds.has(notification.id))
+        .forEach((notification) => {
+          toast.add({
+            group: 'notifications',
+            severity: notification.type === 'warning' ? 'warn' : notification.type,
+            summary: notification.title,
+            detail: notification.message,
+            life: 7_000,
+          })
+        })
+    }
   } finally {
     notificationsLoading.value = false
   }

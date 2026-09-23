@@ -23,6 +23,7 @@ const props = defineProps<{
   statuses: StatusResponse[]
   productsById: Map<number, Product>
   canEditShortages: boolean
+  highlightedShortageId: number | null
   lockedShortageIds?: ReadonlySet<number>
   uploadingDxfShortageId: number | null
 }>()
@@ -102,6 +103,10 @@ function getRowStyle(shortage: Shortage): Record<string, string> {
   }
 }
 
+function getRowClass(shortage: Shortage): string {
+  return shortage.id === props.highlightedShortageId ? 'shortages-table__highlighted-row' : ''
+}
+
 function isShortageLocked(shortage: Shortage): boolean {
   return Boolean(props.lockedShortageIds?.has(shortage.id))
 }
@@ -116,6 +121,7 @@ function isShortageLocked(shortage: Shortage): boolean {
     row-group-mode="subheader"
     group-rows-by="status.code"
     :row-style="getRowStyle"
+    :row-class="getRowClass"
   >
     <Column field="status.code" hidden />
 
@@ -269,6 +275,16 @@ function isShortageLocked(shortage: Shortage): boolean {
   padding: 14px;
   border-bottom: 1px solid var(--color-neutral-100);
   vertical-align: middle;
+}
+
+.shortages-table :deep(.shortages-table__highlighted-row > td) {
+  animation: shortages-table-highlight 2s ease-out;
+}
+
+@keyframes shortages-table-highlight {
+  0% { background: rgba(88, 96, 215, .28); }
+  55% { background: rgba(88, 96, 215, .16); }
+  100% { background: transparent; }
 }
 
 .shortages-table :deep(.p-rowgroup-header td) {

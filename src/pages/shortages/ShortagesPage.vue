@@ -45,6 +45,7 @@ const {
   imagePreviewTitle,
   imagePreviewUrl,
   imagePreviewVisible,
+  highlightedShortageId,
   isPageLoadingVisible,
   isSaving,
   laserOptions,
@@ -207,6 +208,7 @@ const {
           :statuses="statuses"
           :products-by-id="productsById"
           :can-edit-shortages="canEditShortages"
+          :highlighted-shortage-id="highlightedShortageId"
           :locked-shortage-ids="lockedShortageIds"
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
           @archive="archiveShortage"

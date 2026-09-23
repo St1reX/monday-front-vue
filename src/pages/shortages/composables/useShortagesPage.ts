@@ -1,4 +1,4 @@
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
@@ -74,7 +74,9 @@ export function useShortagesPage() {
   const isLoadingPage = ref(false)
   const isSaving = ref(false)
   const uploadingDxfShortageId = ref<number | null>(null)
+  const highlightedShortageId = ref<number | null>(null)
   let departmentDataRevision = 0
+  let highlightTimeout: ReturnType<typeof window.setTimeout> | undefined
 
   const departmentSlug = computed(() => String(route.params.department ?? ''))
   const productsById = computed(() => new Map(products.value.map((product) => [product.id, product])))
@@ -96,6 +98,17 @@ export function useShortagesPage() {
 
   watch(departmentSlug, async (slug) => {
     await loadDepartmentData(slug)
+  })
+
+  watch(
+    () => route.query.highlithtRow ?? route.query.highlightRow,
+    () => {
+      void highlightShortageFromQuery()
+    },
+  )
+
+  onScopeDispose(() => {
+    if (highlightTimeout) window.clearTimeout(highlightTimeout)
   })
 
   async function loadPageData(): Promise<void> {
@@ -143,6 +156,33 @@ export function useShortagesPage() {
 
     shortages.value = shortageList
     products.value = productList
+    await highlightShortageFromQuery()
+  }
+
+  async function highlightShortageFromQuery(): Promise<void> {
+    const rawShortageId = route.query.highlithtRow ?? route.query.highlightRow
+    const shortageId = Number(rawShortageId)
+    if (!Number.isSafeInteger(shortageId) || shortageId <= 0 || !shortages.value.some((shortage) => shortage.id === shortageId)) {
+      highlightedShortageId.value = null
+      return
+    }
+
+    filters.clearFilters()
+    highlightedShortageId.value = shortageId
+    await nextTick()
+
+    window.requestAnimationFrame(() => {
+      document.querySelector('.shortages-table__highlighted-row')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    })
+
+    if (highlightTimeout) window.clearTimeout(highlightTimeout)
+    highlightTimeout = window.setTimeout(() => {
+      highlightedShortageId.value = null
+      highlightTimeout = undefined
+    }, 2_000)
   }
 
   function isCurrentDepartmentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {
@@ -422,6 +462,7 @@ export function useShortagesPage() {
     imagePreviewTitle,
     imagePreviewUrl,
     imagePreviewVisible,
+    highlightedShortageId,
     isLoadingPage,
     isPageLoadingVisible,
     isSaving,
