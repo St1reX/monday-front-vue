@@ -141,6 +141,7 @@ export type WarehousePackage = {
   weightKg: number | null
   manualWeightKg: number | null
   labelPath: string | null
+  errors: string[]
   ready: boolean
   status: StatusResponse
   items: WarehouseContainerItem[]
@@ -153,4 +154,9 @@ export type WarehousePackage = {
     totalWeightKg: number
     isManualWeight: boolean
   }
+}
+
+export type WarehousePackageLabelPrintResponse = {
+  package: WarehousePackage
+  printJobId: number
 }

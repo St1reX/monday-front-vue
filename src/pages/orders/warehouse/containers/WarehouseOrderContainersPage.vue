@@ -20,6 +20,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import WarehouseContainerItems from './components/WarehouseContainerItems.vue'
@@ -39,10 +40,13 @@ const isGeneratingPackageLabel = ref(false)
 const actionDialogVisible = ref(false)
 const editDialogVisible = ref(false)
 const assignmentDialogVisible = ref(false)
+const isPrintingPackageLabel = ref(false)
 const containerWeight = ref<number | null>(null)
 const palletType = ref<PalletType>(palletTypes.crate)
 const departmentOrderId = ref<number | null>(null)
 const itemSearch = ref('')
+const warehousePrintClients = ref<Array<{ id: number; name: string }>>([])
+const selectedPrintClientId = ref<number | null>(null)
 const {
   canManageContainers,
   containerManagementMessage,
@@ -81,6 +85,12 @@ const departmentOrderOptions = computed(() => {
     value: departmentOrder.orderId,
     }))
 })
+const canReprintPackageLabel = computed(() =>
+  isPackages.value
+  && order.value?.status.code === warehouseOrderStatusCodes.waitingForTransport
+  && Boolean((selected.value as WarehousePackage | null)?.labelPath),
+)
+const canOpenActions = computed(() => canManageContainers.value || canReprintPackageLabel.value)
 const palletAssignments = computed(() => {
   if (!selected.value || isPackages.value) return []
   const assignments = (selected.value as WarehousePallet).assignments
@@ -107,11 +117,18 @@ async function addContainer(): Promise<void> {
   }
 }
 
-function openActions(): void {
-  if (selected.value) actionDialogVisible.value = true
+async function openActions(): Promise<void> {
+  if (!selected.value || !canOpenActions.value) return
+
+  if (canReprintPackageLabel.value) {
+    warehousePrintClients.value = await warehouseApiClient.getPackagePrintClients(orderId.value)
+    selectedPrintClientId.value = null
+  }
+
+  actionDialogVisible.value = true
 }
 function updateActionDialogVisibility(visible: boolean): void {
-  if (!isGeneratingPackageLabel.value) actionDialogVisible.value = visible
+  if (!isGeneratingPackageLabel.value && !isPrintingPackageLabel.value) actionDialogVisible.value = visible
 }
 function openEdit(): void {
   if (!selected.value) return
@@ -195,6 +212,24 @@ async function generatePackageLabel(): Promise<void> {
     toast.success('Wygenerowano etykietę', saved.name)
   } finally {
     isGeneratingPackageLabel.value = false
+  }
+}
+async function printPackageLabel(): Promise<void> {
+  if (!selected.value || !isPackages.value || !selectedPrintClientId.value) return
+  isPrintingPackageLabel.value = true
+  try {
+    const result = await warehouseApiClient.printPackageLabel(
+      orderId.value,
+      selected.value.id,
+      selectedPrintClientId.value,
+    )
+    packages.value = packages.value.map((item) =>
+      item.id === result.package.id ? result.package : item,
+    )
+    actionDialogVisible.value = false
+    toast.success('Utworzono zadanie druku', `Etykieta ${result.package.name} trafiła do kolejki.`)
+  } finally {
+    isPrintingPackageLabel.value = false
   }
 }
 function deleteContainer(): void {
@@ -351,7 +386,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
               <h2>{{ selected.name }}</h2>
               <p>{{ selected.summary.quantity }} szt. · {{ selected.status.label }}</p>
             </div>
-            <Button label="Akcje" :disabled="!canManageContainers" @click="openActions" />
+            <Button label="Akcje" :disabled="!canOpenActions" @click="openActions" />
           </header>
           <div
             class="warehouse-containers-page__stats"
@@ -397,6 +432,18 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
               </article></template
             >
           </div>
+          <Message
+            v-if="isPackages && (selected as WarehousePackage).errors.length"
+            severity="error"
+            class="warehouse-containers-page__package-errors"
+          >
+            <strong>Nie udało się wygenerować etykiety.</strong>
+            <ul>
+              <li v-for="(error, index) in (selected as WarehousePackage).errors" :key="index">
+                {{ error }}
+              </li>
+            </ul>
+          </Message>
           <WarehouseContainerItems
             v-model:search="itemSearch"
             :can-manage="canManageContainers"
@@ -417,10 +464,10 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
     <Dialog
       :visible="actionDialogVisible"
       modal
-      :header="isGeneratingPackageLabel ? 'Generowanie etykiety' : 'Akcje'"
-      :closable="!isGeneratingPackageLabel"
-      :close-on-escape="!isGeneratingPackageLabel"
-      :dismissable-mask="!isGeneratingPackageLabel"
+      :header="isGeneratingPackageLabel ? 'Generowanie etykiety' : isPrintingPackageLabel ? 'Tworzenie zadania druku' : 'Akcje'"
+      :closable="!isGeneratingPackageLabel && !isPrintingPackageLabel"
+      :close-on-escape="!isGeneratingPackageLabel && !isPrintingPackageLabel"
+      :dismissable-mask="!isGeneratingPackageLabel && !isPrintingPackageLabel"
       :style="{ width: 'min(420px, 95vw)' }"
       @update:visible="updateActionDialogVisibility"
       ><div v-if="isGeneratingPackageLabel" class="warehouse-containers-page__label-generation">
@@ -429,31 +476,49 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
         <span>Trwa komunikacja z przewoźnikiem. Nie zamykaj tego okna.</span>
       </div>
       <div v-else class="warehouse-containers-page__action-dialog">
-        <button v-if="isPackages" type="button" @click="generatePackageLabel">
+        <button v-if="isPackages && canManageContainers" type="button" @click="generatePackageLabel">
           <Package :size="18" /><span
             ><strong>Generuj etykietę</strong
             ><small>Utwórz etykietę przewozową dla paczki.</small></span
           >
         </button>
-        <button v-if="isPackages" type="button" disabled>
-          <Package :size="18" /><span
+        <div v-if="isPackages && canReprintPackageLabel" class="warehouse-containers-page__print-label">
+          <span
             ><strong>Drukuj etykietę</strong
-            ><small>Drukowanie etykiet będzie dostępne po przebudowie integracji.</small></span
+            ><small>Utwórz nowe zadanie druku z istniejącej etykiety.</small></span
           >
-        </button>
-        <button type="button" @click="openEdit">
+          <Select
+            v-model="selectedPrintClientId"
+            :options="warehousePrintClients"
+            option-label="name"
+            option-value="id"
+            placeholder="Wybierz klienta druku"
+            filter
+            fluid
+          />
+          <Button
+            label="Utwórz zadanie druku"
+            :disabled="!selectedPrintClientId"
+            :loading="isPrintingPackageLabel"
+            @click="printPackageLabel"
+          />
+          <Message v-if="!warehousePrintClients.length" severity="warn">
+            Brak aktywnych klientów druku przypisanych do magazynu.
+          </Message>
+        </div>
+        <button v-if="canManageContainers" type="button" @click="openEdit">
           <Pencil :size="18" /><span
             ><strong>Edytuj dane</strong
             ><small>Zmień ręczną wagę {{ isPackages ? 'paczki' : 'palety' }}<template v-if="!isPackages"> oraz typ konstrukcji palety</template>.</small></span
           >
         </button>
-        <button v-if="!isPackages" type="button" @click="openAssignments">
+        <button v-if="!isPackages && canManageContainers" type="button" @click="openAssignments">
           <Send :size="18" /><span
             ><strong>Przypisz do zamówień działowych</strong
             ><small>Deleguj paletę do wybranych zamówień działowych.</small></span
           >
         </button>
-        <button type="button" class="is-danger" @click="deleteContainer">
+        <button v-if="canManageContainers" type="button" class="is-danger" @click="deleteContainer">
           <Trash2 :size="18" /><span
             ><strong>Usuń {{ isPackages ? 'paczkę' : 'paletę' }}</strong
             ><small>Ta operacja usuwa kontener z zamówienia magazynowego.</small></span
@@ -797,6 +862,22 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   font-size: 0.76rem;
   font-weight: 700;
   line-height: 1.35;
+}
+.warehouse-containers-page__print-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+}
+.warehouse-containers-page__package-errors {
+  margin: 16px 0 0;
+}
+.warehouse-containers-page__package-errors ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
 }
 .warehouse-containers-page__assignment-dialog {
   display: grid;

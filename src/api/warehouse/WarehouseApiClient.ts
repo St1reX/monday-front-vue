@@ -5,6 +5,7 @@ import type {
   WarehouseOrderFilesUploadResponse,
   WarehouseOrderItem,
   WarehousePackage,
+  WarehousePackageLabelPrintResponse,
   WarehousePallet,
 } from '@/types/warehouse/responses/warehouse.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -141,6 +142,17 @@ export class WarehouseApiClient extends ApiClient {
 
   generatePackageLabel(orderId: number, packageId: number): Promise<WarehousePackage> {
     return this.post<WarehousePackage>(`/warehouse/orders/${orderId}/packages/${packageId}/label`)
+  }
+
+  printPackageLabel(
+    orderId: number,
+    packageId: number,
+    printClientId: number,
+  ): Promise<WarehousePackageLabelPrintResponse> {
+    return this.post<WarehousePackageLabelPrintResponse, { printClientId: number }>(
+      `/warehouse/orders/${orderId}/packages/${packageId}/print-label`,
+      { printClientId },
+    )
   }
 
   getPackagePrintClients(orderId: number): Promise<Array<{ id: number; name: string }>> {
