@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import {
   Archive,
@@ -25,6 +25,9 @@ import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
 import { type DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
+import { notificationsApiClient } from '@/api/notifications/NotificationsApiClient'
+import { useSocketEvent } from '@/composables/socket/useSocketEvent'
+import type { Notification } from '@/types/notifications/responses/notifications.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import BackendHealthDialog from './BackendHealthDialog.vue'
 import NotificationsDrawer from './NotificationsDrawer.vue'
@@ -50,8 +53,10 @@ const authStore = useAuthStore()
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
 const notificationsVisible = ref(false)
+const notifications = ref<Notification[]>([])
+const notificationsLoading = ref(false)
 let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
-const unreadNotificationsCount = 0
+const unreadNotificationsCount = computed(() => notifications.value.length)
 
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
@@ -103,6 +108,46 @@ onBeforeUnmount(() => {
     window.clearTimeout(logoutRedirectTimeout)
   }
 })
+
+onMounted(() => {
+  void loadUnreadNotifications()
+})
+
+useSocketEvent('notification_created', () => {
+  void loadUnreadNotifications()
+})
+
+async function loadUnreadNotifications(): Promise<void> {
+  notificationsLoading.value = true
+
+  try {
+    notifications.value = await notificationsApiClient.getUnreadNotifications()
+  } finally {
+    notificationsLoading.value = false
+  }
+}
+
+async function markAllNotificationsAsRead(): Promise<void> {
+  if (!notifications.value.length) return
+
+  notificationsLoading.value = true
+  try {
+    await notificationsApiClient.markAllAsRead()
+    notifications.value = []
+  } finally {
+    notificationsLoading.value = false
+  }
+}
+
+async function openNotification(notification: Notification): Promise<void> {
+  await notificationsApiClient.markAsRead(notification.id)
+  notifications.value = notifications.value.filter(({ id }) => id !== notification.id)
+  notificationsVisible.value = false
+
+  if (notification.link) {
+    await router.push(notification.link)
+  }
+}
 
 async function goBack(): Promise<void> {
   if (route.meta.backTo) {
@@ -305,7 +350,13 @@ function getDepartmentRoute(
     </Dialog>
 
     <BackendHealthDialog v-model:visible="backendHealthVisible" />
-    <NotificationsDrawer v-model:visible="notificationsVisible" />
+    <NotificationsDrawer
+      v-model:visible="notificationsVisible"
+      :notifications="notifications"
+      :is-loading="notificationsLoading"
+      @mark-all-as-read="markAllNotificationsAsRead"
+      @open="openNotification"
+    />
   </header>
 </template>
 
