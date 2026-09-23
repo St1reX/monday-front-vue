@@ -1,5 +1,5 @@
 const mapTilerApiKey = 'Jjj7Vyz8RDc9o8XFHd6H'
-const mapTilerStyleId = '01a0ce78-32b6-7ea0-bbe5-b06d4c2b433a'
+const mapTilerStyleId = '01a0ce9d-e747-7087-8396-0efdf72776df'
 
 export const mapTilerStyleUrl = `https://api.maptiler.com/maps/${mapTilerStyleId}/style.json?key=${mapTilerApiKey}`
 

@@ -5,7 +5,7 @@ import type { LngLatLike, Map as MapLibreMap } from 'maplibre-gl'
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { createMapTilerGeocodingUrl, mapTilerStyleUrl } from '@/constants/maptiler.const'
+import { createMapTilerGeocodingUrl, mapTilerStyleUrl } from '@/constants/integrations/maptiler.const'
 import type { CompanyLocationMapPoint } from '@/types/locations/locationsMap.types'
 
 maplibregl.setWorkerUrl(mapLibreWorkerUrl)
@@ -26,6 +26,7 @@ const isResolving = ref(false)
 const hasVisiblePoints = ref(false)
 let map: MapLibreMap | null = null
 let markers: maplibregl.Marker[] = []
+let activePopup: maplibregl.Popup | null = null
 
 watch(
   () => [props.points, props.focusedPointId] as const,
@@ -106,13 +107,14 @@ function addMarker(point: ResolvedMapPoint): void {
   element.className = `company-location-marker company-location-marker--${point.kind}`
   element.title = point.label
   element.setAttribute('aria-label', point.label)
-  element.innerHTML = `<span class="company-location-marker__dot"></span><span class="company-location-marker__label">${escapeHtml(point.label)}</span>`
+  element.innerHTML = '<span class="company-location-marker__pin"></span>'
 
   const marker = new maplibregl.Marker({ element, anchor: 'bottom' })
     .setLngLat(point.coordinates as LngLatLike)
     .addTo(map)
 
   element.addEventListener('click', () => {
+    openPopup(point)
     map?.flyTo({ center: point.coordinates, zoom: 15, essential: true })
   })
   markers.push(marker)
@@ -146,8 +148,25 @@ function focusMap(points: ResolvedMapPoint[]): void {
 }
 
 function clearMarkers(): void {
+  activePopup?.remove()
+  activePopup = null
   markers.forEach((marker) => marker.remove())
   markers = []
+}
+
+function openPopup(point: ResolvedMapPoint): void {
+  if (!map) return
+
+  activePopup?.remove()
+  activePopup = new maplibregl.Popup({
+    anchor: 'bottom',
+    closeButton: true,
+    closeOnClick: false,
+    offset: 14,
+  })
+    .setLngLat(point.coordinates)
+    .setHTML(createPopupContent(point))
+    .addTo(map)
 }
 
 function escapeHtml(value: string): string {
@@ -158,6 +177,20 @@ function escapeHtml(value: string): string {
     "'": '&#39;',
     '"': '&quot;',
   })[character] ?? character)
+}
+
+function createPopupContent(point: ResolvedMapPoint): string {
+  const locationKindLabel = point.kind === 'warehouse' ? 'Magazyn' : 'Zakład produkcyjny'
+  const coordinates = `${point.coordinates[1].toFixed(6)}, ${point.coordinates[0].toFixed(6)}`
+
+  return `
+    <div class="company-location-popup">
+      <span>${locationKindLabel}</span>
+      <strong>${escapeHtml(point.label)}</strong>
+      ${point.address ? `<p>${escapeHtml(point.address)}</p>` : ''}
+      <small>${coordinates}</small>
+    </div>
+  `
 }
 </script>
 
@@ -208,9 +241,10 @@ function escapeHtml(value: string): string {
 }
 
 :global(.company-location-marker) {
+  position: relative;
+  width: 20px;
+  height: 26px;
   display: flex;
-  align-items: center;
-  gap: 7px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -218,32 +252,87 @@ function escapeHtml(value: string): string {
   cursor: pointer;
 }
 
-:global(.company-location-marker__dot) {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 auto;
+:global(.company-location-marker__pin) {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
   border: 3px solid #fff;
   border-radius: 999px;
   background: var(--app-primary);
+  transform: translateX(-50%);
   box-shadow: 0 3px 10px rgba(35, 48, 75, 0.3);
 }
 
-:global(.company-location-marker--warehouse .company-location-marker__dot) {
+:global(.company-location-marker__pin::after) {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 3px solid #fff;
+  border-bottom: 3px solid #fff;
+  background: var(--app-primary);
+  content: '';
+  transform: translateX(-50%) rotate(45deg);
+}
+
+:global(.company-location-marker--warehouse .company-location-marker__pin),
+:global(.company-location-marker--warehouse .company-location-marker__pin::after) {
   background: #1575a7;
 }
 
-:global(.company-location-marker__label) {
-  max-width: 190px;
-  overflow: hidden;
-  border: 1px solid rgba(215, 224, 236, 0.95);
-  border-radius: 999px;
-  padding: 5px 9px;
-  background: rgba(255, 255, 255, 0.96);
+:global(.maplibregl-popup-content) {
+  border-radius: 8px;
+  padding: 13px 14px;
+  box-shadow: 0 10px 30px rgba(31, 45, 61, 0.18);
+}
+
+:global(.maplibregl-popup-close-button) {
+  width: 28px;
+  height: 28px;
+  border-radius: 0 8px 0 6px;
+  color: #718096;
+  font-size: 1.15rem;
+}
+
+:global(.maplibregl-popup-close-button:hover) {
+  background: #f2f5f9;
+}
+
+:global(.company-location-popup) {
+  min-width: 180px;
+  display: grid;
+  gap: 5px;
+  color: #26344b;
   font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(35, 48, 75, 0.12);
+}
+
+:global(.company-location-popup > span) {
+  color: var(--app-primary);
+  font-size: 0.67rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:global(.company-location-popup strong) {
+  padding-right: 14px;
+  font-size: 0.88rem;
+}
+
+:global(.company-location-popup p),
+:global(.company-location-popup small) {
+  margin: 0;
+  color: #65748a;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+:global(.company-location-popup small) {
+  color: #8795a8;
+  font-size: 0.69rem;
+  font-weight: 700;
 }
 </style>
