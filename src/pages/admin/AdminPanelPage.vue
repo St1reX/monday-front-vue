@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Factory,
   LogOut,
+  Map,
   Package,
   Printer,
   ShieldCheck,
@@ -46,6 +47,7 @@ import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
 import AdminPermissionsSection from './components/permissions/AdminPermissionsSection.vue'
 import AdminLocationsSection from './components/locations/AdminLocationsSection.vue'
+import AdminLocationsMapSection from './components/locations/maps/AdminLocationsMapSection.vue'
 import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
@@ -56,6 +58,7 @@ type AdminSection =
   | 'statistics'
   | 'print-jobs'
   | 'locations'
+  | 'locations-map'
   | 'tickets'
   | 'permissions'
 
@@ -77,11 +80,11 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const activeSection = ref<AdminSection>(
-  route.query.locationType ? 'locations' : route.query.source ? 'print-jobs' : 'products',
+  route.query.locationsMap ? 'locations-map' : route.query.locationType ? 'locations' : route.query.source ? 'print-jobs' : 'products',
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
   'Kolejka druku': route.query.source !== undefined,
-  'Oddziały firmy': route.query.locationType !== undefined,
+  'Oddziały firmy': route.query.locationType !== undefined || route.query.locationsMap !== undefined,
 })
 
 const navigationGroups: AdminNavigationGroup[] = [
@@ -101,6 +104,7 @@ const navigationGroups: AdminNavigationGroup[] = [
         children: [
           { label: 'Produkcja', icon: Factory, section: 'locations', locationKind: 'production-site' },
           { label: 'Magazyn', icon: Warehouse, section: 'locations', locationKind: 'warehouse' },
+          { label: 'Mapa oddziałów', icon: Map, section: 'locations-map' },
         ],
       },
     ],
@@ -180,12 +184,25 @@ function selectSection(
   }
   if (section === 'locations') {
     void router.replace({
-      query: { ...route.query, source: undefined, locationType: locationKind ?? 'production-site' },
+      query: {
+        ...route.query,
+        source: undefined,
+        locationType: locationKind ?? 'production-site',
+        locationsMap: undefined,
+      },
+    })
+    return
+  }
+  if (section === 'locations-map') {
+    void router.replace({
+      query: { ...route.query, source: undefined, locationType: undefined, locationsMap: 'true' },
     })
     return
   }
 
-  void router.replace({ query: { ...route.query, source: undefined, locationType: undefined } })
+  void router.replace({
+    query: { ...route.query, source: undefined, locationType: undefined, locationsMap: undefined },
+  })
 }
 
 function openUserProfile(): void {
@@ -325,6 +342,7 @@ function goHome(): void {
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
       <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
       <AdminLocationsSection v-else-if="activeSection === 'locations'" />
+      <AdminLocationsMapSection v-else-if="activeSection === 'locations-map'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
       <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
     </SidebarMain>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   Factory,
   MapPin,
+  Map,
   Navigation,
   Pencil,
   Plus,
@@ -17,6 +18,7 @@ import Tag from 'primevue/tag'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import LocationFormDialog from './LocationFormDialog.vue'
+import LocationMapDialog from './maps/LocationMapDialog.vue'
 import { useAdminLocations } from './composables/useAdminLocations'
 
 const {
@@ -38,6 +40,8 @@ const {
   search,
   selectedLocation,
 } = useAdminLocations()
+
+const locationMapVisible = ref(false)
 
 const isWarehouse = computed(() => activeLocationKind.value === 'warehouse')
 const singularLocationLabel = computed(() => (isWarehouse.value ? 'magazyn' : 'zakład produkcyjny'))
@@ -213,6 +217,9 @@ function formatDate(value: string): string {
             <Button type="button" label="Edytuj" severity="secondary" outlined @click="openEditDialog(selectedLocation)">
               <template #icon><Pencil :size="15" /></template>
             </Button>
+            <Button type="button" label="Pokaż na mapie" severity="secondary" outlined @click="locationMapVisible = true">
+              <template #icon><Map :size="15" /></template>
+            </Button>
             <Button type="button" label="Usuń" severity="danger" outlined @click="confirmDeleteLocation(selectedLocation)">
               <template #icon><Power :size="15" /></template>
             </Button>
@@ -232,6 +239,12 @@ function formatDate(value: string): string {
       :location-kind="activeLocationKind"
       :saving="isSaving"
       @save="saveLocation"
+    />
+
+    <LocationMapDialog
+      v-model:visible="locationMapVisible"
+      :location="selectedLocation"
+      :location-kind="activeLocationKind"
     />
   </main>
 </template>
