@@ -116,7 +116,7 @@ const navigationGroups: AdminNavigationGroup[] = [
         label: 'Kolejka druku',
         icon: Printer,
         children: [
-          { label: 'Produkcja', icon: Factory, section: 'print-jobs', printSource: 'department' },
+          { label: 'Produkcja', icon: Factory, section: 'print-jobs', printSource: 'production-site' },
           { label: 'Magazyn', icon: Warehouse, section: 'print-jobs', printSource: 'warehouse' },
         ],
       },
@@ -151,7 +151,7 @@ function isNavigationItemActive(item: AdminNavigationItem): boolean {
   if (item.children) return item.children.some(isNavigationItemActive)
   if (!item.section || item.section !== activeSection.value) return false
   if (item.printSource) {
-    return item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'department')
+    return item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'production-site')
   }
   if (item.locationKind) {
     return item.locationKind === (route.query.locationType === 'warehouse' ? 'warehouse' : 'production-site')
@@ -178,7 +178,7 @@ function selectSection(
   activeSection.value = section
   if (section === 'print-jobs') {
     void router.replace({
-      query: { ...route.query, source: printSource ?? 'department', locationType: undefined },
+      query: { ...route.query, source: printSource ?? 'production-site', locationType: undefined },
     })
     return
   }

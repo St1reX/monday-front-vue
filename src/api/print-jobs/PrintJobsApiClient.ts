@@ -7,7 +7,7 @@ import type {
 } from '@/types/print-jobs/requests/printJobs.request.types'
 import type {
   PrintClient,
-  PrintDepartment,
+  PrintProductionSite,
   PrintJob,
   PrintJobsPage,
   PrintWarehouse,
@@ -15,8 +15,8 @@ import type {
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class PrintJobsApiClient extends ApiClient {
-  getDepartments(): Promise<PrintDepartment[]> {
-    return this.get<PrintDepartment[]>('/print-jobs/departments')
+  getProductionSites(): Promise<PrintProductionSite[]> {
+    return this.get<PrintProductionSite[]>('/print-jobs/production-sites')
   }
 
   getWarehouses(): Promise<PrintWarehouse[]> {

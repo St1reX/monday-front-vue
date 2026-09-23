@@ -2,11 +2,10 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 
 export type { PrintSourceKind }
 
-export type PrintDepartment = {
+export type PrintProductionSite = {
   id: number
   slug: string
   name: string
-  active: boolean
   clientsCount: number
 }
 
@@ -24,7 +23,7 @@ export type PrintClient = {
   name: string
   apiKey: string
   active: boolean
-  department: Pick<PrintDepartment, 'id' | 'slug' | 'name' | 'active'> | null
+  productionSite: Pick<PrintProductionSite, 'id' | 'slug' | 'name'> | null
   warehouse: Pick<PrintWarehouse, 'id' | 'slug' | 'name' | 'shortcut' | 'active'> | null
   jobsCount: number
   pendingCount: number
@@ -39,10 +38,8 @@ export type PrintJob = {
   id: number
   printClientId: number
   printClientName: string
-  printClientDepartmentName: string | null
+  printClientProductionSiteName: string | null
   printClientWarehouseName: string | null
-  claimedByClientId: number | null
-  claimedByClientName: string | null
   skuCode: string | null
   productName: string | null
   quantity: number | null

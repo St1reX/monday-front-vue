@@ -3,7 +3,7 @@ import { onMounted, ref, watch, type Ref } from 'vue'
 import { printJobsApiClient } from '@/api/print-jobs/PrintJobsApiClient'
 import type {
   PrintClient,
-  PrintDepartment,
+  PrintProductionSite,
   PrintJob,
   PrintWarehouse,
 } from '@/types/print-jobs/responses/printJobs.response.types'
@@ -12,7 +12,7 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 export function useAdminPrintJobsData(
   selectedClientId: Ref<number | null>,
 ) {
-  const departments = ref<PrintDepartment[]>([])
+  const productionSites = ref<PrintProductionSite[]>([])
   const warehouses = ref<PrintWarehouse[]>([])
   const clients = ref<PrintClient[]>([])
   const jobs = ref<PrintJob[]>([])
@@ -31,13 +31,13 @@ export function useAdminPrintJobsData(
   async function loadData(): Promise<void> {
     isLoading.value = true
     try {
-      const [departmentList, warehouseList, clientList, statusList] = await Promise.all([
-        printJobsApiClient.getDepartments(),
+      const [productionSiteList, warehouseList, clientList, statusList] = await Promise.all([
+        printJobsApiClient.getProductionSites(),
         printJobsApiClient.getWarehouses(),
         printJobsApiClient.getClients(),
         printJobsApiClient.getStatuses(),
       ])
-      departments.value = departmentList
+      productionSites.value = productionSiteList
       warehouses.value = warehouseList
       clients.value = clientList
       statuses.value = statusList
@@ -81,7 +81,7 @@ export function useAdminPrintJobsData(
   })
 
   return {
-    departments,
+    productionSites,
     warehouses,
     clients,
     jobs,

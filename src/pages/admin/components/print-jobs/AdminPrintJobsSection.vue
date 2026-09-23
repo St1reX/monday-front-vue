@@ -174,12 +174,12 @@ function closeJobDialog(): void {
           </Button>
         </div>
         <p class="print-clients-panel__hint">
-          {{ activeSource === 'department' ? 'Klienci przypisani do działów produkcyjnych.' : 'Klienci przypisani do magazynów.' }}
+          {{ activeSource === 'production-site' ? 'Klienci przypisani do zakładów produkcyjnych.' : 'Klienci przypisani do magazynów.' }}
         </p>
         <div v-if="sourceClients.length" class="print-clients-list">
           <article v-for="client in sourceClients" :key="client.id" class="print-client-card" :class="{ 'is-selected': selectedClientId === client.id }" role="button" tabindex="0" @click="selectedClientId = client.id" @keydown.enter="selectedClientId = client.id">
             <div class="print-client-card__top">
-              <span class="print-client-card__source">{{ activeSource === 'department' ? 'Produkcja' : 'Magazyn' }}</span
+              <span class="print-client-card__source">{{ activeSource === 'production-site' ? 'Produkcja' : 'Magazyn' }}</span
               ><Button
                 type="button"
                 severity="danger"
@@ -331,12 +331,12 @@ function closeJobDialog(): void {
         <label
           ><span>Źródło</span
           ><InputText
-            :model-value="activeSource === 'department' ? 'Produkcja' : 'Magazyn'"
+            :model-value="activeSource === 'production-site' ? 'Produkcja' : 'Magazyn'"
             disabled
             fluid
         /></label>
         <label
-          ><span>{{ activeSource === 'department' ? 'Dział' : 'Magazyn' }}</span
+          ><span>{{ activeSource === 'production-site' ? 'Zakład produkcyjny' : 'Magazyn' }}</span
           ><Select
             v-model="clientForm.sourceId"
             :options="clientSourceOptions"

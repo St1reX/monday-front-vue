@@ -1,5 +1,5 @@
 export const printSourceKinds = {
-  department: 'department',
+  productionSite: 'production-site',
   warehouse: 'warehouse',
 } as const
 

@@ -1,6 +1,6 @@
 export type CreatePrintClientInput = {
   name?: string
-  departmentId?: number
+  productionSiteId?: number
   warehouseId?: number
 }
 

@@ -15,7 +15,7 @@ export function useAdminPrintJobsForms(input: {
   const clientDialogVisible = ref(false)
   const jobDialogVisible = ref(false)
   const clientForm = ref<{ sourceKind: PrintSourceKind; sourceId: number | null; name: string }>({
-    sourceKind: 'department',
+    sourceKind: 'production-site',
     sourceId: null,
     name: '',
   })
@@ -34,15 +34,15 @@ export function useAdminPrintJobsForms(input: {
   async function saveClient(): Promise<void> {
     const sourceId = clientForm.value.sourceId
     if (!sourceId) {
-      toast.warning('Wybierz źródło', 'Klient musi być przypisany do działu albo magazynu.')
+      toast.warning('Wybierz źródło', 'Klient musi być przypisany do zakładu produkcyjnego albo magazynu.')
       return
     }
     isSaving.value = true
     try {
       const form = clientForm.value
       const request: CreatePrintClientInput = { name: form.name.trim() || undefined }
-      if (form.sourceKind === 'department') {
-        request.departmentId = sourceId
+      if (form.sourceKind === 'production-site') {
+        request.productionSiteId = sourceId
       } else {
         request.warehouseId = sourceId
       }

@@ -19,14 +19,13 @@ export function useAdminPrintJobs() {
   const confirm = useAppConfirm()
   const selectedClientId = ref<number | null>(null)
   const activeSource = computed<PrintSourceKind>(() =>
-    route.query.source === 'warehouse' ? 'warehouse' : 'department',
+    route.query.source === 'warehouse' ? 'warehouse' : 'production-site',
   )
   const data = useAdminPrintJobsData(selectedClientId)
   const sourceOptions = computed(() =>
     [
-      ...data.departments.value
-        .filter((item) => item.active)
-        .map((item) => ({ label: item.name, value: item.id, kind: 'department' as const })),
+      ...data.productionSites.value
+        .map((item) => ({ label: item.name, value: item.id, kind: 'production-site' as const })),
       ...data.warehouses.value
         .filter((item) => item.active)
         .map((item) => ({ label: item.name, value: item.id, kind: 'warehouse' as const })),
@@ -38,7 +37,7 @@ export function useAdminPrintJobs() {
   })
   const selectedSourceClients = computed(() => data.clients.value)
   const sourceClients = computed(() => data.clients.value.filter((client) =>
-    activeSource.value === 'department' ? Boolean(client.department) : Boolean(client.warehouse),
+    activeSource.value === 'production-site' ? Boolean(client.productionSite) : Boolean(client.warehouse),
   ))
   const selectedClient = computed(() =>
     sourceClients.value.find((client) => client.id === selectedClientId.value) ?? null,
@@ -84,7 +83,7 @@ export function useAdminPrintJobs() {
     completedTodayCount: computed(() => data.summary.value.completedToday),
     confirmDeleteClient,
     getClientSource: (client: PrintClient) =>
-      client.department?.name || client.warehouse?.name || 'Brak źródła',
+      client.productionSite?.name || client.warehouse?.name || 'Brak źródła',
     inProgressCount: computed(() => data.summary.value.claimed),
     pendingCount: computed(() => data.summary.value.pending),
     selectedClientId,
