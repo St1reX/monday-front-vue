@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Factory,
   LogOut,
-  MessageSquareText,
   Package,
   Printer,
   ShieldCheck,
@@ -45,7 +44,6 @@ import ProductsAdminSection from './components/products/ProductsAdminSection.vue
 import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
 import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
-import AdminChatSection from './components/chat/AdminChatSection.vue'
 import AdminPermissionsSection from './components/permissions/AdminPermissionsSection.vue'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
@@ -56,7 +54,6 @@ type AdminSection =
   | 'statistics'
   | 'print-jobs'
   | 'tickets'
-  | 'chat'
   | 'permissions'
 
 type AdminNavigationItem = {
@@ -103,7 +100,6 @@ const navigationGroups: AdminNavigationGroup[] = [
     label: 'Komunikacja',
     items: [
       { label: 'Zgłoszenia', icon: Ticket, section: 'tickets' },
-      { label: 'Czat działów', icon: MessageSquareText, section: 'chat' },
       { label: 'Ogłoszenia', icon: Bell, section: 'announcements' },
     ],
   },
@@ -282,7 +278,6 @@ function goHome(): void {
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
       <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
-      <AdminChatSection v-else-if="activeSection === 'chat'" />
       <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
     </SidebarMain>
   </SidebarLayout>

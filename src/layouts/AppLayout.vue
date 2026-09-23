@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ChatWidget from '@/components/common/chatWidget/ChatWidget.vue'
 import AppFooter from '@/components/layout/footer/AppFooter.vue'
 import AppHeader from '@/components/layout/header/AppHeader.vue'
 </script>
@@ -13,7 +12,6 @@ import AppHeader from '@/components/layout/header/AppHeader.vue'
     </main>
 
     <AppFooter />
-    <ChatWidget />
   </div>
 </template>
 
