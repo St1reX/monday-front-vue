@@ -2,6 +2,7 @@
 import {
   Boxes,
   CheckCircle2,
+  CircleAlert,
   Package,
   Pencil,
   Plus,
@@ -432,18 +433,23 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
               </article></template
             >
           </div>
-          <Message
+          <section
             v-if="isPackages && (selected as WarehousePackage).errors.length"
-            severity="error"
             class="warehouse-containers-page__package-errors"
           >
-            <strong>Nie udało się wygenerować etykiety.</strong>
-            <ul>
-              <li v-for="(error, index) in (selected as WarehousePackage).errors" :key="index">
+            <div class="warehouse-containers-page__package-errors-header">
+              <span><CircleAlert :size="20" /></span>
+              <div>
+                <strong>Etykieta wymaga uwagi</strong>
+                <p>Popraw dane i wygeneruj etykietę ponownie.</p>
+              </div>
+            </div>
+            <div class="warehouse-containers-page__package-errors-list">
+              <p v-for="(error, index) in (selected as WarehousePackage).errors" :key="index">
                 {{ error }}
-              </li>
-            </ul>
-          </Message>
+              </p>
+            </div>
+          </section>
           <WarehouseContainerItems
             v-model:search="itemSearch"
             :can-manage="canManageContainers"
@@ -873,11 +879,63 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   padding: 12px;
 }
 .warehouse-containers-page__package-errors {
-  margin: 16px 0 0;
+  margin: 0 1.1rem 1rem;
+  overflow: hidden;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fff8f8;
 }
-.warehouse-containers-page__package-errors ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
+.warehouse-containers-page__package-errors-header {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  color: #991b1b;
+  background: #fff1f2;
+}
+.warehouse-containers-page__package-errors-header > span {
+  display: grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  color: #dc2626;
+  background: #fee2e2;
+}
+.warehouse-containers-page__package-errors-header strong {
+  display: block;
+  font-size: 0.88rem;
+}
+.warehouse-containers-page__package-errors-header p {
+  margin: 3px 0 0;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.warehouse-containers-page__package-errors-list {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.warehouse-containers-page__package-errors-list p {
+  position: relative;
+  margin: 0;
+  padding-left: 14px;
+  color: #7f1d1d;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.warehouse-containers-page__package-errors-list p::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #dc2626;
+  content: '';
 }
 .warehouse-containers-page__assignment-dialog {
   display: grid;
