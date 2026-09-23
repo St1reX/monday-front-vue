@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_ENVIRONMENT?: string
   readonly VITE_DEV_SOCKET_URL?: string
   readonly VITE_PROD_SOCKET_URL?: string
+  readonly VITE_PRIMEVUE_LICENSE_KEY?: string
 }
 
 interface ImportMeta {
