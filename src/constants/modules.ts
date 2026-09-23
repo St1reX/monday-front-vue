@@ -13,6 +13,7 @@ export const modules = {
   materialInventory: 'material-inventory',
   statuses: 'statuses',
   departments: 'departments',
+  locations: 'locations',
 } as const
 
 export type ModuleSlug = (typeof modules)[keyof typeof modules]

@@ -45,6 +45,8 @@ import AdminStatisticsSection from './components/statistics/AdminStatisticsSecti
 import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
 import AdminPermissionsSection from './components/permissions/AdminPermissionsSection.vue'
+import AdminLocationsSection from './components/locations/AdminLocationsSection.vue'
+import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
 type AdminSection =
@@ -53,6 +55,7 @@ type AdminSection =
   | 'announcements'
   | 'statistics'
   | 'print-jobs'
+  | 'locations'
   | 'tickets'
   | 'permissions'
 
@@ -61,6 +64,7 @@ type AdminNavigationItem = {
   icon: LucideIcon
   section?: AdminSection
   printSource?: PrintSourceKind
+  locationKind?: LocationKind
   children?: AdminNavigationItem[]
 }
 
@@ -72,8 +76,13 @@ type AdminNavigationGroup = {
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
-const activeSection = ref<AdminSection>(route.query.source ? 'print-jobs' : 'products')
-const printQueueExpanded = ref(route.query.source !== undefined)
+const activeSection = ref<AdminSection>(
+  route.query.locationType ? 'locations' : route.query.source ? 'print-jobs' : 'products',
+)
+const expandedNavigationItems = ref<Record<string, boolean>>({
+  'Kolejka druku': route.query.source !== undefined,
+  'Oddziały firmy': route.query.locationType !== undefined,
+})
 
 const navigationGroups: AdminNavigationGroup[] = [
   {
@@ -81,6 +90,19 @@ const navigationGroups: AdminNavigationGroup[] = [
     items: [
       { label: 'Produkty', icon: Package, section: 'products' },
       { label: 'Kontrahenci', icon: Building2, section: 'contractors' },
+    ],
+  },
+  {
+    label: 'Struktura firmy',
+    items: [
+      {
+        label: 'Oddziały firmy',
+        icon: Boxes,
+        children: [
+          { label: 'Produkcja', icon: Factory, section: 'locations', locationKind: 'production-site' },
+          { label: 'Magazyn', icon: Warehouse, section: 'locations', locationKind: 'warehouse' },
+        ],
+      },
     ],
   },
   {
@@ -122,23 +144,48 @@ async function logout(): Promise<void> {
 }
 
 function isNavigationItemActive(item: AdminNavigationItem): boolean {
-  if (item.children) return activeSection.value === 'print-jobs'
+  if (item.children) return item.children.some(isNavigationItemActive)
   if (!item.section || item.section !== activeSection.value) return false
-  if (!item.printSource) return true
+  if (item.printSource) {
+    return item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'department')
+  }
+  if (item.locationKind) {
+    return item.locationKind === (route.query.locationType === 'warehouse' ? 'warehouse' : 'production-site')
+  }
 
-  return item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'department')
+  return true
 }
 
-function selectSection(section?: AdminSection, printSource?: PrintSourceKind): void {
+function isNavigationItemExpanded(label: string): boolean {
+  return expandedNavigationItems.value[label] ?? false
+}
+
+function setNavigationItemExpanded(label: string, expanded: boolean): void {
+  expandedNavigationItems.value = { ...expandedNavigationItems.value, [label]: expanded }
+}
+
+function selectSection(
+  section?: AdminSection,
+  printSource?: PrintSourceKind,
+  locationKind?: LocationKind,
+): void {
   if (!section) return
 
   activeSection.value = section
   if (section === 'print-jobs') {
-    void router.replace({ query: { ...route.query, source: printSource ?? 'department' } })
+    void router.replace({
+      query: { ...route.query, source: printSource ?? 'department', locationType: undefined },
+    })
+    return
+  }
+  if (section === 'locations') {
+    void router.replace({
+      query: { ...route.query, source: undefined, locationType: locationKind ?? 'production-site' },
+    })
     return
   }
 
-  void router.replace({ query: { ...route.query, source: undefined } })
+  void router.replace({ query: { ...route.query, source: undefined, locationType: undefined } })
 }
 
 function openUserProfile(): void {
@@ -200,8 +247,8 @@ function goHome(): void {
                     v-for="item in group.items"
                     :key="item.label"
                     :collapsible="Boolean(item.children)"
-                    :open="item.children ? printQueueExpanded : undefined"
-                    @update:open="printQueueExpanded = $event"
+                    :open="item.children ? isNavigationItemExpanded(item.label) : undefined"
+                    @update:open="setNavigationItemExpanded(item.label, $event)"
                   >
                     <SidebarMenuButton
                       class="admin-sidebar__item"
@@ -215,7 +262,7 @@ function goHome(): void {
                       <ChevronDown
                         v-if="item.children"
                         class="admin-sidebar__expand-icon"
-                        :class="{ 'is-expanded': printQueueExpanded }"
+                        :class="{ 'is-expanded': isNavigationItemExpanded(item.label) }"
                       />
                     </SidebarMenuButton>
 
@@ -225,7 +272,7 @@ function goHome(): void {
                           class="admin-sidebar__sub-button"
                           :is-active="isNavigationItemActive(child)"
                           :title="child.label"
-                          @click="selectSection(child.section, child.printSource)"
+                          @click="selectSection(child.section, child.printSource, child.locationKind)"
                         >
                           <component :is="child.icon" />
                           <span>{{ child.label }}</span>
@@ -277,6 +324,7 @@ function goHome(): void {
       <AdminAnnouncementsSection v-else-if="activeSection === 'announcements'" />
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
       <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
+      <AdminLocationsSection v-else-if="activeSection === 'locations'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
       <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
     </SidebarMain>
