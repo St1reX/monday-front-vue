@@ -60,6 +60,7 @@ const {
   selectedClientId,
   selectedClient,
   selectedSourceClients,
+  selectedSourceLocationId,
   setJobStatus,
   sourceClients,
   statuses,
@@ -159,9 +160,7 @@ function closeJobDialog(): void {
     <section class="print-jobs-workspace">
       <aside class="print-clients-panel">
         <div class="print-clients-panel__heading">
-          <div>
-            <h2>Klienci druku</h2>
-          </div>
+          <h2>Klienci druku</h2>
           <Button
             type="button"
             text
@@ -172,10 +171,19 @@ function closeJobDialog(): void {
           >
             <template #icon><Plus :size="18" /></template>
           </Button>
+          <Select
+            class="print-clients-panel__filter"
+            v-model="selectedSourceLocationId"
+            :options="clientSourceOptions"
+            option-label="label"
+            option-value="value"
+            :placeholder="activeSource === 'production-site' ? 'Wszystkie zakłady' : 'Wszystkie magazyny'"
+            :aria-label="activeSource === 'production-site' ? 'Filtruj po zakładzie produkcyjnym' : 'Filtruj po magazynie'"
+            show-clear
+            filter
+            fluid
+          />
         </div>
-        <p class="print-clients-panel__hint">
-          {{ activeSource === 'production-site' ? 'Klienci przypisani do zakładów produkcyjnych.' : 'Klienci przypisani do magazynów.' }}
-        </p>
         <div v-if="sourceClients.length" class="print-clients-list">
           <article v-for="client in sourceClients" :key="client.id" class="print-client-card" :class="{ 'is-selected': selectedClientId === client.id }" role="button" tabindex="0" @click="selectedClientId = client.id" @keydown.enter="selectedClientId = client.id">
             <div class="print-client-card__top">
@@ -586,17 +594,22 @@ function closeJobDialog(): void {
 .print-clients-panel {
   padding: 16px;
 }
+.print-clients-panel__heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-bottom: 14px;
+}
 .print-clients-panel h2,
 .print-jobs-list-panel h2 {
   margin: 0;
   color: #1c2941;
   font-size: 1.05rem;
 }
-.print-clients-panel__hint {
-  margin: 12px 0;
-  color: #7a899e;
-  font-size: 0.78rem;
-  line-height: 1.45;
+.print-clients-panel__filter {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 2px 0 0;
 }
 .print-clients-list {
   display: grid;

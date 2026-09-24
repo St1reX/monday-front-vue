@@ -239,9 +239,26 @@ export function useLaserPage() {
   }
 
   function openOrder(item: LaserQueueItem): void {
-    const targetPath = item.order.id ? `/orders/${item.order.id}` : '/orders'
+    if (item.source === 'shortage') {
+      void router.push({
+        name: 'shortages',
+        params: { department: item.department.slug },
+        query: { highlightRow: String(item.id) },
+      })
+      return
+    }
 
-    void router.push(targetPath)
+    if (!item.order.id) {
+      return
+    }
+
+    void router.push({
+      name: 'orders-details',
+      params: {
+        department: item.department.slug,
+        id: item.order.id,
+      },
+    })
   }
 
   function setSourceFilter(value: SourceFilter): void {

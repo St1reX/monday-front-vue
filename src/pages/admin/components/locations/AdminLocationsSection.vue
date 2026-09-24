@@ -45,7 +45,6 @@ const locationMapVisible = ref(false)
 
 const isWarehouse = computed(() => activeLocationKind.value === 'warehouse')
 const singularLocationLabel = computed(() => (isWarehouse.value ? 'magazyn' : 'zakład produkcyjny'))
-const sectionTitle = computed(() => (isWarehouse.value ? 'Magazyny' : 'Zakłady produkcyjne'))
 const animatedLocationsCount = useAnimatedNumber(computed(() => locations.value.length))
 const animatedAddressesCount = useAnimatedNumber(locationsWithAddress)
 const animatedCoordinatesCount = useAnimatedNumber(locationsWithCoordinates)
@@ -98,15 +97,6 @@ function formatDate(value: string): string {
         </Button>
       </div>
     </header>
-
-    <section class="locations-admin__context" :class="{ 'is-warehouse': isWarehouse }">
-      <Warehouse v-if="isWarehouse" :size="21" />
-      <Factory v-else :size="21" />
-      <div>
-        <strong>{{ sectionTitle }}</strong>
-        <span>Lokalizacje wykorzystywane w procesach operacyjnych.</span>
-      </div>
-    </section>
 
     <section class="locations-metrics" :aria-label="`Podsumowanie ${getLocationKindLabel()}`">
       <article>
@@ -262,7 +252,6 @@ function formatDate(value: string): string {
 
 .locations-admin__header,
 .locations-admin__header-actions,
-.locations-admin__context,
 .location-card__heading,
 .location-card__details p,
 .location-details__hero,
@@ -303,37 +292,6 @@ function formatDate(value: string): string {
 .locations-admin__header-actions {
   flex-wrap: wrap;
   gap: 10px;
-}
-
-.locations-admin__context {
-  gap: 11px;
-  border: 1px solid #dbe4fa;
-  border-radius: 8px;
-  padding: 13px 15px;
-  background: #f6f8ff;
-  color: var(--app-primary);
-}
-
-.locations-admin__context.is-warehouse {
-  border-color: #dcebf4;
-  background: #f4faff;
-  color: #1575a7;
-}
-
-.locations-admin__context strong,
-.locations-admin__context span {
-  display: block;
-}
-
-.locations-admin__context strong {
-  color: #23324b;
-  font-size: 0.88rem;
-}
-
-.locations-admin__context span {
-  margin-top: 2px;
-  color: #6c7b91;
-  font-size: 0.78rem;
 }
 
 .locations-metrics {

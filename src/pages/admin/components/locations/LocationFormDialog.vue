@@ -203,12 +203,12 @@ function submit(): void {
         <div class="location-form__coordinates">
           <label>
             <span>Szerokość geograficzna</span>
-            <InputNumber v-model="form.latitude" :min="-90" :max="90" :min-fraction-digits="0" :max-fraction-digits="7" :use-grouping="false" placeholder="np. 49.749" />
+            <InputNumber v-model="form.latitude" locale="en-US" :min="-90" :max="90" :min-fraction-digits="0" :max-fraction-digits="7" :use-grouping="false" placeholder="np. 49.749" />
           </label>
 
           <label>
             <span>Długość geograficzna</span>
-            <InputNumber v-model="form.longitude" :min="-180" :max="180" :min-fraction-digits="0" :max-fraction-digits="7" :use-grouping="false" placeholder="np. 20.632" />
+            <InputNumber v-model="form.longitude" locale="en-US" :min="-180" :max="180" :min-fraction-digits="0" :max-fraction-digits="7" :use-grouping="false" placeholder="np. 20.632" />
           </label>
         </div>
 

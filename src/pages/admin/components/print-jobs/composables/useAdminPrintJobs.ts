@@ -18,6 +18,7 @@ export function useAdminPrintJobs() {
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const selectedClientId = ref<number | null>(null)
+  const selectedSourceLocationId = ref<number | null>(null)
   const activeSource = computed<PrintSourceKind>(() =>
     route.query.source === 'warehouse' ? 'warehouse' : 'production-site',
   )
@@ -35,10 +36,16 @@ export function useAdminPrintJobs() {
     activeSource,
     loadData: data.loadData,
   })
-  const selectedSourceClients = computed(() => data.clients.value)
-  const sourceClients = computed(() => data.clients.value.filter((client) =>
-    activeSource.value === 'production-site' ? Boolean(client.productionSite) : Boolean(client.warehouse),
-  ))
+  const sourceClients = computed(() => data.clients.value.filter((client) => {
+    const clientLocation = activeSource.value === 'production-site'
+      ? client.productionSite
+      : client.warehouse
+
+    return Boolean(clientLocation) && (
+      selectedSourceLocationId.value === null || clientLocation?.id === selectedSourceLocationId.value
+    )
+  }))
+  const selectedSourceClients = computed(() => sourceClients.value)
   const selectedClient = computed(() =>
     sourceClients.value.find((client) => client.id === selectedClientId.value) ?? null,
   )
@@ -52,6 +59,16 @@ export function useAdminPrintJobs() {
     },
     { immediate: true },
   )
+
+  watch(activeSource, () => {
+    selectedSourceLocationId.value = null
+  })
+
+  watch(sourceOptions, () => {
+    if (!sourceOptions.value.some((source) => source.value === selectedSourceLocationId.value)) {
+      selectedSourceLocationId.value = null
+    }
+  })
 
   async function setJobStatus(
     job: PrintJob,
@@ -89,6 +106,7 @@ export function useAdminPrintJobs() {
     selectedClientId,
     selectedClient,
     selectedSourceClients,
+    selectedSourceLocationId,
     setJobStatus,
     sourceClients,
   }
