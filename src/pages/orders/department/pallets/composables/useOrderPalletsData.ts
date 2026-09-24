@@ -58,13 +58,6 @@ export function useOrderPalletsData() {
     })
   }
 
-  function nextPalletName(): string {
-    const departmentShortcut = order.value?.department.shortcut ?? 'PAL'
-    const palletNumber =
-      pallets.value.length < 10 ? `0${pallets.value.length + 1}` : `${pallets.value.length + 1}`
-    return `${departmentShortcut}${palletNumber}`
-  }
-
   function keepPalletLists(savedPallet: Pallet, currentPallet: Ref<Pallet | null>): Pallet {
     const current = currentPallet.value
     if (!current || savedPallet.id !== current.id) return savedPallet
@@ -81,7 +74,6 @@ export function useOrderPalletsData() {
     isPageLoadingVisible,
     keepPalletLists,
     loadPageData,
-    nextPalletName,
     order,
     orderId,
     pallets,

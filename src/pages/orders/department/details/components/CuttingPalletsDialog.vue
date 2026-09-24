@@ -129,9 +129,7 @@ async function addPallet(): Promise<void> {
 
   isSaving.value = true
   try {
-    const pallet = await ordersApiClient.createCuttingPallet(props.order.id, {
-      name: nextPalletName(),
-    })
+    const pallet = await ordersApiClient.createCuttingPallet(props.order.id, {})
     pallets.value = [...pallets.value, pallet]
     activePalletId.value = pallet.id
     toast.success('Dodano paletę cięcia', pallet.name)
@@ -267,17 +265,6 @@ function setItemPending(itemId: number, pending: boolean): void {
   if (pending) next.add(itemId)
   else next.delete(itemId)
   pendingItemIds.value = next
-}
-
-function nextPalletName(): string {
-  const orderLabel = props.order?.name || `Zamówienie #${props.order?.id ?? ''}`
-  let number = 1
-
-  while (pallets.value.some((pallet) => pallet.name === `Paleta ${number} - ${orderLabel}`)) {
-    number += 1
-  }
-
-  return `Paleta ${number} - ${orderLabel}`
 }
 
 function filterItems<TItem extends { product: { skuCode: string; model: string } }>(itemsToFilter: TItem[], query: string): TItem[] {

@@ -34,13 +34,12 @@ export type WarehouseOrderImportValidation = {
 }
 
 export type WarehousePalletInput = {
-  name: string
   type: PalletType
   extraWeight?: number | null
   manualWeightKg?: number | null
 }
 
-export type WarehousePalletPatchInput = Omit<Partial<WarehousePalletInput>, 'name'>
+export type WarehousePalletPatchInput = Partial<WarehousePalletInput>
 
 export type WarehousePackageInput = {
   name?: string
@@ -73,8 +72,7 @@ export type WarehouseStartCollectionRequest = Omit<WarehouseStartCollectionInput
 }
 
 export type WarehouseTransportPalletInput = {
-  palletId?: number
-  palletName?: string
+  palletId: number
   manualWeightKg: number
 }
 

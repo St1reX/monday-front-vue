@@ -18,7 +18,6 @@ export type OrderItemPatchInput = {
 }
 
 export type PalletInput = {
-  name: string
   type: PalletType
   weight?: number | null
   extraWeight?: number | null
@@ -26,7 +25,7 @@ export type PalletInput = {
   sortOrder?: number | null
 }
 
-export type PalletPatchInput = Omit<Partial<PalletInput>, 'name'>
+export type PalletPatchInput = Partial<PalletInput>
 
 export type PalletItemsInput = {
   itemIds: number[]
@@ -37,7 +36,6 @@ export type ImportPalletInput = {
 }
 
 export type CuttingPalletInput = {
-  name: string
   person?: string | null
 }
 

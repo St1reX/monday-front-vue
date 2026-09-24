@@ -106,13 +106,11 @@ const palletAssignments = computed(() => {
 async function addContainer(): Promise<void> {
   isSaving.value = true
   try {
-    const number = containers.value.length + 1
-    const name = `${isPackages.value ? 'P' : 'M'}${String(number).padStart(2, '0')}`
     const saved = isPackages.value
-      ? await warehouseApiClient.addPackage(orderId.value, { name })
-      : await warehouseApiClient.addPallet(orderId.value, { name, type: palletTypes.crate })
+      ? await warehouseApiClient.addPackage(orderId.value, { name: `P${String(containers.value.length + 1).padStart(2, '0')}` })
+      : await warehouseApiClient.addPallet(orderId.value, { type: palletTypes.crate })
     await refreshContainers(saved.id)
-    toast.success(isPackages.value ? 'Dodano paczkę' : 'Dodano paletę', name)
+    toast.success(isPackages.value ? 'Dodano paczkę' : 'Dodano paletę', saved.name)
   } finally {
     isSaving.value = false
   }

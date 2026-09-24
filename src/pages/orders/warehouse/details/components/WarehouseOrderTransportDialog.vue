@@ -13,7 +13,7 @@ import { useAppToast } from '@/composables/useAppToast'
 import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/responses/warehouse.response.types'
 
 type TransportPallet = { palletId: number; palletName: string; manualWeightKg: number | null }
-type NewTransportPallet = { name: string; manualWeightKg: number | null }
+type NewTransportPallet = { manualWeightKg: number | null }
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{ order: WarehouseOrder | null }>()
@@ -46,7 +46,7 @@ watch(visible, async (isVisible) => {
   }
 
   if (props.order.noPallets) {
-    noPalletRows.value = [{ name: 'M01', manualWeightKg: null }]
+    noPalletRows.value = [{ manualWeightKg: null }]
     return
   }
 
@@ -62,7 +62,6 @@ watch(visible, async (isVisible) => {
 
 function addPallet(): void {
   noPalletRows.value.push({
-    name: `M${String(noPalletRows.value.length + 1).padStart(2, '0')}`,
     manualWeightKg: null,
   })
 }
@@ -97,8 +96,8 @@ function submit(): void {
       const transportPallets = props.order!.isSmallOrder
         ? []
         : pallets.map((pallet) => 'name' in pallet
-          ? { palletName: pallet.name, manualWeightKg: pallet.manualWeightKg! }
-          : { palletId: pallet.palletId, palletName: pallet.palletName, manualWeightKg: pallet.manualWeightKg! })
+        ? { manualWeightKg: pallet.manualWeightKg! }
+          : { palletId: pallet.palletId, manualWeightKg: pallet.manualWeightKg! })
       const transportPackages = props.order!.isSmallOrder
         ? packageWeights.value.map((warehousePackage) => ({ packageId: warehousePackage.packageId, manualWeightKg: warehousePackage.manualWeightKg! }))
         : []
@@ -134,8 +133,8 @@ function submit(): void {
       </template>
       <template v-else-if="order?.noPallets">
         <div class="warehouse-order-transport-dialog__list">
-          <article v-for="(pallet, index) in noPalletRows" :key="pallet.name">
-            <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>{{ pallet.name }}</strong><small>Paleta zostanie utworzona</small></div></div>
+          <article v-for="(pallet, index) in noPalletRows" :key="index">
+            <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>Paleta {{ index + 1 }}</strong><small>Paleta zostanie utworzona</small></div></div>
             <label><span>Waga ręczna</span><InputNumber v-model="pallet.manualWeightKg" :min="0" :max-fraction-digits="2" suffix=" kg" placeholder="np. 125,50" /></label>
             <Button severity="danger" text rounded title="Usuń paletę" aria-label="Usuń paletę" :disabled="noPalletRows.length === 1" @click="removePallet(index)"><Trash2 :size="18" /></Button>
           </article>

@@ -19,7 +19,6 @@ export function useOrderPalletsPage() {
     workspacePallet,
     isOrderLocked: access.isOrderLocked,
     isWorkspaceReadonly: access.isWorkspaceReadonly,
-    nextPalletName: data.nextPalletName,
     keepPalletLists: data.keepPalletLists,
     upsertPallet: data.upsertPallet,
   })

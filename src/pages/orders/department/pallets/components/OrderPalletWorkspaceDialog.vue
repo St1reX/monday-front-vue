@@ -17,7 +17,6 @@ type Option<TValue> = {
 }
 
 type PalletFormInput = {
-  name: string
   type: PalletType
   extraWeight: number | null
   manualWeightKg: number | null
@@ -42,7 +41,6 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<PalletFormInput>({
-  name: '',
   type: palletTypes.crate,
   extraWeight: null,
   manualWeightKg: null,
@@ -103,7 +101,6 @@ watch(
   () => {
     if (!props.pallet || !visible.value) return
 
-    form.name = props.pallet.name
     form.type = props.pallet.type ?? palletTypes.crate
     form.extraWeight = props.pallet.extraWeight
     form.manualWeightKg = props.pallet.manualWeightKg

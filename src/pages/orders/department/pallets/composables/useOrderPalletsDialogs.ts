@@ -10,7 +10,6 @@ import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.
 
 export type PalletForm = {
   id: number | null
-  name: string
   type: PalletType
   extraWeight: number | null
   manualWeightKg: number | null
@@ -22,7 +21,6 @@ type UseOrderPalletsDialogsOptions = {
   workspacePallet: Ref<Pallet | null>
   isOrderLocked: Ref<boolean>
   isWorkspaceReadonly: Ref<boolean>
-  nextPalletName: () => string
   keepPalletLists: (pallet: Pallet, currentPallet: Ref<Pallet | null>) => Pallet
   upsertPallet: (pallet: Pallet) => void
 }
@@ -34,7 +32,6 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     workspacePallet,
     isOrderLocked,
     isWorkspaceReadonly,
-    nextPalletName,
     keepPalletLists,
     upsertPallet,
   } = options
@@ -54,7 +51,6 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   const formError = ref<string | null>(null)
   const form = reactive<PalletForm>({
     id: null,
-    name: '',
     type: palletTypes.crate,
     extraWeight: null,
     manualWeightKg: null,
@@ -80,7 +76,6 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     formError.value = null
     Object.assign(form, {
       id: null,
-      name: nextPalletName(),
       type: palletTypes.crate,
       extraWeight: null,
       manualWeightKg: null,
@@ -109,7 +104,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
       }
       const savedPallet = form.id
         ? await ordersApiClient.patchPallet(order.value.id, form.id, payload)
-        : await ordersApiClient.addPallet(order.value.id, { ...payload, name: form.name })
+        : await ordersApiClient.addPallet(order.value.id, payload)
       upsertPallet(savedPallet)
       dialogVisible.value = false
       toast.success('Paleta zapisana', savedPallet.name)
