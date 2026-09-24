@@ -92,12 +92,14 @@ const emit = defineEmits<{
       </template>
     </Column>
     <Column
-      header="Akcje"
-      header-class="warehouse-order-items-table__actions-header"
+      header-class="warehouse-order-items-table__actions-column"
       style="width: 1%; min-width: 370px; white-space: nowrap; text-align: right"
       header-style="text-align: right"
       body-style="text-align: right"
     >
+      <template #header>
+        <span class="p-datatable-column-title warehouse-order-items-table__actions-header">Akcje</span>
+      </template>
       <template #body="{ data }">
         <div v-if="canEditStatuses && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
           <button class="item-action" :disabled="data.status.code === warehouseItemStatusCodes.collected" @click="emit('collect', data)">
@@ -121,8 +123,13 @@ const emit = defineEmits<{
 .warehouse-order-items-table :deep(.p-datatable-tbody td) {
   vertical-align: middle;
 }
-.warehouse-order-items-table :deep(.warehouse-order-items-table__actions-header .p-column-header-content) {
-  justify-content: flex-end;
+.warehouse-order-items-table :deep(.warehouse-order-items-table__actions-column .p-column-header-content) {
+  width: 100%;
+}
+.warehouse-order-items-table__actions-header {
+  display: block;
+  width: 100%;
+  text-align: right;
 }
 .warehouse-order-items-table :deep(.p-paginator) {
   gap: .3rem;
