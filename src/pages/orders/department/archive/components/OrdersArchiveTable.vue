@@ -6,8 +6,9 @@ import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
+import { getStatusStyle } from '@/utils/statusUtils'
+import { getOrderName } from '../../orderUtils'
 
 defineProps<{
   orders: Order[]
@@ -17,10 +18,6 @@ defineProps<{
 const emit = defineEmits<{
   details: [order: Order]
 }>()
-
-function getOrderName(order: Order): string {
-  return order.name || `Zamówienie #${order.id}`
-}
 
 function getContractorName(order: Order): string {
   return order.company || order.contractor?.name || 'Bez kontrahenta'
@@ -40,14 +37,6 @@ function getOrderQuantity(order: Order, itemsByOrder: Record<number, OrderItem[]
   return (itemsByOrder[order.id] ?? []).reduce((sum, item) => sum + item.quantity, 0)
 }
 
-function getStatusStyle(status: StatusResponse | null): Record<string, string> {
-  if (!status?.color) return {}
-
-  return {
-    background: `${status.color}1f`,
-    color: status.color,
-  }
-}
 </script>
 
 <template>

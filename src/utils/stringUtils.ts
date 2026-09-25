@@ -15,3 +15,11 @@ export function escapeHtml(value: unknown): string {
     return entities[character] ?? character
   })
 }
+
+export function normalizeSearchText(value: unknown): string {
+  return String(value ?? '')
+    .toLocaleLowerCase('pl-PL')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+}

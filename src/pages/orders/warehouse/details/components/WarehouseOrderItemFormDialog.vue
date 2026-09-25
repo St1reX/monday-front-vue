@@ -8,6 +8,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import type { Product } from '@/types/products/responses/products.response.types'
+import { normalizeSearchText } from '@/utils/stringUtils'
 const visible = defineModel<boolean>('visible', { required: true })
 const emit = defineEmits<{ save: [input: { productId: number; quantity: number }] }>()
 type ProductOption = { label: string; value: number }
@@ -33,13 +34,12 @@ watch(visible, async (open) => {
 function searchProducts(event: { query: string }): void {
   if (productSearchTimeout) window.clearTimeout(productSearchTimeout)
   productSearchTimeout = window.setTimeout(() => {
-    const query = normalizeSearch(event.query)
-    filteredProductOptions.value = productOptions.value.filter((product) => !query || normalizeSearch(product.label).includes(query)).slice(0, 40)
+    const query = normalizeSearchText(event.query)
+    filteredProductOptions.value = productOptions.value.filter((product) => !query || normalizeSearchText(product.label).includes(query)).slice(0, 40)
   }, 250)
 }
 function selectProduct(option: ProductOption | string | null): void { if (typeof option === 'string' && !option.trim()) selectedProduct.value = null }
 function submit(): void { if (selectedProductData.value && quantity.value > 0) emit('save', { productId: selectedProductData.value.id, quantity: quantity.value }) }
-function normalizeSearch(value: string): string { return value.toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() }
 </script>
 <template>
   <Dialog v-model:visible="visible" modal header="Dodaj pozycję" :draggable="false" :style="{ width: 'min(620px, calc(100vw - 24px))' }">

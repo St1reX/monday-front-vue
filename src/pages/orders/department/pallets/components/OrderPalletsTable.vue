@@ -8,6 +8,7 @@ import Tag from 'primevue/tag'
 import { palletStatusCodes } from '@/constants/pallets/pallets.const'
 import type { Pallet } from '@/types/orders/responses/orders.response.types'
 import moment from '@/utils/formatDate'
+import { getStatusStyle } from '@/utils/statusUtils'
 
 const props = defineProps<{
   canManagePallets: boolean
@@ -25,15 +26,6 @@ const emit = defineEmits<{
 
 function formatDate(value: string | null): string {
   return value ? moment(value).format('DD.MM.YYYY HH:mm') : '-'
-}
-
-function getStatusStyle(pallet: Pallet): Record<string, string> {
-  if (!pallet.status.color) return {}
-
-  return {
-    background: `${pallet.status.color}1f`,
-    color: pallet.status.color,
-  }
 }
 
 function getReadyButtonTitle(pallet: Pallet): string {
@@ -71,7 +63,7 @@ function isPalletOwner(pallet: Pallet): boolean {
 
       <Column header="Status">
         <template #body="{ data: pallet }">
-          <Tag :value="pallet.status.label" :style="getStatusStyle(pallet)" />
+          <Tag :value="pallet.status.label" :style="getStatusStyle(pallet.status)" />
         </template>
       </Column>
 

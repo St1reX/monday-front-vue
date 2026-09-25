@@ -13,6 +13,8 @@ import type {
 } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { normalizeSearchText } from '@/utils/stringUtils'
+import { getProductName } from '../laserUtils'
 
 type SourceFilter = LaserQueueItemSource
 
@@ -77,7 +79,7 @@ export function useLaserPage() {
       .map(([value, label]) => ({ value, label }))
   })
   const filteredOrders = computed(() => {
-    const normalizedSearch = normalizeSearch(search.value)
+    const normalizedSearch = normalizeSearchText(search.value)
 
     return ordersForSource.value.filter((item) => {
       if (departmentFilter.value && item.department.slug !== departmentFilter.value) {
@@ -92,7 +94,7 @@ export function useLaserPage() {
         return true
       }
 
-      return normalizeSearch(
+      return normalizeSearchText(
         [
           item.product.model,
           item.product.skuCode,
@@ -280,18 +282,6 @@ export function useLaserPage() {
 
   function getGroupLabel(item: LaserQueueItem): string {
     return item.warehouseOrder?.orderNumber || item.order.name || item.department.name
-  }
-
-  function getProductName(item: LaserQueueItem): string {
-    return item.product.model || 'Bez nazwy'
-  }
-
-  function normalizeSearch(value: string): string {
-    return value
-      .toLocaleLowerCase('pl-PL')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
   }
 
   return {

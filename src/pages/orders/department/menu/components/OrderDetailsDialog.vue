@@ -5,8 +5,8 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
 import type { Order } from '@/types/orders/responses/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
+import { getStatusStyle } from '@/utils/statusUtils'
 
 const visible = defineModel<boolean>('visible', { required: true })
 
@@ -76,14 +76,6 @@ function formatDateTime(value: string | null): string {
   return value ? moment(value).format('DD.MM.YYYY HH:mm') : '-'
 }
 
-function getStatusStyle(status: StatusResponse | null): Record<string, string> {
-  if (!status?.color) return {}
-
-  return {
-    background: `${status.color}1f`,
-    color: status.color,
-  }
-}
 </script>
 
 <template>

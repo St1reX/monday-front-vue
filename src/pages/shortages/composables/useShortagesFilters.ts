@@ -5,6 +5,7 @@ import type { Product } from '@/types/products/responses/products.response.types
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
+import { normalizeSearchText } from '@/utils/stringUtils'
 
 type UseShortagesFiltersOptions = {
   shortages: Ref<Shortage[]>
@@ -39,7 +40,7 @@ export function useShortagesFilters({
       })),
   )
   const filteredShortages = computed(() => {
-    const normalizedSearch = normalizeSearch(search.value)
+    const normalizedSearch = normalizeSearchText(search.value)
 
     return activeShortages.value
       .filter((shortage) => {
@@ -48,12 +49,12 @@ export function useShortagesFilters({
         const matchesLaser = !selectedLaserId.value || shortage.laserId === selectedLaserId.value
         const matchesSearch =
           !normalizedSearch ||
-          normalizeSearch(shortage.productName).includes(normalizedSearch) ||
-          normalizeSearch(shortage.skuCode).includes(normalizedSearch) ||
-          normalizeSearch(shortage.dimension).includes(normalizedSearch) ||
-          normalizeSearch(shortage.reason).includes(normalizedSearch) ||
-          normalizeSearch(shortage.creatorName).includes(normalizedSearch) ||
-          normalizeSearch(product?.model).includes(normalizedSearch)
+          normalizeSearchText(shortage.productName).includes(normalizedSearch) ||
+          normalizeSearchText(shortage.skuCode).includes(normalizedSearch) ||
+          normalizeSearchText(shortage.dimension).includes(normalizedSearch) ||
+          normalizeSearchText(shortage.reason).includes(normalizedSearch) ||
+          normalizeSearchText(shortage.creatorName).includes(normalizedSearch) ||
+          normalizeSearchText(product?.model).includes(normalizedSearch)
 
         return matchesStatus && matchesLaser && matchesSearch
       })
@@ -83,12 +84,6 @@ export function useShortagesFilters({
     if (leftStatus !== rightStatus) return leftStatus - rightStatus
 
     return moment(right.updatedAt).valueOf() - moment(left.updatedAt).valueOf()
-  }
-
-  function normalizeSearch(value: unknown): string {
-    return String(value ?? '')
-      .trim()
-      .toLowerCase()
   }
 
   return {

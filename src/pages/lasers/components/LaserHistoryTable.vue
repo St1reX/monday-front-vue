@@ -4,6 +4,7 @@ import Message from 'primevue/message'
 
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import moment from '@/utils/formatDate'
+import { getProductName } from '../laserUtils'
 
 defineProps<{
   items: LaserQueueItem[]
@@ -14,9 +15,6 @@ function getItemKey(item: LaserQueueItem): string {
   return `${item.source}:${item.id}`
 }
 
-function getProductName(item: LaserQueueItem): string {
-  return item.product.model || 'Bez nazwy'
-}
 </script>
 
 <template>

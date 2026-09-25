@@ -5,6 +5,8 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import moment from '@/utils/formatDate'
+import { normalizeSearchText } from '@/utils/stringUtils'
+import { getOrderName } from '../../orderUtils'
 
 export type DepartmentOrderSegment = 'all' | 'standard' | 'small' | 'internal'
 
@@ -37,7 +39,7 @@ export function useOrdersMenuFilters({
     })),
   )
   const filteredOrders = computed(() => {
-    const normalizedSearch = normalizeSearch(search.value)
+    const normalizedSearch = normalizeSearchText(search.value)
 
     return activeOrders.value
       .filter((order) => {
@@ -51,11 +53,11 @@ export function useOrdersMenuFilters({
           (selectedSegment.value === 'internal' && order.sourceWarehouseOrderType === warehouseOrderTypes.internal)
         const matchesSearch =
           !normalizedSearch ||
-          normalizeSearch(order.name).includes(normalizedSearch) ||
-          normalizeSearch(order.company).includes(normalizedSearch) ||
-          normalizeSearch(order.notes).includes(normalizedSearch) ||
+          normalizeSearchText(order.name).includes(normalizedSearch) ||
+          normalizeSearchText(order.company).includes(normalizedSearch) ||
+          normalizeSearchText(order.notes).includes(normalizedSearch) ||
           items.some((item) =>
-            normalizeSearch(
+            normalizeSearchText(
               `${item.product.model} ${item.product.skuCode} ${item.notes ?? ''}`,
             ).includes(normalizedSearch),
           )
@@ -127,14 +129,6 @@ export function useOrdersMenuFilters({
 
   function isOrderReady(order: Order): boolean {
     return order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
-  }
-
-  function getOrderName(order: Order): string {
-    return order.name || `Zamówienie #${order.id}`
-  }
-
-  function normalizeSearch(value: unknown): string {
-    return String(value ?? '').trim().toLowerCase()
   }
 
   return {

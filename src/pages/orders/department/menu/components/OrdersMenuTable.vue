@@ -13,6 +13,8 @@ import type { StatusResponse } from '@/types/statuses/responses/statuses.respons
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import moment from '@/utils/formatDate'
+import { getStatusStyle } from '@/utils/statusUtils'
+import { getOrderName } from '../../orderUtils'
 
 export type OrderProgressSummary = {
   totalQuantity: number
@@ -48,10 +50,6 @@ const emit = defineEmits<{
   delete: [order: Order]
   chat: [order: Order]
 }>()
-
-function getOrderName(order: Order): string {
-  return order.name || `Zamówienie #${order.id}`
-}
 
 function getWarehouseOrderLabel(order: Order): string | null {
   return order.sourceWarehouseOrderType
@@ -145,15 +143,6 @@ function getDeadlineState(order: Order): {
   if (remainingDays <= 2) return { date, label: `${remainingDays} dni`, severity: 'warn' }
 
   return { date, label: `${remainingDays} dni`, severity: 'success' }
-}
-
-function getStatusStyle(status: StatusResponse | null): Record<string, string> {
-  if (!status?.color) return {}
-
-  return {
-    background: `${status.color}1f`,
-    color: status.color,
-  }
 }
 
 function getStatusSegmentStyle(status: OrderProgressSummary['statusCounts'][number]): Record<string, string> {

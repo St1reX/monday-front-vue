@@ -8,7 +8,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
-import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { getStatusStyle } from '@/utils/statusUtils'
 
 type Option<TValue> = {
   label: string
@@ -40,15 +40,6 @@ const virtualScrollerOptions = {
   numToleratedItems: 12,
 }
 const tableRenderKey = computed(() => props.items.map((item) => item.id).join('-'))
-
-function getStatusStyle(status: StatusResponse | null): Record<string, string> {
-  if (!status?.color) return {}
-
-  return {
-    background: `${status.color}1f`,
-    color: status.color,
-  }
-}
 
 function getRowStyle(item: OrderItem): Record<string, string> {
   if (props.lockedItemIds?.has(item.id)) {

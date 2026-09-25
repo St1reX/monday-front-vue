@@ -10,6 +10,7 @@ import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.ty
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getProductName } from '../laserUtils'
 
 defineProps<{
   groups: LaserOrderGroup[]
@@ -26,10 +27,6 @@ const emit = defineEmits<{
 
 function getItemKey(item: LaserQueueItem): string {
   return `${item.source}:${item.id}`
-}
-
-function getProductName(item: LaserQueueItem): string {
-  return item.product.model || 'Bez nazwy'
 }
 
 function getProductImage(item: LaserQueueItem): string | undefined {

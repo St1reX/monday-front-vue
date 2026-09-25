@@ -7,6 +7,7 @@ import { useAppToast } from '@/composables/useAppToast'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import moment from '@/utils/formatDate'
+import { getOrderName } from '../../orderUtils'
 
 type OrderForm = {
   id: number | null
@@ -111,10 +112,6 @@ export function useOrdersMenuDialogs({
   function clearUnread(orderId: string): void {
     const { [orderId]: _removed, ...rest } = unreadCounts.value
     unreadCounts.value = rest
-  }
-
-  function getOrderName(order: Order): string {
-    return order.name || `Zamówienie #${order.id}`
   }
 
   return {

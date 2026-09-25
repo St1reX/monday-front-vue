@@ -3,6 +3,8 @@ import { computed, ref, type Ref } from 'vue'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import moment from '@/utils/formatDate'
+import { normalizeSearchText } from '@/utils/stringUtils'
+import { getOrderName } from '../../orderUtils'
 
 type UseOrdersArchiveFiltersOptions = {
   orders: Ref<Order[]>
@@ -33,7 +35,7 @@ export function useOrdersArchiveFilters({
     })),
   )
   const filteredOrders = computed(() => {
-    const normalizedSearch = normalizeSearch(search.value)
+    const normalizedSearch = normalizeSearchText(search.value)
     const [dateFrom, dateTo] = selectedDateRange.value ?? []
 
     return archivedOrders.value
@@ -47,11 +49,11 @@ export function useOrdersArchiveFilters({
         const matchesDateTo = !dateTo || archiveDate.isSameOrBefore(moment(dateTo).endOf('day'))
         const matchesSearch =
           !normalizedSearch ||
-          normalizeSearch(order.name).includes(normalizedSearch) ||
-          normalizeSearch(order.company).includes(normalizedSearch) ||
-          normalizeSearch(order.notes).includes(normalizedSearch) ||
+          normalizeSearchText(order.name).includes(normalizedSearch) ||
+          normalizeSearchText(order.company).includes(normalizedSearch) ||
+          normalizeSearchText(order.notes).includes(normalizedSearch) ||
           items.some((item) =>
-            normalizeSearch(
+            normalizeSearchText(
               `${item.product.model} ${item.product.skuCode} ${item.notes ?? ''}`,
             ).includes(normalizedSearch),
           )
@@ -86,16 +88,6 @@ export function useOrdersArchiveFilters({
     if (dateDiff !== 0) return dateDiff
 
     return getOrderName(left).localeCompare(getOrderName(right), 'pl')
-  }
-
-  function getOrderName(order: Order): string {
-    return order.name || `Zamówienie #${order.id}`
-  }
-
-  function normalizeSearch(value: unknown): string {
-    return String(value ?? '')
-      .trim()
-      .toLowerCase()
   }
 
   return {

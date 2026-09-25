@@ -15,6 +15,7 @@ import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { ShortageFormState } from '../composables/useShortagesPage'
+import { normalizeSearchText } from '@/utils/stringUtils'
 
 type ProductOption = {
   label: string
@@ -84,10 +85,10 @@ function searchProducts(event: { query: string }): void {
   }
 
   productSearchTimeout = window.setTimeout(() => {
-    const query = normalizeSearch(event.query)
+    const query = normalizeSearchText(event.query)
 
     filteredProductOptions.value = productOptions.value
-      .filter((product) => !query || normalizeSearch(product.label).includes(query))
+      .filter((product) => !query || normalizeSearchText(product.label).includes(query))
       .slice(0, 40)
   }, 250)
 }
@@ -115,13 +116,6 @@ function selectImage(event: Event): void {
   props.form.imageFile = input.files?.[0] ?? null
 }
 
-function normalizeSearch(value: string): string {
-  return value
-    .toLocaleLowerCase('pl-PL')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-}
 </script>
 
 <template>

@@ -16,6 +16,7 @@ import Tag from 'primevue/tag'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { getStatusStyle } from '@/utils/statusUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 const props = defineProps<{
@@ -73,15 +74,6 @@ function getImagePath(shortage: Shortage): string | null {
 
 function getImageUrl(shortage: Shortage): string | undefined {
   return resolveBackendAssetUrl(getImagePath(shortage))
-}
-
-function getStatusStyle(status: StatusResponse): Record<string, string> {
-  if (!status.color) return {}
-
-  return {
-    background: `${status.color}1f`,
-    color: status.color,
-  }
 }
 
 function getStatusGroupCount(statusCode: string): number {
