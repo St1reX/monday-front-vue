@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import FileUpload, { type FileUploadSelectEvent } from 'primevue/fileupload'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
@@ -17,8 +18,10 @@ const props = defineProps<{
   saving: boolean
 }>()
 const emit = defineEmits<{
-  save: [payload: MaterialRollCreatePayload]
+  save: [payload: MaterialRollCreatePayload, document: File | null]
 }>()
+
+const document = ref<File | null>(null)
 
 const form = reactive<MaterialRollCreatePayload>({
   number: '',
@@ -47,6 +50,7 @@ watch(
     form.grade = roll?.grade ?? null
     form.hardness = roll?.hardness ?? 0
     form.laserId = roll?.laserId ?? laserOptions.value[0]?.id ?? 0
+    document.value = null
   },
   { immediate: true },
 )
@@ -56,7 +60,11 @@ function submit(): void {
     ...form,
     number: form.number.trim(),
     grade: form.grade?.trim() || null,
-  })
+  }, document.value)
+}
+
+function selectDocument(event: FileUploadSelectEvent): void {
+  document.value = event.files[0] ?? null
 }
 </script>
 
@@ -112,6 +120,34 @@ function submit(): void {
         </label>
       </div>
 
+      <section class="roll-form__document">
+        <div>
+          <strong>Dokument wałka</strong>
+          <small>Opcjonalnie: PDF, Word, Excel, CSV lub TXT do 15 MB.</small>
+        </div>
+        <FileUpload
+          custom-upload
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
+          :file-limit="1"
+          :show-upload-button="false"
+          :show-cancel-button="false"
+          class="roll-document-upload"
+          @select="selectDocument"
+          @remove="document = null"
+          @clear="document = null"
+        >
+          <template #header="{ chooseCallback }">
+            <div class="roll-document-upload__picker">
+              <Button type="button" label="Wybierz dokument" severity="secondary" outlined @click="chooseCallback" />
+              <span :title="document?.name || roll?.documentOriginalName || ''">
+                {{ document?.name || roll?.documentOriginalName || 'Nie wybrano pliku' }}
+              </span>
+            </div>
+          </template>
+          <template #empty />
+        </FileUpload>
+      </section>
+
       <footer class="roll-form__actions">
         <Button type="button" label="Anuluj" severity="secondary" outlined @click="visible = false" />
         <Button type="submit" label="Zapisz" :loading="saving" />
@@ -125,6 +161,10 @@ function submit(): void {
 .roll-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .roll-form label { display: grid; gap: 7px; color: #46566d; font-size: .78rem; font-weight: 750; }
 .roll-form :deep(.p-inputnumber), .roll-form :deep(.p-select) { width: 100%; }
+.roll-form__document { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #e6ebf2; }
+.roll-form__document > div { display: grid; gap: 3px; }.roll-form__document strong { color: #46566d; font-size: .78rem; }.roll-form__document small { color: #7c8ba1; font-size: .72rem; font-weight: 600; }
+.roll-document-upload :deep(.p-fileupload-header), .roll-document-upload :deep(.p-fileupload-content) { padding: 0; border: 0; background: transparent; }.roll-document-upload :deep(.p-fileupload-content) { overflow: hidden; }.roll-document-upload :deep(.p-fileupload-file) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; padding: 10px; border: 1px solid #dce4ef; border-radius: 6px; background: #fff; }.roll-document-upload :deep(.p-fileupload-file-info), .roll-document-upload :deep(.p-fileupload-file-name), .roll-document-upload :deep(.p-fileupload-file-size) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roll-document-upload__picker { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px dashed #cdd7e6; border-radius: 8px; background: #f8fafc; }.roll-document-upload__picker :deep(.p-button) { flex: 0 0 auto; white-space: nowrap; }.roll-document-upload__picker span { min-width: 0; overflow: hidden; color: #64748b; font-size: .82rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .roll-form__actions { display: flex; justify-content: flex-end; gap: 10px; }
 @media (max-width: 560px) { .roll-form__grid { grid-template-columns: 1fr; } }
 </style>

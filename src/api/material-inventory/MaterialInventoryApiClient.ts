@@ -21,6 +21,14 @@ export class MaterialInventoryApiClient extends ApiClient {
   deleteRoll(id: number): Promise<{ message: string }> {
     return this.delete<{ message: string }>(`/material-inventory/rolls/${id}`)
   }
+
+  uploadDocument(id: number, document: File): Promise<MaterialRoll> {
+    return this.postMultipart<MaterialRoll>(`/material-inventory/rolls/${id}/document`, { document })
+  }
+
+  deleteDocument(id: number): Promise<MaterialRoll> {
+    return this.delete<MaterialRoll>(`/material-inventory/rolls/${id}/document`)
+  }
 }
 
 export const materialInventoryApiClient = new MaterialInventoryApiClient()

@@ -12,6 +12,8 @@ export type MaterialRoll = {
   installedAt: string | null
   partialInstall: boolean
   originalWeightBeforePartial: number | null
+  documentPath: string | null
+  documentOriginalName: string | null
   laserId: number
   laserName: string
 }
