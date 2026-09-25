@@ -72,7 +72,7 @@ export type WarehouseStartCollectionRequest = Omit<WarehouseStartCollectionInput
 }
 
 export type WarehouseTransportPalletInput = {
-  palletId: number
+  palletId?: number
   manualWeightKg: number
 }
 

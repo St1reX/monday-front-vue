@@ -10,6 +10,7 @@ import Select from 'primevue/select'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
+import type { WarehouseTransportPalletInput } from '@/types/warehouse/requests/warehouse.request.types'
 import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/responses/warehouse.response.types'
 
 type TransportPallet = { palletId: number; palletName: string; manualWeightKg: number | null }
@@ -70,6 +71,10 @@ function removePallet(index: number): void {
   if (noPalletRows.value.length > 1) noPalletRows.value.splice(index, 1)
 }
 
+function isTransportPallet(pallet: TransportPallet | NewTransportPallet): pallet is TransportPallet {
+  return 'palletId' in pallet
+}
+
 function submit(): void {
   if (!props.order) return
   const pallets = props.order.noPallets ? noPalletRows.value : palletWeights.value
@@ -93,11 +98,11 @@ function submit(): void {
       : 'System zapisze ręczne wagi palet i przełączy zamówienie do transportu.',
     acceptLabel: 'Przygotuj transport',
     accept: async () => {
-      const transportPallets = props.order!.isSmallOrder
+      const transportPallets: WarehouseTransportPalletInput[] = props.order!.isSmallOrder
         ? []
-        : pallets.map((pallet) => 'name' in pallet
-        ? { manualWeightKg: pallet.manualWeightKg! }
-          : { palletId: pallet.palletId, manualWeightKg: pallet.manualWeightKg! })
+        : pallets.map((pallet) => isTransportPallet(pallet)
+        ? { palletId: pallet.palletId, manualWeightKg: pallet.manualWeightKg! }
+          : { manualWeightKg: pallet.manualWeightKg! })
       const transportPackages = props.order!.isSmallOrder
         ? packageWeights.value.map((warehousePackage) => ({ packageId: warehousePackage.packageId, manualWeightKg: warehousePackage.manualWeightKg! }))
         : []
