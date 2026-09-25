@@ -8,7 +8,7 @@ export type MaterialRoll = {
   grade: string | null
   hardness: number
   installDate: string | null
-  machine: string | null
+  machine: MaterialRollMachine | null
   installedAt: string | null
   partialInstall: boolean
   originalWeightBeforePartial: number | null
@@ -17,3 +17,4 @@ export type MaterialRoll = {
   laserId: number
   laserName: string
 }
+import type { MaterialRollMachine } from '@/constants/material-inventory/materialInventory.const'

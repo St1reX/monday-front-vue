@@ -10,3 +10,11 @@ export type MaterialRollCreatePayload = {
 }
 
 export type MaterialRollUpdatePayload = Partial<MaterialRollCreatePayload>
+
+export type MaterialRollInstallPayload = {
+  machine: MaterialRollMachine
+  installDate: string
+  isPartial: boolean
+  partialWeight?: number
+}
+import type { MaterialRollMachine } from '@/constants/material-inventory/materialInventory.const'

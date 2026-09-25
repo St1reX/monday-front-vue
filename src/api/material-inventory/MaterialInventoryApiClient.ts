@@ -1,6 +1,7 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
   MaterialRollCreatePayload,
+  MaterialRollInstallPayload,
   MaterialRollUpdatePayload,
 } from '@/types/material-inventory/requests/materialInventory.request.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
@@ -28,6 +29,10 @@ export class MaterialInventoryApiClient extends ApiClient {
 
   deleteDocument(id: number): Promise<MaterialRoll> {
     return this.delete<MaterialRoll>(`/material-inventory/rolls/${id}/document`)
+  }
+
+  installRoll(id: number, payload: MaterialRollInstallPayload): Promise<MaterialRoll> {
+    return this.post<MaterialRoll, MaterialRollInstallPayload>(`/material-inventory/rolls/${id}/install`, payload)
   }
 }
 
