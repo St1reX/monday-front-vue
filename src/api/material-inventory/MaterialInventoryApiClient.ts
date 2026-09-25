@@ -1,0 +1,26 @@
+import { ApiClient } from '@/api/ApiClient'
+import type {
+  MaterialRollCreatePayload,
+  MaterialRollUpdatePayload,
+} from '@/types/material-inventory/requests/materialInventory.request.types'
+import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
+
+export class MaterialInventoryApiClient extends ApiClient {
+  getRolls(): Promise<MaterialRoll[]> {
+    return this.get<MaterialRoll[]>('/material-inventory/rolls')
+  }
+
+  createRoll(payload: MaterialRollCreatePayload): Promise<MaterialRoll> {
+    return this.post<MaterialRoll, MaterialRollCreatePayload>('/material-inventory/rolls', payload)
+  }
+
+  updateRoll(id: number, payload: MaterialRollUpdatePayload): Promise<MaterialRoll> {
+    return this.patch<MaterialRoll, MaterialRollUpdatePayload>(`/material-inventory/rolls/${id}`, payload)
+  }
+
+  deleteRoll(id: number): Promise<{ message: string }> {
+    return this.delete<{ message: string }>(`/material-inventory/rolls/${id}`)
+  }
+}
+
+export const materialInventoryApiClient = new MaterialInventoryApiClient()
