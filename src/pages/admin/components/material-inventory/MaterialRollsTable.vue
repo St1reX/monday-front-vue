@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import moment from '@/utils/formatDate'
+import { formatWeight } from '@/utils/numberUtils'
 import { Box, Ellipsis, FileText, Search, X } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -41,10 +42,6 @@ function getLaserBadgeClass(laserName: string): string {
   if (normalizedName.includes('kamionka')) return 'laser-badge--kamionka'
   if (normalizedName.includes('groszek')) return 'laser-badge--groszek'
   return 'laser-badge--default'
-}
-
-function formatWeight(weight: number): string {
-  return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(weight)
 }
 
 function formatDate(value: string): string {

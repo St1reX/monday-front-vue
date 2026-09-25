@@ -6,6 +6,7 @@ import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { createMapTilerGeocodingUrl, mapTilerStyleUrl } from '@/constants/integrations/maptiler.const'
+import { escapeHtml } from '@/utils/stringUtils'
 import type { CompanyLocationMapPoint } from '@/types/locations/locationsMap.types'
 
 maplibregl.setWorkerUrl(mapLibreWorkerUrl)
@@ -171,16 +172,6 @@ function openPopup(point: ResolvedMapPoint): void {
     .setLngLat(point.coordinates)
     .setHTML(createPopupContent(point))
     .addTo(map)
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>'"]/g, (character) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    "'": '&#39;',
-    '"': '&quot;',
-  })[character] ?? character)
 }
 
 function createPopupContent(point: ResolvedMapPoint): string {

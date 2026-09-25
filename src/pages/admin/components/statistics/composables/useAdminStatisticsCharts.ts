@@ -2,6 +2,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch, type ComputedRef, typ
 import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
+import { escapeHtml } from '@/utils/stringUtils'
 
 import type {
   AdminStatistics,
@@ -277,13 +278,4 @@ function formatMonth(month: string): string {
   return new Intl.DateTimeFormat('pl-PL', { month: 'short', year: '2-digit' })
     .format(new Date(year, numericMonth - 1, 1))
     .replace('.', '')
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>'"]/g,
-    (character) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character] ??
-      character,
-  )
 }

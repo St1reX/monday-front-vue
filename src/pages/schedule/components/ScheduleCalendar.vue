@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import moment from '@/utils/formatDate'
+import { escapeHtml } from '@/utils/stringUtils'
 import Calendar from '@toast-ui/calendar'
 import type {
   ToastCalendarEvent,
@@ -250,15 +251,6 @@ function renderScheduleEvent(event: ToastCalendarEvent): string {
     : ''
 
   return `<span class="schedule-calendar-event"><strong>${personName}</strong>${machineMarkup}</span>`
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
 }
 
 function emitCurrentRange(): void {

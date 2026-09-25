@@ -1,4 +1,5 @@
 import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
+import { escapeHtml } from '@/utils/stringUtils'
 
 export function printPackingList(order: Order, pallet: Pallet): void {
   openPrintDocument('Packing list', buildPackingListHtml(order, pallet))
@@ -65,13 +66,4 @@ function buildItemsTable(items: PalletItem[]): string {
       <tbody>${rows || '<tr><td colspan="4">Brak pozycji</td></tr>'}</tbody>
     </table>
   `
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;')
 }

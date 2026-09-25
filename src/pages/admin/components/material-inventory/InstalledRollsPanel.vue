@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import moment from '@/utils/formatDate'
+import { formatWeight } from '@/utils/numberUtils'
 import { Ellipsis, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 
@@ -34,9 +35,6 @@ function formatDate(value: string): string {
   return moment(value).format('DD MMM YYYY')
 }
 
-function formatWeight(weight: number): string {
-  return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(weight)
-}
 </script>
 
 <template>

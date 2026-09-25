@@ -5,6 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { warehousePublicApiClient } from '@/api/warehouse/WarehousePublicApiClient'
+import { formatWeight } from '@/utils/numberUtils'
 import { publicWarehouseItemReadiness, type PublicWarehouseItemReadiness } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { PublicWarehouseOrder } from '@/types/warehouse/responses/warehousePublic.response.types'
 
@@ -59,9 +60,6 @@ function containerLabel(name: string | null): string {
   return order.value?.isSmallOrder ? 'Bez paczki' : 'Bez palety'
 }
 
-function formatWeight(weight: number): string {
-  return `${weight.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} kg`
-}
 </script>
 
 <template>
@@ -106,7 +104,7 @@ function formatWeight(weight: number): string {
         <section v-if="!order.noPallets" class="warehouse-public-page__section">
           <header><div><h2>{{ containerName }} i waga</h2><p>Podsumowanie spakowanych jednostek.</p></div></header>
           <div v-if="containers.length" class="warehouse-public-page__containers">
-            <article v-for="container in containers" :key="container.name" :class="{ 'is-ready': container.ready }"><div><strong><Boxes :size="18" />{{ container.name }}</strong><p>{{ container.statusLabel }}</p></div><span>{{ formatWeight(container.totalWeightKg) }}</span></article>
+            <article v-for="container in containers" :key="container.name" :class="{ 'is-ready': container.ready }"><div><strong><Boxes :size="18" />{{ container.name }}</strong><p>{{ container.statusLabel }}</p></div><span>{{ formatWeight(container.totalWeightKg, { maximumFractionDigits: 1, unit: 'kg' }) }}</span></article>
           </div>
           <p v-else class="warehouse-public-page__empty">Brak przypisanych {{ order.isSmallOrder ? 'paczek' : 'palet' }}.</p>
         </section>

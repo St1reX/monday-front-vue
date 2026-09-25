@@ -8,6 +8,7 @@ import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { formatWeight } from '@/utils/numberUtils'
 import type { MaterialRollCreatePayload, MaterialRollInstallPayload } from '@/types/material-inventory/requests/materialInventory.request.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
@@ -117,7 +118,6 @@ function confirmDeleteDocument(roll: MaterialRoll): void {
   } })
 }
 
-function formatWeight(weight: number): string { return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(weight) }
 </script>
 
 <template>

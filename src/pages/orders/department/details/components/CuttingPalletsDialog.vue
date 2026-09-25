@@ -21,6 +21,7 @@ import Tag from 'primevue/tag'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/useAppConfirm'
 import { useAppToast } from '@/composables/useAppToast'
+import { escapeHtml } from '@/utils/stringUtils'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
 import type { CuttingPallet, CuttingPalletItem, CuttingPalletItemUpdate, Order, OrderItem } from '@/types/orders/responses/orders.response.types'
@@ -324,15 +325,6 @@ function printActivePallet(): void {
   printWindow.print()
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>'"]/g, (character) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    "'": '&#39;',
-    '"': '&quot;',
-  })[character] ?? character)
-}
 </script>
 
 <template>
