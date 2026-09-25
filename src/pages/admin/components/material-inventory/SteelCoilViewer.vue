@@ -6,9 +6,15 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 const props = withDefaults(defineProps<{
   interactive?: boolean
+  showLoadingStatus?: boolean
 }>(), {
   interactive: false,
+  showLoadingStatus: true,
 })
+const emit = defineEmits<{
+  loaded: []
+  failed: []
+}>()
 
 const canvasContainer = ref<HTMLElement | null>(null)
 const isLoading = ref(true)
@@ -51,9 +57,11 @@ onMounted(() => {
     })
     coil.add(model)
     isLoading.value = false
+    emit('loaded')
   }, undefined, () => {
     hasLoadError.value = true
     isLoading.value = false
+    emit('failed')
   })
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(2.7, 64),
@@ -112,8 +120,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="steel-coil-viewer" :class="{ 'is-interactive': interactive }">
     <div ref="canvasContainer" class="steel-coil-viewer__canvas" />
-    <span v-if="isLoading" class="steel-coil-viewer__status">Ładowanie modelu…</span>
-    <span v-else-if="hasLoadError" class="steel-coil-viewer__status">Nie udało się wczytać modelu.</span>
+    <span v-if="showLoadingStatus && isLoading" class="steel-coil-viewer__status">Ładowanie modelu…</span>
+    <span v-else-if="showLoadingStatus && hasLoadError" class="steel-coil-viewer__status">Nie udało się wczytać modelu.</span>
   </div>
 </template>
 
