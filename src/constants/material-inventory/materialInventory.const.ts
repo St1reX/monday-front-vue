@@ -6,11 +6,14 @@ export const materialRollMachines = {
 
 export type MaterialRollMachine = (typeof materialRollMachines)[keyof typeof materialRollMachines]
 
-export const materialRollMachineOptions = [
+export const materialRollMachineOptions: Array<{
+  value: MaterialRollMachine
+  label: string
+}> = [
   { value: materialRollMachines.laser, label: 'Laser' },
   { value: materialRollMachines.largeGuillotine, label: 'Gilotyna Duża' },
   { value: materialRollMachines.smallGuillotine, label: 'Gilotyna Mała' },
-] as const
+]
 
 export const materialRollMachineLabels: Record<MaterialRollMachine, string> = {
   [materialRollMachines.laser]: 'Laser',

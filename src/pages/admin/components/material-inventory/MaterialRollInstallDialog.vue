@@ -36,10 +36,13 @@ const form = reactive<{
   partialWeight: null,
 })
 
-const canInstall = computed(() =>
-  Boolean(props.roll)
-  && (!form.isPartial || (form.partialWeight !== null && form.partialWeight > 0 && form.partialWeight < props.roll.weight)),
-)
+const canInstall = computed(() => {
+  const roll = props.roll
+  if (!roll) return false
+
+  return !form.isPartial
+    || (form.partialWeight !== null && form.partialWeight > 0 && form.partialWeight < roll.weight)
+})
 
 watch(visible, (isVisible) => {
   if (!isVisible) return

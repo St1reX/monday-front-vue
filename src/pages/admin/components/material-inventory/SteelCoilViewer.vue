@@ -83,7 +83,7 @@ onMounted(() => {
   controls.enabled = props.interactive
 
   function resize(): void {
-    const { width, height } = container.getBoundingClientRect()
+    const { width, height } = container!.getBoundingClientRect()
     if (!width || !height || !renderer) return
     camera.aspect = width / height
     camera.updateProjectionMatrix()

@@ -14,6 +14,7 @@ export type MaterialRoll = {
   originalWeightBeforePartial: number | null
   documentPath: string | null
   documentOriginalName: string | null
+  archivedAt: string | null
   laserId: number
   laserName: string
 }

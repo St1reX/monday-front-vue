@@ -7,8 +7,8 @@ import type {
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 
 export class MaterialInventoryApiClient extends ApiClient {
-  getRolls(): Promise<MaterialRoll[]> {
-    return this.get<MaterialRoll[]>('/material-inventory/rolls')
+  getRolls(archived = false): Promise<MaterialRoll[]> {
+    return this.get<MaterialRoll[]>('/material-inventory/rolls', { params: { archived } })
   }
 
   createRoll(payload: MaterialRollCreatePayload): Promise<MaterialRoll> {
@@ -33,6 +33,14 @@ export class MaterialInventoryApiClient extends ApiClient {
 
   installRoll(id: number, payload: MaterialRollInstallPayload): Promise<MaterialRoll> {
     return this.post<MaterialRoll, MaterialRollInstallPayload>(`/material-inventory/rolls/${id}/install`, payload)
+  }
+
+  archiveRoll(id: number): Promise<MaterialRoll> {
+    return this.post<MaterialRoll>(`/material-inventory/rolls/${id}/archive`)
+  }
+
+  unarchiveRoll(id: number): Promise<MaterialRoll> {
+    return this.post<MaterialRoll>(`/material-inventory/rolls/${id}/unarchive`)
   }
 }
 
