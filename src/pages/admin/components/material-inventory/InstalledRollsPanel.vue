@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import moment from '@/utils/formatDate'
 import { Ellipsis, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 
@@ -30,7 +31,7 @@ function getRolls(machine: MaterialRollMachine): MaterialRoll[] {
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+  return moment(value).format('DD MMM YYYY')
 }
 
 function formatWeight(weight: number): string {

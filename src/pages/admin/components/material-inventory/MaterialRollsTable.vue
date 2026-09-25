@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import moment from '@/utils/formatDate'
 import { Box, Ellipsis, FileText, Search, X } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -47,7 +48,7 @@ function formatWeight(weight: number): string {
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+  return moment(value).format('DD MMM YYYY')
 }
 </script>
 

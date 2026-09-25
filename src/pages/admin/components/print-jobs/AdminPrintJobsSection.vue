@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import moment from '@/utils/formatDate'
 import {
   CheckCircle2,
   Clipboard,
@@ -75,9 +76,7 @@ const animatedSourceClientsCount = useAnimatedNumber(computed(() => sourceClient
 
 function formatDate(value: string | null): string {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(
-    new Date(value),
-  )
+  return moment(value).format('DD.MM.YYYY, HH:mm')
 }
 
 function getStatusSeverity(job: PrintJob): 'warn' | 'info' | 'success' | 'danger' | undefined {

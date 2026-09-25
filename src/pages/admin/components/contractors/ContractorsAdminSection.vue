@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import moment from '@/utils/formatDate'
 import {
   AtSign,
   Building2,
@@ -109,11 +110,7 @@ function getContactValue(value: string | null): string {
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(value))
+  return moment(value).format('DD.MM.YYYY')
 }
 </script>
 

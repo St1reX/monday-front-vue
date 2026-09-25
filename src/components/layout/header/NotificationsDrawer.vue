@@ -4,6 +4,7 @@ import { ArrowUpRight, Bell, CheckCheck, CircleAlert, CircleCheck, CircleX, Inbo
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
 import Tag from 'primevue/tag'
+import moment from '@/utils/formatDate'
 import type { Notification, NotificationType } from '@/types/notifications/responses/notifications.response.types'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -24,13 +25,13 @@ function getNotificationIcon(type: NotificationType): LucideIcon {
 }
 
 function formatNotificationTime(createdAt: string): string {
-  const date = new Date(createdAt)
-  const differenceInMinutes = Math.round((date.getTime() - Date.now()) / 60_000)
+  const date = moment(createdAt)
+  const differenceInMinutes = date.diff(moment(), 'minutes')
 
   if (differenceInMinutes > -60) return 'przed chwilą'
-  if (differenceInMinutes > -1_440) return `dzisiaj, ${date.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}`
+  if (differenceInMinutes > -1_440) return `dzisiaj, ${date.format('HH:mm')}`
 
-  return date.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return date.format('D MMM, HH:mm')
 }
 </script>
 

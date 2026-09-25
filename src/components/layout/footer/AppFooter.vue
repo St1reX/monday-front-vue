@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const currentYear = new Date().getFullYear()
+import moment from '@/utils/formatDate'
+
+const currentYear = moment().year()
 </script>
 
 <template>

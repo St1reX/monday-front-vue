@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import moment from '@/utils/formatDate'
 import Calendar from '@toast-ui/calendar'
 import type {
   ToastCalendarEvent,
@@ -231,11 +232,7 @@ function toDate(value: unknown): Date {
 }
 
 function formatDateKey(date: Date): string {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
+  return moment(date).format('YYYY-MM-DD')
 }
 
 function getTimeMinutes(date: Date): number {

@@ -22,6 +22,7 @@ import Textarea from 'primevue/textarea'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import moment from '@/utils/formatDate'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 import { useAdminTickets } from './composables/useAdminTickets'
 
@@ -58,21 +59,16 @@ const displayedOpenTicketsCount = useAnimatedNumber(openTicketsCount)
 const displayedTerminalTicketsCount = useAnimatedNumber(terminalTicketsCount)
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(value),
-  )
+  return moment(value).format('D MMM YYYY, HH:mm')
 }
 
 function formatRelativeDate(value: string): string {
-  const difference = Date.now() - new Date(value).getTime()
-  const minutes = Math.floor(difference / 60_000)
+  const minutes = moment().diff(moment(value), 'minutes')
   if (minutes < 1) return 'przed chwilą'
   if (minutes < 60) return `${minutes} min temu`
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return `${hours} godz. temu`
-  return new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' }).format(
-    new Date(value),
-  )
+  return moment(value).format('D MMM')
 }
 
 function statusStyle(status: TicketStatus): Record<string, string> {
