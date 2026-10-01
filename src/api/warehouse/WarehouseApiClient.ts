@@ -30,8 +30,8 @@ import type {
 } from '@/types/warehouse/requests/warehouse.request.types'
 
 export class WarehouseApiClient extends ApiClient {
-  getOrders(): Promise<WarehouseOrder[]> {
-    return this.get<WarehouseOrder[]>('/warehouse/orders')
+  getOrders(isArchived = false): Promise<WarehouseOrder[]> {
+    return this.get<WarehouseOrder[]>('/warehouse/orders', { params: { isArchived } })
   }
 
   getOrder(id: number): Promise<WarehouseOrder> {

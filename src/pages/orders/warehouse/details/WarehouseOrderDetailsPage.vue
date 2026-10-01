@@ -83,8 +83,8 @@ const logistics = computed(() =>
 const canAddItem = computed(() => {
   const status = order.value?.status.code
   if (!status) return false
-  if (status === warehouseOrderStatusCodes.inProductionShortages) return !order.value?.isSmallOrder
-  return [warehouseOrderStatusCodes.new, warehouseOrderStatusCodes.readyForCollection, warehouseOrderStatusCodes.collecting].includes(status as never)
+  if (status === warehouseOrderStatusCodes.inProductionShortages) return !isReadOnly.value && !order.value?.isSmallOrder
+  return !isReadOnly.value && [warehouseOrderStatusCodes.new, warehouseOrderStatusCodes.readyForCollection, warehouseOrderStatusCodes.collecting].includes(status as never)
 })
 const deadline = computed(() => {
   const value = order.value?.dateTo
@@ -229,7 +229,7 @@ function goToPacking(): void {
             </div>
           </div>
           <div class="warehouse-order-details-page__detail-actions">
-            <Button v-if="!order.isInternalOrder" severity="secondary" outlined @click="goToPacking">
+            <Button v-if="!order.isInternalOrder" severity="secondary" outlined :disabled="isReadOnly" @click="goToPacking">
               <component :is="order.isSmallOrder ? Package : Boxes" :size="18" />
               <span>{{ order.isSmallOrder ? 'Paczki' : 'Palety' }}</span>
             </Button>
@@ -244,6 +244,9 @@ function goToPacking(): void {
           </div>
         </header>
         <div class="warehouse-order-details-page__panel-body">
+          <Message v-if="isReadOnly" class="warehouse-order-details-page__archived-message" severity="warn" :closable="false">
+            To zamówienie jest archiwalne. Możesz przeglądać jego dane, ale wszystkie akcje edycji i realizacji są zablokowane.
+          </Message>
           <div class="warehouse-order-details-page__meta-badges">
             <span class="warehouse-order-details-page__meta-badge"
               >Utworzone <strong>{{ formatDateTime(order.createdAt) }}</strong></span
@@ -283,7 +286,7 @@ function goToPacking(): void {
               <p>Aktualny status</p>
               <Tag
                 :value="order.status.label"
-                :style="{ backgroundColor: order.status.color || '#607086' }"
+                :style="{ backgroundColor: order.status.color || '#607086', color: '#fff' }"
                 class="warehouse-order-details-page__status-pill"
               />
             </div>
@@ -430,7 +433,7 @@ function goToPacking(): void {
               <p>Dokumenty, zestawienia i materiały potrzebne do realizacji.</p>
             </div>
           </header>
-          <WarehouseOrderFilesPanel :order-id="order.id" />
+          <WarehouseOrderFilesPanel :order-id="order.id" :is-read-only="isReadOnly" />
         </section>
         <section v-else class="warehouse-order-details-page__tab-content">
           <header class="warehouse-order-details-page__tab-content-header">
@@ -461,7 +464,7 @@ function goToPacking(): void {
               <strong>Strefa niebezpieczna</strong>
               <small>Usunięcie zamówienia jest trwałe i obejmuje jego powiązane dane.</small>
             </div>
-            <Button label="Usuń zamówienie" severity="danger" outlined @click="deleteOrder"
+            <Button label="Usuń zamówienie" severity="danger" outlined :disabled="isReadOnly" @click="deleteOrder"
               ><Trash2 :size="17"
             /></Button>
           </div>
@@ -687,6 +690,9 @@ function goToPacking(): void {
 }
 .warehouse-order-details-page__panel-body {
   padding: 1.15rem 1.25rem 1.25rem;
+}
+.warehouse-order-details-page__archived-message {
+  margin: 0 0 1rem;
 }
 .warehouse-order-details-page__order-title {
   display: flex;

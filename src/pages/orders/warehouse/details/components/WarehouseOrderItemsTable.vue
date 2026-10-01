@@ -113,6 +113,7 @@ const emit = defineEmits<{
           </button>
           <button class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>
         </div>
+        <span v-else-if="isReadOnly">-</span>
         <button v-else class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>
       </template>
     </Column>
