@@ -24,7 +24,6 @@ export const statisticsDepartments = [
   { label: 'Opaski', value: 'opaski' },
   { label: 'Błotniki', value: 'blotniki' },
   { label: 'SS', value: 'ss' },
-  { label: 'Magazyn Laskowa', value: 'magazyn-laskowa' },
 ]
 
 export function useAdminStatistics() {

@@ -13,6 +13,7 @@ import {
   Layers3,
   Package,
   Printer,
+  Settings2,
   ShieldCheck,
   Ticket,
   Warehouse,
@@ -50,6 +51,7 @@ import AdminPermissionsSection from './components/permissions/AdminPermissionsSe
 import AdminLocationsSection from './components/locations/AdminLocationsSection.vue'
 import AdminLocationsMapSection from './components/locations/maps/AdminLocationsMapSection.vue'
 import MaterialInventorySection from './components/material-inventory/MaterialInventorySection.vue'
+import AdminDepartmentsSection from './components/departments/AdminDepartmentsSection.vue'
 import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
@@ -64,6 +66,7 @@ type AdminSection =
   | 'tickets'
   | 'permissions'
   | 'material-inventory'
+  | 'departments'
 
 type AdminNavigationItem = {
   label: string
@@ -83,11 +86,18 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const activeSection = ref<AdminSection>(
-  route.query.locationsMap ? 'locations-map' : route.query.locationType ? 'locations' : route.query.source ? 'print-jobs' : 'products',
+  route.query.locationsMap
+    ? 'locations-map'
+    : route.query.locationType
+      ? 'locations'
+      : route.query.source
+        ? 'print-jobs'
+        : 'products',
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
   'Kolejka druku': route.query.source !== undefined,
-  'Oddziały firmy': route.query.locationType !== undefined || route.query.locationsMap !== undefined,
+  'Oddziały firmy':
+    route.query.locationType !== undefined || route.query.locationsMap !== undefined,
 })
 
 const navigationGroups: AdminNavigationGroup[] = [
@@ -106,7 +116,12 @@ const navigationGroups: AdminNavigationGroup[] = [
         label: 'Oddziały firmy',
         icon: Boxes,
         children: [
-          { label: 'Produkcja', icon: Factory, section: 'locations', locationKind: 'production-site' },
+          {
+            label: 'Produkcja',
+            icon: Factory,
+            section: 'locations',
+            locationKind: 'production-site',
+          },
           { label: 'Magazyn', icon: Warehouse, section: 'locations', locationKind: 'warehouse' },
           { label: 'Mapa oddziałów', icon: Map, section: 'locations-map' },
         ],
@@ -120,7 +135,12 @@ const navigationGroups: AdminNavigationGroup[] = [
         label: 'Kolejka druku',
         icon: Printer,
         children: [
-          { label: 'Produkcja', icon: Factory, section: 'print-jobs', printSource: 'production-site' },
+          {
+            label: 'Produkcja',
+            icon: Factory,
+            section: 'print-jobs',
+            printSource: 'production-site',
+          },
           { label: 'Magazyn', icon: Warehouse, section: 'print-jobs', printSource: 'warehouse' },
         ],
       },
@@ -137,6 +157,7 @@ const navigationGroups: AdminNavigationGroup[] = [
     label: 'System',
     items: [
       { label: 'Statystyki', icon: BarChart3, section: 'statistics' },
+      { label: 'Ustawienia działów', icon: Settings2, section: 'departments' },
       { label: 'Uprawnienia', icon: ShieldCheck, section: 'permissions' },
     ],
   },
@@ -155,10 +176,15 @@ function isNavigationItemActive(item: AdminNavigationItem): boolean {
   if (item.children) return item.children.some(isNavigationItemActive)
   if (!item.section || item.section !== activeSection.value) return false
   if (item.printSource) {
-    return item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'production-site')
+    return (
+      item.printSource === (route.query.source === 'warehouse' ? 'warehouse' : 'production-site')
+    )
   }
   if (item.locationKind) {
-    return item.locationKind === (route.query.locationType === 'warehouse' ? 'warehouse' : 'production-site')
+    return (
+      item.locationKind ===
+      (route.query.locationType === 'warehouse' ? 'warehouse' : 'production-site')
+    )
   }
 
   return true
@@ -293,7 +319,9 @@ function goHome(): void {
                           class="admin-sidebar__sub-button"
                           :is-active="isNavigationItemActive(child)"
                           :title="child.label"
-                          @click="selectSection(child.section, child.printSource, child.locationKind)"
+                          @click="
+                            selectSection(child.section, child.printSource, child.locationKind)
+                          "
                         >
                           <component :is="child.icon" />
                           <span>{{ child.label }}</span>
@@ -350,6 +378,7 @@ function goHome(): void {
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
       <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
       <MaterialInventorySection v-else-if="activeSection === 'material-inventory'" />
+      <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
     </SidebarMain>
   </SidebarLayout>
 </template>
