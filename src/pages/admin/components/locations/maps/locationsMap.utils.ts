@@ -1,4 +1,4 @@
-import type { CompanyLocationMapPoint } from '@/types/locations/locationsMap.types'
+import type { LocationMapPoint } from '@/pages/admin/components/shared/maps/locationMap.types'
 import type {
   LocationKind,
   LocationResponse,
@@ -7,7 +7,7 @@ import type {
 export function toCompanyLocationMapPoint(
   location: LocationResponse,
   kind: LocationKind,
-): CompanyLocationMapPoint {
+): LocationMapPoint {
   const address = [
     [location.street, location.buildingNumber].filter(Boolean).join(' '),
     [location.postalCode, location.city].filter(Boolean).join(' '),

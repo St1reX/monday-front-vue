@@ -6,7 +6,7 @@ import type {
   LocationKind,
   LocationResponse,
 } from '@/types/locations/responses/locations.response.types'
-import CompanyLocationsMap from './CompanyLocationsMap.vue'
+import LocationsMap from '@/pages/admin/components/shared/maps/LocationsMap.vue'
 import { toCompanyLocationMapPoint } from './locationsMap.utils'
 
 const props = defineProps<{
@@ -35,7 +35,7 @@ const points = computed(() =>
     :content-style="{ height: 'calc(100vh - 62px)', padding: '0' }"
     @update:visible="emit('update:visible', $event)"
   >
-    <CompanyLocationsMap
+    <LocationsMap
       v-if="visible"
       :points="points"
       :focused-point-id="points[0]?.id"

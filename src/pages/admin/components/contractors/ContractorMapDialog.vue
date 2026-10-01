@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 
-import CompanyLocationsMap from '@/pages/admin/components/locations/maps/CompanyLocationsMap.vue'
+import LocationsMap from '@/pages/admin/components/shared/maps/LocationsMap.vue'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 
 const props = defineProps<{
@@ -47,7 +47,7 @@ const points = computed(() => {
     :content-style="{ height: 'calc(100vh - 62px)', padding: '0' }"
     @update:visible="emit('update:visible', $event)"
   >
-    <CompanyLocationsMap
+    <LocationsMap
       v-if="visible"
       :points="points"
       :focused-point-id="points[0]?.id"

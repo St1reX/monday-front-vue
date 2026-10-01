@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CompanyLocationsMap from './CompanyLocationsMap.vue'
+import LocationsMap from '@/pages/admin/components/shared/maps/LocationsMap.vue'
 import { useCompanyLocationsMapData } from './composables/useCompanyLocationsMapData'
 
 const { isLoading, points } = useCompanyLocationsMapData()
@@ -7,7 +7,7 @@ const { isLoading, points } = useCompanyLocationsMapData()
 
 <template>
   <main class="locations-map-page">
-    <CompanyLocationsMap :points="points" :is-loading="isLoading" />
+    <LocationsMap :points="points" :is-loading="isLoading" />
   </main>
 </template>
 

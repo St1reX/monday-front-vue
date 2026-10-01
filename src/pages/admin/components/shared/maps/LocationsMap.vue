@@ -7,16 +7,16 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { mapTilerStyleUrl } from '@/constants/integrations/maptiler.const'
 import { escapeHtml } from '@/utils/stringUtils'
-import type { CompanyLocationMapPoint } from '@/types/locations/locationsMap.types'
+import type { LocationMapPoint } from './locationMap.types'
 
 maplibregl.setWorkerUrl(mapLibreWorkerUrl)
 
-type ResolvedMapPoint = CompanyLocationMapPoint & {
+type ResolvedMapPoint = LocationMapPoint & {
   coordinates: [number, number]
 }
 
 const props = withDefaults(defineProps<{
-  points: CompanyLocationMapPoint[]
+  points: LocationMapPoint[]
   focusedPointId?: string | null
   isLoading?: boolean
   showCoordinates?: boolean
@@ -82,7 +82,7 @@ async function renderPoints(): Promise<void> {
   focusMap(resolvedPoints)
 }
 
-function hasCoordinates(point: CompanyLocationMapPoint): point is CompanyLocationMapPoint & {
+function hasCoordinates(point: LocationMapPoint): point is LocationMapPoint & {
   latitude: number
   longitude: number
 } {
@@ -94,10 +94,10 @@ function addMarker(point: ResolvedMapPoint): void {
 
   const element = document.createElement('button')
   element.type = 'button'
-  element.className = `company-location-marker company-location-marker--${point.kind}`
+  element.className = `location-map-marker location-map-marker--${point.kind}`
   element.title = point.label
   element.setAttribute('aria-label', point.label)
-  element.innerHTML = '<span class="company-location-marker__pin"></span>'
+  element.innerHTML = '<span class="location-map-marker__pin"></span>'
 
   const marker = new maplibregl.Marker({ element, anchor: 'bottom' })
     .setLngLat(point.coordinates as LngLatLike)
@@ -168,7 +168,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   const coordinates = `${point.coordinates[1].toFixed(6)}, ${point.coordinates[0].toFixed(6)}`
 
   return `
-    <div class="company-location-popup">
+    <div class="location-map-popup">
       <span>${locationKindLabel}</span>
       <strong>${escapeHtml(point.label)}</strong>
       ${point.address ? `<p>${escapeHtml(point.address)}</p>` : ''}
@@ -179,22 +179,22 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
 </script>
 
 <template>
-  <div class="company-locations-map">
-    <div ref="mapContainer" class="company-locations-map__canvas" />
-    <div v-if="isLoading || !isMapReady" class="company-locations-map__status">
+  <div class="locations-map">
+    <div ref="mapContainer" class="locations-map__canvas" />
+    <div v-if="isLoading || !isMapReady" class="locations-map__status">
       Ładowanie mapy…
     </div>
-    <div v-else-if="!hasVisiblePoints && points.length" class="company-locations-map__status">
+    <div v-else-if="!hasVisiblePoints && points.length" class="locations-map__status">
       Brak współrzędnych do wyświetlenia na mapie.
     </div>
-    <div v-else-if="!points.length" class="company-locations-map__status">
+    <div v-else-if="!points.length" class="locations-map__status">
       Brak lokalizacji do wyświetlenia na mapie.
     </div>
   </div>
 </template>
 
 <style scoped>
-.company-locations-map {
+.locations-map {
   position: relative;
   width: 100%;
   height: 100%;
@@ -204,12 +204,12 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   background: #e8edf3;
 }
 
-.company-locations-map__canvas {
+.locations-map__canvas {
   position: absolute;
   inset: 0;
 }
 
-.company-locations-map__status {
+.locations-map__status {
   position: absolute;
   inset: 50% auto auto 50%;
   width: min(320px, calc(100% - 36px));
@@ -226,7 +226,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   box-shadow: 0 12px 30px rgba(31, 45, 61, 0.12);
 }
 
-:global(.company-location-marker) {
+:global(.location-map-marker) {
   /* MapLibre positions markers with transforms; keep them out of document flow. */
   position: absolute;
   width: 20px;
@@ -239,7 +239,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   cursor: pointer;
 }
 
-:global(.company-location-marker__pin) {
+:global(.location-map-marker__pin) {
   position: absolute;
   bottom: 5px;
   left: 50%;
@@ -252,7 +252,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   box-shadow: 0 3px 10px rgba(35, 48, 75, 0.3);
 }
 
-:global(.company-location-marker__pin::after) {
+:global(.location-map-marker__pin::after) {
   position: absolute;
   bottom: -7px;
   left: 50%;
@@ -265,8 +265,8 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   transform: translateX(-50%) rotate(45deg);
 }
 
-:global(.company-location-marker--warehouse .company-location-marker__pin),
-:global(.company-location-marker--warehouse .company-location-marker__pin::after) {
+:global(.location-map-marker--warehouse .location-map-marker__pin),
+:global(.location-map-marker--warehouse .location-map-marker__pin::after) {
   background: #1575a7;
 }
 
@@ -288,7 +288,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   background: #f2f5f9;
 }
 
-:global(.company-location-popup) {
+:global(.location-map-popup) {
   min-width: 180px;
   display: grid;
   gap: 5px;
@@ -296,7 +296,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   font-family: inherit;
 }
 
-:global(.company-location-popup > span) {
+:global(.location-map-popup > span) {
   color: var(--app-primary);
   font-size: 0.67rem;
   font-weight: 850;
@@ -304,20 +304,20 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   text-transform: uppercase;
 }
 
-:global(.company-location-popup strong) {
+:global(.location-map-popup strong) {
   padding-right: 14px;
   font-size: 0.88rem;
 }
 
-:global(.company-location-popup p),
-:global(.company-location-popup small) {
+:global(.location-map-popup p),
+:global(.location-map-popup small) {
   margin: 0;
   color: #65748a;
   font-size: 0.75rem;
   line-height: 1.4;
 }
 
-:global(.company-location-popup small) {
+:global(.location-map-popup small) {
   color: #8795a8;
   font-size: 0.69rem;
   font-weight: 700;
