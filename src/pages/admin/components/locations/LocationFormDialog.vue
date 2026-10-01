@@ -168,7 +168,7 @@ function submit(): void {
           <MapPin :size="18" />
           <div>
             <h3>Adres i pozycja</h3>
-            <p>Współrzędne wykorzystamy w kolejnym kroku do wyświetlania punktu na mapie.</p>
+            <p>Po zapisie pełnego adresu współrzędne zostaną pobrane automatycznie.</p>
           </div>
         </div>
 

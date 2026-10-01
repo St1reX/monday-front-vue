@@ -5,7 +5,7 @@ import type { LngLatLike, Map as MapLibreMap } from 'maplibre-gl'
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { createMapTilerGeocodingUrl, mapTilerStyleUrl } from '@/constants/integrations/maptiler.const'
+import { mapTilerStyleUrl } from '@/constants/integrations/maptiler.const'
 import { escapeHtml } from '@/utils/stringUtils'
 import type { CompanyLocationMapPoint } from '@/types/locations/locationsMap.types'
 
@@ -25,7 +25,6 @@ const props = withDefaults(defineProps<{
 })
 
 const mapContainer = ref<HTMLDivElement | null>(null)
-const isResolving = ref(false)
 const hasVisiblePoints = ref(false)
 const isMapReady = ref(false)
 let map: MapLibreMap | null = null
@@ -66,11 +65,12 @@ onBeforeUnmount(() => {
 async function renderPoints(): Promise<void> {
   if (!map || !map.isStyleLoaded()) return
 
-  isResolving.value = true
-  const resolvedPoints = (await Promise.all(props.points.map(resolvePoint))).filter(
-    (point): point is ResolvedMapPoint => point !== null,
-  )
-  isResolving.value = false
+  const resolvedPoints: ResolvedMapPoint[] = props.points
+    .filter(hasCoordinates)
+    .map((point) => ({
+      ...point,
+      coordinates: [point.longitude, point.latitude],
+    }))
 
   clearMarkers()
   hasVisiblePoints.value = resolvedPoints.length > 0
@@ -80,28 +80,11 @@ async function renderPoints(): Promise<void> {
   focusMap(resolvedPoints)
 }
 
-async function resolvePoint(point: CompanyLocationMapPoint): Promise<ResolvedMapPoint | null> {
-  if (point.latitude !== null && point.longitude !== null) {
-    return {
-      ...point,
-      coordinates: [point.longitude, point.latitude],
-    }
-  }
-
-  if (!point.address) return null
-
-  try {
-    const response = await fetch(createMapTilerGeocodingUrl(point.address))
-    if (!response.ok) return null
-
-    const result = await response.json() as { features?: Array<{ center?: [number, number] }> }
-    const coordinates = result.features?.[0]?.center
-    if (!coordinates) return null
-
-    return { ...point, coordinates }
-  } catch {
-    return null
-  }
+function hasCoordinates(point: CompanyLocationMapPoint): point is CompanyLocationMapPoint & {
+  latitude: number
+  longitude: number
+} {
+  return point.latitude !== null && point.longitude !== null
 }
 
 function addMarker(point: ResolvedMapPoint): void {
@@ -192,11 +175,11 @@ function createPopupContent(point: ResolvedMapPoint): string {
 <template>
   <div class="company-locations-map">
     <div ref="mapContainer" class="company-locations-map__canvas" />
-    <div v-if="isLoading || !isMapReady || isResolving" class="company-locations-map__status">
+    <div v-if="isLoading || !isMapReady" class="company-locations-map__status">
       Ładowanie mapy…
     </div>
     <div v-else-if="!hasVisiblePoints && points.length" class="company-locations-map__status">
-      Brak współrzędnych lub danych adresowych do wyświetlenia na mapie.
+      Brak współrzędnych do wyświetlenia na mapie.
     </div>
     <div v-else-if="!points.length" class="company-locations-map__status">
       Brak lokalizacji do wyświetlenia na mapie.
