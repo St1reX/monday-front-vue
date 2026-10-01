@@ -11,6 +11,8 @@ export type Contractor = {
   city: string | null
   postalCode: string | null
   country: string
+  latitude: number | null
+  longitude: number | null
   preferredCourier: OrderContractorCourier
   preferredCourierLabel: string
   active: boolean

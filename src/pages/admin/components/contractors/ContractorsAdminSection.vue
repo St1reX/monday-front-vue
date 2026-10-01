@@ -21,6 +21,7 @@ import ContextMenu from 'primevue/contextmenu'
 import InputText from 'primevue/inputtext'
 
 import ContractorFormDialog from './ContractorFormDialog.vue'
+import ContractorMapDialog from './ContractorMapDialog.vue'
 import { useAdminContractors } from './composables/useAdminContractors'
 import { contractorCourierMeta } from '@/constants/contractors/contractorCouriers.const'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
@@ -50,6 +51,7 @@ const {
 } = useAdminContractors()
 
 const failedPhotoUrls = ref(new Set<string>())
+const mapDialogVisible = ref(false)
 const animatedActiveContractors = useAnimatedNumber(activeContractors)
 const animatedContractorsWithEmail = useAnimatedNumber(contractorsWithEmail)
 const animatedContractorsWithPhone = useAnimatedNumber(contractorsWithPhone)
@@ -111,6 +113,12 @@ function getContactValue(value: string | null): string {
 
 function formatDate(value: string): string {
   return moment(value).format('DD.MM.YYYY')
+}
+
+function openMap(): void {
+  if (selectedContractor.value) {
+    mapDialogVisible.value = true
+  }
 }
 </script>
 
@@ -274,6 +282,17 @@ function formatDate(value: string): string {
           <div class="contractor-details__actions">
             <Button
               type="button"
+              label="Wyświetl na mapie"
+              severity="secondary"
+              outlined
+              @click="openMap"
+            >
+              <template #icon>
+                <MapPin :size="15" />
+              </template>
+            </Button>
+            <Button
+              type="button"
               label="Edytuj"
               severity="secondary"
               outlined
@@ -314,6 +333,11 @@ function formatDate(value: string): string {
       :courier-options="courierOptions"
       :saving="isSaving"
       @save="saveContractor"
+    />
+
+    <ContractorMapDialog
+      v-model:visible="mapDialogVisible"
+      :contractor="selectedContractor"
     />
 
     <ContextMenu ref="contextMenu" :model="contextMenuItems" class="contractors-context-menu">

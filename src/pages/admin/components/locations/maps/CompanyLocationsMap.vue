@@ -19,9 +19,11 @@ const props = withDefaults(defineProps<{
   points: CompanyLocationMapPoint[]
   focusedPointId?: string | null
   isLoading?: boolean
+  showCoordinates?: boolean
 }>(), {
   focusedPointId: null,
   isLoading: false,
+  showCoordinates: true,
 })
 
 const mapContainer = ref<HTMLDivElement | null>(null)
@@ -153,12 +155,16 @@ function openPopup(point: ResolvedMapPoint): void {
     offset: 14,
   })
     .setLngLat(point.coordinates)
-    .setHTML(createPopupContent(point))
+    .setHTML(createPopupContent(point, props.showCoordinates))
     .addTo(map)
 }
 
-function createPopupContent(point: ResolvedMapPoint): string {
-  const locationKindLabel = point.kind === 'warehouse' ? 'Magazyn' : 'Zakład produkcyjny'
+function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): string {
+  const locationKindLabel = point.kind === 'warehouse'
+    ? 'Magazyn'
+    : point.kind === 'production-site'
+      ? 'Zakład produkcyjny'
+      : 'Kontrahent'
   const coordinates = `${point.coordinates[1].toFixed(6)}, ${point.coordinates[0].toFixed(6)}`
 
   return `
@@ -166,7 +172,7 @@ function createPopupContent(point: ResolvedMapPoint): string {
       <span>${locationKindLabel}</span>
       <strong>${escapeHtml(point.label)}</strong>
       ${point.address ? `<p>${escapeHtml(point.address)}</p>` : ''}
-      <small>${coordinates}</small>
+      ${showCoordinates ? `<small>${coordinates}</small>` : ''}
     </div>
   `
 }
