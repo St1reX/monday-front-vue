@@ -1,41 +1,32 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { Building2, Check, CircleUserRound, Printer, RefreshCw, Save, Settings2 } from '@lucide/vue'
+import { computed, watch } from 'vue'
+import { Building2, Check, CircleUserRound, RefreshCw, Save, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import ToggleSwitch from 'primevue/toggleswitch'
 
-import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
-import { useAppToast } from '@/composables/useAppToast'
-import type {
-  DepartmentSettings,
-  DepartmentSettingsOptions,
-} from '@/types/departments/responses/departments.response.types'
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { useAdminDepartments } from './composables/useAdminDepartments'
 
-const toast = useAppToast()
-const isLoading = ref(true)
-const isSaving = ref(false)
-const selectedDepartmentId = ref<number | null>(null)
-const settings = ref<DepartmentSettingsOptions>({
-  departments: [],
-  supervisors: [],
-  printClients: [],
-})
-const form = reactive({
-  supervisorUserId: null as number | null,
-  defaultPrintClientId: null as number | null,
-  overrideShortageQuantityWithMoq: false,
-  autoCreatePrintJobForShortage: false,
-})
-
-const selectedDepartment = computed<DepartmentSettings | null>(
-  () =>
-    settings.value.departments.find((department) => department.id === selectedDepartmentId.value) ??
-    null,
+const departments = useAdminDepartments()
+const {
+  canSave,
+  form,
+  isLoading,
+  isSaving,
+  loadSettings,
+  saveSettings,
+  selectedDepartment,
+  selectedDepartmentId,
+  settings,
+} = departments
+const animatedDepartmentsCount = useAnimatedNumber(
+  computed(() => departments.settings.value.departments.length),
 )
-const activeDepartmentsCount = computed(
-  () => settings.value.departments.filter((department) => department.active).length,
+const animatedActiveDepartmentsCount = useAnimatedNumber(departments.activeDepartmentsCount)
+const animatedUnconfiguredDepartmentsCount = useAnimatedNumber(
+  departments.unconfiguredDepartmentsCount,
 )
 const canEnableAutomaticPrintJob = computed(() => form.defaultPrintClientId !== null)
 const missingRequiredSettings = computed(() => {
@@ -49,78 +40,20 @@ const missingRequiredSettings = computed(() => {
 const missingSettingsMessage = computed(() => {
   if (missingRequiredSettings.value.length === 0) return ''
 
-  const missing = missingRequiredSettings.value.join(' oraz ')
   const automaticPrintJobNote =
     form.defaultPrintClientId === null
       ? ' Bez drukarki nie można również włączyć automatycznego tworzenia zadań druku.'
       : ''
 
-  return `Przed zapisaniem ustaw ${missing}.${automaticPrintJobNote}`
+  return `Przed zapisaniem ustaw ${missingRequiredSettings.value.join(' oraz ')}.${automaticPrintJobNote}`
 })
-const canSave = computed(
-  () =>
-    selectedDepartment.value !== null &&
-    form.supervisorUserId !== null &&
-    form.defaultPrintClientId !== null,
-)
-
-watch(
-  selectedDepartment,
-  (department) => {
-    if (!department) return
-
-    form.supervisorUserId = department.supervisorUserId
-    form.defaultPrintClientId = department.defaultPrintClientId
-    form.overrideShortageQuantityWithMoq = department.overrideShortageQuantityWithMoq
-    form.autoCreatePrintJobForShortage = department.autoCreatePrintJobForShortage
-  },
-  { immediate: true },
-)
 
 watch(canEnableAutomaticPrintJob, (canEnable) => {
   if (!canEnable) form.autoCreatePrintJobForShortage = false
 })
 
-onMounted(() => {
-  void loadSettings()
-})
-
-async function loadSettings(): Promise<void> {
-  isLoading.value = true
-  try {
-    settings.value = await departmentsApiClient.getSettings()
-    selectedDepartmentId.value = settings.value.departments[0]?.id ?? null
-  } finally {
-    isLoading.value = false
-  }
-}
-
 function selectDepartment(id: number): void {
   selectedDepartmentId.value = id
-}
-
-async function saveSettings(): Promise<void> {
-  if (!selectedDepartment.value) return
-
-  if (!form.supervisorUserId || !form.defaultPrintClientId) {
-    toast.warning('Wybierz opiekuna oraz domyślną drukarkę działu.')
-    return
-  }
-
-  isSaving.value = true
-  try {
-    const department = await departmentsApiClient.updateSettings(selectedDepartment.value.id, {
-      supervisorUserId: form.supervisorUserId,
-      defaultPrintClientId: form.defaultPrintClientId,
-      overrideShortageQuantityWithMoq: form.overrideShortageQuantityWithMoq,
-      autoCreatePrintJobForShortage: form.autoCreatePrintJobForShortage,
-    })
-    const index = settings.value.departments.findIndex((item) => item.id === department.id)
-    settings.value.departments.splice(index, 1, department)
-    toast.success('Ustawienia działu zostały zapisane.')
-  } finally {
-    isSaving.value = false
-  }
 }
 </script>
 
@@ -147,24 +80,19 @@ async function saveSettings(): Promise<void> {
       <article>
         <Building2 :size="19" />
         <div>
-          <small>Wszystkie działy</small><strong>{{ settings.departments.length }}</strong>
+          <small>Wszystkie działy</small><strong>{{ animatedDepartmentsCount }}</strong>
         </div>
       </article>
       <article>
         <Check :size="19" />
         <div>
-          <small>Aktywne działy</small><strong>{{ activeDepartmentsCount }}</strong>
+          <small>Aktywne działy</small><strong>{{ animatedActiveDepartmentsCount }}</strong>
         </div>
       </article>
       <article class="is-accent">
         <Settings2 :size="19" />
         <div>
-          <small>Do konfiguracji</small
-          ><strong>{{
-            settings.departments.filter(
-              (department) => !department.supervisorUserId || !department.defaultPrintClientId,
-            ).length
-          }}</strong>
+          <small>Do konfiguracji</small><strong>{{ animatedUnconfiguredDepartmentsCount }}</strong>
         </div>
       </article>
     </section>
