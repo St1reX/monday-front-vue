@@ -21,6 +21,7 @@ import Tag from 'primevue/tag'
 import ShortageFormDialog from './components/ShortageFormDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
+import AppImage from '@/components/common/AppImage.vue'
 
 const {
   accessibleDepartments,
@@ -303,7 +304,7 @@ const {
       :header="imagePreviewTitle"
       class="shortages-page__image-dialog"
     >
-      <img v-if="imagePreviewUrl" :src="imagePreviewUrl" :alt="imagePreviewTitle" />
+      <AppImage v-if="imagePreviewUrl" :source="imagePreviewUrl" :alt="imagePreviewTitle" />
     </Dialog>
   </main>
 </template>
@@ -574,7 +575,8 @@ const {
   justify-content: flex-end;
 }
 
-.shortages-page__image-dialog img {
+.shortages-page__image-dialog :deep(img),
+.shortages-page__image-dialog :deep(.app-image__placeholder) {
   width: min(820px, 82vw);
   max-height: 78vh;
   object-fit: contain;

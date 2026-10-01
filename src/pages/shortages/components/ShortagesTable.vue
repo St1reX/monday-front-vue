@@ -4,7 +4,6 @@ import {
   Archive,
   Download,
   FileUp,
-  Image,
   Pencil,
 } from '@lucide/vue'
 import Button from 'primevue/button'
@@ -18,6 +17,7 @@ import type { Shortage } from '@/types/shortages/responses/shortages.response.ty
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import AppImage from '@/components/common/AppImage.vue'
 
 const props = defineProps<{
   shortages: Shortage[]
@@ -66,14 +66,6 @@ function getDxfCount(shortage: Shortage): number {
 
 function getFirstDxfUrl(shortage: Shortage): string | undefined {
   return resolveBackendAssetUrl(getProduct(shortage)?.dxfFiles[0]?.filePath)
-}
-
-function getImagePath(shortage: Shortage): string | null {
-  return shortage.imagePath || shortage.product?.thumbnailPath || shortage.product?.imagePath || null
-}
-
-function getImageUrl(shortage: Shortage): string | undefined {
-  return resolveBackendAssetUrl(getImagePath(shortage))
 }
 
 function getStatusGroupCount(statusCode: string): number {
@@ -131,12 +123,16 @@ function isShortageLocked(shortage: Shortage): boolean {
           <button
             class="shortages-table__thumb"
             type="button"
-            :disabled="!getImageUrl(shortage)"
+            :disabled="!shortage.imagePath && !shortage.product?.thumbnailPath && !shortage.product?.imagePath"
             title="Otwórz zdjęcie"
             @click="emit('openImage', shortage)"
           >
-            <img v-if="getImageUrl(shortage)" :src="getImageUrl(shortage)" :alt="getShortageName(shortage)" />
-            <Image v-else :size="18" />
+            <AppImage
+              :source="shortage.imagePath"
+              :thumbnail-path="shortage.product?.thumbnailPath"
+              :image-path="shortage.product?.imagePath"
+              :alt="getShortageName(shortage)"
+            />
           </button>
           <div>
             <strong>{{ getShortageName(shortage) }}</strong>
@@ -350,7 +346,8 @@ function isShortageLocked(shortage: Shortage): boolean {
   cursor: default;
 }
 
-.shortages-table__thumb img {
+.shortages-table__thumb :deep(img),
+.shortages-table__thumb :deep(.app-image__placeholder) {
   width: 100%;
   height: 100%;
   object-fit: cover;

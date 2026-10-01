@@ -3,7 +3,6 @@ import {
   Boxes,
   CheckCircle2,
   FileArchive,
-  ImageIcon,
   ImageOff,
   Images,
   PackagePlus,
@@ -26,6 +25,7 @@ import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AppImage from '@/components/common/AppImage.vue'
 
 const {
   assignees,
@@ -49,7 +49,6 @@ const {
   openEditDialog,
   openContextMenu,
   openImagePreview,
-  markProductImageAsFailed,
   page,
   pageSize,
   products,
@@ -172,15 +171,12 @@ function getProductFilesCount(product: {
           <Column field="model" header="Produkt">
             <template #body="{ data }">
               <div class="product-cell">
-                <img
-                  v-if="hasProductImage(data)"
-                  :src="getProductImageUrl(data)"
+                <AppImage
+                  class="product-cell__image"
+                  :thumbnail-path="data.thumbnailPath"
+                  :image-path="data.imagePath"
                   alt=""
-                  @error="markProductImageAsFailed(data)"
                 />
-                <span v-else class="product-cell__placeholder">
-                  <ImageIcon :size="16" />
-                </span>
                 <div>
                   <strong>{{ data.model }}</strong>
                   <span>{{ data.skuCode }}</span>
@@ -230,13 +226,11 @@ function getProductFilesCount(product: {
             :title="hasProductImage(selectedProduct) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
             @click="openImagePreview(selectedProduct)"
           >
-            <img
-              v-if="hasProductImage(selectedProduct)"
-              :src="getProductImageUrl(selectedProduct)"
+            <AppImage
+              :thumbnail-path="selectedProduct.thumbnailPath"
+              :image-path="selectedProduct.imagePath"
               alt=""
-              @error="markProductImageAsFailed(selectedProduct)"
             />
-            <ImageIcon v-else :size="34" />
           </button>
 
           <div class="product-details__title">
@@ -382,7 +376,7 @@ function getProductFilesCount(product: {
       :header="imagePreviewTitle"
       class="products-image-dialog"
     >
-      <img v-if="imagePreviewUrl" :src="imagePreviewUrl" :alt="imagePreviewTitle" />
+      <AppImage v-if="imagePreviewUrl" :source="imagePreviewUrl" :alt="imagePreviewTitle" />
     </Dialog>
   </main>
 </template>
@@ -521,18 +515,21 @@ function getProductFilesCount(product: {
   gap: 11px;
 }
 
-.product-cell img,
-.product-cell__placeholder {
+.product-cell__image {
   width: 42px;
   height: 42px;
+  display: grid;
+  place-items: center;
   flex: 0 0 auto;
   border-radius: 7px;
   object-fit: cover;
   background: #eef2f7;
+  color: #8a99ae;
+  line-height: 0;
 }
 
-.product-cell strong,
-.product-cell span {
+.product-cell > div strong,
+.product-cell > div span {
   display: block;
   max-width: 320px;
   overflow: hidden;
@@ -544,19 +541,7 @@ function getProductFilesCount(product: {
   color: #172033;
 }
 
-.product-cell > .product-cell__placeholder {
-  display: grid;
-  place-items: center;
-  color: #8a99ae;
-  line-height: 0;
-  text-align: center;
-}
-
-.product-cell > .product-cell__placeholder svg {
-  display: block;
-}
-
-.product-cell span,
+.product-cell > div span,
 .file-count {
   color: #68768c;
   font-size: 0.82rem;
@@ -592,7 +577,8 @@ function getProductFilesCount(product: {
   cursor: default;
 }
 
-.product-details__media img {
+.product-details__media :deep(img),
+.product-details__media :deep(.app-image__placeholder) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -696,7 +682,8 @@ function getProductFilesCount(product: {
   color: var(--app-danger);
 }
 
-.products-image-dialog img {
+.products-image-dialog :deep(img),
+.products-image-dialog :deep(.app-image__placeholder) {
   width: min(820px, 82vw);
   max-height: 78vh;
   object-fit: contain;

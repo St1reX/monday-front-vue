@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarClock, Clock3, Copy, FileCode2, FileUp, ImageIcon } from '@lucide/vue'
+import { CalendarClock, Clock3, Copy, FileCode2, FileUp } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
@@ -10,6 +10,7 @@ import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.ty
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import AppImage from '@/components/common/AppImage.vue'
 import { getProductName } from '../laserUtils'
 
 defineProps<{
@@ -27,10 +28,6 @@ const emit = defineEmits<{
 
 function getItemKey(item: LaserQueueItem): string {
   return `${item.source}:${item.id}`
-}
-
-function getProductImage(item: LaserQueueItem): string | undefined {
-  return resolveBackendAssetUrl(item.product.thumbnailPath || item.product.imagePath)
 }
 
 function getDxfUrl(item: LaserQueueItem): string | undefined {
@@ -103,16 +100,15 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
           <button
             type="button"
             class="laser-item__image"
-            :disabled="!getProductImage(item)"
-            :title="getProductImage(item) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+            :disabled="!item.product.thumbnailPath && !item.product.imagePath"
+            :title="item.product.thumbnailPath || item.product.imagePath ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
             @click="emit('previewImage', item)"
           >
-            <img
-              v-if="getProductImage(item)"
-              :src="getProductImage(item)"
+            <AppImage
+              :thumbnail-path="item.product.thumbnailPath"
+              :image-path="item.product.imagePath"
               :alt="getProductName(item)"
             />
-            <ImageIcon v-else :size="22" />
           </button>
 
           <div class="laser-item__main">
@@ -331,7 +327,8 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
   cursor: default;
 }
 
-.laser-item__image img {
+.laser-item__image :deep(img),
+.laser-item__image :deep(.app-image__placeholder) {
   width: 100%;
   height: 100%;
   object-fit: cover;

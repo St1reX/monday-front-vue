@@ -7,26 +7,12 @@ export function useAdminProductsPreview() {
   const imagePreviewTitle = ref('')
   const imagePreviewUrl = ref<string | undefined>()
   const imagePreviewVisible = ref(false)
-  const failedImageUrls = ref(new Set<string>())
-
   function getProductImageUrl(product: Product): string | undefined {
-    const imageUrl = resolveBackendAssetUrl(product.imagePath || product.thumbnailPath)
-
-    return imageUrl && !failedImageUrls.value.has(imageUrl) ? imageUrl : undefined
+    return resolveBackendAssetUrl(product.imagePath || product.thumbnailPath)
   }
 
   function hasProductImage(product: Product): boolean {
     return Boolean(getProductImageUrl(product))
-  }
-
-  function markProductImageAsFailed(product: Product): void {
-    const imageUrl = resolveBackendAssetUrl(product.imagePath || product.thumbnailPath)
-
-    if (!imageUrl) {
-      return
-    }
-
-    failedImageUrls.value = new Set(failedImageUrls.value).add(imageUrl)
   }
 
   function openImagePreview(product: Product): void {
@@ -47,7 +33,6 @@ export function useAdminProductsPreview() {
     imagePreviewTitle,
     imagePreviewUrl,
     imagePreviewVisible,
-    markProductImageAsFailed,
     openImagePreview,
   }
 }

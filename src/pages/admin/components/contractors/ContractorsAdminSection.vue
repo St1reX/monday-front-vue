@@ -25,8 +25,8 @@ import ContractorMapDialog from './ContractorMapDialog.vue'
 import { useAdminContractors } from './composables/useAdminContractors'
 import { contractorCourierMeta } from '@/constants/contractors/contractorCouriers.const'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AppImage from '@/components/common/AppImage.vue'
 
 const {
   activeContractors,
@@ -50,40 +50,11 @@ const {
   selectedContractor,
 } = useAdminContractors()
 
-const failedPhotoUrls = ref(new Set<string>())
 const mapDialogVisible = ref(false)
 const animatedActiveContractors = useAnimatedNumber(activeContractors)
 const animatedContractorsWithEmail = useAnimatedNumber(contractorsWithEmail)
 const animatedContractorsWithPhone = useAnimatedNumber(contractorsWithPhone)
 const animatedContractorsWithLogo = useAnimatedNumber(contractorsWithLogo)
-
-function getContractorPhotoUrl(contractor: Contractor): string | undefined {
-  return resolveBackendAssetUrl(contractor.photo)
-}
-
-function hasContractorPhoto(contractor: Contractor): boolean {
-  const photoUrl = getContractorPhotoUrl(contractor)
-
-  return photoUrl !== undefined && !failedPhotoUrls.value.has(photoUrl)
-}
-
-function handleContractorPhotoError(contractor: Contractor): void {
-  const photoUrl = getContractorPhotoUrl(contractor)
-
-  if (!photoUrl || failedPhotoUrls.value.has(photoUrl)) return
-
-  failedPhotoUrls.value = new Set([...failedPhotoUrls.value, photoUrl])
-}
-
-function getContractorInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  const initials = words
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-
-  return initials || 'KO'
-}
 
 function getCourierLabel(contractor: Contractor): string {
   return contractor.preferredCourierLabel
@@ -190,13 +161,10 @@ function openMap(): void {
           >
             <div class="contractor-card__header">
               <div class="contractor-card__logo">
-                <img
-                  v-if="hasContractorPhoto(contractor)"
-                  :src="getContractorPhotoUrl(contractor)"
+                <AppImage
+                  :source="contractor.photo"
                   alt=""
-                  @error="handleContractorPhotoError(contractor)"
                 />
-                <span v-else>{{ getContractorInitials(contractor.name) }}</span>
               </div>
 
               <div class="contractor-card__title">
@@ -231,13 +199,10 @@ function openMap(): void {
         <template v-if="selectedContractor">
           <div class="contractor-details__hero">
             <div class="contractor-details__logo">
-              <img
-                v-if="hasContractorPhoto(selectedContractor)"
-                :src="getContractorPhotoUrl(selectedContractor)"
+              <AppImage
+                :source="selectedContractor.photo"
                 alt=""
-                @error="handleContractorPhotoError(selectedContractor)"
               />
-              <span v-else>{{ getContractorInitials(selectedContractor.name) }}</span>
             </div>
             <h2>{{ selectedContractor.name }}</h2>
           </div>
@@ -532,6 +497,12 @@ function openMap(): void {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.contractor-card__logo :deep(.app-image__placeholder),
+.contractor-details__logo :deep(.app-image__placeholder) {
+  width: 100%;
+  height: 100%;
 }
 
 .contractor-courier-badge {
