@@ -23,7 +23,7 @@ import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
 import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
-import { type DepartmentSlug } from '@/constants/departments'
+import type { DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
 import { notificationsApiClient } from '@/api/notifications/NotificationsApiClient'
@@ -40,12 +40,6 @@ type NavigationItem = {
   to?: RouteLocationRaw
   departmentRouteName?: 'orders-menu' | 'orders-archive' | 'shortages'
   disabled?: boolean
-}
-
-type DepartmentNavigationOption = {
-  slug: DepartmentSlug
-  name: string
-  shortcut: string
 }
 
 const route = useRoute()
@@ -70,30 +64,22 @@ const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia' },
 ])
 
-const departmentNavigationOptions = computed<DepartmentNavigationOption[]>(() => {
-  const user = authStore.user
-  if (!user) return []
-
-  const departmentMap = new Map<DepartmentSlug, DepartmentNavigationOption>()
-
-  user.access.departments.forEach((access) => {
-    if (!hasRequiredAccessLevel(access.accessLevel, accessLevels.read)) return
-
-    departmentMap.set(access.departmentSlug, {
-      slug: access.departmentSlug,
-      name: access.departmentName,
-      shortcut: access.departmentName.charAt(0).toLocaleUpperCase('pl-PL'),
-    })
-  })
-
-  return [...departmentMap.values()].sort((left, right) => left.name.localeCompare(right.name, 'pl'))
-})
-
 const activeNavigationKey = computed(() => route.meta.navigationKey)
+const activeDepartmentSlug = computed<DepartmentSlug | undefined>(() => {
+  const currentDepartmentSlug = String(route.params.department ?? '') as DepartmentSlug
+  const accessibleDepartments = (authStore.user?.access.departments ?? []).filter(({ accessLevel }) =>
+    hasRequiredAccessLevel(accessLevel, accessLevels.read),
+  )
+
+  return accessibleDepartments.some(({ departmentSlug }) => departmentSlug === currentDepartmentSlug)
+    ? currentDepartmentSlug
+    : accessibleDepartments[0]?.departmentSlug
+})
 const enabledNavigationItems = computed(() =>
   navigationItems.value.filter(
     (navigationItem) =>
-      (navigationItem.to || navigationItem.departmentRouteName) && !navigationItem.disabled,
+      (navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
+      !navigationItem.disabled,
   ),
 )
 const disabledNavigationItems = computed(() =>
@@ -189,13 +175,12 @@ async function logout(): Promise<void> {
   }, 900)
 }
 
-function getDepartmentRoute(
-  item: NavigationItem,
-  departmentSlug: DepartmentSlug,
-): RouteLocationRaw {
+function getNavigationRoute(item: NavigationItem): RouteLocationRaw {
+  if (item.to) return item.to
+
   return {
     name: item.departmentRouteName,
-    params: { department: departmentSlug },
+    params: { department: activeDepartmentSlug.value },
   }
 }
 
@@ -228,55 +213,17 @@ function getDepartmentRoute(
       </div>
 
       <nav class="app-header__nav" aria-label="Główna nawigacja">
-        <template v-for="item in enabledNavigationItems" :key="item.key">
-          <div v-if="item.departmentRouteName" class="app-header__nav-menu">
-            <button
-              class="app-header__nav-item"
-              :class="{ 'is-active': activeNavigationKey === item.key }"
-              type="button"
-              :title="item.label"
-              aria-haspopup="true"
-            >
-              <component :is="item.icon" :size="16" />
-              <span>{{ item.label }}</span>
-            </button>
-
-            <div class="app-header__nav-dropdown" role="menu">
-              <RouterLink
-                v-for="department in departmentNavigationOptions"
-                :key="department.slug"
-                class="app-header__nav-department"
-                :class="{
-                  'is-active':
-                    activeNavigationKey === item.key && route.params.department === department.slug,
-                }"
-                :to="getDepartmentRoute(item, department.slug)"
-                role="menuitem"
-              >
-                <strong>{{ department.shortcut }}</strong>
-                <span>{{ department.name }}</span>
-              </RouterLink>
-            </div>
-          </div>
-
-          <RouterLink
-            v-else
-            v-slot="{ href, navigate }"
-            :to="item.to as RouteLocationRaw"
-            custom
-          >
-            <a
-              :href="href"
-              class="app-header__nav-item"
-              :class="{ 'is-active': activeNavigationKey === item.key }"
-              :title="item.label"
-              @click="navigate"
-            >
-              <component :is="item.icon" :size="16" />
-              <span>{{ item.label }}</span>
-            </a>
-          </RouterLink>
-        </template>
+        <RouterLink
+          v-for="item in enabledNavigationItems"
+          :key="item.key"
+          class="app-header__nav-item"
+          :class="{ 'is-active': activeNavigationKey === item.key }"
+          :to="getNavigationRoute(item)"
+          :title="item.label"
+        >
+          <component :is="item.icon" :size="16" />
+          <span>{{ item.label }}</span>
+        </RouterLink>
 
         <button
           v-for="item in disabledNavigationItems"
@@ -503,34 +450,15 @@ function getDepartmentRoute(
   position: relative;
   min-width: 0;
   flex-wrap: nowrap;
-  gap: 7px;
+  gap: 4px;
   justify-content: center;
   overflow: visible;
   scrollbar-width: thin;
-  padding: 8px;
-  border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: var(--app-radius);
-  background: rgba(255, 255, 255, 0.52);
-}
-
-.app-header__nav-menu {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-  padding-bottom: 12px;
-  margin-bottom: -12px;
-}
-
-.app-header__nav-menu::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: -10px;
-  right: -10px;
-  height: 14px;
+  padding: 6px 0 9px;
 }
 
 .app-header__nav-item {
+  position: relative;
   min-height: 36px;
   display: inline-flex;
   align-items: center;
@@ -538,9 +466,9 @@ function getDepartmentRoute(
   flex: 0 0 auto;
   justify-content: center;
   min-width: 36px;
-  padding: 0 9px;
+  padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: var(--app-radius);
+  border-radius: 6px;
   background: transparent;
   color: var(--app-text-muted);
   cursor: pointer;
@@ -551,7 +479,6 @@ function getDepartmentRoute(
   white-space: nowrap;
   transition:
     background 0.18s ease,
-    border-color 0.18s ease,
     color 0.18s ease;
 }
 
@@ -566,83 +493,23 @@ function getDepartmentRoute(
 }
 
 .app-header__nav-item.is-active {
-  border-color: rgba(18, 31, 104, 0.22);
-  background: var(--color-primary-50);
   color: var(--app-primary);
-  box-shadow: inset 0 0 0 1px rgba(18, 31, 104, 0.08);
+}
+
+.app-header__nav-item.is-active::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  bottom: -9px;
+  left: 11px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primary-500), var(--color-primary-800));
 }
 
 .app-header__nav-item.is-disabled {
   opacity: 0.44;
   cursor: not-allowed;
-}
-
-.app-header__nav-dropdown {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 50%;
-  z-index: 80;
-  min-width: 210px;
-  display: grid;
-  gap: 4px;
-  padding: 7px;
-  border: 1px solid rgba(126, 131, 153, 0.22);
-  border-radius: var(--app-radius);
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 18px 40px rgba(18, 31, 104, 0.16);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -4px);
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
-}
-
-.app-header__nav-menu:hover .app-header__nav-dropdown,
-.app-header__nav-menu:focus-within .app-header__nav-dropdown {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(-50%, 0);
-}
-
-.app-header__nav-department {
-  min-height: 38px;
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px 5px 5px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: var(--app-text-soft);
-  font-size: 0.82rem;
-  font-weight: 850;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.app-header__nav-department:hover,
-.app-header__nav-department.is-active {
-  border-color: rgba(18, 31, 104, 0.18);
-  background: var(--color-primary-50);
-  color: var(--app-primary);
-}
-
-.app-header__nav-department strong {
-  width: 30px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--color-neutral-100);
-  color: var(--app-primary);
-  font-size: 0.75rem;
-  font-weight: 950;
-}
-
-.app-header__nav-department span {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .app-header__actions {
