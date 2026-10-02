@@ -3,3 +3,8 @@ export type AdminStatisticsQuery = {
   dateFrom?: string
   dateTo?: string
 }
+
+export type DailyPerformanceStatisticsQuery = {
+  department: string
+  date: string
+}

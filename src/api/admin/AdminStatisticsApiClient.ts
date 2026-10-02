@@ -1,8 +1,12 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { AdminStatisticsQuery } from '@/types/admin/requests/adminStatistics.request.types'
+import type {
+  AdminStatisticsQuery,
+  DailyPerformanceStatisticsQuery,
+} from '@/types/admin/requests/adminStatistics.request.types'
 import type {
   AdminStatistics,
   CurrentProductionStatistics,
+  DailyPerformanceStatistics,
 } from '@/types/admin/responses/adminStatistics.response.types'
 
 class AdminStatisticsApiClient extends ApiClient {
@@ -14,6 +18,12 @@ class AdminStatisticsApiClient extends ApiClient {
     return this.get<CurrentProductionStatistics>('/statistics/current-production', {
       params: { department },
     })
+  }
+
+  getDailyPerformanceStatistics(
+    query: DailyPerformanceStatisticsQuery,
+  ): Promise<DailyPerformanceStatistics> {
+    return this.get<DailyPerformanceStatistics>('/statistics/daily-performance', { params: query })
   }
 }
 

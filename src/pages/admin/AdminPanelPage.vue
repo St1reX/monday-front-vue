@@ -8,6 +8,7 @@ import {
   Building2,
   ChevronDown,
   Factory,
+  Gauge,
   LogOut,
   Map,
   Layers3,
@@ -45,6 +46,7 @@ import ContractorsAdminSection from './components/contractors/ContractorsAdminSe
 import AdminAnnouncementsSection from './components/announcements/AdminAnnouncementsSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
 import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
+import AdminPerformanceStatisticsSection from './components/statistics/AdminPerformanceStatisticsSection.vue'
 import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
 import AdminTicketsSection from './components/tickets/AdminTicketsSection.vue'
 import AdminPermissionsSection from './components/permissions/AdminPermissionsSection.vue'
@@ -60,6 +62,7 @@ type AdminSection =
   | 'contractors'
   | 'announcements'
   | 'statistics'
+  | 'performance-statistics'
   | 'print-jobs'
   | 'locations'
   | 'locations-map'
@@ -92,12 +95,15 @@ const activeSection = ref<AdminSection>(
       ? 'locations'
       : route.query.source
         ? 'print-jobs'
-        : 'products',
+        : route.query.statisticsView === 'performance'
+          ? 'performance-statistics'
+          : 'products',
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
   'Kolejka druku': route.query.source !== undefined,
   'Oddziały firmy':
     route.query.locationType !== undefined || route.query.locationsMap !== undefined,
+  Statystyki: route.query.statisticsView === 'performance',
 })
 
 const navigationGroups: AdminNavigationGroup[] = [
@@ -156,7 +162,14 @@ const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'System',
     items: [
-      { label: 'Statystyki', icon: BarChart3, section: 'statistics' },
+      {
+        label: 'Statystyki',
+        icon: BarChart3,
+        children: [
+          { label: 'Przegląd', icon: BarChart3, section: 'statistics' },
+          { label: 'Wydajność', icon: Gauge, section: 'performance-statistics' },
+        ],
+      },
       { label: 'Ustawienia działów', icon: Settings2, section: 'departments' },
       { label: 'Uprawnienia', icon: ShieldCheck, section: 'permissions' },
     ],
@@ -230,8 +243,27 @@ function selectSection(
     return
   }
 
+  if (section === 'performance-statistics') {
+    void router.replace({
+      query: {
+        ...route.query,
+        source: undefined,
+        locationType: undefined,
+        locationsMap: undefined,
+        statisticsView: 'performance',
+      },
+    })
+    return
+  }
+
   void router.replace({
-    query: { ...route.query, source: undefined, locationType: undefined, locationsMap: undefined },
+    query: {
+      ...route.query,
+      source: undefined,
+      locationType: undefined,
+      locationsMap: undefined,
+      statisticsView: undefined,
+    },
   })
 }
 
@@ -372,6 +404,7 @@ function goHome(): void {
       <ContractorsAdminSection v-else-if="activeSection === 'contractors'" />
       <AdminAnnouncementsSection v-else-if="activeSection === 'announcements'" />
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />
+      <AdminPerformanceStatisticsSection v-else-if="activeSection === 'performance-statistics'" />
       <AdminPrintJobsSection v-else-if="activeSection === 'print-jobs'" />
       <AdminLocationsSection v-else-if="activeSection === 'locations'" />
       <AdminLocationsMapSection v-else-if="activeSection === 'locations-map'" />

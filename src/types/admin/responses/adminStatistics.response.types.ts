@@ -59,3 +59,29 @@ export type CurrentProductionStatistics = {
     share: number
   }>
 }
+
+export type DailyPerformanceStatistics = {
+  wholesale: {
+    completedItems: number
+    completedQty: number
+    cutItems: number
+    cutQty: number
+    activeWorkers: number
+    workerCompletion: Array<{
+      userId: number
+      username: string
+      completedItems: number
+    }>
+  }
+  shortages: {
+    completedItems: number
+    completedQty: number
+    cutItems: number
+    cutQty: number
+  }
+  productionRate: {
+    qtyPerMinute: number
+    completedQty: number
+    elapsedMinutes: number
+  } | null
+}
