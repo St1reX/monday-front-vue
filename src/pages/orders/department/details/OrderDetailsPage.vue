@@ -3,6 +3,7 @@ import {
   Boxes,
   ClipboardList,
   Download,
+  Printer,
   ClipboardCheck,
   FilterX,
   RefreshCw,
@@ -26,6 +27,7 @@ import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
+import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
@@ -37,6 +39,7 @@ const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
 const isDownloadingDxfArchive = ref(false)
 const toast = useAppToast()
+const { printOrderItems } = useOrderItemsPrint()
 
 const {
   assigneeFilterOptions,
@@ -68,6 +71,7 @@ const {
   lockedOrderDialogVisible,
   openEditDialog,
   order,
+  pallets,
   palletAssignmentOptions,
   palletOptions,
   saveItem,
@@ -125,6 +129,17 @@ async function downloadDxfArchive(): Promise<void> {
   } finally {
     isDownloadingDxfArchive.value = false
   }
+}
+
+function printFilteredItems(): void {
+  if (!order.value || !filteredItems.value.length) {
+    toast.warning('Brak pozycji', 'Zmień filtry, aby wydrukować przynajmniej jedną pozycję.')
+    return
+  }
+
+  if (printOrderItems({ order: order.value, items: filteredItems.value, pallets: pallets.value })) return
+
+  toast.warning('Nie udało się otworzyć wydruku', 'Zezwól przeglądarce na otwieranie nowych kart.')
 }
 </script>
 
@@ -310,6 +325,10 @@ async function downloadDxfArchive(): Promise<void> {
           >
             <Download :size="18" />
             <strong>{{ isDownloadingDxfArchive ? 'Przygotowuję DXF...' : 'Pobierz wszystkie DXF' }}</strong>
+          </button>
+          <button type="button" class="order-details-page__action-card" @click="printFilteredItems">
+            <Printer :size="18" />
+            <strong>Drukuj tabelę</strong>
           </button>
         </div>
 
