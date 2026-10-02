@@ -126,7 +126,7 @@ function isItemLocked(item: OrderItem): boolean {
     <Column header="Osoba">
       <template #body="{ data: item }">
         <Select
-          :model-value="item.product.assignedToId"
+          :model-value="item.assignedToId ?? item.product.assignedToId"
           :options="userOptions"
           option-label="label"
           option-value="value"

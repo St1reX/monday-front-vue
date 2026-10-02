@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
 import type { ReadyForWarehouseErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
-import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppToast } from '@/composables/useAppToast'
 import { useAuthStore } from '@/stores/auth.store'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
@@ -45,7 +44,6 @@ type UseOrderDetailsItemsOptions = {
   lasers: Ref<Laser[]>
   users: Ref<ProductAssignee[]>
   refreshItemsAndPallets: (orderId: number) => Promise<void>
-  setItems: (items: OrderItem[]) => void
   setOrder: (order: Order) => void
   upsertItem: (item: OrderItem) => void
   handleItemConflict: (itemId: number) => void
@@ -59,7 +57,6 @@ export function useOrderDetailsItems({
   lasers,
   users,
   refreshItemsAndPallets,
-  setItems,
   setOrder,
   upsertItem,
   handleItemConflict,
@@ -149,19 +146,12 @@ export function useOrderDetailsItems({
       .map((laser) => ({ label: laser.name, value: laser.id })),
   ])
   const userOptions = computed(() => [
-    { label: 'Bez osoby', value: null },
+    { label: 'Opiekun produktu', value: null },
     ...users.value.map((user) => ({ label: user.username, value: user.id })),
   ])
   const assigneeFilterOptions = computed(() => [
     { label: 'Wszystkie osoby', value: null },
-    ...[...new Map(
-      items.value
-        .map((item) => item.product.assignedTo)
-        .filter((assignee): assignee is ProductAssignee => Boolean(assignee))
-        .map((assignee) => [assignee.id, assignee]),
-    ).values()]
-      .sort((left, right) => left.username.localeCompare(right.username, 'pl'))
-      .map((assignee) => ({ label: assignee.username, value: assignee.id })),
+    ...getAssigneeFilterOptions(items.value),
   ])
 
   const filteredItems = computed(() => {
@@ -173,7 +163,7 @@ export function useOrderDetailsItems({
           !query ||
           normalize(item.product.skuCode).includes(query) ||
           normalize(item.product.model).includes(query) ||
-          normalize(item.product.assignedTo?.username).includes(query) ||
+          normalize(getItemAssignee(item)?.username).includes(query) ||
           normalize(item.notes).includes(query) ||
           normalize(item.laser?.name).includes(query) ||
           normalize(getPalletName(item.palletId)).includes(query)
@@ -181,7 +171,7 @@ export function useOrderDetailsItems({
         const matchesLaser = filters.laserId === null || item.laserId === filters.laserId
         const matchesPallet = filters.palletId === null || item.palletId === filters.palletId
         const matchesAssignee =
-          filters.assignedToId === null || item.product.assignedToId === filters.assignedToId
+          filters.assignedToId === null || getItemAssignee(item)?.id === filters.assignedToId
 
         return matchesSearch && matchesStatus && matchesLaser && matchesPallet && matchesAssignee
       })
@@ -213,7 +203,7 @@ export function useOrderDetailsItems({
       status: item.status?.code ?? null,
       laserId: item.laserId,
       palletId: item.palletId,
-      assignedToId: item.product.assignedToId,
+      assignedToId: item.assignedToId ?? item.product.assignedToId,
       notes: item.notes ?? '',
     })
     dialogVisible.value = true
@@ -237,10 +227,13 @@ export function useOrderDetailsItems({
         return
       }
       const manualDimensions = form.manualDimensions.trim() || null
+      const assignedToId = form.assignedToId === getItemAssigneeId(previousItem)
+        ? undefined
+        : form.assignedToId
       const payload = {
         status: form.status,
         laserId: form.laserId,
-        assignedToId: form.assignedToId,
+        assignedToId,
         notes: form.notes.trim() || null,
       }
       const savedItem = await ordersApiClient.patchItem(order.value.id, form.id, {
@@ -307,26 +300,18 @@ export function useOrderDetailsItems({
     }
   }
 
-  async function changeProductAssignee(item: OrderItem, userId: number | null): Promise<void> {
-    if (isOrderLocked.value) return
+  async function changeItemAssignee(item: OrderItem, userId: number | null): Promise<void> {
+    if (!order.value || isOrderLocked.value) return
 
-    const assignment = await productsApiClient.setProductAssignment(item.productId, userId)
-
-    setItems(
-      items.value.map((candidate) => {
-        if (candidate.productId !== item.productId) return candidate
-
-        return {
-          ...candidate,
-          product: {
-            ...candidate.product,
-            assignedToId: assignment.assignedTo?.id ?? null,
-            assignedTo: assignment.assignedTo,
-          },
-        }
-      }),
-    )
-    showItemFieldChanged('Osoba', item)
+    try {
+      upsertItem(await ordersApiClient.patchItem(order.value.id, item.id, {
+        assignedToId: userId,
+        expectedUpdatedAt: item.updatedAt,
+      }))
+      showItemFieldChanged('Osoba', item)
+    } catch (error) {
+      handleItemUpdateError(error, item.id)
+    }
   }
 
   async function confirmReadyForWarehouse(): Promise<void> {
@@ -381,6 +366,36 @@ export function useOrderDetailsItems({
     if (!palletId) return 'Bez palety'
 
     return pallets.value.find((pallet) => pallet.id === palletId)?.name ?? `Paleta #${palletId}`
+  }
+
+  function getItemAssignee(item: OrderItem): ProductAssignee | null {
+    return item.assignedTo ?? item.product.assignedTo
+  }
+
+  function getItemAssigneeId(item: OrderItem): number | null {
+    return getItemAssignee(item)?.id ?? null
+  }
+
+  function getAssigneeFilterOptions(orderItems: OrderItem[]): Array<{ label: string; value: number }> {
+    const assignees = new Map<number, { assignee: ProductAssignee; itemCount: number }>()
+
+    orderItems.forEach((item) => {
+      const assignee = getItemAssignee(item)
+      if (!assignee) return
+
+      const current = assignees.get(assignee.id)
+      assignees.set(assignee.id, {
+        assignee,
+        itemCount: (current?.itemCount ?? 0) + 1,
+      })
+    })
+
+    return [...assignees.values()]
+      .sort((left, right) => left.assignee.username.localeCompare(right.assignee.username, 'pl'))
+      .map(({ assignee, itemCount }) => ({
+        label: `${assignee.username} (${itemCount})`,
+        value: assignee.id,
+      }))
   }
 
   function sortItems(left: OrderItem, right: OrderItem): number {
@@ -449,7 +464,7 @@ export function useOrderDetailsItems({
     const fields: string[] = []
     if ((previousItem.status?.code ?? null) !== form.status) fields.push('Status')
     if (previousItem.laserId !== form.laserId) fields.push('Laser')
-    if (previousItem.product.assignedToId !== form.assignedToId) fields.push('Osoba')
+    if ((previousItem.assignedToId ?? previousItem.product.assignedToId) !== form.assignedToId) fields.push('Osoba')
     if (previousItem.notes !== (form.notes.trim() || null)) fields.push('Uwagi')
     if (previousItem.product.manualDimensions !== manualDimensions) fields.push('Wymiar')
 
@@ -534,7 +549,7 @@ export function useOrderDetailsItems({
     changeItemLaser,
     changeItemPallet,
     changeItemStatus,
-    changeProductAssignee,
+    changeItemAssignee,
     clearFilters,
     confirmReadyForWarehouse,
     dialogVisible,

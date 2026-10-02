@@ -45,7 +45,7 @@ const {
   changeItemLaser,
   changeItemPallet,
   changeItemStatus,
-  changeProductAssignee,
+  changeItemAssignee,
   clearFilters,
   confirmReadyForWarehouse,
   dialogVisible,
@@ -343,7 +343,7 @@ async function downloadDxfArchive(): Promise<void> {
           :status-options="statusOptions"
           :user-options="userOptions"
           @edit="openEditDialog"
-          @update-assignee="changeProductAssignee"
+          @update-assignee="changeItemAssignee"
           @update-laser="changeItemLaser"
           @update-pallet="changeItemPallet"
           @update-status="changeItemStatus"

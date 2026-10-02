@@ -21,9 +21,6 @@ export function useOrderDetailsPage() {
     lasers: data.lasers,
     users: data.users,
     refreshItemsAndPallets: data.refreshItemsAndPallets,
-    setItems: (items) => {
-      data.items.value = items
-    },
     setOrder: (order) => {
       data.order.value = order
     },
