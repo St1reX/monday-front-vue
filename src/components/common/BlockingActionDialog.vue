@@ -46,11 +46,17 @@ function confirmAction(): void {
       <div class="blocking-action-dialog__body">
         <div class="blocking-action-dialog__title">
           <span><ShieldAlert :size="28" /></span>
-          <h2>{{ title }}</h2>
+          <div>
+            <h2>{{ title }}</h2>
+            <p>Tej operacji nie da się później cofnąć z poziomu zamówienia.</p>
+          </div>
         </div>
 
         <div class="blocking-action-dialog__warnings">
-          <strong v-for="warning in warnings" :key="warning">{{ warning }}</strong>
+          <div v-for="(warning, index) in warnings" :key="warning">
+            <span>{{ index + 1 }}</span>
+            <p>{{ warning }}</p>
+          </div>
         </div>
 
         <div v-if="errors?.length" class="blocking-action-dialog__errors">
@@ -92,22 +98,23 @@ function confirmAction(): void {
 }
 
 .blocking-action-dialog__shell {
-  border: 1px solid rgba(245, 158, 11, 0.42);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
   background: var(--color-white);
   color: var(--app-text);
-  box-shadow: 0 26px 70px rgba(18, 31, 104, 0.22), 0 0 0 8px rgba(245, 158, 11, 0.1);
+  box-shadow: 0 26px 70px rgba(18, 31, 104, 0.22);
   overflow: hidden;
 }
 
 .blocking-action-dialog__stripe {
-  padding: 12px 16px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(239, 68, 68, 0.1));
-  color: #92400e;
-  font-size: 0.95rem;
-  font-weight: 950;
-  text-align: center;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--color-neutral-50);
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+  font-weight: 900;
   text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .blocking-action-dialog__body {
@@ -128,9 +135,14 @@ function confirmAction(): void {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
+  border-radius: 14px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.blocking-action-dialog__title > div {
+  display: grid;
+  gap: 5px;
 }
 
 .blocking-action-dialog__title h2 {
@@ -141,18 +153,50 @@ function confirmAction(): void {
   line-height: 1.12;
 }
 
-.blocking-action-dialog__warnings {
-  display: grid;
-  gap: 10px;
+.blocking-action-dialog__title p {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-weight: 700;
+  line-height: 1.35;
 }
 
-.blocking-action-dialog__warnings strong {
-  padding: 12px;
-  border: 1px solid rgba(245, 158, 11, 0.28);
+.blocking-action-dialog__warnings {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: rgba(255, 251, 235, 0.78);
-  color: #78350f;
-  font-size: 0.95rem;
+}
+
+.blocking-action-dialog__warnings > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--color-neutral-50);
+}
+
+.blocking-action-dialog__warnings > div + div {
+  border-top: 1px solid var(--app-border);
+}
+
+.blocking-action-dialog__warnings span {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+  font-size: 0.74rem;
+  font-weight: 950;
+}
+
+.blocking-action-dialog__warnings p {
+  margin: 1px 0 0;
+  color: var(--app-text);
+  font-size: 0.9rem;
+  font-weight: 750;
   line-height: 1.35;
 }
 
@@ -187,9 +231,9 @@ function confirmAction(): void {
   align-items: flex-start;
   gap: 10px;
   padding: 13px;
-  border: 1px dashed rgba(245, 158, 11, 0.5);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--color-primary-50);
   color: var(--app-text);
   font-weight: 850;
   line-height: 1.35;
@@ -199,7 +243,7 @@ function confirmAction(): void {
   width: 20px;
   height: 20px;
   margin-top: 1px;
-  accent-color: #facc15;
+  accent-color: var(--app-primary);
 }
 
 .blocking-action-dialog__actions {

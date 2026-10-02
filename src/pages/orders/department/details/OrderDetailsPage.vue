@@ -6,6 +6,7 @@ import {
   Printer,
   ClipboardCheck,
   FilterX,
+  LockKeyhole,
   RefreshCw,
   Search,
   Scissors,
@@ -414,16 +415,19 @@ function printFilteredItems(): void {
       class="order-details-page__locked-dialog"
       :style="{ width: 'min(620px, calc(100vw - 24px))' }"
     >
-      <template #header>
-        <strong>Zamówienie zablokowane</strong>
-      </template>
-
       <div class="order-details-page__locked-content">
-        <p>
-          To zamówienie zostało zgłoszone na magazyn albo jest archiwalne. Edycja jest już
-          niedostępna.
-        </p>
-        <Button type="button" label="Rozumiem" @click="lockedOrderDialogVisible = false" />
+        <span class="order-details-page__locked-icon"><LockKeyhole :size="28" /></span>
+        <div class="order-details-page__locked-copy">
+          <span>Tryb podglądu</span>
+          <h2>Zamówienie jest nieedytowalne</h2>
+          <p>
+            Zostało już zgłoszone na magazyn albo jest archiwalne. Nadal możesz sprawdzić jego
+            dane, ale nie możesz zmieniać pozycji, palet ani parametrów.
+          </p>
+        </div>
+        <div class="order-details-page__locked-actions">
+          <Button type="button" label="Rozumiem" @click="lockedOrderDialogVisible = false" />
+        </div>
       </div>
     </Dialog>
   </main>
@@ -727,18 +731,68 @@ function printFilteredItems(): void {
   color: var(--app-text-muted);
 }
 
+.order-details-page__locked-dialog :deep(.p-dialog-header) {
+  display: none;
+}
+
+.order-details-page__locked-dialog :deep(.p-dialog-content) {
+  padding: 0;
+}
+
 .order-details-page__locked-content {
   display: grid;
-  justify-items: start;
-  gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
   color: var(--app-text);
 }
 
-.order-details-page__locked-content p {
+.order-details-page__locked-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.order-details-page__locked-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.order-details-page__locked-copy > span {
+  color: var(--app-primary);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.order-details-page__locked-copy h2 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 1.35rem;
+  font-weight: 950;
+}
+
+.order-details-page__locked-copy p {
   margin: 0;
   color: var(--app-text-muted);
   font-weight: 750;
   line-height: 1.45;
+}
+
+.order-details-page__locked-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @media (max-width: 1120px) {
@@ -763,6 +817,16 @@ function printFilteredItems(): void {
 
   .order-details-page__table-wrap :deep(.order-items-table) {
     min-width: 1180px;
+  }
+}
+
+@media (max-width: 520px) {
+  .order-details-page__locked-content {
+    grid-template-columns: 1fr;
+  }
+
+  .order-details-page__locked-actions > * {
+    flex: 1;
   }
 }
 
