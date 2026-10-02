@@ -136,8 +136,10 @@ function isShortageLocked(shortage: Shortage): boolean {
           </button>
           <div>
             <strong>{{ getShortageName(shortage) }}</strong>
-            <span>{{ getShortageSku(shortage) }}</span>
-            <small v-if="getShortageDimension(shortage)">{{ getShortageDimension(shortage) }}</small>
+            <span>
+              {{ getShortageSku(shortage) }}
+              <template v-if="getShortageDimension(shortage)"> • {{ getShortageDimension(shortage) }}</template>
+            </span>
           </div>
         </div>
       </template>
@@ -308,17 +310,17 @@ function isShortageLocked(shortage: Shortage): boolean {
 }
 
 .shortages-table__product div {
+  min-width: 0;
   display: grid;
   gap: 4px;
 }
 
 .shortages-table__product strong {
-  overflow: hidden;
   color: var(--app-text);
   font-size: 0.98rem;
   font-weight: 950;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 
 .shortages-table__product span,

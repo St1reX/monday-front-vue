@@ -3,19 +3,23 @@ import { useRoute } from 'vue-router'
 
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
-import type { Order, Pallet } from '@/types/orders/responses/orders.response.types'
+import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
 
 export function useOrderPalletsData() {
   const route = useRoute()
   const loader = useLoadSpinner()
   const order = ref<Order | null>(null)
+  const orderItems = ref<OrderItem[]>([])
   const pallets = ref<Pallet[]>([])
   const isLoadingPage = ref(false)
   const orderId = computed(() => Number(route.params.id))
   const isPageLoadingVisible = computed(() => isLoadingPage.value)
   const summary = computed(() => ({
     count: pallets.value.length,
-    ready: pallets.value.filter((pallet) => pallet.ready).length,
+    orderWeight: orderItems.value.reduce(
+      (sum, item) => sum + (item.product.weightKg ?? 0) * item.quantity,
+      0,
+    ),
     quantity: pallets.value.reduce((sum, pallet) => sum + pallet.summary.quantity, 0),
     weight: pallets.value.reduce((sum, pallet) => sum + pallet.summary.totalWeightKg, 0),
   }))
@@ -26,13 +30,15 @@ export function useOrderPalletsData() {
     if (!Number.isFinite(orderId.value)) return
     isLoadingPage.value = true
     try {
-      const [loadedOrder, loadedPallets] = await loader.run(() =>
+      const [loadedOrder, loadedOrderItems, loadedPallets] = await loader.run(() =>
         Promise.all([
           ordersApiClient.getOrder(orderId.value),
+          ordersApiClient.getItems(orderId.value),
           ordersApiClient.getPallets(orderId.value),
         ]),
       )
       order.value = loadedOrder
+      orderItems.value = loadedOrderItems
       pallets.value = sortPallets(loadedPallets, loadedOrder.departmentId)
     } finally {
       isLoadingPage.value = false
@@ -75,6 +81,7 @@ export function useOrderPalletsData() {
     keepPalletLists,
     loadPageData,
     order,
+    orderItems,
     orderId,
     pallets,
     summary,

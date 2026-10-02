@@ -77,7 +77,10 @@ function isItemLocked(item: OrderItem): boolean {
       <template #body="{ data: item }">
         <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
-          <span>{{ item.product.skuCode }}</span>
+          <span>
+            {{ item.product.skuCode }}
+            <template v-if="item.product.manualDimensions"> • {{ item.product.manualDimensions }}</template>
+          </span>
         </div>
       </template>
     </Column>

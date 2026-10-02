@@ -97,8 +97,8 @@ const {
           <strong>{{ summary.count }}</strong>
         </div>
         <div>
-          <span>Gotowe</span>
-          <strong>{{ summary.ready }}</strong>
+          <span>Waga zamówienia</span>
+          <strong>{{ summary.orderWeight.toFixed(2) }} kg</strong>
         </div>
         <div>
           <span>Ilość</span>

@@ -52,6 +52,7 @@ export type OrderItemProduct = {
   skuCode: string
   model: string
   manualDimensions: string | null
+  weightKg: number | null
   assignedToId: number | null
   assignedTo: {
     id: number

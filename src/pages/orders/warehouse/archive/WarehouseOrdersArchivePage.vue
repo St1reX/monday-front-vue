@@ -477,6 +477,10 @@ td {
   color: #fff !important;
   font-weight: 850;
 }
+.warehouse-orders-archive-page__status {
+  display: inline-flex;
+  width: fit-content;
+}
 .warehouse-orders-archive-page__quantity-cell {
   display: flex;
   min-width: 130px;
