@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Boxes, CheckCircle2, FileText, Pencil, Share2, Trash2 } from '@lucide/vue'
+import { Boxes, CheckCircle2, Pencil, Printer, Share2, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -20,7 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   delete: [pallet: Pallet]
   edit: [pallet: Pallet]
-  packingList: [pallet: Pallet]
+  documents: [pallet: Pallet]
   ready: [pallet: Pallet]
 }>()
 
@@ -93,11 +93,11 @@ function isPalletOwner(pallet: Pallet): boolean {
               type="button"
               text
               rounded
-              title="Packing list"
-              aria-label="Packing list"
-              @click="emit('packingList', pallet)"
+              title="Drukuj dokumenty palety"
+              aria-label="Drukuj dokumenty palety"
+              @click="emit('documents', pallet)"
             >
-              <FileText :size="16" />
+              <Printer :size="16" />
             </Button>
             <Button
               type="button"

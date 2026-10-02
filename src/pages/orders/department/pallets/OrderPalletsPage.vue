@@ -1,17 +1,27 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { Boxes, Plus, RefreshCw } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
+import { useRoute } from 'vue-router'
 
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
+import OrderPalletDocumentsDialog from './components/OrderPalletDocumentsDialog.vue'
 import OrderPalletFormDialog from './components/OrderPalletFormDialog.vue'
 import OrderPalletsTable from './components/OrderPalletsTable.vue'
 import OrderPalletWorkspaceDialog from './components/OrderPalletWorkspaceDialog.vue'
 import { useOrderPalletsPage } from './composables/useOrderPalletsPage'
-import { printPackingList } from './utils/palletDocuments'
+import { usePalletDocuments } from './composables/usePalletDocuments'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import type { Pallet } from '@/types/orders/responses/orders.response.types'
+
+const documentsDialogVisible = ref(false)
+const documentPallet = ref<Pallet | null>(null)
+const { printPackingList, printPalletLabel } = usePalletDocuments()
+const route = useRoute()
+const openedPalletQuery = ref<string | null>(null)
 
 const {
   canManagePallets,
@@ -49,6 +59,40 @@ const {
   workspaceError,
   workspacePallet,
 } = useOrderPalletsPage()
+
+function openDocumentsDialog(pallet: Pallet): void {
+  documentPallet.value = pallet
+  documentsDialogVisible.value = true
+}
+
+function printSelectedPackingList(): void {
+  if (order.value && documentPallet.value) printPackingList(order.value, documentPallet.value)
+}
+
+function printSelectedPalletLabel(): void {
+  if (order.value && documentPallet.value) printPalletLabel(order.value, documentPallet.value)
+}
+
+function openPalletFromUrl(): void {
+  const palletName = typeof route.query.pallet === 'string' ? route.query.pallet.trim() : ''
+  if (!palletName) {
+    openedPalletQuery.value = null
+    return
+  }
+  if (openedPalletQuery.value === palletName) return
+
+  const pallet = pallets.value.find((candidate) => candidate.name === palletName)
+  if (!pallet) return
+
+  openedPalletQuery.value = palletName
+  openEditDialog(pallet)
+}
+
+watch(
+  [pallets, () => route.query.pallet],
+  () => openPalletFromUrl(),
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -117,7 +161,7 @@ const {
         :pallets="pallets"
         @delete="confirmDeletePallet"
         @edit="openEditDialog"
-        @packing-list="(pallet) => order && printPackingList(order, pallet)"
+        @documents="openDocumentsDialog"
         @ready="confirmPalletReady"
       />
     </template>
@@ -134,6 +178,13 @@ const {
       @import-pallet="importPallet"
       @load-importable-pallets="loadImportablePallets"
       @save="savePallet"
+    />
+
+    <OrderPalletDocumentsDialog
+      v-model:visible="documentsDialogVisible"
+      :pallet="documentPallet"
+      @packing-list="printSelectedPackingList"
+      @pallet-label="printSelectedPalletLabel"
     />
 
     <OrderPalletWorkspaceDialog
