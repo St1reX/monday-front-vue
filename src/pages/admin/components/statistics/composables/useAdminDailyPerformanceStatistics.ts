@@ -11,8 +11,6 @@ const emptyStatistics: DailyPerformanceStatistics = {
     completedQty: 0,
     cutItems: 0,
     cutQty: 0,
-    activeWorkers: 0,
-    workerCompletion: [],
   },
   shortages: {
     completedItems: 0,
@@ -20,6 +18,7 @@ const emptyStatistics: DailyPerformanceStatistics = {
     cutItems: 0,
     cutQty: 0,
   },
+  workerCompletion: [],
   productionRate: null,
 }
 

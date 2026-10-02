@@ -23,7 +23,7 @@ const {
   statistics,
 } = useAdminDailyPerformanceStatistics()
 
-const { completedComparisonChart, cutComparisonChart, workerCompletionChart } =
+const { completedComparisonChart, cutComparisonChart, productionRateChart, workerCompletionChart } =
   useAdminDailyPerformanceCharts(statistics, formatNumber)
 
 const animatedWholesaleCompleted = useAnimatedNumber(
@@ -34,12 +34,6 @@ const animatedShortagesCompleted = useAnimatedNumber(
   computed(() => statistics.value.shortages.completedItems),
 )
 const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.shortages.cutItems))
-const productionRateProgress = computed(() => {
-  const rate = statistics.value.productionRate?.qtyPerMinute
-  if (!rate) return 0
-
-  return Math.round((rate / Math.max(1, Math.ceil(rate * 1.25))) * 100)
-})
 </script>
 
 <template>
@@ -109,17 +103,17 @@ const productionRateProgress = computed(() => {
       <article class="performance-card">
         <div class="performance-card__heading">
           <div>
-            <span class="performance-card__eyebrow"><UsersRound :size="15" /> Zamówienia hurtowe</span>
-            <h2>Ukończone pozycje według użytkownika</h2>
+            <span class="performance-card__eyebrow"><UsersRound :size="15" /> Wykonawcy</span>
+            <h2>Ukończone sztuki według użytkownika</h2>
           </div>
-          <span>pozycje</span>
+          <span>sztuki</span>
         </div>
         <div
-          v-if="statistics.wholesale.workerCompletion.length"
+          v-if="statistics.workerCompletion.length"
           ref="workerCompletionChart"
           class="performance-chart"
         />
-        <p v-else class="performance-card__empty">Brak ukończonych pozycji tego dnia.</p>
+        <p v-else class="performance-card__empty">Brak ukończonych sztuk tego dnia.</p>
       </article>
 
       <article class="performance-card">
@@ -129,15 +123,7 @@ const productionRateProgress = computed(() => {
             <h2>Średnia z dnia</h2>
           </div>
         </div>
-        <div
-          class="performance-rate-chart"
-          :style="{ '--production-rate-progress': `${productionRateProgress}%` }"
-        >
-          <div class="performance-rate-chart__content">
-            <strong>{{ statistics.productionRate?.qtyPerMinute.toFixed(2) ?? '—' }}</strong>
-            <span>szt. / min</span>
-          </div>
-        </div>
+        <div ref="productionRateChart" class="performance-rate-chart" />
         <p v-if="statistics.productionRate" class="performance-rate-summary">
           {{ formatNumber(statistics.productionRate.completedQty) }} szt. w {{ formatNumber(statistics.productionRate.elapsedMinutes) }} min
         </p>
@@ -165,6 +151,7 @@ const productionRateProgress = computed(() => {
           </div>
           <span>sztuki</span>
         </div>
+        <span class="performance-card__notice">Dane testowe — nie traktuj ich jako wiarygodne.</span>
         <div ref="cutComparisonChart" class="performance-chart" />
       </article>
 
@@ -200,11 +187,8 @@ const productionRateProgress = computed(() => {
 .performance-card__heading > span { color: var(--app-text-muted); font-size: .72rem; }
 .performance-card__eyebrow { display: flex; align-items: center; gap: 5px; }
 .performance-chart { height: 238px; margin-top: 14px; }
-.performance-rate-chart { --production-rate-progress: 0%; position: relative; width: 236px; height: 236px; display: grid; place-items: center; margin: 18px auto; border-radius: 50%; background: conic-gradient(from 225deg, #2d9a71 var(--production-rate-progress), #e9edf2 0); }
-.performance-rate-chart::before { width: calc(100% - 24px); height: calc(100% - 24px); border-radius: inherit; background: var(--app-surface); content: ''; }
-.performance-rate-chart__content { position: absolute; display: grid; justify-items: center; gap: 5px; }
-.performance-rate-chart__content strong { color: #17233d; font-size: 2.25rem; letter-spacing: -.05em; }
-.performance-rate-chart__content span { color: var(--app-text-muted); font-size: .82rem; font-weight: 700; }
+.performance-rate-chart { height: 236px; margin: 12px auto 18px; }
+.performance-card__notice { display: block; margin-top: 8px; color: #a86f1f; font-size: .72rem; font-weight: 650; }
 .performance-rate-summary { margin: -8px 0 0; color: var(--app-text-muted); font-size: .82rem; text-align: center; }
 .performance-card__empty { margin: 103px 0; color: var(--app-text-muted); font-size: .86rem; text-align: center; }
 @media (max-width: 1100px) { .performance-metrics { grid-template-columns: repeat(2, 1fr); } }

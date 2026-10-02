@@ -1,10 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
-import {
-  init,
-  type BarSeriesOption,
-  type ECharts,
-  type EChartsOption,
-} from 'echarts'
+import { init, type BarSeriesOption, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
 import type { DailyPerformanceStatistics } from '@/types/admin/responses/adminStatistics.response.types'
@@ -16,6 +11,7 @@ export function useAdminDailyPerformanceCharts(
   const workerCompletionChart = ref<HTMLElement>()
   const completedComparisonChart = ref<HTMLElement>()
   const cutComparisonChart = ref<HTMLElement>()
+  const productionRateChart = ref<HTMLElement>()
   const charts: ECharts[] = []
   let resizeObserver: ResizeObserver | undefined
 
@@ -26,7 +22,7 @@ export function useAdminDailyPerformanceCharts(
   function renderCharts(): void {
     destroyCharts()
 
-    if (workerCompletionChart.value && statistics.value.wholesale.workerCompletion.length) {
+    if (workerCompletionChart.value && statistics.value.workerCompletion.length) {
       const chart = init(workerCompletionChart.value)
       charts.push(chart)
       chart.setOption(createWorkerCompletionChartOption(statistics.value, formatNumber))
@@ -44,6 +40,7 @@ export function useAdminDailyPerformanceCharts(
       statistics.value.shortages.cutQty,
       formatNumber,
     )
+    renderProductionRateChart(productionRateChart.value, statistics.value.productionRate)
   }
 
   function renderComparisonChart(
@@ -59,11 +56,24 @@ export function useAdminDailyPerformanceCharts(
     chart.setOption(createComparisonChartOption(wholesaleValue, shortagesValue, numberFormatter))
   }
 
+  function renderProductionRateChart(
+    element: HTMLElement | undefined,
+    productionRate: DailyPerformanceStatistics['productionRate'],
+  ): void {
+    if (!element) return
+
+    const chart = init(element)
+    charts.push(chart)
+    chart.setOption(createProductionRateChartOption(productionRate))
+  }
+
   onMounted(() => {
     resizeObserver = new ResizeObserver(() => charts.forEach((chart) => chart.resize()))
-    ;[workerCompletionChart, completedComparisonChart, cutComparisonChart].forEach((target) => {
-      if (target.value) resizeObserver?.observe(target.value)
-    })
+    ;[workerCompletionChart, completedComparisonChart, cutComparisonChart, productionRateChart].forEach(
+      (target) => {
+        if (target.value) resizeObserver?.observe(target.value)
+      },
+    )
   })
 
   watch(
@@ -80,30 +90,39 @@ export function useAdminDailyPerformanceCharts(
     destroyCharts()
   })
 
-  return { completedComparisonChart, cutComparisonChart, workerCompletionChart }
+  return { completedComparisonChart, cutComparisonChart, productionRateChart, workerCompletionChart }
 }
 
 function createWorkerCompletionChartOption(
   statistics: DailyPerformanceStatistics,
   formatNumber: (value: number) => string,
 ): EChartsOption {
-  const workers = statistics.wholesale.workerCompletion
+  const workers = statistics.workerCompletion
 
   return {
     animationDuration: uiAnimationDurations.chart,
     animationEasing: 'cubicOut',
-    grid: { top: 8, right: 42, bottom: 8, left: 12, containLabel: true },
+    animationDurationUpdate: uiAnimationDurations.chartUpdate,
+    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: '#7e8399', fontSize: 11 } },
+    grid: { top: 36, right: 12, bottom: 34, left: 38 },
     tooltip: createTooltipOption(formatNumber),
-    xAxis: { type: 'value', show: false },
-    yAxis: {
+    xAxis: {
       type: 'category',
-      inverse: true,
       data: workers.map((worker) => worker.username),
       axisTick: { show: false },
-      axisLine: { show: false },
-      axisLabel: { color: '#27354d', fontSize: 11, width: 150, overflow: 'truncate' },
+      axisLine: { lineStyle: { color: '#eef0f5' } },
+      axisLabel: { color: '#7e8399', fontSize: 10, interval: 0, width: 80, overflow: 'truncate' },
     },
-    series: [createBarSeries(workers.map((worker) => worker.completedItems), '#121f68', 14)],
+    yAxis: {
+      type: 'value',
+      min: 0,
+      axisLabel: { color: '#7e8399', fontSize: 10 },
+      splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
+    },
+    series: [
+      createWorkerBarSeries('Zamówienia hurtowe', workers.map((worker) => worker.wholesaleQty), '#121f68'),
+      createWorkerBarSeries('Braki', workers.map((worker) => worker.shortagesQty), '#5860d7'),
+    ],
   }
 }
 
@@ -115,7 +134,7 @@ function createComparisonChartOption(
   return {
     animationDuration: uiAnimationDurations.chart,
     animationEasing: 'cubicOut',
-    grid: { top: 18, right: 12, bottom: 26, left: 38 },
+    grid: { top: 24, right: 12, bottom: 28, left: 38 },
     tooltip: createTooltipOption(formatNumber),
     xAxis: {
       type: 'category',
@@ -126,11 +145,49 @@ function createComparisonChartOption(
     },
     yAxis: {
       type: 'value',
+      min: 0,
       splitNumber: 4,
       axisLabel: { color: '#7e8399', fontSize: 11 },
       splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
     },
-    series: [createBarSeries([wholesaleValue, shortagesValue], '#121f68', 42, '#d08a25')],
+    series: [createComparisonBarSeries([wholesaleValue, shortagesValue])],
+  }
+}
+
+function createProductionRateChartOption(
+  productionRate: DailyPerformanceStatistics['productionRate'],
+): EChartsOption {
+  const rate = productionRate?.qtyPerMinute ?? 0
+  const progress = rate ? 80 : 0
+
+  return {
+    animationDuration: uiAnimationDurations.chart,
+    animationEasing: 'cubicOut',
+    title: {
+      text: productionRate ? rate.toFixed(2) : '—',
+      subtext: 'szt. / min',
+      left: 'center',
+      top: '38%',
+      textStyle: { color: '#17233d', fontSize: 32, fontWeight: 750 },
+      subtextStyle: { color: '#7e8399', fontSize: 12, fontWeight: 700 },
+      itemGap: 7,
+    },
+    series: [
+      {
+        type: 'pie',
+        radius: ['70%', '84%'],
+        center: ['50%', '50%'],
+        startAngle: 120,
+        clockwise: true,
+        silent: true,
+        label: { show: false },
+        labelLine: { show: false },
+        data: [
+          { value: progress, itemStyle: { color: '#121f68', borderRadius: 12 } },
+          { value: 100 - progress, itemStyle: { color: '#e9edf2' } },
+        ],
+      },
+    ],
   }
 }
 
@@ -145,21 +202,30 @@ function createTooltipOption(formatNumber: (value: number) => string): EChartsOp
   }
 }
 
-function createBarSeries(
-  values: number[],
-  color: string,
-  barWidth: number,
-  secondColor?: string,
-): BarSeriesOption {
+function createWorkerBarSeries(name: string, values: number[], color: string): BarSeriesOption {
+  return {
+    name,
+    type: 'bar',
+    data: values,
+    barWidth: 16,
+    barGap: '35%',
+    showBackground: true,
+    backgroundStyle: { color: '#eef0f5', borderRadius: [8, 8, 8, 8] },
+    itemStyle: { color, borderRadius: [6, 6, 0, 0] },
+    label: { show: true, position: 'top', color: '#46536a', fontSize: 10 },
+  }
+}
+
+function createComparisonBarSeries(values: number[]): BarSeriesOption {
   return {
     type: 'bar',
     data: values,
-    barWidth,
+    barWidth: 42,
     showBackground: true,
-    backgroundStyle: { color: '#eef0f5', borderRadius: 99 },
+    backgroundStyle: { color: '#eef0f5', borderRadius: [8, 8, 8, 8] },
     itemStyle: {
-      borderRadius: [7, 7, 0, 0],
-      color: (params) => (params.dataIndex === 1 && secondColor ? secondColor : color),
+      borderRadius: [8, 8, 8, 8],
+      color: (params) => (params.dataIndex === 0 ? '#121f68' : '#5860d7'),
     },
     label: { show: true, position: 'top', color: '#46536a', fontSize: 11 },
   }
