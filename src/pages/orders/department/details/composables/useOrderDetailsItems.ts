@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch, type Ref } from 'vue'
+import { computed, onScopeDispose, reactive, ref, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/errors'
@@ -34,6 +34,8 @@ export type OrderItemForm = {
   assignedToId: number | null
   notes: string
 }
+
+const statusSortDelayMs = 20_000
 
 type UseOrderDetailsItemsOptions = {
   items: Ref<OrderItem[]>
@@ -73,6 +75,8 @@ export function useOrderDetailsItems({
   const isSaving = ref(false)
   const formError = ref<string | null>(null)
   const lockedOrderDialogShownFor = ref<number | null>(null)
+  const delayedStatusSortOrders = ref(new Map<number, number>())
+  const statusSortDelayTimers = new Map<number, ReturnType<typeof window.setTimeout>>()
 
   const filters = reactive<OrderItemFilters>({
     assignedToId: null,
@@ -266,7 +270,14 @@ export function useOrderDetailsItems({
     if (!order.value || isOrderLocked.value) return
 
     try {
-      upsertItem(await ordersApiClient.patchItemStatus(order.value.id, item.id, statusCode, item.updatedAt))
+      const updatedItem = await ordersApiClient.patchItemStatus(
+        order.value.id,
+        item.id,
+        statusCode,
+        item.updatedAt,
+      )
+      delayItemStatusSort(item)
+      upsertItem(updatedItem)
       showItemFieldChanged('Status', item)
     } catch (error) {
       handleItemUpdateError(error, item.id)
@@ -380,7 +391,29 @@ export function useOrderDetailsItems({
   }
 
   function getItemStatusSortOrder(item: OrderItem): number {
-    return item.status?.sortOrder ?? 0
+    return delayedStatusSortOrders.value.get(item.id) ?? item.status?.sortOrder ?? 0
+  }
+
+  function delayItemStatusSort(item: OrderItem): void {
+    const existingTimer = statusSortDelayTimers.get(item.id)
+    if (existingTimer) window.clearTimeout(existingTimer)
+
+    if (!delayedStatusSortOrders.value.has(item.id)) {
+      delayedStatusSortOrders.value = new Map(delayedStatusSortOrders.value).set(
+        item.id,
+        item.status?.sortOrder ?? 0,
+      )
+    }
+
+    statusSortDelayTimers.set(
+      item.id,
+      window.setTimeout(() => {
+        statusSortDelayTimers.delete(item.id)
+        const nextDelayedSortOrders = new Map(delayedStatusSortOrders.value)
+        nextDelayedSortOrders.delete(item.id)
+        delayedStatusSortOrders.value = nextDelayedSortOrders
+      }, statusSortDelayMs),
+    )
   }
 
   function isItemFinished(item: OrderItem): boolean {
@@ -392,6 +425,10 @@ export function useOrderDetailsItems({
       .trim()
       .toLowerCase()
   }
+
+  onScopeDispose(() => {
+    statusSortDelayTimers.forEach((timer) => window.clearTimeout(timer))
+  })
 
   function handleItemUpdateError(error: unknown, itemId: number): void {
     if (error instanceof ApiError && error.status === 409) {
