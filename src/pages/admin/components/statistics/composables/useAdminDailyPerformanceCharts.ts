@@ -210,7 +210,7 @@ function createWorkerBarSeries(name: string, values: number[], color: string): B
     barWidth: 16,
     barGap: '35%',
     showBackground: true,
-    backgroundStyle: { color: '#eef0f5', borderRadius: [8, 8, 8, 8] },
+    backgroundStyle: { color: '#eef0f5', borderRadius: [6, 6, 0, 0] },
     itemStyle: { color, borderRadius: [6, 6, 0, 0] },
     label: { show: true, position: 'top', color: '#46536a', fontSize: 10 },
   }
@@ -222,9 +222,9 @@ function createComparisonBarSeries(values: number[]): BarSeriesOption {
     data: values,
     barWidth: 42,
     showBackground: true,
-    backgroundStyle: { color: '#eef0f5', borderRadius: [8, 8, 8, 8] },
+    backgroundStyle: { color: '#eef0f5', borderRadius: [6, 6, 0, 0] },
     itemStyle: {
-      borderRadius: [8, 8, 8, 8],
+      borderRadius: [6, 6, 0, 0],
       color: (params) => (params.dataIndex === 0 ? '#121f68' : '#5860d7'),
     },
     label: { show: true, position: 'top', color: '#46536a', fontSize: 11 },

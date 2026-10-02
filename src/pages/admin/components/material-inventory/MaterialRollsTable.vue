@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import moment from '@/utils/formatDate'
-import { formatWeight } from '@/utils/numberUtils'
 import { Box, Ellipsis, FileText, Search, X } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import moment from '@/utils/formatDate'
+import { formatWeight } from '@/utils/numberUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 const search = defineModel<string>('search', { required: true })
@@ -27,22 +28,16 @@ const emit = defineEmits<{
 
 const filteredRolls = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('pl-PL')
+
   return props.rolls.filter((roll) => {
     if (selectedLaserId.value !== null && roll.laserId !== selectedLaserId.value) return false
     if (!query) return true
+
     return [roll.number, roll.grade, roll.laserName, roll.width, roll.thickness]
       .filter((value) => value !== null)
       .some((value) => String(value).toLocaleLowerCase('pl-PL').includes(query))
   })
 })
-
-function getLaserBadgeClass(laserName: string): string {
-  const normalizedName = laserName.toLocaleLowerCase('pl-PL')
-  if (normalizedName.includes('tomek')) return 'laser-badge--tomek'
-  if (normalizedName.includes('kamionka')) return 'laser-badge--kamionka'
-  if (normalizedName.includes('groszek')) return 'laser-badge--groszek'
-  return 'laser-badge--default'
-}
 
 function formatDate(value: string): string {
   return moment(value).format('DD MMM YYYY')
@@ -64,7 +59,7 @@ function formatDate(value: string): string {
         <thead><tr><th>Numer wałka</th><th>Twardość</th><th>Wymiary</th><th>Waga</th><th>Laser</th><th>Dokument</th><th>Przyjęcie</th><th aria-label="Akcje" /></tr></thead>
         <tbody>
           <tr v-for="roll in filteredRolls" :key="roll.id">
-            <td><strong>{{ roll.number }}</strong></td><td><small>Twardość: {{ roll.hardness }}</small></td><td>{{ roll.width }} × {{ roll.thickness }} mm</td><td><strong>{{ formatWeight(roll.weight) }} t</strong></td><td><Tag :value="roll.laserName" :class="['laser-badge', getLaserBadgeClass(roll.laserName)]" /></td>
+            <td><strong>{{ roll.number }}</strong></td><td><small>Twardość: {{ roll.hardness }}</small></td><td>{{ roll.width }} × {{ roll.thickness }} mm</td><td><strong>{{ formatWeight(roll.weight) }} t</strong></td><td><Tag :value="roll.laserName" class="laser-badge" :style="getLaserBadgeStyle(roll.laserName)" /></td>
             <td><div v-if="roll.documentPath" class="roll-document"><a :href="resolveBackendAssetUrl(roll.documentPath)" target="_blank" rel="noopener noreferrer" :title="roll.documentOriginalName || 'Otwórz dokument'"><FileText :size="15" /><span>{{ roll.documentOriginalName }}</span></a><Button v-if="!archiveMode && roll.machine === null" type="button" severity="secondary" text rounded aria-label="Usuń dokument" @click="emit('deleteDocument', roll)"><template #icon><X :size="14" /></template></Button></div><span v-else class="roll-document--empty">Brak</span></td>
             <td>{{ formatDate(roll.receivedDate) }}</td><td class="rolls-table__actions"><Button type="button" severity="secondary" text rounded aria-label="Akcje wałka" @click="emit('action', roll)"><template #icon><Ellipsis :size="19" /></template></Button></td>
           </tr>
@@ -75,6 +70,6 @@ function formatDate(value: string): string {
 </template>
 
 <style scoped>
-.rolls-panel { overflow: hidden; border: 1px solid #e4e9f2; border-radius: 8px; background: #fff; }.rolls-panel__toolbar { display: flex; gap: 14px; padding: 14px; border-bottom: 1px solid #e4e9f2; }.rolls-panel__filters { display: flex; align-items: center; gap: 10px; width: min(650px, 100%); }.rolls-search { position: relative; flex: 1 1 auto; }.rolls-search svg { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: #7c8ba1; }.rolls-search :deep(.p-inputtext) { width: 100%; padding-left: 38px; }.rolls-laser-filter { flex: 0 0 220px; }.rolls-table-wrap { overflow: auto; }.rolls-table { width: 100%; min-width: 1080px; border-collapse: collapse; }.rolls-table th { padding: 12px 16px; color: #75849a; font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }.rolls-table td { padding: 14px 16px; border-top: 1px solid #eef1f5; color: #45556c; font-size: .82rem; font-weight: 600; white-space: nowrap; }.rolls-table td > strong { color: #172033; }.rolls-table td small { display: block; margin-top: 5px; color: #8491a4; font-size: .7rem; }.rolls-table :deep(.p-tag) { font-size: .68rem; font-weight: 750; }.rolls-table :deep(.laser-badge) { border: 1px solid transparent; }.rolls-table :deep(.laser-badge--groszek) { border-color: #9be3ce; background: #e7fbf4; color: #0c6e51; }.rolls-table :deep(.laser-badge--kamionka) { border-color: #f6cf85; background: #fff5dc; color: #98600a; }.rolls-table :deep(.laser-badge--tomek) { border-color: #d0b6f5; background: #f4eeff; color: #6439a4; }.rolls-table :deep(.laser-badge--default) { border-color: #b8c9ef; background: #edf3ff; color: #345b9e; }.rolls-table__actions { width: 64px; }.rolls-state { min-height: 240px; display: grid; place-content: center; gap: 9px; color: #7b899d; font-size: .85rem; text-align: center; }.rolls-state strong { color: #4b5a71; }.roll-document { display: flex; align-items: center; gap: 3px; max-width: 190px; }.roll-document a { min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--app-primary); text-decoration: none; }.roll-document a:hover { text-decoration: underline; }.roll-document a span { overflow: hidden; text-overflow: ellipsis; }.roll-document--empty { color: #94a0b1; font-size: .76rem; }
+.rolls-panel { overflow: hidden; border: 1px solid #e4e9f2; border-radius: 8px; background: #fff; }.rolls-panel__toolbar { display: flex; gap: 14px; padding: 14px; border-bottom: 1px solid #e4e9f2; }.rolls-panel__filters { display: flex; align-items: center; gap: 10px; width: min(650px, 100%); }.rolls-search { position: relative; flex: 1 1 auto; }.rolls-search svg { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: #7c8ba1; }.rolls-search :deep(.p-inputtext) { width: 100%; padding-left: 38px; }.rolls-laser-filter { flex: 0 0 220px; }.rolls-table-wrap { overflow: auto; }.rolls-table { width: 100%; min-width: 1080px; border-collapse: collapse; }.rolls-table th { padding: 12px 16px; color: #75849a; font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }.rolls-table td { padding: 14px 16px; border-top: 1px solid #eef1f5; color: #45556c; font-size: .82rem; font-weight: 600; white-space: nowrap; }.rolls-table td > strong { color: #172033; }.rolls-table td small { display: block; margin-top: 5px; color: #8491a4; font-size: .7rem; }.rolls-table :deep(.p-tag) { font-size: .68rem; font-weight: 750; }.rolls-table :deep(.laser-badge) { border: 1px solid transparent; }.rolls-table__actions { width: 64px; }.rolls-state { min-height: 240px; display: grid; place-content: center; gap: 9px; color: #7b899d; font-size: .85rem; text-align: center; }.rolls-state strong { color: #4b5a71; }.roll-document { display: flex; align-items: center; gap: 3px; max-width: 190px; }.roll-document a { min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--app-primary); text-decoration: none; }.roll-document a:hover { text-decoration: underline; }.roll-document a span { overflow: hidden; text-overflow: ellipsis; }.roll-document--empty { color: #94a0b1; font-size: .76rem; }
 @media (max-width: 680px) { .rolls-panel__toolbar, .rolls-panel__filters { align-items: stretch; flex-direction: column; }.rolls-panel__filters { width: 100%; }.rolls-laser-filter { flex-basis: auto; width: 100%; } }
 </style>

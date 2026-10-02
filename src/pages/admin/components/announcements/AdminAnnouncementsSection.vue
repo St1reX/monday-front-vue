@@ -218,7 +218,11 @@ const engagement = computed(() =>
         </footer>
       </article>
       <div v-else class="announcement-reader announcement-reader--empty">
-        <FileText :size="30" /><span>Wybierz komunikat z listy.</span>
+        <div class="announcement-reader__empty-icon"><FileText :size="28" /></div>
+        <div class="announcement-reader__empty-content">
+          <h2>Brak wybranego komunikatu</h2>
+          <p>Wybierz komunikat z listy, aby zobaczyć jego szczegóły i statystyki odczytów.</p>
+        </div>
       </div>
 
       <aside class="announcement-insights">
@@ -533,10 +537,35 @@ const engagement = computed(() =>
   padding: 28px;
 }
 .announcement-reader--empty {
+  grid-template-rows: none;
   place-items: center;
   align-content: center;
-  gap: 10px;
-  color: #8090a7;
+  gap: 16px;
+  padding: 32px;
+  text-align: center;
+}
+.announcement-reader__empty-icon {
+  display: flex;
+  justify-content: center;
+  color: #9aa6b8;
+}
+.announcement-reader__empty-content {
+  display: grid;
+  gap: 6px;
+  max-width: 310px;
+}
+.announcement-reader__empty-content h2 {
+  margin: 0;
+  color: #263652;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.announcement-reader__empty-content p {
+  margin: 0;
+  color: #7a889f;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.55;
 }
 .announcement-reader__header {
   display: flex;

@@ -21,6 +21,7 @@ import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
+import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPermissions } from './composables/useAdminPermissions'
 
@@ -44,6 +45,15 @@ const contextMenuItems = [
 function avatarUrl(avatar: string | null): string | undefined {
   return resolveBackendAssetUrl(avatar)
 }
+
+function getDepartmentAccessBadgeStyle(accessName: string): Record<string, string> {
+  const department = permissions.options.departments.find(
+    (option) => option.name === accessName,
+  )
+
+  return getDepartmentBadgeStyle(department?.slug)
+}
+
 function openContextMenu(event: Event, user: NonNullable<typeof permissions.selectedUser>): void {
   permissions.selectUser(user)
   contextMenu.value?.show(event)
@@ -175,7 +185,7 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
                 v-for="access in permissions.selectedUser.departmentAccesses"
                 :key="access.id"
                 :value="access.name"
-                severity="info"
+                :style="getDepartmentAccessBadgeStyle(access.name)"
               /><span v-if="!permissions.selectedUser.departmentAccesses.length"
                 >Brak przypisanych działów</span
               >

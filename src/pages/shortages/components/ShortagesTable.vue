@@ -12,6 +12,7 @@ import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -169,7 +170,11 @@ function isShortageLocked(shortage: Shortage): boolean {
 
     <Column header="Laser">
       <template #body="{ data: shortage }">
-        <span class="shortages-table__muted">{{ shortage.laser?.name || 'Bez lasera' }}</span>
+        <Tag
+          :value="shortage.laser?.name || 'Bez lasera'"
+          class="shortages-table__laser-badge"
+          :style="getLaserBadgeStyle(shortage.laser?.name)"
+        />
       </template>
     </Column>
 
@@ -365,6 +370,11 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 .shortages-table__status-select {
   min-width: 160px;
+}
+
+.shortages-table :deep(.shortages-table__laser-badge) {
+  border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .shortages-table__dxf {
