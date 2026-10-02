@@ -22,6 +22,7 @@ import Textarea from 'primevue/textarea'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import moment from '@/utils/formatDate'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 import { useAdminTickets } from './composables/useAdminTickets'
@@ -97,13 +98,12 @@ onMounted(() => {
 
 <template>
   <main class="tickets-admin">
-    <header class="tickets-admin__header">
-      <div>
-        <p>Komunikacja</p>
-        <h1>Zgłoszenia</h1>
-        <span>Obsługuj zgłoszenia klientów i zespołu w jednym miejscu.</span>
-      </div>
-      <Button
+    <AdminSectionHeader
+      eyebrow="Komunikacja"
+      title="Zgłoszenia"
+      description="Obsługuj zgłoszenia klientów i zespołu w jednym miejscu."
+    >
+      <template #actions><Button
         type="button"
         label="Odśwież"
         severity="secondary"
@@ -112,25 +112,25 @@ onMounted(() => {
         @click="loadTickets"
       >
         <template #icon><RefreshCw :size="16" /></template>
-      </Button>
-    </header>
+      </Button></template>
 
-    <section class="tickets-metrics" aria-label="Podsumowanie zgłoszeń">
+      <template #metrics><section class="tickets-metrics" aria-label="Podsumowanie zgłoszeń">
       <article>
         <TicketCheck :size="19" /><span>Wszystkie</span><strong>{{ displayedTicketsCount }}</strong>
       </article>
-      <article class="tickets-metrics__accent">
+      <article>
         <MessageCircle :size="19" /><span>Czekają na odpowiedź</span
         ><strong>{{ displayedAwaitingReplyCount }}</strong>
       </article>
       <article>
         <Clock3 :size="19" /><span>Otwarte</span><strong>{{ displayedOpenTicketsCount }}</strong>
       </article>
-      <article>
+      <article class="tickets-metrics__accent">
         <CheckCheck :size="19" /><span>Zakończone</span
         ><strong>{{ displayedTerminalTicketsCount }}</strong>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="tickets-workspace">
       <div class="tickets-workspace__toolbar">
@@ -383,11 +383,15 @@ onMounted(() => {
 }
 .tickets-metrics__accent {
   border-color: #dfe4ff !important;
-  background: #f6f7ff !important;
+  background: linear-gradient(135deg, #121f68, #3546a9) !important;
 }
 .tickets-metrics__accent svg,
-.tickets-metrics__accent strong {
-  color: #5666d9;
+.tickets-metrics__accent strong,
+.tickets-metrics__accent span {
+  color: #fff;
+}
+.tickets-metrics__accent span {
+  color: rgba(255, 255, 255, 0.74);
 }
 .tickets-workspace {
   border: 1px solid #e8edf3;
@@ -779,4 +783,9 @@ onMounted(() => {
     gap: 10px;
   }
 }
+.tickets-metrics article { animation: tickets-metric-enter .42s ease-out both; }
+.tickets-metrics article:nth-child(2) { animation-delay: .06s; }
+.tickets-metrics article:nth-child(3) { animation-delay: .12s; }
+.tickets-metrics article:nth-child(4) { animation-delay: .18s; }
+@keyframes tickets-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

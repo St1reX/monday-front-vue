@@ -31,6 +31,7 @@ import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import { useAdminAnnouncementReadChart } from './composables/useAdminAnnouncementReadChart'
 import { useAdminAnnouncements } from './composables/useAdminAnnouncements'
 import { announcementSortOptions } from './composables/useAdminAnnouncementsFilters'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 
 const {
   announcements,
@@ -79,18 +80,9 @@ const engagement = computed(() =>
 
 <template>
   <main class="announcements-admin">
-    <header class="announcements-admin__header">
-      <div>
-        <p>Komunikacja</p>
-        <h1>Ogłoszenia</h1>
-        <span>Twórz komunikaty, obserwuj ich zasięg i domykaj ważne odczyty.</span>
-      </div>
-      <Button type="button" label="Nowe ogłoszenie" @click="openCreateDialog">
-        <template #icon><Plus :size="17" /></template>
-      </Button>
-    </header>
-
-    <section class="announcements-admin__overview" aria-label="Podsumowanie ogłoszeń">
+    <AdminSectionHeader eyebrow="Komunikacja" title="Ogłoszenia" description="Twórz komunikaty, obserwuj ich zasięg i domykaj ważne odczyty.">
+      <template #actions><Button type="button" label="Nowe ogłoszenie" @click="openCreateDialog"><template #icon><Plus :size="17" /></template></Button></template>
+      <template #metrics><section class="announcements-admin__overview" aria-label="Podsumowanie ogłoszeń">
       <motion.article
         class="announcement-overview-card"
         :initial="{ opacity: 0, y: 16 }"
@@ -122,7 +114,8 @@ const engagement = computed(() =>
         <strong>{{ animatedReadPercent }}%</strong
         ><em>{{ animatedReadCount }} z {{ animatedTotalCount }} odbiorców przeczytało</em>
       </motion.article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="announcements-workspace">
       <div class="announcements-stream">

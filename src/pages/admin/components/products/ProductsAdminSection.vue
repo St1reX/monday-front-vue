@@ -25,6 +25,7 @@ import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import AppImage from '@/components/common/AppImage.vue'
 
 const {
@@ -95,21 +96,14 @@ function getProductFilesCount(product: {
 
 <template>
   <main class="products-admin">
-    <header class="products-admin__header">
-      <div>
-        <p>Katalog</p>
-        <h1>Produkty</h1>
-        <span>Zarządzaj katalogiem produktów, specyfikacjami i plikami produkcyjnymi.</span>
-      </div>
-
-      <Button type="button" label="Dodaj produkt" @click="openCreateDialog">
+    <AdminSectionHeader eyebrow="Katalog" title="Produkty" description="Zarządzaj katalogiem produktów, specyfikacjami i plikami produkcyjnymi.">
+      <template #actions><Button type="button" label="Dodaj produkt" @click="openCreateDialog">
         <template #icon>
           <PackagePlus :size="17" />
         </template>
-      </Button>
-    </header>
+      </Button></template>
 
-    <section class="products-metrics" aria-label="Podsumowanie produktów">
+      <template #metrics><section class="products-metrics" aria-label="Podsumowanie produktów">
       <article>
         <Boxes :size="18" />
         <span>Produkty</span>
@@ -125,12 +119,13 @@ function getProductFilesCount(product: {
         <span>Z opiekunem</span>
         <strong>{{ animatedProductsWithAssignee }}</strong>
       </article>
-      <article>
+      <article class="products-metrics__accent">
         <Images :size="18" />
         <span>Bez zdjęcia</span>
         <strong>{{ animatedProductsWithoutPhoto }}</strong>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="products-workspace">
       <div class="products-list-panel">
@@ -715,4 +710,12 @@ function getProductFilesCount(product: {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+ .products-metrics article { animation: products-metric-enter .42s ease-out both; }
+.products-metrics article:nth-child(2) { animation-delay: .06s; }
+.products-metrics article:nth-child(3) { animation-delay: .12s; }
+.products-metrics article:nth-child(4) { animation-delay: .18s; }
+.products-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
+.products-metrics__accent svg, .products-metrics__accent span, .products-metrics__accent strong { color: #fff; }
+.products-metrics__accent span { color: rgba(255, 255, 255, .74); }
+@keyframes products-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

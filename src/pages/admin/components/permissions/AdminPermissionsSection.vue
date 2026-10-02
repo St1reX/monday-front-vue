@@ -22,6 +22,7 @@ import Password from 'primevue/password'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPermissions } from './composables/useAdminPermissions'
 
@@ -62,17 +63,11 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
 
 <template>
   <main class="permissions-admin">
-    <header class="permissions-admin__header">
-      <div>
-        <p>System</p>
-        <h1>Uprawnienia użytkowników</h1>
-        <span>Przypisuj dostęp do działów i modułów dla każdego konta.</span>
-      </div>
-      <Button label="Dodaj użytkownika" @click="permissions.openCreateDialog"
+    <AdminSectionHeader eyebrow="System" title="Uprawnienia" description="Przypisuj dostęp do działów i modułów dla każdego konta.">
+      <template #actions><Button label="Dodaj użytkownika" @click="permissions.openCreateDialog"
         ><template #icon><Plus :size="17" /></template
-      ></Button>
-    </header>
-    <section class="permissions-metrics">
+      ></Button></template>
+      <template #metrics><section class="permissions-metrics">
       <article>
         <span><UsersRound :size="20" /></span>
         <div>
@@ -92,7 +87,8 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
           <small>Nadane moduły</small><strong>{{ permissions.animatedModuleAccessesCount }}</strong>
         </div>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
     <section class="permissions-workspace">
       <div class="permissions-list">
         <div class="permissions-list__heading">
@@ -657,4 +653,8 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
 .permissions-context-menu__item.is-danger {
   color: var(--app-danger);
 }
+.permissions-metrics article { animation: permissions-metric-enter .42s ease-out both; }
+.permissions-metrics article:nth-child(2) { animation-delay: .06s; }
+.permissions-metrics article:nth-child(3) { animation-delay: .12s; }
+@keyframes permissions-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

@@ -26,6 +26,7 @@ import { useAdminContractors } from './composables/useAdminContractors'
 import { contractorCourierMeta } from '@/constants/contractors/contractorCouriers.const'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import AppImage from '@/components/common/AppImage.vue'
 
 const {
@@ -95,21 +96,14 @@ function openMap(): void {
 
 <template>
   <main class="contractors-admin">
-    <header class="contractors-admin__header">
-      <div>
-        <p>Katalog</p>
-        <h1>Kontrahenci</h1>
-        <span>Zarządzaj bazą kontrahentów i ich danymi kontaktowymi.</span>
-      </div>
-
-      <Button type="button" label="Dodaj kontrahenta" @click="openCreateDialog">
+    <AdminSectionHeader eyebrow="Katalog" title="Kontrahenci" description="Zarządzaj bazą kontrahentów i ich danymi kontaktowymi.">
+      <template #actions><Button type="button" label="Dodaj kontrahenta" @click="openCreateDialog">
         <template #icon>
           <UserPlus :size="17" />
         </template>
-      </Button>
-    </header>
+      </Button></template>
 
-    <section class="contractors-metrics" aria-label="Podsumowanie kontrahentów">
+      <template #metrics><section class="contractors-metrics" aria-label="Podsumowanie kontrahentów">
       <article>
         <UsersRound :size="18" />
         <span>Aktywni</span>
@@ -125,12 +119,13 @@ function openMap(): void {
         <span>Z telefonem</span>
         <strong>{{ animatedContractorsWithPhone }}</strong>
       </article>
-      <article>
+      <article class="contractors-metrics__accent">
         <Images :size="18" />
         <span>Z logo</span>
         <strong>{{ animatedContractorsWithLogo }}</strong>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="contractors-workspace">
       <div class="contractors-list-panel">
@@ -730,4 +725,12 @@ function openMap(): void {
     grid-template-columns: 1fr;
   }
 }
+.contractors-metrics article { animation: contractors-metric-enter .42s ease-out both; }
+.contractors-metrics article:nth-child(2) { animation-delay: .06s; }
+.contractors-metrics article:nth-child(3) { animation-delay: .12s; }
+.contractors-metrics article:nth-child(4) { animation-delay: .18s; }
+.contractors-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
+.contractors-metrics__accent svg, .contractors-metrics__accent span, .contractors-metrics__accent strong { color: #fff; }
+.contractors-metrics__accent span { color: rgba(255, 255, 255, .74); }
+@keyframes contractors-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

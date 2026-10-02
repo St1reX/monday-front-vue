@@ -17,6 +17,7 @@ import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import { statisticsDepartments, useAdminStatistics } from './composables/useAdminStatistics'
 import { useAdminStatisticsCharts } from './composables/useAdminStatisticsCharts'
 
@@ -57,14 +58,8 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 
 <template>
   <main class="statistics-page">
-    <header class="statistics-page__header">
-      <div>
-        <p>System</p>
-        <h1>Statystyki produkcji</h1>
-        <span>Przejrzysty obraz zamówień, wykonania i kluczowych partnerów.</span>
-      </div>
-
-      <div class="statistics-page__filters">
+    <AdminSectionHeader eyebrow="System" title="Przegląd" description="Przejrzysty obraz zamówień, wykonania i kluczowych partnerów.">
+      <template #actions><div class="statistics-page__filters">
         <Select
           v-model="department"
           :options="statisticsDepartments"
@@ -93,8 +88,8 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
         >
           <RefreshCw :size="16" />
         </Button>
-      </div>
-    </header>
+      </div></template>
+    </AdminSectionHeader>
 
     <div v-if="loadFailed" class="statistics-page__error">
       Nie udało się pobrać statystyk. Sprawdź połączenie z serwerem i spróbuj ponownie.
@@ -128,7 +123,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
           ><strong>{{ formatNumber(animatedRemainingQuantity) }} <em>szt.</em></strong>
         </div>
       </article>
-      <article>
+      <article class="statistics-metrics__accent">
         <span class="statistics-metrics__icon statistics-metrics__icon--amber"
           ><Factory :size="19"
         /></span>
@@ -492,4 +487,13 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
     font-size: 1.08rem;
   }
 }
+.statistics-metrics article { animation: statistics-metric-enter .42s ease-out both; }
+.statistics-metrics article:nth-child(2) { animation-delay: .06s; }
+.statistics-metrics article:nth-child(3) { animation-delay: .12s; }
+.statistics-metrics article:nth-child(4) { animation-delay: .18s; }
+.statistics-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
+.statistics-metrics__accent .statistics-metrics__icon { background: rgba(255, 255, 255, .16); color: #fff; }
+.statistics-metrics__accent small, .statistics-metrics__accent strong, .statistics-metrics__accent em { color: #fff; }
+.statistics-metrics__accent small { color: rgba(255, 255, 255, .74); }
+@keyframes statistics-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

@@ -30,6 +30,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAppToast } from '@/composables/useAppToast'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import type { PrintJob } from '@/types/print-jobs/responses/printJobs.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPrintJobs } from './composables/useAdminPrintJobs'
@@ -115,13 +116,8 @@ function closeJobDialog(): void {
 
 <template>
   <main class="print-jobs-admin">
-    <header class="print-jobs-admin__header">
-      <div>
-        <p>Operacje</p>
-        <h1>Kolejka druku</h1>
-        <span>Zadania są przypisane bezpośrednio do klientów druku.</span>
-      </div>
-      <div class="print-jobs-admin__header-actions">
+    <AdminSectionHeader eyebrow="Operacje" title="Kolejka druku" description="Zadania są przypisane bezpośrednio do klientów druku.">
+      <template #actions><div class="print-jobs-admin__header-actions">
         <Button
           type="button"
           label="Odśwież"
@@ -135,10 +131,9 @@ function closeJobDialog(): void {
         <Button type="button" label="Dodaj zadanie" @click="openJobDialog">
           <template #icon><Plus :size="16" /></template>
         </Button>
-      </div>
-    </header>
+      </div></template>
 
-    <section class="print-jobs-metrics" aria-label="Podsumowanie kolejki druku">
+      <template #metrics><section class="print-jobs-metrics" aria-label="Podsumowanie kolejki druku">
       <article>
         <Printer :size="19" /><span>W kolejce</span><strong>{{ animatedPendingCount }}</strong>
       </article>
@@ -154,7 +149,8 @@ function closeJobDialog(): void {
         <Warehouse :size="19" /><span>Klienci druku</span
         ><strong>{{ animatedSourceClientsCount }}</strong>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="print-jobs-workspace">
       <aside class="print-clients-panel">
@@ -903,4 +899,9 @@ function closeJobDialog(): void {
     grid-template-columns: 1fr;
   }
 }
+.print-jobs-metrics article { animation: print-jobs-metric-enter .42s ease-out both; }
+.print-jobs-metrics article:nth-child(2) { animation-delay: .06s; }
+.print-jobs-metrics article:nth-child(3) { animation-delay: .12s; }
+.print-jobs-metrics article:nth-child(4) { animation-delay: .18s; }
+@keyframes print-jobs-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

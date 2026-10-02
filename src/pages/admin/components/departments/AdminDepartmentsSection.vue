@@ -7,6 +7,7 @@ import Select from 'primevue/select'
 import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import { useAdminDepartments } from './composables/useAdminDepartments'
 
 const departments = useAdminDepartments()
@@ -59,13 +60,8 @@ function selectDepartment(id: number): void {
 
 <template>
   <main class="departments-admin">
-    <header class="departments-admin__header">
-      <div>
-        <p>Konfiguracja</p>
-        <h1>Ustawienia działów</h1>
-        <span>Skonfiguruj opiekuna, drukarkę oraz domyślne zachowanie zgłoszeń braków.</span>
-      </div>
-      <Button
+    <AdminSectionHeader eyebrow="System" title="Ustawienia działów" description="Skonfiguruj opiekuna, drukarkę oraz domyślne zachowanie zgłoszeń braków.">
+      <template #actions><Button
         label="Odśwież"
         severity="secondary"
         outlined
@@ -73,10 +69,9 @@ function selectDepartment(id: number): void {
         @click="loadSettings"
       >
         <template #icon><RefreshCw :size="16" /></template>
-      </Button>
-    </header>
+      </Button></template>
 
-    <section class="departments-admin__metrics" aria-label="Podsumowanie działów">
+      <template #metrics><section class="departments-admin__metrics" aria-label="Podsumowanie działów">
       <article>
         <Building2 :size="19" />
         <div>
@@ -95,7 +90,8 @@ function selectDepartment(id: number): void {
           <small>Do konfiguracji</small><strong>{{ animatedUnconfiguredDepartmentsCount }}</strong>
         </div>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="departments-workspace">
       <aside class="department-list">
@@ -524,4 +520,8 @@ function selectDepartment(id: number): void {
     display: none;
   }
 }
+.departments-admin__metrics article { animation: departments-metric-enter .42s ease-out both; }
+.departments-admin__metrics article:nth-child(2) { animation-delay: .06s; }
+.departments-admin__metrics article:nth-child(3) { animation-delay: .12s; }
+@keyframes departments-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

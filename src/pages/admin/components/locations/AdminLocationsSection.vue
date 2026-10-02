@@ -17,6 +17,7 @@ import InputText from 'primevue/inputtext'
 import Tag from 'primevue/tag'
 
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import LocationFormDialog from './LocationFormDialog.vue'
 import LocationMapDialog from './maps/LocationMapDialog.vue'
@@ -73,14 +74,8 @@ function formatDate(value: string): string {
 
 <template>
   <main class="locations-admin">
-    <header class="locations-admin__header">
-      <div>
-        <p>Struktura firmy</p>
-        <h1>Oddziały firmy</h1>
-        <span>{{ isWarehouse ? 'Magazyny oraz ich dane adresowe.' : 'Zakłady produkcyjne oraz ich dane adresowe.' }}</span>
-      </div>
-
-      <div class="locations-admin__header-actions">
+    <AdminSectionHeader eyebrow="Struktura firmy" :title="isWarehouse ? 'Magazyn' : 'Produkcja'" :description="isWarehouse ? 'Magazyny oraz ich dane adresowe.' : 'Zakłady produkcyjne oraz ich dane adresowe.'">
+      <template #actions><div class="locations-admin__header-actions">
         <Button
           type="button"
           label="Odśwież"
@@ -92,10 +87,9 @@ function formatDate(value: string): string {
         <Button type="button" :label="`Dodaj ${singularLocationLabel}`" @click="openCreateDialog">
           <template #icon><Plus :size="16" /></template>
         </Button>
-      </div>
-    </header>
+      </div></template>
 
-    <section class="locations-metrics" :aria-label="`Podsumowanie ${getLocationKindLabel()}`">
+      <template #metrics><section class="locations-metrics" :aria-label="`Podsumowanie ${getLocationKindLabel()}`">
       <article>
         <Warehouse v-if="isWarehouse" :size="18" />
         <Factory v-else :size="18" />
@@ -107,12 +101,13 @@ function formatDate(value: string): string {
         <span>Z adresem</span>
         <strong>{{ animatedAddressesCount }}</strong>
       </article>
-      <article>
+      <article class="locations-metrics__accent">
         <Navigation :size="18" />
         <span>Ze współrzędnymi</span>
         <strong>{{ animatedCoordinatesCount }}</strong>
       </article>
-    </section>
+    </section></template>
+    </AdminSectionHeader>
 
     <section class="locations-workspace">
       <div class="locations-list-panel">
@@ -624,4 +619,11 @@ function formatDate(value: string): string {
     grid-template-columns: 1fr;
   }
 }
+.locations-metrics article { animation: locations-metric-enter .42s ease-out both; }
+.locations-metrics article:nth-child(2) { animation-delay: .06s; }
+.locations-metrics article:nth-child(3) { animation-delay: .12s; }
+.locations-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
+.locations-metrics__accent svg, .locations-metrics__accent span, .locations-metrics__accent strong { color: #fff; }
+.locations-metrics__accent span { color: rgba(255, 255, 255, .74); }
+@keyframes locations-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

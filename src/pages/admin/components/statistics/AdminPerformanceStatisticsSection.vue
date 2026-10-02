@@ -6,6 +6,7 @@ import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import {
   statisticsDepartments,
   useAdminDailyPerformanceStatistics,
@@ -38,14 +39,8 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 
 <template>
   <main class="performance-page">
-    <header class="performance-page__header">
-      <div>
-        <p>Statystyki</p>
-        <h1>Wydajność produkcji</h1>
-        <span>Dzienny obraz wykonania i cięcia dla wybranego działu.</span>
-      </div>
-
-      <div class="performance-page__filters">
+    <AdminSectionHeader eyebrow="System" title="Wydajność" description="Dzienny obraz wykonania i cięcia dla wybranego działu.">
+      <template #actions><div class="performance-page__filters">
         <Select
           v-model="department"
           :options="statisticsDepartments"
@@ -71,8 +66,8 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
         >
           <RefreshCw :size="16" />
         </Button>
-      </div>
-    </header>
+      </div></template>
+    </AdminSectionHeader>
 
     <div v-if="loadFailed" class="performance-page__error">
       Nie udało się pobrać statystyk. Sprawdź połączenie z serwerem i spróbuj ponownie.
@@ -93,7 +88,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
         <span class="performance-metrics__icon performance-metrics__icon--blue"><PackageCheck :size="19" /></span>
         <div><small>Braki — ukończone pozycje</small><strong>{{ formatNumber(animatedShortagesCompleted) }}</strong></div>
       </article>
-      <article>
+      <article class="performance-metrics__accent">
         <span class="performance-metrics__icon performance-metrics__icon--green"><Scissors :size="19" /></span>
         <div><small>Braki — wycięte pozycje</small><strong>{{ formatNumber(animatedShortagesCut) }}</strong></div>
       </article>
@@ -193,4 +188,13 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 .performance-card__empty { margin: 103px 0; color: var(--app-text-muted); font-size: .86rem; text-align: center; }
 @media (max-width: 1100px) { .performance-metrics { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .performance-page { padding: 20px 16px; } .performance-page__header { align-items: flex-start; flex-direction: column; } .performance-page__filters { width: 100%; } .performance-page__filters :deep(.p-select), .performance-page__filters :deep(.p-datepicker) { flex: 1; min-width: 0; } .performance-metrics, .performance-grid { grid-template-columns: 1fr; } .performance-metrics article { padding: 14px; } }
+.performance-metrics article { animation: performance-metric-enter .42s ease-out both; }
+.performance-metrics article:nth-child(2) { animation-delay: .06s; }
+.performance-metrics article:nth-child(3) { animation-delay: .12s; }
+.performance-metrics article:nth-child(4) { animation-delay: .18s; }
+.performance-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
+.performance-metrics__accent .performance-metrics__icon { background: rgba(255, 255, 255, .16); color: #fff; }
+.performance-metrics__accent small, .performance-metrics__accent strong { color: #fff; }
+.performance-metrics__accent small { color: rgba(255, 255, 255, .74); }
+@keyframes performance-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>
