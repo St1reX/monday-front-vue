@@ -30,6 +30,46 @@ select {
   min-height: 100vh;
 }
 
+.app-tour-popover {
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: 0 12px 32px rgb(21 23 33 / 20%);
+}
+
+.app-tour-popover .driver-popover-title {
+  color: var(--app-text);
+}
+
+.app-tour-popover .driver-popover-description,
+.app-tour-popover .driver-popover-progress-text {
+  color: var(--app-text-soft);
+}
+
+.app-tour-popover .driver-popover-prev-btn,
+.app-tour-popover .driver-popover-next-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.app-tour-popover .driver-popover-prev-btn {
+  color: var(--app-text-soft);
+  border-color: var(--app-border);
+  background: var(--app-surface);
+}
+
+.app-tour-popover .driver-popover-next-btn {
+  color: var(--color-white);
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+}
+
+.app-tour-popover .driver-popover-next-btn:hover {
+  background: var(--app-primary-hover);
+}
+
 .page {
   width: min(100% - 32px, 1440px);
   margin: 0 auto;
