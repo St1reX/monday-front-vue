@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
 import { Check, X } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -10,14 +9,14 @@ import MultiSelect from 'primevue/multiselect'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
+import AppImage from '@/components/common/AppImage.vue'
 import type {
   ProjectStatus,
   Project,
   ProjectUser,
 } from '@/types/projects/responses/projects.response.types'
 import type { ProjectFormValues } from '@/types/projects/views/projects.view.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import { getUserInitial } from '@/utils/stringUtils'
+import { getUserAcronym } from '@/utils/stringUtils'
 
 const props = defineProps<{
   visible: boolean
@@ -68,10 +67,6 @@ watch(
 
 function submit(): void {
   emit('submit', { ...form })
-}
-
-function getUserAvatar(user: ProjectUser): string | undefined {
-  return resolveBackendAssetUrl(user.avatar) || undefined
 }
 </script>
 
@@ -130,10 +125,11 @@ function getUserAvatar(user: ProjectUser): string | undefined {
         >
           <template #option="{ option }">
             <div class="project-dialog__user-option">
-              <Avatar
-                :image="getUserAvatar(option)"
-                :label="getUserAvatar(option) ? undefined : getUserInitial(option.username)"
-                shape="square"
+              <AppImage
+                class="project-dialog__user-avatar"
+                :image-path="option.avatar"
+                :alt="`Zdjęcie profilowe: ${option.username}`"
+                :fallback-text="getUserAcronym(option.username)"
               />
               <span>{{ option.username }}</span>
             </div>
@@ -185,6 +181,14 @@ function getUserAvatar(user: ProjectUser): string | undefined {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+
+.project-dialog__user-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  object-fit: cover;
 }
 
 .project-dialog__actions {

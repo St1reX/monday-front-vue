@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import moment from '@/utils/formatDate'
 import { MessageCircle, UserRound } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 
+import AppImage from '@/components/common/AppImage.vue'
 import type { Project } from '@/types/projects/responses/projects.response.types'
+import { getUserAcronym } from '@/utils/stringUtils'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
-import { getUserInitial } from '@/utils/stringUtils'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 defineProps<{
   project: Project
@@ -58,15 +57,13 @@ const emit = defineEmits<{
         >Utworzono {{ moment(project.createdAt).format('DD MMM YYYY, HH:mm') }}</span
       >
       <span class="project-card__assignees">
-        <Avatar
+        <AppImage
           v-for="assignee in project.assignees.slice(0, 3)"
           :key="assignee.id"
           class="project-card__avatar"
-          :image="resolveBackendAssetUrl(assignee.avatar)"
-          :label="
-            resolveBackendAssetUrl(assignee.avatar) ? undefined : getUserInitial(assignee.username)
-          "
-          shape="square"
+          :image-path="assignee.avatar"
+          :alt="`Zdjęcie profilowe: ${assignee.username ?? 'Użytkownik'}`"
+          :fallback-text="getUserAcronym(assignee.username)"
         />
         <span v-if="project.assignees.length > 3" class="project-card__more">
           +{{ project.assignees.length - 3 }}
@@ -145,6 +142,7 @@ const emit = defineEmits<{
   font-size: 1rem;
   font-weight: 950;
   line-height: 1.24;
+  overflow-wrap: anywhere;
 }
 
 .project-card__content small {
@@ -156,6 +154,7 @@ const emit = defineEmits<{
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 .project-card__meta {
@@ -188,13 +187,11 @@ const emit = defineEmits<{
 .project-card__avatar {
   width: 26px;
   height: 26px;
+  flex: 0 0 auto;
   margin-left: -5px;
   border: 2px solid var(--color-white);
   border-radius: 7px;
-  background: var(--app-primary);
-  color: var(--color-white);
-  font-size: 0.7rem;
-  font-weight: 900;
+  object-fit: cover;
 }
 
 .project-card__avatar:first-child {

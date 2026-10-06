@@ -13,12 +13,14 @@ const props = withDefaults(
     thumbnailPath?: string | null
     source?: string | null
     variant?: 'thumbnail' | 'full'
+    fallbackText?: string | null
   }>(),
   {
     imagePath: null,
     thumbnailPath: null,
     source: null,
     variant: 'thumbnail',
+    fallbackText: null,
   },
 )
 
@@ -45,9 +47,17 @@ function handleError(): void {
 
 <template>
   <img v-if="imageUrl" v-bind="$attrs" :src="imageUrl" :alt="alt" @error="handleError" />
-  <span v-else v-bind="$attrs" class="app-image__placeholder" role="img" :aria-label="alt">
+  <span
+    v-else
+    v-bind="$attrs"
+    class="app-image__placeholder"
+    :class="{ 'app-image__placeholder--text': fallbackText?.trim() }"
+    role="img"
+    :aria-label="alt"
+  >
     <slot name="fallback">
-      <ImageOff :size="18" aria-hidden="true" />
+      <span v-if="fallbackText?.trim()" aria-hidden="true">{{ fallbackText.trim() }}</span>
+      <ImageOff v-else :size="18" aria-hidden="true" />
     </slot>
   </span>
 </template>
@@ -58,5 +68,12 @@ function handleError(): void {
   place-items: center;
   background: var(--color-neutral-50);
   color: var(--app-text-muted);
+}
+
+.app-image__placeholder--text {
+  background: var(--app-primary);
+  color: var(--color-white);
+  font-size: 0.72rem;
+  font-weight: 900;
 }
 </style>

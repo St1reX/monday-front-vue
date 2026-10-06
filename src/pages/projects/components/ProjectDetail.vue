@@ -12,7 +12,6 @@ import {
   UserRound,
   X,
 } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Galleria from 'primevue/galleria'
 import Message from 'primevue/message'
@@ -20,13 +19,14 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
+import AppImage from '@/components/common/AppImage.vue'
 import type {
   ProjectComment,
   ProjectStatus,
   Project,
 } from '@/types/projects/responses/projects.response.types'
-import { getUserInitial } from '@/utils/stringUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getUserAcronym } from '@/utils/stringUtils'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 const props = defineProps<{
@@ -197,15 +197,11 @@ function openGallery(commentId: number): void {
         </header>
         <div v-if="project.assignees.length" class="project-detail__assignees">
           <span v-for="assignee in project.assignees" :key="assignee.id">
-            <Avatar
+            <AppImage
               class="project-detail__avatar"
-              :image="resolveBackendAssetUrl(assignee.avatar)"
-              :label="
-                resolveBackendAssetUrl(assignee.avatar)
-                  ? undefined
-                  : getUserInitial(assignee.username)
-              "
-              shape="square"
+              :image-path="assignee.avatar"
+              :alt="`Zdjęcie profilowe: ${assignee.username ?? 'Użytkownik'}`"
+              :fallback-text="getUserAcronym(assignee.username)"
             />
             {{ assignee.username ?? 'Użytkownik' }}
           </span>
@@ -225,11 +221,11 @@ function openGallery(commentId: number): void {
             :key="commentRow.id"
             class="project-detail__comment"
           >
-            <Avatar
+            <AppImage
               class="project-detail__comment-avatar"
-              :image="resolveBackendAssetUrl(commentRow.avatar) || undefined"
-              :label="commentRow.avatar ? undefined : getUserInitial(commentRow.username)"
-              shape="square"
+              :image-path="commentRow.avatar"
+              :alt="`Zdjęcie profilowe: ${commentRow.username ?? 'Użytkownik'}`"
+              :fallback-text="getUserAcronym(commentRow.username)"
             />
             <div class="project-detail__comment-body">
               <div class="project-detail__comment-meta">
@@ -366,12 +362,17 @@ function openGallery(commentId: number): void {
   border-bottom: 1px solid rgba(126, 131, 153, 0.14);
 }
 
+.project-detail__header > div:first-child {
+  min-width: 0;
+}
+
 .project-detail__header h2 {
   margin: 10px 0 0;
   color: var(--app-text);
   font-size: 1.35rem;
   font-weight: 950;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .project-detail__header p {
@@ -381,6 +382,7 @@ function openGallery(commentId: number): void {
   font-weight: 650;
   line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .project-detail__actions,
@@ -470,11 +472,9 @@ function openGallery(commentId: number): void {
 .project-detail__comment-avatar {
   width: 28px;
   height: 28px;
+  flex: 0 0 auto;
   border-radius: 7px;
-  background: var(--app-primary);
-  color: var(--color-white);
-  font-size: 0.72rem;
-  font-weight: 900;
+  object-fit: cover;
 }
 
 .project-detail__comments {
@@ -522,6 +522,7 @@ function openGallery(commentId: number): void {
   font-weight: 650;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .project-detail__comment-image {
