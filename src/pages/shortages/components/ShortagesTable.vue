@@ -120,7 +120,10 @@ function isShortageLocked(shortage: Shortage): boolean {
 
     <Column header="Produkt">
       <template #body="{ data: shortage }">
-        <div class="shortages-table__product">
+        <div
+          class="shortages-table__product"
+          :data-tour="shortage.id === props.shortages[0]?.id ? 'shortages-first-row' : undefined"
+        >
           <button
             class="shortages-table__thumb"
             type="button"
@@ -156,6 +159,7 @@ function isShortageLocked(shortage: Shortage): boolean {
       <template #body="{ data: shortage }">
         <Select
           v-if="canEditShortages"
+          data-tour="shortages-status"
           :model-value="shortage.status.code"
           :options="statusOptions"
           option-label="label"
@@ -203,7 +207,7 @@ function isShortageLocked(shortage: Shortage): boolean {
 
     <Column header="Akcje">
       <template #body="{ data: shortage }">
-        <div class="shortages-table__actions">
+        <div class="shortages-table__actions" data-tour="shortages-actions">
           <Button
             v-if="canEditShortages"
             type="button"

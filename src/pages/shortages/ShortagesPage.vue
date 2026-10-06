@@ -102,6 +102,7 @@ const {
           v-if="canEditShortages"
           type="button"
           label="Dodaj brak"
+          data-tour="shortages-create"
           @click="openCreateDialog"
         >
           <Plus :size="18" />
@@ -118,7 +119,7 @@ const {
     </Message>
 
     <template v-else>
-      <section class="shortages-page__departments">
+      <section class="shortages-page__departments" data-tour="shortages-department">
         <button
           v-for="department in accessibleDepartments"
           :key="department.id"
@@ -155,7 +156,7 @@ const {
         </div>
       </section>
 
-      <section class="shortages-page__filters">
+      <section class="shortages-page__filters" data-tour="shortages-filters">
         <span class="shortages-page__search">
           <Search :size="17" />
           <InputText v-model="search" placeholder="Szukaj po SKU, nazwie lub autorze" />

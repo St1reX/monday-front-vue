@@ -1,8 +1,10 @@
 import { ordersMenuTour } from './appTours/ordersMenuTour'
+import { shortagesTour } from './appTours/shortagesTour'
 import type { AppTourDefinition } from './appTours/appTour.types'
 
 const appTours: Record<string, AppTourDefinition> = {
-  'orders-menu': ordersMenuTour,
+  ordersMenu: ordersMenuTour,
+  shortages: shortagesTour,
 }
 
 export function getAppTour(tourId: string | undefined): AppTourDefinition | undefined {
