@@ -47,29 +47,32 @@ const {
 
 <template>
   <main class="projects-page">
-    <section class="projects-page__hero">
+    <section class="projects-page__heading">
+      <span class="projects-page__title-mark">
+        <FolderKanban :size="23" />
+      </span>
       <div>
-        <Tag class="projects-page__tag" value="Projekty" />
+        <Tag value="Projekty" />
         <h1>Projekty</h1>
         <p>Planowanie, przypisania, statusy i komentarze w jednym widoku roboczym.</p>
       </div>
+    </section>
 
-      <div class="projects-page__summary">
-        <div>
-          <ClipboardList :size="20" />
-          <span>Otwarte</span>
-          <strong>{{ openProjectsCount }}</strong>
-        </div>
-        <div>
-          <MessageCircle :size="20" />
-          <span>Komentarze</span>
-          <strong>{{ commentsCount }}</strong>
-        </div>
-        <div>
-          <Users :size="20" />
-          <span>Użytkownicy</span>
-          <strong>{{ users.length }}</strong>
-        </div>
+    <section class="projects-page__summary" aria-label="Podsumowanie projektów">
+      <div>
+        <ClipboardList :size="19" />
+        <span>Otwarte</span>
+        <strong>{{ openProjectsCount }}</strong>
+      </div>
+      <div>
+        <MessageCircle :size="19" />
+        <span>Komentarze</span>
+        <strong>{{ commentsCount }}</strong>
+      </div>
+      <div>
+        <Users :size="19" />
+        <span>Użytkownicy</span>
+        <strong>{{ users.length }}</strong>
       </div>
     </section>
 
@@ -172,76 +175,72 @@ const {
   gap: 22px;
 }
 
-.projects-page__hero {
-  min-height: 300px;
+.projects-page__heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+}
+
+.projects-page__title-mark {
+  width: 54px;
+  height: 54px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
-  align-items: end;
-  gap: 26px;
-  padding: clamp(28px, 5vw, 54px);
-  border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      115deg,
-      rgba(18, 31, 104, 0.96),
-      rgba(37, 39, 51, 0.82) 52%,
-      rgba(237, 28, 36, 0.78)
-    ),
-    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.24), transparent 22rem);
-  color: var(--color-white);
-  box-shadow: 0 26px 64px rgba(18, 31, 104, 0.2);
-}
-
-.projects-page__tag {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.13);
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
   color: var(--color-white);
 }
 
-.projects-page__hero h1 {
-  margin: 18px 0 0;
-  font-size: clamp(2.35rem, 5vw, 4.7rem);
+.projects-page__heading h1 {
+  margin: 8px 0 0;
+  color: var(--app-text);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 950;
-  line-height: 0.96;
+  line-height: 1.05;
 }
 
-.projects-page__hero p {
-  max-width: 660px;
-  margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 1rem;
+.projects-page__heading p {
+  margin: 8px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.94rem;
   font-weight: 650;
-  line-height: 1.7;
 }
 
 .projects-page__summary {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .projects-page__summary div {
-  min-height: 70px;
+  min-height: 92px;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: 12px;
-  padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  column-gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
 }
 
 .projects-page__summary span {
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--app-text-muted);
   font-size: 0.76rem;
-  font-weight: 850;
+  font-weight: 900;
   text-transform: uppercase;
 }
 
 .projects-page__summary strong {
   grid-column: 2;
-  font-size: 1.08rem;
+  color: var(--app-text);
+  font-size: 1.35rem;
   font-weight: 950;
 }
 
@@ -353,18 +352,25 @@ const {
 }
 
 @media (max-width: 900px) {
-  .projects-page__hero,
   .projects-page__toolbar,
-  .projects-page__workspace {
+  .projects-page__workspace,
+  .projects-page__summary {
     grid-template-columns: 1fr;
-  }
-
-  .projects-page__hero {
-    min-height: auto;
   }
 
   .projects-page__toolbar-actions {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .projects-page__heading {
+    align-items: flex-start;
+  }
+
+  .projects-page__title-mark {
+    width: 46px;
+    height: 46px;
   }
 }
 </style>

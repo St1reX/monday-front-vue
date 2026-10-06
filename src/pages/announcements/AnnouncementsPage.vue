@@ -53,26 +53,29 @@ const {
 
 <template>
   <main class="announcements-page">
-    <section class="announcements-page__hero">
+    <section class="announcements-page__heading">
+      <span class="announcements-page__title-mark">
+        <BellRing :size="23" />
+      </span>
       <div>
-        <Tag class="announcements-page__tag" value="Ogłoszenia" />
+        <Tag value="Ogłoszenia" />
         <h1>Tablica komunikatów</h1>
         <p>
           Publikuj informacje dla zespołu i domykaj odczyt, reakcje oraz komentarze w jednym widoku.
         </p>
       </div>
+    </section>
 
-      <div class="announcements-page__summary">
-        <div>
-          <BellRing :size="20" />
-          <span>Nieprzeczytane</span>
-          <strong>{{ unreadCount }}</strong>
-        </div>
-        <div>
-          <Users :size="20" />
-          <span>Odbiorcy</span>
-          <strong>{{ canManageAnnouncements ? targets.length : 'Widoczne' }}</strong>
-        </div>
+    <section class="announcements-page__summary" aria-label="Podsumowanie ogłoszeń">
+      <div>
+        <BellRing :size="19" />
+        <span>Nieprzeczytane</span>
+        <strong>{{ unreadCount }}</strong>
+      </div>
+      <div>
+        <Users :size="19" />
+        <span>Odbiorcy</span>
+        <strong>{{ canManageAnnouncements ? targets.length : 'Widoczne' }}</strong>
       </div>
     </section>
 
@@ -268,76 +271,72 @@ const {
   gap: 22px;
 }
 
-.announcements-page__hero {
-  min-height: 300px;
+.announcements-page__heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+}
+
+.announcements-page__title-mark {
+  width: 54px;
+  height: 54px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
-  align-items: end;
-  gap: 26px;
-  padding: clamp(28px, 5vw, 54px);
-  border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      115deg,
-      rgba(18, 31, 104, 0.96),
-      rgba(18, 31, 104, 0.76) 52%,
-      rgba(237, 28, 36, 0.78)
-    ),
-    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.25), transparent 22rem);
-  color: var(--color-white);
-  box-shadow: 0 26px 64px rgba(18, 31, 104, 0.2);
-}
-
-.announcements-page__tag {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.13);
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius);
+  background: var(--app-primary);
   color: var(--color-white);
 }
 
-.announcements-page__hero h1 {
-  margin: 18px 0 0;
-  font-size: clamp(2.4rem, 5vw, 4.8rem);
+.announcements-page__heading h1 {
+  margin: 8px 0 0;
+  color: var(--app-text);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 950;
-  line-height: 0.96;
+  line-height: 1.05;
 }
 
-.announcements-page__hero p {
-  max-width: 660px;
-  margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 1rem;
+.announcements-page__heading p {
+  margin: 8px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.94rem;
   font-weight: 650;
-  line-height: 1.7;
 }
 
 .announcements-page__summary {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .announcements-page__summary div {
-  min-height: 74px;
+  min-height: 92px;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: 12px;
-  padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  column-gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
 }
 
 .announcements-page__summary span {
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--app-text-muted);
   font-size: 0.76rem;
-  font-weight: 850;
+  font-weight: 900;
   text-transform: uppercase;
 }
 
 .announcements-page__summary strong {
   grid-column: 2;
-  font-size: 1.08rem;
+  color: var(--app-text);
+  font-size: 1.35rem;
   font-weight: 950;
 }
 
@@ -489,9 +488,8 @@ const {
 }
 
 @media (max-width: 900px) {
-  .announcements-page__hero {
+  .announcements-page__summary {
     grid-template-columns: 1fr;
-    min-height: auto;
   }
 
   .announcements-page__toolbar {
@@ -505,6 +503,15 @@ const {
 }
 
 @media (max-width: 560px) {
+  .announcements-page__heading {
+    align-items: flex-start;
+  }
+
+  .announcements-page__title-mark {
+    width: 46px;
+    height: 46px;
+  }
+
   .announcements-page__dialog-actions {
     display: grid;
     grid-template-columns: 1fr;
