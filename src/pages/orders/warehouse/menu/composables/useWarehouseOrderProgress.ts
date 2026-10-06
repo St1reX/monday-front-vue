@@ -9,7 +9,6 @@ const departmentOrder: Record<string, number> = {
   blotniki: 1,
   progi: 2,
   opaski: 3,
-  'magazyn-laskowa': 4,
 }
 
 export function useWarehouseOrderProgress() {

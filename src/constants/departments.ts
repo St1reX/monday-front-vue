@@ -3,7 +3,6 @@ export const departments = {
   opaski: 'opaski',
   blotniki: 'blotniki',
   ss: 'ss',
-  magazynLaskowa: 'magazyn-laskowa',
 } as const
 
 export type DepartmentSlug = (typeof departments)[keyof typeof departments]
@@ -40,11 +39,6 @@ export const departmentBadgeColors: Record<DepartmentSlug, DepartmentBadgeColors
     background: '#dcfce7',
     color: '#166534',
     border: '#86efac',
-  },
-  [departments.magazynLaskowa]: {
-    background: '#f1f5f9',
-    color: '#334155',
-    border: '#cbd5e1',
   },
 }
 

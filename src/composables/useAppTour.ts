@@ -9,11 +9,15 @@ export type AppTourStep = {
   align?: Alignment
 }
 
-export function useAppTour(steps: AppTourStep[]) {
+type AppTourStepsSource = AppTourStep[] | (() => AppTourStep[])
+
+export function useAppTour(stepsSource: AppTourStepsSource) {
   let tour: Driver | null = null
 
   function start(): void {
     tour?.destroy()
+
+    const steps = typeof stepsSource === 'function' ? stepsSource() : stepsSource
 
     tour = driver({
       animate: true,

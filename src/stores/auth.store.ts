@@ -2,8 +2,8 @@ import { defineStore } from 'pinia'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
-import type { DepartmentSlug } from '@/constants/departments'
-import { hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
+import { departments, type DepartmentSlug } from '@/constants/departments'
+import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import type { ModuleSlug } from '@/constants/modules'
 import { socketClient } from '@/sockets/SocketClient'
 import type { AppUser } from '@/types/globals/types/appUser.types'
@@ -23,6 +23,19 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isAuthenticated: (state) => state.user !== null,
+    canManageAllDepartments: (state) => {
+      if (!state.user) {
+        return false
+      }
+
+      return Object.values(departments).every((departmentSlug) =>
+        state.user?.access.departments.some(
+          (access) =>
+            access.departmentSlug === departmentSlug &&
+            hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
+        ),
+      )
+    },
   },
 
   actions: {

@@ -26,6 +26,7 @@ declare module 'vue-router' {
     navigationKey?: AppNavigationKey
     showBack?: boolean
     backTo?: RouteLocationRaw
+    tourId?: string
     requiresAuth?: boolean
     requiresGuest?: boolean
     access?: AccessRequirement

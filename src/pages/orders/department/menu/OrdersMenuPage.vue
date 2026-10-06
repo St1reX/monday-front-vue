@@ -94,13 +94,17 @@ const {
           severity="secondary"
           outlined
           :class="{ 'is-active': showStatusDetails }"
-          label="Detale statusów"
+          label="Szczegóły statusów"
           @click="showStatusDetails = !showStatusDetails"
         >
-          <SlidersHorizontal :size="18" />
+          <template #icon>
+            <SlidersHorizontal :size="18" />
+          </template>
         </Button>
         <Button type="button" label="Duplikaty" @click="duplicateDialogVisible = true">
-          <CopyCheck :size="18" />
+          <template #icon>
+            <CopyCheck :size="18" />
+          </template>
         </Button>
       </div>
     </section>

@@ -8,6 +8,7 @@ import {
   Boxes,
   CalendarDays,
   ClipboardList,
+  CircleHelp,
   LayoutDashboard,
   LogOut,
   PackageSearch,
@@ -28,7 +29,9 @@ import type { AppNavigationKey } from '@/router/routeMeta.types'
 import { useAuthStore } from '@/stores/auth.store'
 import { notificationsApiClient } from '@/api/notifications/NotificationsApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
+import { useAppTour } from '@/composables/useAppTour'
 import type { Notification } from '@/types/notifications/responses/notifications.response.types'
+import { getAppTour } from '@/tutorials/appTours'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import BackendHealthDialog from './BackendHealthDialog.vue'
 import NotificationsDrawer from './NotificationsDrawer.vue'
@@ -90,6 +93,10 @@ const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
 const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
 const userAvatarUrl = computed(() => resolveBackendAssetUrl(authStore.user?.avatar))
 const userInitial = computed(() => authStore.user?.username.charAt(0).toUpperCase() ?? '?')
+const currentTour = computed(() => getAppTour(route.meta.tourId))
+const showTourButton = computed(() => Boolean(currentTour.value?.steps.length))
+const showBackendHealthButton = computed(() => authStore.canManageAllDepartments)
+const tour = useAppTour(() => currentTour.value?.steps ?? [])
 
 onBeforeUnmount(() => {
   if (logoutRedirectTimeout) {
@@ -184,6 +191,10 @@ function getNavigationRoute(item: NavigationItem): RouteLocationRaw {
   }
 }
 
+function startTour(): void {
+  tour.start()
+}
+
 </script>
 
 <template>
@@ -240,6 +251,18 @@ function getNavigationRoute(item: NavigationItem): RouteLocationRaw {
       </nav>
 
       <div class="app-header__actions">
+        <Button
+          v-if="showTourButton"
+          class="app-header__control"
+          type="button"
+          title="Pokaż tutorial"
+          aria-label="Pokaż tutorial"
+          text
+          @click="startTour"
+        >
+          <CircleHelp :size="18" />
+        </Button>
+
         <OverlayBadge
           class="app-header__notification"
           :value="unreadNotificationsCount"
@@ -259,6 +282,7 @@ function getNavigationRoute(item: NavigationItem): RouteLocationRaw {
         </OverlayBadge>
 
         <Button
+          v-if="showBackendHealthButton"
           class="app-header__control"
           :class="{ 'is-active': backendHealthVisible }"
           type="button"
