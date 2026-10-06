@@ -88,7 +88,7 @@ const {
       </div>
     </section>
 
-    <section class="laser-page__tabs" aria-label="Lasery">
+    <section class="laser-page__tabs" aria-label="Lasery" data-tour="laser-machine">
       <button
         v-for="laser in activeLasers"
         :key="laser.id"
@@ -102,7 +102,7 @@ const {
       </button>
     </section>
 
-    <section class="laser-page__toolbar">
+    <section class="laser-page__toolbar" data-tour="laser-source">
       <div class="laser-page__source-tabs">
         <button
           v-for="option in sourceOptions"
@@ -131,7 +131,7 @@ const {
       </Button>
     </section>
 
-    <section class="laser-page__filters">
+    <section class="laser-page__filters" data-tour="laser-filters">
       <label class="laser-page__search">
         <Search :size="18" />
         <InputText

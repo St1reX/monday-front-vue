@@ -58,7 +58,7 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
 </script>
 
 <template>
-  <section class="laser-queue-panel">
+  <section class="laser-queue-panel" data-tour="laser-queue">
     <header class="laser-section-header">
       <div>
         <Clock3 :size="18" />

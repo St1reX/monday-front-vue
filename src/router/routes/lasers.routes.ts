@@ -13,6 +13,7 @@ export const lasersRoutes: RouteRecordRaw[] = [
       pageTitle: 'Laser',
       pageSubtitle: 'Kolejka cięcia, braki i historia pracy laserów',
       navigationKey: 'laser',
+      tourId: 'laser',
       requiresAuth: true,
       access: {
         modules: {
