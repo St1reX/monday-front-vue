@@ -159,7 +159,10 @@ function isItemLocked(item: OrderItem): boolean {
 
     <Column header="Akcje">
       <template #body="{ data: item }">
-        <div class="order-items-table__actions">
+        <div
+          class="order-items-table__actions"
+          :data-tour="item.id === props.items[0]?.id ? 'order-details-edit' : undefined"
+        >
           <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="isItemLocked(item)" @click="emit('edit', item)">
             <Pencil :size="16" />
           </Button>

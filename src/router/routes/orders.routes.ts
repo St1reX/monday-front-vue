@@ -87,6 +87,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageTitle: 'Szczegóły zamówienia',
       pageSubtitle: 'Pozycje, statusy, lasery i przypisania',
       navigationKey: 'orders',
+      tourId: 'orderDetails',
       requiresAuth: true,
       access: {
         modules: {
@@ -104,6 +105,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageTitle: 'Palety zamówienia',
       pageSubtitle: 'Osobny widok palet dla zamówienia',
       navigationKey: 'orders',
+      tourId: 'orderPallets',
       requiresAuth: true,
       access: {
         modules: {

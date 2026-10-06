@@ -40,7 +40,7 @@ function isPalletOwner(pallet: Pallet): boolean {
 </script>
 
 <template>
-  <section class="order-pallets-table">
+  <section class="order-pallets-table" data-tour="order-pallets-table">
     <div v-if="pallets.length === 0" class="order-pallets-table__empty">
       <Boxes :size="42" />
       <strong>Brak palet</strong>
@@ -93,6 +93,7 @@ function isPalletOwner(pallet: Pallet): boolean {
               type="button"
               text
               rounded
+              :data-tour="pallet.id === props.pallets[0]?.id ? 'order-pallets-documents' : undefined"
               title="Drukuj dokumenty palety"
               aria-label="Drukuj dokumenty palety"
               @click="emit('documents', pallet)"
@@ -103,6 +104,7 @@ function isPalletOwner(pallet: Pallet): boolean {
               type="button"
               text
               rounded
+              :data-tour="pallet.id === props.pallets[0]?.id ? 'order-pallets-workspace' : undefined"
               title="Edytuj"
               aria-label="Edytuj"
               @click="emit('edit', pallet)"
@@ -115,6 +117,7 @@ function isPalletOwner(pallet: Pallet): boolean {
               text
               rounded
               severity="success"
+              :data-tour="pallet.id === props.pallets[0]?.id ? 'order-pallets-ready' : undefined"
               :title="getReadyButtonTitle(pallet)"
               aria-label="Zakończ paletę"
               :disabled="pallet.status.code !== palletStatusCodes.inProgress"

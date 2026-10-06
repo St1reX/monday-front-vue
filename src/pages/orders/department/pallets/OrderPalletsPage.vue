@@ -97,7 +97,7 @@ watch(
 
 <template>
   <main class="order-pallets-page">
-    <section class="order-pallets-page__toolbar">
+    <section class="order-pallets-page__toolbar" data-tour="order-pallets-header">
       <div class="order-pallets-page__title">
         <span><Boxes :size="23" /></span>
         <div>
@@ -121,7 +121,13 @@ watch(
         >
           <RefreshCw :size="18" />
         </Button>
-        <Button v-if="!isOrderLocked" type="button" label="Dodaj paletę" @click="openAddDialog">
+        <Button
+          v-if="!isOrderLocked"
+          type="button"
+          label="Dodaj paletę"
+          data-tour="order-pallets-add"
+          @click="openAddDialog"
+        >
           <Plus :size="18" />
         </Button>
       </div>
@@ -135,7 +141,7 @@ watch(
     <Message v-else-if="!order" severity="error"> Nie znaleziono zamówienia. </Message>
 
     <template v-else>
-      <section class="order-pallets-page__summary">
+      <section class="order-pallets-page__summary" data-tour="order-pallets-summary">
         <div>
           <span>Palety</span>
           <strong>{{ summary.count }}</strong>

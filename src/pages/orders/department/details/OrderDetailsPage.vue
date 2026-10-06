@@ -146,7 +146,7 @@ function printFilteredItems(): void {
 
 <template>
   <main class="order-details-page">
-    <section class="order-details-page__toolbar">
+    <section class="order-details-page__toolbar" data-tour="order-details-header">
       <div class="order-details-page__title">
         <span class="order-details-page__title-mark">
           <ClipboardList :size="23" />
@@ -193,7 +193,11 @@ function printFilteredItems(): void {
     <Message v-else-if="!order" severity="error"> Nie znaleziono zamówienia. </Message>
 
     <template v-else>
-      <section class="order-details-page__summary" aria-label="Podsumowanie zamówienia">
+      <section
+        class="order-details-page__summary"
+        aria-label="Podsumowanie zamówienia"
+        data-tour="order-details-summary"
+      >
         <div>
           <ClipboardList :size="18" />
           <span>Pozycje</span>
@@ -232,7 +236,11 @@ function printFilteredItems(): void {
       </section>
 
       <section class="order-details-page__workbench">
-        <nav class="order-details-page__segments" aria-label="Narzędzia zamówienia">
+        <nav
+          class="order-details-page__segments"
+          aria-label="Narzędzia zamówienia"
+          data-tour="order-details-panels"
+        >
           <button
             type="button"
             :class="{ 'is-active': activePanel === 'filters' }"
@@ -258,7 +266,11 @@ function printFilteredItems(): void {
           </button>
         </nav>
 
-        <div v-if="activePanel === 'filters'" class="order-details-page__filters">
+        <div
+          v-if="activePanel === 'filters'"
+          class="order-details-page__filters"
+          data-tour="order-details-filters"
+        >
           <span class="order-details-page__search">
             <Search :size="17" />
             <InputText
@@ -346,7 +358,7 @@ function printFilteredItems(): void {
         </div>
       </section>
 
-      <section class="order-details-page__table-wrap">
+      <section class="order-details-page__table-wrap" data-tour="order-details-items">
         <div class="order-details-page__table-head">
           <div>
             <strong>Pozycje zamówienia</strong>
