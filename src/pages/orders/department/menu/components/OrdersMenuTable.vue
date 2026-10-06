@@ -205,6 +205,7 @@ function isOrderReady(order: Order): boolean {
     <Column header="Termin">
       <template #body="{ data: order }">
         <div
+          data-tour="orders-deadline"
           class="orders-table__deadline"
           :class="`is-${getDeadlineState(order).severity}`"
         >
@@ -225,6 +226,7 @@ function isOrderReady(order: Order): boolean {
         <div class="orders-table__actions">
           <span v-if="canUseChat" class="orders-table__chat-wrap">
             <Button
+              data-tour="orders-chat"
               class="orders-table__chat"
               type="button"
               text
@@ -242,6 +244,7 @@ function isOrderReady(order: Order): boolean {
 
           <Button
             v-if="canEditOrders"
+            data-tour="orders-edit"
             type="button"
             text
             rounded

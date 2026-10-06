@@ -251,18 +251,6 @@ function startTour(): void {
       </nav>
 
       <div class="app-header__actions">
-        <Button
-          v-if="showTourButton"
-          class="app-header__control"
-          type="button"
-          title="Pokaż tutorial"
-          aria-label="Pokaż tutorial"
-          text
-          @click="startTour"
-        >
-          <CircleHelp :size="18" />
-        </Button>
-
         <OverlayBadge
           class="app-header__notification"
           :value="unreadNotificationsCount"
@@ -308,6 +296,18 @@ function startTour(): void {
           />
           <span class="app-header__username">{{ authStore.user?.username ?? 'User' }}</span>
         </RouterLink>
+
+        <Button
+          v-if="showTourButton"
+          class="app-header__control"
+          type="button"
+          title="Pokaż tutorial"
+          aria-label="Pokaż tutorial"
+          text
+          @click="startTour"
+        >
+          <CircleHelp :size="18" />
+        </Button>
 
         <Button
           class="app-header__control app-header__logout"

@@ -69,6 +69,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageTitle: 'Zamówienia',
       pageSubtitle: 'Menu zamówień działu produkcyjnego',
       navigationKey: 'orders',
+      tourId: 'orders-menu',
       requiresAuth: true,
       access: {
         modules: {

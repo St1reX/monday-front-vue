@@ -101,7 +101,12 @@ const {
             <SlidersHorizontal :size="18" />
           </template>
         </Button>
-        <Button type="button" label="Duplikaty" @click="duplicateDialogVisible = true">
+        <Button
+          type="button"
+          label="Duplikaty"
+          data-tour="orders-duplicates"
+          @click="duplicateDialogVisible = true"
+        >
           <template #icon>
             <CopyCheck :size="18" />
           </template>
@@ -118,7 +123,7 @@ const {
     </Message>
 
     <template v-else>
-      <section class="orders-menu-page__departments">
+      <section class="orders-menu-page__departments" data-tour="orders-department">
         <button
           v-for="department in accessibleDepartments"
           :key="department.id"
@@ -151,7 +156,11 @@ const {
       </section>
 
       <section class="orders-menu-page__filters">
-        <div class="orders-menu-page__segments" aria-label="Rodzaj zamówienia">
+        <div
+          class="orders-menu-page__segments"
+          aria-label="Rodzaj zamówienia"
+          data-tour="orders-type"
+        >
           <button type="button" :class="{ 'is-active': selectedSegment === 'all' }" @click="selectedSegment = 'all'">Wszystkie</button>
           <button type="button" :class="{ 'is-active': selectedSegment === 'standard' }" @click="selectedSegment = 'standard'">Standardowe</button>
           <button type="button" :class="{ 'is-active': selectedSegment === 'small' }" @click="selectedSegment = 'small'">{{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }}</button>
@@ -167,6 +176,7 @@ const {
           :options="companyOptions"
           placeholder="Firma"
           :show-clear="Boolean(selectedCompany)"
+          data-tour="orders-company"
         />
 
         <Select
@@ -176,6 +186,7 @@ const {
           option-value="value"
           placeholder="Status"
           :show-clear="Boolean(selectedStatus)"
+          data-tour="orders-status"
         />
       </section>
 
