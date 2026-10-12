@@ -25,8 +25,11 @@ import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { useImagePreview } from '@/composables/useImagePreview'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import AppImage from '@/components/common/AppImage.vue'
+import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import type { Product } from '@/types/products/responses/products.response.types'
 
 const {
   assignees,
@@ -37,11 +40,6 @@ const {
   departmentOptions,
   departments,
   editedProduct,
-  getProductImageUrl,
-  hasProductImage,
-  imagePreviewTitle,
-  imagePreviewUrl,
-  imagePreviewVisible,
   isManagingAsset,
   isLoading,
   isSaving,
@@ -49,7 +47,6 @@ const {
   openCreateDialog,
   openEditDialog,
   openContextMenu,
-  openImagePreview,
   page,
   pageSize,
   products,
@@ -68,6 +65,12 @@ const {
   totalProducts,
   changePage,
 } = useAdminProducts()
+
+const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } = useImagePreview()
+
+function hasProductImage(product: Product): boolean {
+  return Boolean(product.imagePath || product.thumbnailPath)
+}
 
 const animatedTotalProducts = useAnimatedNumber(totalProducts)
 const animatedProductsWithDxf = useAnimatedNumber(productsWithDxf)
@@ -219,7 +222,11 @@ function getProductFilesCount(product: {
             class="product-details__media"
             :disabled="!hasProductImage(selectedProduct)"
             :title="hasProductImage(selectedProduct) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
-            @click="openImagePreview(selectedProduct)"
+            @click="openImagePreview({
+              imagePath: selectedProduct.imagePath,
+              thumbnailPath: selectedProduct.thumbnailPath,
+              title: selectedProduct.model,
+            })"
           >
             <AppImage
               :thumbnail-path="selectedProduct.thumbnailPath"
@@ -364,15 +371,11 @@ function getProductFilesCount(product: {
       </template>
     </ContextMenu>
 
-    <Dialog
+    <AppImagePreviewDialog
       v-model:visible="imagePreviewVisible"
-      modal
-      :draggable="false"
-      :header="imagePreviewTitle"
-      class="products-image-dialog"
-    >
-      <AppImage v-if="imagePreviewUrl" :source="imagePreviewUrl" :alt="imagePreviewTitle" />
-    </Dialog>
+      :image-url="imagePreviewUrl"
+      :title="imagePreviewTitle"
+    />
   </main>
 </template>
 
@@ -677,13 +680,6 @@ function getProductFilesCount(product: {
   color: var(--app-danger);
 }
 
-.products-image-dialog :deep(img),
-.products-image-dialog :deep(.app-image__placeholder) {
-  width: min(820px, 82vw);
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: 8px;
-}
 
 @media (max-width: 1180px) {
   .products-workspace {

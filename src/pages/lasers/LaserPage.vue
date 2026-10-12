@@ -19,7 +19,7 @@ import LaserDxfUploadDialog from './components/LaserDxfUploadDialog.vue'
 import LaserHistoryTable from './components/LaserHistoryTable.vue'
 import LaserQueueTable from './components/LaserQueueTable.vue'
 import { useLaserPage } from './composables/useLaserPage'
-import AppImage from '@/components/common/AppImage.vue'
+import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 
 const {
   activeLasers,
@@ -194,15 +194,11 @@ const {
       <LaserHistoryTable :items="historyToShow" :total-count="history.length" />
     </section>
 
-    <Dialog
+    <AppImagePreviewDialog
       v-model:visible="imagePreviewVisible"
-      modal
-      :draggable="false"
-      :header="imagePreviewTitle"
-      class="laser-page__image-dialog"
-    >
-      <AppImage v-if="imagePreviewUrl" :source="imagePreviewUrl" :alt="imagePreviewTitle" />
-    </Dialog>
+      :image-url="imagePreviewUrl"
+      :title="imagePreviewTitle"
+    />
 
     <LaserDxfUploadDialog
       v-model:visible="dxfUploadVisible"
@@ -417,13 +413,6 @@ const {
   background: rgba(255, 255, 255, 0.74);
 }
 
-.laser-page__image-dialog :deep(img),
-.laser-page__image-dialog :deep(.app-image__placeholder) {
-  width: min(820px, 82vw);
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: 8px;
-}
 
 @media (max-width: 1280px) {
   .laser-page__workspace,

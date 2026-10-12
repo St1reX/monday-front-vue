@@ -21,7 +21,7 @@ import Tag from 'primevue/tag'
 import ShortageFormDialog from './components/ShortageFormDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
-import AppImage from '@/components/common/AppImage.vue'
+import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 
 const {
   accessibleDepartments,
@@ -56,7 +56,7 @@ const {
   manualCount,
   openCreateDialog,
   openEditDialog,
-  openImage,
+  openImagePreview,
   products,
   productsById,
   requestedDepartmentExists,
@@ -215,7 +215,7 @@ const {
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
           @archive="archiveShortage"
           @edit="openEditDialog"
-          @open-image="openImage"
+          @open-image="openImagePreview"
           @status="changeStatus"
           @upload-dxf="uploadProductDxf"
         />
@@ -298,15 +298,11 @@ const {
       </div>
     </Dialog>
 
-    <Dialog
+    <AppImagePreviewDialog
       v-model:visible="imagePreviewVisible"
-      modal
-      :draggable="false"
-      :header="imagePreviewTitle"
-      class="shortages-page__image-dialog"
-    >
-      <AppImage v-if="imagePreviewUrl" :source="imagePreviewUrl" :alt="imagePreviewTitle" />
-    </Dialog>
+      :image-url="imagePreviewUrl"
+      :title="imagePreviewTitle"
+    />
   </main>
 </template>
 
@@ -576,13 +572,6 @@ const {
   justify-content: flex-end;
 }
 
-.shortages-page__image-dialog :deep(img),
-.shortages-page__image-dialog :deep(.app-image__placeholder) {
-  width: min(820px, 82vw);
-  max-height: 78vh;
-  object-fit: contain;
-  border-radius: 8px;
-}
 
 @media (max-width: 1240px) {
   .shortages-page__filters,

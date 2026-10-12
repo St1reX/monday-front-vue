@@ -5,6 +5,7 @@ import { ApiError } from '@/api/errors'
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import { useImagePreview } from '@/composables/useImagePreview'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
 import type {
   Laser,
@@ -12,7 +13,6 @@ import type {
   LaserQueueItemSource,
 } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { normalizeSearchText } from '@/utils/stringUtils'
 import { getProductName } from '../laserUtils'
 
@@ -32,9 +32,7 @@ export function useLaserPage() {
   const departmentFilter = ref<string | null>('')
   const orderFilter = ref<string | null>('')
   const search = ref('')
-  const imagePreviewVisible = ref(false)
-  const imagePreviewUrl = ref<string | null>(null)
-  const imagePreviewTitle = ref('')
+  const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } = useImagePreview()
   const dxfUploadVisible = ref(false)
   const dxfUploadItem = ref<LaserQueueItem | null>(null)
   const dxfUploadError = ref<string | null>(null)
@@ -192,18 +190,6 @@ export function useLaserPage() {
 
     await navigator.clipboard.writeText(skuCode)
     toast.info('SKU skopiowane', skuCode)
-  }
-
-  function openImagePreview(item: LaserQueueItem): void {
-    const imageUrl = resolveBackendAssetUrl(item.product.imagePath || item.product.thumbnailPath)
-
-    if (!imageUrl) {
-      return
-    }
-
-    imagePreviewUrl.value = imageUrl
-    imagePreviewTitle.value = getProductName(item)
-    imagePreviewVisible.value = true
   }
 
   function openDxfUpload(item: LaserQueueItem): void {

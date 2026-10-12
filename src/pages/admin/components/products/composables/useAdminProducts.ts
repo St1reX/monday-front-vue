@@ -4,7 +4,6 @@ import { useAdminProductsContextMenu } from './useAdminProductsContextMenu'
 import { useAdminProductsData } from './useAdminProductsData'
 import { useAdminProductsDialogs } from './useAdminProductsDialogs'
 import { useAdminProductsFilters } from './useAdminProductsFilters'
-import { useAdminProductsPreview } from './useAdminProductsPreview'
 
 export function useAdminProducts() {
   const search = ref('')
@@ -33,7 +32,6 @@ export function useAdminProducts() {
     confirmDeleteProduct: dialogs.confirmDeleteProduct,
     openEditDialog: dialogs.openEditDialog,
   })
-  const preview = useAdminProductsPreview()
 
   let searchTimeout: ReturnType<typeof window.setTimeout> | null = null
 
@@ -56,7 +54,6 @@ export function useAdminProducts() {
     ...contextMenu,
     ...dialogs,
     ...filters,
-    ...preview,
     assignees: data.assignees,
     changePage: data.changePage,
     departments: data.departments,

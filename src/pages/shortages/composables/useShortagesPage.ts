@@ -7,6 +7,7 @@ import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import { useImagePreview } from '@/composables/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
@@ -15,7 +16,6 @@ import type { Product } from '@/types/products/responses/products.response.types
 import type { ShortageInput, ShortagePatchInput } from '@/types/shortages/requests/shortages.request.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useShortagesAccess } from './useShortagesAccess'
 import { useShortagesFilters } from './useShortagesFilters'
 import { useShortagesSocket } from '../sockets/useShortagesSocket'
@@ -67,9 +67,7 @@ export function useShortagesPage() {
   const duplicateVisible = ref(false)
   const archiveConfirmVisible = ref(false)
   const shortageToArchive = ref<Shortage | null>(null)
-  const imagePreviewVisible = ref(false)
-  const imagePreviewUrl = ref<string | null>(null)
-  const imagePreviewTitle = ref('')
+  const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } = useImagePreview()
   const pendingDuplicateInput = ref<ShortageInput | null>(null)
   const isLoadingPage = ref(false)
   const isSaving = ref(false)
@@ -341,16 +339,6 @@ export function useShortagesPage() {
     }
   }
 
-  function openImage(shortage: Shortage): void {
-    const imagePath = shortage.imagePath || shortage.product?.imagePath || shortage.product?.thumbnailPath
-    const url = resolveBackendAssetUrl(imagePath)
-    if (!url) return
-
-    imagePreviewUrl.value = url
-    imagePreviewTitle.value = getShortageLabel(shortage)
-    imagePreviewVisible.value = true
-  }
-
   async function goToDepartment(slug: string): Promise<void> {
     await router.push({
       name: 'shortages',
@@ -471,7 +459,7 @@ export function useShortagesPage() {
     lockedShortageIds,
     openCreateDialog,
     openEditDialog,
-    openImage,
+    openImagePreview,
     products,
     productsById,
     requestedDepartmentExists,

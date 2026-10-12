@@ -26,6 +26,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
+import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
@@ -37,19 +38,20 @@ import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkfl
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/useAppToast'
+import { useImagePreview } from '@/composables/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
-import type { CuttingPalletItemUpdate, OrderItem } from '@/types/orders/responses/orders.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import AppImage from '@/components/common/AppImage.vue'
+import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
 const isDownloadingDxfArchive = ref(false)
 const tableColumnsDialogVisible = ref(false)
-const visibleTableColumns = ref<string[]>([...defaultVisibleTableColumns])
-const imagePreviewVisible = ref(false)
-const imagePreviewUrl = ref<string | undefined>()
-const imagePreviewTitle = ref('')
+const {
+  imagePreviewTitle,
+  imagePreviewUrl,
+  imagePreviewVisible,
+  openImagePreview,
+} = useImagePreview()
 const authStore = useAuthStore()
 const { orderItemsTableColumns, visibleTableColumns } = useOrderItemsTableColumns(
   computed(() => authStore.user?.id),
@@ -127,15 +129,6 @@ function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
       ? { ...item, status: updatedItem.status, updatedAt: updatedItem.updatedAt }
       : item,
   )
-}
-
-function openImagePreview(item: OrderItem): void {
-  const imageUrl = resolveBackendAssetUrl(item.product.imagePath || item.product.thumbnailPath)
-  if (!imageUrl) return
-
-  imagePreviewUrl.value = imageUrl
-  imagePreviewTitle.value = item.product.model
-  imagePreviewVisible.value = true
 }
 
 async function downloadDxfArchive(): Promise<void> {
@@ -463,30 +456,11 @@ function printFilteredItems(): void {
       </div>
     </Dialog>
 
-    <Dialog
+    <AppImagePreviewDialog
       v-model:visible="imagePreviewVisible"
-      modal
-      :draggable="false"
-      :header="imagePreviewTitle"
-      class="order-details-page__image-dialog"
-      :style="{ width: 'min(860px, calc(100vw - 24px))' }"
-      :content-style="{
-        display: 'grid',
-        placeItems: 'center',
-        height: 'min(68vh, 620px)',
-        overflow: 'hidden',
-      }"
-    >
-      <div class="order-details-page__image-preview">
-        <AppImage
-          v-if="imagePreviewUrl"
-          :source="imagePreviewUrl"
-          :alt="imagePreviewTitle"
-          variant="full"
-          fit="contain"
-        />
-      </div>
-    </Dialog>
+      :image-url="imagePreviewUrl"
+      :title="imagePreviewTitle"
+    />
 
     <BlockingActionDialog
       v-model:visible="readyForWarehouseDialogVisible"
@@ -829,30 +803,6 @@ function printFilteredItems(): void {
   font-size: 0.68rem;
 }
 
-.order-details-page__image-preview {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.order-details-page__image-preview :deep(img) {
-  display: block;
-  width: auto !important;
-  height: auto !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  border-radius: 8px;
-}
-
-.order-details-page__image-preview :deep(.app-image__placeholder) {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-}
 
 .order-details-page__table-head {
   display: flex;

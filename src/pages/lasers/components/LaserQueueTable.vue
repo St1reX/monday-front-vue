@@ -6,6 +6,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import type { ImagePreviewInput } from '@/composables/useImagePreview'
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
@@ -21,7 +22,7 @@ defineProps<{
 
 const emit = defineEmits<{
   copySku: [item: LaserQueueItem]
-  previewImage: [item: LaserQueueItem]
+  previewImage: [preview: ImagePreviewInput]
   uploadDxf: [item: LaserQueueItem]
   openOrder: [item: LaserQueueItem]
 }>()
@@ -102,7 +103,11 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
             class="laser-item__image"
             :disabled="!item.product.thumbnailPath && !item.product.imagePath"
             :title="item.product.thumbnailPath || item.product.imagePath ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
-            @click="emit('previewImage', item)"
+            @click="emit('previewImage', {
+              imagePath: item.product.imagePath,
+              thumbnailPath: item.product.thumbnailPath,
+              title: getProductName(item),
+            })"
           >
             <AppImage
               :thumbnail-path="item.product.thumbnailPath"

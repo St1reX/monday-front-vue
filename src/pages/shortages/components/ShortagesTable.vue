@@ -13,6 +13,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
+import type { ImagePreviewInput } from '@/composables/useImagePreview'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -33,7 +34,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   archive: [shortage: Shortage]
   edit: [shortage: Shortage]
-  openImage: [shortage: Shortage]
+  openImage: [preview: ImagePreviewInput]
   status: [shortage: Shortage, status: string]
   uploadDxf: [shortage: Shortage]
 }>()
@@ -129,7 +130,11 @@ function isShortageLocked(shortage: Shortage): boolean {
             type="button"
             :disabled="!shortage.imagePath && !shortage.product?.thumbnailPath && !shortage.product?.imagePath"
             title="Otwórz zdjęcie"
-            @click="emit('openImage', shortage)"
+            @click="emit('openImage', {
+              imagePath: shortage.imagePath || shortage.product?.imagePath,
+              thumbnailPath: shortage.product?.thumbnailPath,
+              title: getShortageName(shortage),
+            })"
           >
             <AppImage
               :source="shortage.imagePath"

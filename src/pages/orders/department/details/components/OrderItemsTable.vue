@@ -8,6 +8,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import AppImage from '@/components/common/AppImage.vue'
+import type { ImagePreviewInput } from '@/composables/useImagePreview'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
 
@@ -30,7 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   edit: [item: OrderItem]
-  previewImage: [item: OrderItem]
+  previewImage: [preview: ImagePreviewInput]
   updateStatus: [item: OrderItem, status: string | null]
   updateLaser: [item: OrderItem, laserId: number | null]
   updatePallet: [item: OrderItem, palletId: number | null]
@@ -115,7 +116,11 @@ function isItemLocked(item: OrderItem): boolean {
           class="order-items-table__image-button"
           :disabled="!item.product.thumbnailPath && !item.product.imagePath"
           :title="item.product.thumbnailPath || item.product.imagePath ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
-          @click="emit('previewImage', item)"
+          @click="emit('previewImage', {
+            imagePath: item.product.imagePath,
+            thumbnailPath: item.product.thumbnailPath,
+            title: item.product.model,
+          })"
         >
           <AppImage
             class="order-items-table__image"
