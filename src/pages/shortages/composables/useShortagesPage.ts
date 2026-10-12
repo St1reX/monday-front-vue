@@ -85,7 +85,14 @@ export function useShortagesPage() {
     currentDepartment,
     requestedDepartmentExists,
   } = useShortagesAccess({ departments, departmentSlug })
-  const filters = useShortagesFilters({ shortages, statuses, lasers, productsById })
+  const filters = useShortagesFilters({
+    shortages,
+    statuses,
+    lasers,
+    productsById,
+    departmentSlug,
+    userId: computed(() => authStore.user?.id),
+  })
   const isPageLoadingVisible = computed(() => isLoadingPage.value && shortages.value.length === 0)
   const { handleShortageConflict, lockedShortageIds } = useShortagesSocket({
     departmentSlug,

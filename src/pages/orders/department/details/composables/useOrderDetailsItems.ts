@@ -5,6 +5,7 @@ import { ApiError } from '@/api/errors'
 import type { ReadyForWarehouseErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppToast } from '@/composables/useAppToast'
+import { useLocalStorageState } from '@/composables/useLocalStorageState'
 import { useAuthStore } from '@/stores/auth.store'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
@@ -32,6 +33,14 @@ export type OrderItemForm = {
   palletId: number | null
   assignedToId: number | null
   notes: string
+}
+
+const defaultFilters: OrderItemFilters = {
+  assignedToId: null,
+  search: '',
+  status: null,
+  laserId: null,
+  palletId: null,
 }
 
 const statusSortDelayMs = 20_000
@@ -75,13 +84,12 @@ export function useOrderDetailsItems({
   const delayedStatusSortOrders = ref(new Map<number, number>())
   const statusSortDelayTimers = new Map<number, ReturnType<typeof window.setTimeout>>()
 
-  const filters = reactive<OrderItemFilters>({
-    assignedToId: null,
-    search: '',
-    status: null,
-    laserId: null,
-    palletId: null,
-  })
+  const filters = reactive(useLocalStorageState(
+    computed(
+      () => `monday:filters:v1:department-order-details:${authStore.user?.id ?? 'anonymous'}:${order.value?.id ?? 'new'}`,
+    ),
+    defaultFilters,
+  ).value)
 
   const form = reactive<OrderItemForm>({
     id: null,
@@ -355,11 +363,7 @@ export function useOrderDetailsItems({
   }
 
   function clearFilters(): void {
-    filters.assignedToId = null
-    filters.search = ''
-    filters.status = null
-    filters.laserId = null
-    filters.palletId = null
+    Object.assign(filters, defaultFilters)
   }
 
   function getPalletName(palletId: number | null): string {

@@ -1,4 +1,6 @@
-import { computed, ref, unref, watch, type MaybeRef } from 'vue'
+import { computed, unref, type MaybeRef } from 'vue'
+
+import { useLocalStorageState } from '@/composables/useLocalStorageState'
 
 type OrderItemsTableColumn = {
   key: string
@@ -19,52 +21,15 @@ const orderItemsTableColumns: OrderItemsTableColumn[] = [
 ]
 
 const defaultVisibleTableColumns = orderItemsTableColumns.map((column) => column.key)
-const lockedTableColumnKeys = orderItemsTableColumns
-  .filter((column) => column.locked)
-  .map((column) => column.key)
 
 export function useOrderItemsTableColumns(userId: MaybeRef<number | null | undefined>) {
-  const visibleTableColumns = ref<string[]>([...defaultVisibleTableColumns])
   const tableColumnsStorageKey = computed(
     () => `monday:order-items-table-columns:${unref(userId) ?? 'anonymous'}`,
   )
 
-  function normalizeVisibleTableColumns(value: unknown): string[] {
-    if (!Array.isArray(value)) return [...defaultVisibleTableColumns]
-
-    const selectedColumns = new Set(value.filter((column): column is string => typeof column === 'string'))
-    lockedTableColumnKeys.forEach((column) => selectedColumns.add(column))
-
-    return orderItemsTableColumns
-      .map((column) => column.key)
-      .filter((column) => selectedColumns.has(column))
-  }
-
-  function loadVisibleTableColumns(): void {
-    if (typeof window === 'undefined') return
-
-    try {
-      visibleTableColumns.value = normalizeVisibleTableColumns(
-        JSON.parse(window.localStorage.getItem(tableColumnsStorageKey.value) ?? 'null'),
-      )
-    } catch {
-      visibleTableColumns.value = [...defaultVisibleTableColumns]
-    }
-  }
-
-  watch(tableColumnsStorageKey, loadVisibleTableColumns, { immediate: true })
-
-  watch(
-    visibleTableColumns,
-    (columns) => {
-      if (typeof window === 'undefined') return
-
-      window.localStorage.setItem(
-        tableColumnsStorageKey.value,
-        JSON.stringify(normalizeVisibleTableColumns(columns)),
-      )
-    },
-    { deep: true },
+  const visibleTableColumns = useLocalStorageState(
+    tableColumnsStorageKey,
+    defaultVisibleTableColumns,
   )
 
   return {

@@ -1,5 +1,6 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, toRef, unref, type MaybeRef, type Ref } from 'vue'
 
+import { useLocalStorageState } from '@/composables/useLocalStorageState'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
@@ -12,6 +13,20 @@ type UseShortagesFiltersOptions = {
   statuses: Ref<StatusResponse[]>
   lasers: Ref<Laser[]>
   productsById: Ref<Map<number, Product>>
+  departmentSlug: MaybeRef<string>
+  userId: MaybeRef<number | null | undefined>
+}
+
+type ShortagesFilters = {
+  search: string
+  selectedStatus: string | null
+  selectedLaserId: number | null
+}
+
+const defaultFilters: ShortagesFilters = {
+  search: '',
+  selectedStatus: null,
+  selectedLaserId: null,
 }
 
 export function useShortagesFilters({
@@ -19,10 +34,18 @@ export function useShortagesFilters({
   statuses,
   lasers,
   productsById,
+  departmentSlug,
+  userId,
 }: UseShortagesFiltersOptions) {
-  const search = ref('')
-  const selectedStatus = ref<string | null>(null)
-  const selectedLaserId = ref<number | null>(null)
+  const filters = useLocalStorageState(
+    computed(
+      () => `monday:filters:v1:shortages:${unref(userId) ?? 'anonymous'}:${unref(departmentSlug)}`,
+    ),
+    defaultFilters,
+  )
+  const search = toRef(filters.value, 'search')
+  const selectedStatus = toRef(filters.value, 'selectedStatus')
+  const selectedLaserId = toRef(filters.value, 'selectedLaserId')
 
   const activeShortages = computed(() => shortages.value.filter((shortage) => !shortage.isArchived))
   const statusOptions = computed(() =>
@@ -73,9 +96,7 @@ export function useShortagesFilters({
   )
 
   function clearFilters(): void {
-    search.value = ''
-    selectedStatus.value = null
-    selectedLaserId.value = null
+    Object.assign(filters.value, defaultFilters)
   }
 
   function sortShortages(left: Shortage, right: Shortage): number {

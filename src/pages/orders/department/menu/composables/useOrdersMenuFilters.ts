@@ -1,5 +1,6 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, toRef, unref, type MaybeRef, type Ref } from 'vue'
 
+import { useLocalStorageState } from '@/composables/useLocalStorageState'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
@@ -14,17 +15,41 @@ type UseOrdersMenuFiltersOptions = {
   orders: Ref<Order[]>
   statuses: Ref<StatusResponse[]>
   itemsByOrder: Ref<Record<number, OrderItem[]>>
+  departmentSlug: MaybeRef<string>
+  userId: MaybeRef<number | null | undefined>
+}
+
+type OrdersMenuFilters = {
+  search: string
+  selectedCompany: string | null
+  selectedStatus: string | null
+  selectedSegment: DepartmentOrderSegment
+}
+
+const defaultFilters: OrdersMenuFilters = {
+  search: '',
+  selectedCompany: null,
+  selectedStatus: null,
+  selectedSegment: 'all',
 }
 
 export function useOrdersMenuFilters({
   orders,
   statuses,
   itemsByOrder,
+  departmentSlug,
+  userId,
 }: UseOrdersMenuFiltersOptions) {
-  const search = ref('')
-  const selectedCompany = ref<string | null>(null)
-  const selectedStatus = ref<string | null>(null)
-  const selectedSegment = ref<DepartmentOrderSegment>('all')
+  const filters = useLocalStorageState(
+    computed(
+      () => `monday:filters:v1:department-orders:${unref(userId) ?? 'anonymous'}:${unref(departmentSlug)}`,
+    ),
+    defaultFilters,
+  )
+  const search = toRef(filters.value, 'search')
+  const selectedCompany = toRef(filters.value, 'selectedCompany')
+  const selectedStatus = toRef(filters.value, 'selectedStatus')
+  const selectedSegment = toRef(filters.value, 'selectedSegment')
 
   const activeOrders = computed(() => orders.value.filter((order) => !order.isArchived))
   const companyOptions = computed(() =>

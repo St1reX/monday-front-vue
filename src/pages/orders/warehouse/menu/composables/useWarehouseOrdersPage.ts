@@ -1,16 +1,23 @@
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, toRef } from 'vue'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useLocalStorageState } from '@/composables/useLocalStorageState'
+import { useAuthStore } from '@/stores/auth.store'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 export function useWarehouseOrdersPage() {
   const pageLoader = useLoadSpinner()
+  const authStore = useAuthStore()
   const orders = ref<WarehouseOrder[]>([])
-  const search = ref('')
-  const selectedStatus = ref<string | null>(null)
-  const selectedOrderType = ref<WarehouseOrderType | null>(null)
+  const filters = useLocalStorageState(
+    computed(() => `monday:filters:v1:warehouse-orders:${authStore.user?.id ?? 'anonymous'}`),
+    defaultFilters,
+  )
+  const search = toRef(filters.value, 'search')
+  const selectedStatus = toRef(filters.value, 'selectedStatus')
+  const selectedOrderType = toRef(filters.value, 'selectedOrderType')
 
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
   const statusOptions = computed(() => {
@@ -53,4 +60,16 @@ export function useWarehouseOrdersPage() {
     selectedStatus,
     statusOptions,
   }
+}
+
+type WarehouseOrdersFilters = {
+  search: string
+  selectedStatus: string | null
+  selectedOrderType: WarehouseOrderType | null
+}
+
+const defaultFilters: WarehouseOrdersFilters = {
+  search: '',
+  selectedStatus: null,
+  selectedOrderType: null,
 }

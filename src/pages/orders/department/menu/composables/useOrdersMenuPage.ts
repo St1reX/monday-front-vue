@@ -63,6 +63,8 @@ export function useOrdersMenuPage() {
     orders,
     statuses,
     itemsByOrder,
+    departmentSlug,
+    userId: computed(() => user.value?.id),
   })
   const {
     chatOrder,
