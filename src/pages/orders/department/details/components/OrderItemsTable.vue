@@ -7,6 +7,7 @@ import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import AppImage from '@/components/common/AppImage.vue'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
 
@@ -24,10 +25,12 @@ const props = defineProps<{
   palletOptions: Array<Option<number | null>>
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
+  visibleColumns: string[]
 }>()
 
 const emit = defineEmits<{
   edit: [item: OrderItem]
+  previewImage: [item: OrderItem]
   updateStatus: [item: OrderItem, status: string | null]
   updateLaser: [item: OrderItem, laserId: number | null]
   updatePallet: [item: OrderItem, palletId: number | null]
@@ -40,6 +43,25 @@ const virtualScrollerOptions = {
   numToleratedItems: 12,
 }
 const tableRenderKey = computed(() => props.items.map((item) => item.id).join('-'))
+const visibleColumns = computed(() => new Set(props.visibleColumns))
+const tableColumnWidths: Record<string, number> = {
+  product: 320,
+  image: 86,
+  quantity: 82,
+  status: 170,
+  laser: 170,
+  assignee: 170,
+  pallet: 170,
+  notes: 108,
+  actions: 76,
+}
+const tableMinimumWidth = computed(() =>
+  props.visibleColumns.reduce((width, column) => width + (tableColumnWidths[column] ?? 0), 0),
+)
+
+function isColumnVisible(column: string): boolean {
+  return visibleColumns.value.has(column)
+}
 
 function getRowStyle(item: OrderItem): Record<string, string> {
   if (props.lockedItemIds?.has(item.id)) {
@@ -71,9 +93,10 @@ function isItemLocked(item: OrderItem): boolean {
     scrollable
     scroll-height="calc(100vh - 482px)"
     :row-style="getRowStyle"
+    :table-style="{ minWidth: `${tableMinimumWidth}px` }"
     :virtual-scroller-options="virtualScrollerOptions"
   >
-    <Column header="Produkt" style="width: 50%; min-width: 320px">
+    <Column header="Nazwa" style="width: 50%; min-width: 320px">
       <template #body="{ data: item }">
         <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
@@ -85,13 +108,33 @@ function isItemLocked(item: OrderItem): boolean {
       </template>
     </Column>
 
-    <Column header="Ilość">
+    <Column v-if="isColumnVisible('image')" header="Zdjęcie" style="width: 86px; min-width: 86px">
+      <template #body="{ data: item }">
+        <button
+          type="button"
+          class="order-items-table__image-button"
+          :disabled="!item.product.thumbnailPath && !item.product.imagePath"
+          :title="item.product.thumbnailPath || item.product.imagePath ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+          @click="emit('previewImage', item)"
+        >
+          <AppImage
+            class="order-items-table__image"
+            :thumbnail-path="item.product.thumbnailPath"
+            :image-path="item.product.imagePath"
+            :alt="`Zdjęcie produktu ${item.product.model}`"
+            fit="contain"
+          />
+        </button>
+      </template>
+    </Column>
+
+    <Column v-if="isColumnVisible('quantity')" header="Ilość">
       <template #body="{ data: item }">
         <strong class="order-items-table__quantity">{{ item.quantity }}</strong>
       </template>
     </Column>
 
-    <Column header="Status">
+    <Column v-if="isColumnVisible('status')" header="Status">
       <template #body="{ data: item }">
         <Select
           :model-value="item.status?.code"
@@ -109,7 +152,7 @@ function isItemLocked(item: OrderItem): boolean {
       </template>
     </Column>
 
-    <Column header="Laser">
+    <Column v-if="isColumnVisible('laser')" header="Laser">
       <template #body="{ data: item }">
         <Select
           :model-value="item.laserId"
@@ -123,7 +166,7 @@ function isItemLocked(item: OrderItem): boolean {
       </template>
     </Column>
 
-    <Column header="Osoba">
+    <Column v-if="isColumnVisible('assignee')" header="Osoba">
       <template #body="{ data: item }">
         <Select
           :model-value="item.assignedToId ?? item.product.assignedToId"
@@ -137,7 +180,7 @@ function isItemLocked(item: OrderItem): boolean {
       </template>
     </Column>
 
-    <Column header="Paleta">
+    <Column v-if="isColumnVisible('pallet')" header="Paleta">
       <template #body="{ data: item }">
         <Select
           :model-value="item.palletId"
@@ -151,7 +194,7 @@ function isItemLocked(item: OrderItem): boolean {
       </template>
     </Column>
 
-    <Column header="Uwagi" style="width: 108px; min-width: 108px; max-width: 108px">
+    <Column v-if="isColumnVisible('notes')" header="Uwagi" style="width: 108px; min-width: 108px; max-width: 108px">
       <template #body="{ data: item }">
         <span class="order-items-table__notes">{{ item.notes || '-' }}</span>
       </template>
@@ -188,6 +231,7 @@ function isItemLocked(item: OrderItem): boolean {
 .order-items-table :deep(.p-datatable-wrapper) {
   min-height: 280px;
   max-height: calc(100vh - 482px);
+  overflow-x: auto;
 }
 
 .order-items-table :deep(.p-datatable-header-cell) {
@@ -246,6 +290,30 @@ function isItemLocked(item: OrderItem): boolean {
 .order-items-table__quantity {
   color: var(--app-primary);
   font-size: 0.92rem;
+}
+
+.order-items-table__image {
+  width: 52px;
+  height: 42px;
+  display: block;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+}
+
+.order-items-table__image-button {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.order-items-table__image-button:not(:disabled):hover .order-items-table__image {
+  border-color: var(--app-primary);
+}
+
+.order-items-table__image-button:disabled {
+  cursor: not-allowed;
 }
 
 .order-items-table__select {

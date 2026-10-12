@@ -10,11 +10,13 @@ import {
   RefreshCw,
   Search,
   Scissors,
+  Settings2,
   Truck,
   Zap,
 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
@@ -29,16 +31,29 @@ import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
+import { useOrderItemsTableColumns } from './composables/useOrderItemsTableColumns'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/useAppToast'
-import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
+import { useAuthStore } from '@/stores/auth.store'
+import type { CuttingPalletItemUpdate, OrderItem } from '@/types/orders/responses/orders.response.types'
+import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import AppImage from '@/components/common/AppImage.vue'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
 const isDownloadingDxfArchive = ref(false)
+const tableColumnsDialogVisible = ref(false)
+const visibleTableColumns = ref<string[]>([...defaultVisibleTableColumns])
+const imagePreviewVisible = ref(false)
+const imagePreviewUrl = ref<string | undefined>()
+const imagePreviewTitle = ref('')
+const authStore = useAuthStore()
+const { orderItemsTableColumns, visibleTableColumns } = useOrderItemsTableColumns(
+  computed(() => authStore.user?.id),
+)
 const toast = useAppToast()
 const { printOrderItems } = useOrderItemsPrint()
 
@@ -106,13 +121,21 @@ const requiredPace = computed(() => {
 const canUsePallets = computed(() =>
   !order.value?.sourceWarehouseOrderType || warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType),
 )
-
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
     item.id === updatedItem.id
       ? { ...item, status: updatedItem.status, updatedAt: updatedItem.updatedAt }
       : item,
   )
+}
+
+function openImagePreview(item: OrderItem): void {
+  const imageUrl = resolveBackendAssetUrl(item.product.imagePath || item.product.thumbnailPath)
+  if (!imageUrl) return
+
+  imagePreviewUrl.value = imageUrl
+  imagePreviewTitle.value = item.product.model
+  imagePreviewVisible.value = true
 }
 
 async function downloadDxfArchive(): Promise<void> {
@@ -349,6 +372,14 @@ function printFilteredItems(): void {
           <button
             type="button"
             class="order-details-page__action-card"
+            @click="tableColumnsDialogVisible = true"
+          >
+            <Settings2 :size="18" />
+            <strong>Widok tabeli</strong>
+          </button>
+          <button
+            type="button"
+            class="order-details-page__action-card"
             :disabled="isOrderLocked"
             @click="loadPageData"
           >
@@ -374,7 +405,9 @@ function printFilteredItems(): void {
           :pallet-options="palletAssignmentOptions"
           :status-options="statusOptions"
           :user-options="userOptions"
+          :visible-columns="visibleTableColumns"
           @edit="openEditDialog"
+          @preview-image="openImagePreview"
           @update-assignee="changeItemAssignee"
           @update-laser="changeItemLaser"
           @update-pallet="changeItemPallet"
@@ -402,6 +435,58 @@ function printFilteredItems(): void {
       :order="order"
       @item-updated="updateCuttingPalletItem"
     />
+
+    <Dialog
+      v-model:visible="tableColumnsDialogVisible"
+      modal
+      header="Widok tabeli"
+      :draggable="false"
+      :style="{ width: 'min(440px, calc(100vw - 24px))' }"
+    >
+      <div class="order-details-page__table-columns-dialog">
+        <p>Wybierz kolumny widoczne w tabeli. Ustawienie zapisuje się tylko dla Twojego konta.</p>
+        <label
+          v-for="column in orderItemsTableColumns"
+          :key="column.key"
+          class="order-details-page__table-column-option"
+          :class="{ 'is-locked': column.locked }"
+        >
+          <Checkbox
+            v-model="visibleTableColumns"
+            :input-id="`order-items-table-column-${column.key}`"
+            :value="column.key"
+            :disabled="column.locked"
+          />
+          <span>{{ column.label }}</span>
+          <Tag v-if="column.locked" value="Wymagana" severity="secondary" rounded />
+        </label>
+      </div>
+    </Dialog>
+
+    <Dialog
+      v-model:visible="imagePreviewVisible"
+      modal
+      :draggable="false"
+      :header="imagePreviewTitle"
+      class="order-details-page__image-dialog"
+      :style="{ width: 'min(860px, calc(100vw - 24px))' }"
+      :content-style="{
+        display: 'grid',
+        placeItems: 'center',
+        height: 'min(68vh, 620px)',
+        overflow: 'hidden',
+      }"
+    >
+      <div class="order-details-page__image-preview">
+        <AppImage
+          v-if="imagePreviewUrl"
+          :source="imagePreviewUrl"
+          :alt="imagePreviewTitle"
+          variant="full"
+          fit="contain"
+        />
+      </div>
+    </Dialog>
 
     <BlockingActionDialog
       v-model:visible="readyForWarehouseDialogVisible"
@@ -709,6 +794,66 @@ function printFilteredItems(): void {
   overflow: hidden;
 }
 
+.order-details-page__table-columns-dialog {
+  display: grid;
+  gap: 8px;
+}
+
+.order-details-page__table-columns-dialog > p {
+  margin: 0 0 6px;
+  color: var(--app-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.order-details-page__table-column-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  color: var(--app-text);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.order-details-page__table-column-option.is-locked {
+  cursor: not-allowed;
+  color: var(--app-text-muted);
+}
+
+.order-details-page__table-column-option :deep(.p-tag) {
+  margin-left: auto;
+  font-size: 0.68rem;
+}
+
+.order-details-page__image-preview {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.order-details-page__image-preview :deep(img) {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 8px;
+}
+
+.order-details-page__image-preview :deep(.app-image__placeholder) {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
 .order-details-page__table-head {
   display: flex;
   align-items: center;
@@ -823,13 +968,6 @@ function printFilteredItems(): void {
     grid-template-columns: 1fr 1fr;
   }
 
-  .order-details-page__table-wrap {
-    overflow-x: auto;
-  }
-
-  .order-details-page__table-wrap :deep(.order-items-table) {
-    min-width: 1180px;
-  }
 }
 
 @media (max-width: 520px) {

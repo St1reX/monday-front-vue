@@ -13,6 +13,7 @@ const props = withDefaults(
     thumbnailPath?: string | null
     source?: string | null
     variant?: 'thumbnail' | 'full'
+    fit?: 'cover' | 'contain'
     fallbackText?: string | null
   }>(),
   {
@@ -46,7 +47,14 @@ function handleError(): void {
 </script>
 
 <template>
-  <img v-if="imageUrl" v-bind="$attrs" :src="imageUrl" :alt="alt" @error="handleError" />
+  <img
+    v-if="imageUrl"
+    v-bind="$attrs"
+    :src="imageUrl"
+    :alt="alt"
+    :style="fit ? { objectFit: fit } : undefined"
+    @error="handleError"
+  />
   <span
     v-else
     v-bind="$attrs"
