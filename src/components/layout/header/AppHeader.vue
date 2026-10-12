@@ -11,6 +11,7 @@ import {
   CircleHelp,
   LayoutDashboard,
   LogOut,
+  Menu,
   PackageSearch,
   RadioTower,
   Warehouse,
@@ -20,6 +21,7 @@ import {
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import Drawer from 'primevue/drawer'
 import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
@@ -53,6 +55,7 @@ const authStore = useAuthStore()
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
 const notificationsVisible = ref(false)
+const navigationDrawerVisible = ref(false)
 const notifications = ref<Notification[]>([])
 const notificationsLoading = ref(false)
 let logoutRedirectTimeout: ReturnType<typeof window.setTimeout> | undefined
@@ -196,6 +199,30 @@ function startTour(): void {
   tour.start()
 }
 
+function closeNavigationDrawer(): void {
+  navigationDrawerVisible.value = false
+}
+
+function openNotificationsFromNavigationDrawer(): void {
+  closeNavigationDrawer()
+  notificationsVisible.value = true
+}
+
+function openBackendHealthFromNavigationDrawer(): void {
+  closeNavigationDrawer()
+  backendHealthVisible.value = true
+}
+
+function startTourFromNavigationDrawer(): void {
+  closeNavigationDrawer()
+  startTour()
+}
+
+function logoutFromNavigationDrawer(): void {
+  closeNavigationDrawer()
+  void logout()
+}
+
 </script>
 
 <template>
@@ -222,6 +249,17 @@ function startTour(): void {
           <strong>{{ pageTitle }}</strong>
           <span>{{ pageSubtitle }}</span>
         </div>
+
+        <Button
+          class="app-header__control app-header__menu-control"
+          type="button"
+          aria-label="Otwórz menu"
+          title="Menu"
+          text
+          @click="navigationDrawerVisible = true"
+        >
+          <Menu :size="20" />
+        </Button>
       </div>
 
       <nav class="app-header__nav" aria-label="Główna nawigacja">
@@ -323,6 +361,102 @@ function startTour(): void {
       </div>
     </div>
 
+    <Drawer v-model:visible="navigationDrawerVisible" position="left" class="app-navigation-drawer">
+      <template #header>
+        <div class="app-navigation-drawer__header">
+          <span><Boxes :size="20" /></span>
+          <div>
+            <strong>Menu</strong>
+            <small>Nawigacja aplikacji</small>
+          </div>
+        </div>
+      </template>
+
+      <nav class="app-navigation-drawer__nav" aria-label="Główna nawigacja">
+        <RouterLink
+          v-for="item in enabledNavigationItems"
+          :key="item.key"
+          class="app-navigation-drawer__item"
+          :class="{ 'is-active': activeNavigationKey === item.key }"
+          :to="getNavigationRoute(item)"
+          @click="closeNavigationDrawer"
+        >
+          <component :is="item.icon" :size="19" />
+          <span>{{ item.label }}</span>
+        </RouterLink>
+
+        <button
+          v-for="item in disabledNavigationItems"
+          :key="item.key"
+          class="app-navigation-drawer__item is-disabled"
+          type="button"
+          disabled
+        >
+          <component :is="item.icon" :size="19" />
+          <span>{{ item.label }}</span>
+        </button>
+      </nav>
+
+      <section class="app-navigation-drawer__section" aria-label="Opcje konta">
+        <span class="app-navigation-drawer__section-title">Opcje</span>
+
+        <div class="app-navigation-drawer__actions">
+          <button class="app-navigation-drawer__action" type="button" @click="openNotificationsFromNavigationDrawer">
+            <span class="app-navigation-drawer__action-icon"><Bell :size="19" /></span>
+            <span>Powiadomienia</span>
+            <small v-if="unreadNotificationsCount">{{ unreadNotificationsCount }}</small>
+          </button>
+
+          <button
+            v-if="showBackendHealthButton"
+            class="app-navigation-drawer__action"
+            type="button"
+            @click="openBackendHealthFromNavigationDrawer"
+          >
+            <span class="app-navigation-drawer__action-icon"><RadioTower :size="19" /></span>
+            <span>Status usług</span>
+          </button>
+
+          <RouterLink
+            class="app-navigation-drawer__action app-navigation-drawer__account"
+            :class="{ 'is-active': activeNavigationKey === 'settings' }"
+            to="/ustawienia"
+            @click="closeNavigationDrawer"
+          >
+            <Avatar
+              class="app-header__avatar"
+              :image="userAvatarUrl"
+              :label="userAvatarUrl ? undefined : userInitial"
+              shape="square"
+            />
+            <span class="app-navigation-drawer__account-content">
+              <strong>{{ authStore.user?.username ?? 'User' }}</strong>
+              <small>Ustawienia konta</small>
+            </span>
+          </RouterLink>
+
+          <button
+            v-if="showTourButton"
+            class="app-navigation-drawer__action"
+            type="button"
+            @click="startTourFromNavigationDrawer"
+          >
+            <span class="app-navigation-drawer__action-icon"><CircleHelp :size="19" /></span>
+            <span>Pokaż tutorial</span>
+          </button>
+
+          <button
+            class="app-navigation-drawer__action app-navigation-drawer__logout"
+            type="button"
+            @click="logoutFromNavigationDrawer"
+          >
+            <span class="app-navigation-drawer__action-icon"><LogOut :size="19" /></span>
+            <span>Wyloguj</span>
+          </button>
+        </div>
+      </section>
+    </Drawer>
+
     <Dialog
       v-model:visible="logoutSuccessVisible"
       modal
@@ -402,6 +536,10 @@ function startTour(): void {
     border-color 0.18s ease,
     color 0.18s ease,
     background 0.18s ease;
+}
+
+.app-header__menu-control {
+  display: none;
 }
 
 .app-header__control:hover {
@@ -625,6 +763,179 @@ function startTour(): void {
   font-weight: 650;
 }
 
+:global(.app-navigation-drawer) {
+  width: min(340px, 100vw) !important;
+  max-width: 100vw !important;
+}
+
+.app-navigation-drawer__header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.app-navigation-drawer__header > span {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--app-primary);
+  color: var(--color-white);
+}
+
+.app-navigation-drawer__header strong,
+.app-navigation-drawer__header small {
+  display: block;
+}
+
+.app-navigation-drawer__header strong {
+  color: var(--app-text);
+  font-size: 1rem;
+  font-weight: 950;
+}
+
+.app-navigation-drawer__header small {
+  margin-top: 3px;
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.app-navigation-drawer__nav {
+  display: grid;
+  gap: 6px;
+}
+
+.app-navigation-drawer__item {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-soft);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.app-navigation-drawer__item:not(.is-disabled):hover,
+.app-navigation-drawer__item.is-active {
+  border-color: rgba(18, 31, 104, 0.14);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-navigation-drawer__item.is-disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.app-navigation-drawer__section {
+  display: none;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(126, 131, 153, 0.18);
+}
+
+.app-navigation-drawer__section-title {
+  display: block;
+  margin: 0 0 8px 13px;
+  color: var(--app-text-muted);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-navigation-drawer__actions {
+  display: grid;
+  gap: 6px;
+}
+
+.app-navigation-drawer__action {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.app-navigation-drawer__action:hover,
+.app-navigation-drawer__action.is-active {
+  border-color: rgba(18, 31, 104, 0.14);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.app-navigation-drawer__action-icon {
+  width: 28px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.app-navigation-drawer__action > small {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--color-danger-500);
+  color: var(--color-white);
+  font-size: 0.66rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+.app-navigation-drawer__account-content {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.app-navigation-drawer__account-content strong,
+.app-navigation-drawer__account-content small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-navigation-drawer__account-content small {
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.app-navigation-drawer__logout {
+  margin-top: 6px;
+  color: var(--app-danger);
+}
+
+.app-navigation-drawer__logout:hover {
+  border-color: rgba(237, 28, 36, 0.2);
+  background: var(--color-danger-50);
+  color: var(--app-danger);
+}
+
 @media (max-width: 1120px) {
   .app-header__inner {
     grid-template-columns: minmax(210px, 0.7fr) minmax(0, 1.6fr) auto;
@@ -640,32 +951,41 @@ function startTour(): void {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 800px) {
   .app-header__inner {
     width: min(100% - 20px, 1440px);
-    grid-template-columns: 1fr;
+    min-height: 64px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 8px 0;
   }
 
-  .app-header__actions {
-    flex-wrap: wrap;
-    justify-content: space-between;
+  .app-header__menu-control {
+    display: inline-grid;
   }
 
   .app-header__nav {
-    grid-row: 2;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .app-header__nav-item {
-    flex: 0 0 auto;
+    display: none;
   }
 }
 
-@media (max-width: 420px) {
-  .app-header__title span,
-  .app-header__username {
+@media (max-width: 800px) {
+  .app-header__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .app-header__brand,
+  .app-header__title,
+  .app-header__actions {
     display: none;
+  }
+
+  .app-header__menu-control {
+    margin-left: auto;
+  }
+
+  .app-navigation-drawer__section {
+    display: block;
   }
 }
 </style>

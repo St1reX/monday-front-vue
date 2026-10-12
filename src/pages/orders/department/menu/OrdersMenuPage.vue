@@ -521,6 +521,17 @@ const {
 }
 
 @media (max-width: 640px) {
+  .orders-menu-page__departments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .orders-menu-page__department {
+    width: 100%;
+    min-width: 0;
+  }
+
   .orders-menu-page__title {
     align-items: flex-start;
   }
