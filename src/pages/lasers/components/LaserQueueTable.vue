@@ -11,6 +11,7 @@ import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.ty
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getInitial } from '@/utils/stringUtils'
 import AppImage from '@/components/common/AppImage.vue'
 import { getProductName } from '../laserUtils'
 
@@ -36,7 +37,7 @@ function getDxfUrl(item: LaserQueueItem): string | undefined {
 }
 
 function getDepartmentBadgeLabel(item: LaserQueueItem): string {
-  return (item.department.shortcut || item.department.name).charAt(0).toLocaleUpperCase('pl-PL')
+  return getInitial(item.department.shortcut || item.department.name)
 }
 
 function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null {

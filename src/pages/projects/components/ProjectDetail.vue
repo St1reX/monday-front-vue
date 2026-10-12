@@ -26,7 +26,7 @@ import type {
   Project,
 } from '@/types/projects/responses/projects.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import { getUserAcronym } from '@/utils/stringUtils'
+import { getAcronym } from '@/utils/stringUtils'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 const props = defineProps<{
@@ -201,7 +201,7 @@ function openGallery(commentId: number): void {
               class="project-detail__avatar"
               :image-path="assignee.avatar"
               :alt="`Zdjęcie profilowe: ${assignee.username ?? 'Użytkownik'}`"
-              :fallback-text="getUserAcronym(assignee.username)"
+              :fallback-text="getAcronym(assignee.username)"
             />
             {{ assignee.username ?? 'Użytkownik' }}
           </span>
@@ -225,7 +225,7 @@ function openGallery(commentId: number): void {
               class="project-detail__comment-avatar"
               :image-path="commentRow.avatar"
               :alt="`Zdjęcie profilowe: ${commentRow.username ?? 'Użytkownik'}`"
-              :fallback-text="getUserAcronym(commentRow.username)"
+              :fallback-text="getAcronym(commentRow.username)"
             />
             <div class="project-detail__comment-body">
               <div class="project-detail__comment-meta">

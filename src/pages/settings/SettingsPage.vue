@@ -16,6 +16,7 @@ import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { AccessLevel } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getInitial } from '@/utils/stringUtils'
 import { changePasswordFormSchema, changePasswordSchema } from '@/types/auth/schemas/auth.schema'
 import type { ChangePasswordFormInput } from '@/types/auth/views/auth.view.types'
 import { avatarFileSchema } from '@/types/user-settings/schemas/userSettings.schema'
@@ -39,7 +40,7 @@ const user = computed(() => authStore.user)
 const avatarImage = computed(
   () => avatarPreviewUrl.value ?? resolveBackendAssetUrl(user.value?.avatar),
 )
-const userInitial = computed(() => user.value?.username.charAt(0).toUpperCase() ?? '?')
+const userInitial = computed(() => getInitial(user.value?.username))
 const departmentItems = computed<DepartmentAccessItem[]>(() => {
   if (!user.value) {
     return []

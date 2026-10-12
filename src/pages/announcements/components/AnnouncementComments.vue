@@ -10,7 +10,7 @@ import type {
   Announcement,
   AnnouncementComment,
 } from '@/types/announcements/responses/announcements.response.types'
-import { getUserInitial } from '@/utils/stringUtils'
+import { getInitial } from '@/utils/stringUtils'
 
 const props = defineProps<{
   announcement: Announcement
@@ -84,7 +84,7 @@ function submitReply(commentId: number): void {
         <div class="announcement-comments__item">
           <Avatar
             class="announcement-comments__avatar"
-            :label="getUserInitial(comment.username)"
+            :label="getInitial(comment.username)"
             shape="square"
           />
           <div class="announcement-comments__bubble">
@@ -132,7 +132,7 @@ function submitReply(commentId: number): void {
           >
             <Avatar
               class="announcement-comments__avatar"
-              :label="getUserInitial(reply.username)"
+              :label="getInitial(reply.username)"
               shape="square"
             />
             <div class="announcement-comments__bubble is-reply">

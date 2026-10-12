@@ -26,6 +26,7 @@ import {
   warehouseOrderTypes,
 } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
+import { getAcronym } from '@/utils/stringUtils'
 import WarehouseProgressBar from './components/WarehouseProgressBar.vue'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
@@ -127,15 +128,6 @@ function sortIcon(column: SortKey) {
       ? ChevronUp
       : ChevronDown
 }
-function companyInitials(order: WarehouseOrder): string {
-  return (order.company || order.orderNumber)
-    .split(/[\s-]+/)
-    .map((part) => part.charAt(0))
-    .join('')
-    .slice(0, 3)
-    .toUpperCase()
-}
-
 function openOrder(order: WarehouseOrder): void {
   void router.push({ name: 'warehouse-order-details', params: { id: order.id } })
 }
@@ -285,7 +277,7 @@ function openDepartmentOrder(
                     class="company-mark"
                     :source="getCompanyPhoto(order.company)"
                     :alt="`Logo ${order.company || order.orderNumber}`"
-                    :fallback-text="companyInitials(order)"
+                    :fallback-text="getAcronym(order.company || order.orderNumber, 3)"
                     fit="contain"
                   />
                   <div class="warehouse-compact-name-wrap">

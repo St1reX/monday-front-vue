@@ -1,11 +1,13 @@
-export function getUserInitial(username: string | null | undefined): string {
-  return username?.charAt(0).toUpperCase() ?? '?'
+export function getInitial(value: string | null | undefined): string {
+  const initial = value?.trim().charAt(0)
+
+  return initial ? initial.toLocaleUpperCase('pl-PL') : '?'
 }
 
-export function getUserAcronym(username: string | null | undefined): string {
-  const words = username?.trim().split(/\s+/).filter(Boolean) ?? []
+export function getAcronym(value: string | null | undefined, maxInitials = 2): string {
+  const words = value?.trim().split(/[\s-]+/).filter(Boolean) ?? []
 
-  return words.length ? words.slice(0, 2).map(getUserInitial).join('') : '?'
+  return words.length ? words.slice(0, maxInitials).map(getInitial).join('') : '?'
 }
 
 export function escapeHtml(value: unknown): string {

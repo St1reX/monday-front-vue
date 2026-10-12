@@ -16,7 +16,7 @@ import type {
   ProjectUser,
 } from '@/types/projects/responses/projects.response.types'
 import type { ProjectFormValues } from '@/types/projects/views/projects.view.types'
-import { getUserAcronym } from '@/utils/stringUtils'
+import { getAcronym } from '@/utils/stringUtils'
 
 const props = defineProps<{
   visible: boolean
@@ -129,7 +129,7 @@ function submit(): void {
                 class="project-dialog__user-avatar"
                 :image-path="option.avatar"
                 :alt="`Zdjęcie profilowe: ${option.username}`"
-                :fallback-text="getUserAcronym(option.username)"
+                :fallback-text="getAcronym(option.username)"
               />
               <span>{{ option.username }}</span>
             </div>

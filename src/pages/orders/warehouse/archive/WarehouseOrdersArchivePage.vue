@@ -23,6 +23,7 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
+import { getAcronym } from '@/utils/stringUtils'
 
 const router = useRouter()
 const loader = useLoadSpinner()
@@ -105,15 +106,6 @@ function clearFilters(): void {
 
 function openOrder(order: WarehouseOrder): void {
   void router.push({ name: 'warehouse-order-details', params: { id: order.id } })
-}
-
-function companyInitials(order: WarehouseOrder): string {
-  return (order.company || order.orderNumber)
-    .split(/[\s-]+/)
-    .map((part) => part.charAt(0))
-    .join('')
-    .slice(0, 3)
-    .toUpperCase()
 }
 
 function formatDate(value: string | null): string {
@@ -238,7 +230,7 @@ function endOfDay(date: Date): Date {
           >
             <td>
               <div class="warehouse-orders-archive-page__order-cell">
-                <span class="warehouse-orders-archive-page__company-mark">{{ companyInitials(order) }}</span>
+                <span class="warehouse-orders-archive-page__company-mark">{{ getAcronym(order.company || order.orderNumber, 3) }}</span>
                 <div>
                   <strong>{{ order.company || 'Zamówienie wewnętrzne' }}</strong>
                   <span><Building2 :size="13" /> {{ order.orderNumber }}</span>

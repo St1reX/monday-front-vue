@@ -10,7 +10,7 @@ import MultiSelect from 'primevue/multiselect'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
-import { getUserInitial } from '@/utils/stringUtils'
+import { getInitial } from '@/utils/stringUtils'
 import AnnouncementCard from './components/AnnouncementCard.vue'
 import AnnouncementEditor from './components/AnnouncementEditor.vue'
 import { useAnnouncementsPage } from './composables/useAnnouncementsPage'
@@ -183,7 +183,7 @@ const {
               <div class="announcements-page__target-option">
                 <Avatar
                   :image="getTargetAvatar(option)"
-                  :label="getTargetAvatar(option) ? undefined : getUserInitial(option.username)"
+                  :label="getTargetAvatar(option) ? undefined : getInitial(option.username)"
                   shape="square"
                 />
                 <span>{{ option.username }}</span>

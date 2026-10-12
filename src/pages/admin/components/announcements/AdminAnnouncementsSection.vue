@@ -24,7 +24,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import moment from '@/utils/formatDate'
-import { getUserInitial } from '@/utils/stringUtils'
+import { getInitial } from '@/utils/stringUtils'
 import AnnouncementEditor from '@/pages/announcements/components/AnnouncementEditor.vue'
 import { sanitizeAnnouncementContent } from '@/pages/announcements/announcementUtils'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
@@ -257,7 +257,7 @@ const engagement = computed(() =>
             </div>
             <ul>
               <li v-for="item in stats.slice(0, 5)" :key="item.username">
-                <Avatar :label="getUserInitial(item.username)" shape="circle" /><span>{{
+                <Avatar :label="getInitial(item.username)" shape="circle" /><span>{{
                   item.username
                 }}</span
                 ><small>{{ item.isRead ? 'Przeczytał' : 'Oczekuje' }}</small
@@ -322,7 +322,7 @@ const engagement = computed(() =>
         </div>
         <div class="announcement-recipients-dialog__table">
           <div v-for="item in stats" :key="item.username">
-            <Avatar :label="getUserInitial(item.username)" shape="circle" />
+            <Avatar :label="getInitial(item.username)" shape="circle" />
             <strong>{{ item.username }}</strong>
             <Tag
               :value="item.isRead ? 'Przeczytał' : 'Oczekuje'"

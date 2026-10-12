@@ -19,7 +19,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/responses/chat.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import moment from '@/utils/formatDate'
-import { getUserInitial } from '@/utils/stringUtils'
+import { getInitial } from '@/utils/stringUtils'
 import {
   markOrderChatAsRead,
   normalizeMessage,
@@ -260,7 +260,7 @@ function getMessageTime(message: ChatOrderMessage): string {
           >
             <Avatar
               class="order-chat-message__avatar"
-              :label="getUserInitial(message.username ?? '?')"
+              :label="getInitial(message.username ?? '?')"
               shape="square"
             />
 
@@ -297,7 +297,7 @@ function getMessageTime(message: ChatOrderMessage): string {
               v-for="typingUser in typingUsers"
               :key="typingUser.userId"
               :image="typingAvatar(typingUser.userAvatar)"
-              :label="typingAvatar(typingUser.userAvatar) ? undefined : getUserInitial(typingUser.username)"
+              :label="typingAvatar(typingUser.userAvatar) ? undefined : getInitial(typingUser.username)"
               shape="circle"
             />
           </div>

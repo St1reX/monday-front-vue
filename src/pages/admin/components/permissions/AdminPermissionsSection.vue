@@ -24,6 +24,7 @@ import Tag from 'primevue/tag'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getInitial } from '@/utils/stringUtils'
 import { useAdminPermissions } from './composables/useAdminPermissions'
 
 const permissions = proxyRefs(useAdminPermissions())
@@ -117,7 +118,7 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
                 <Avatar
                   :image="avatarUrl(data.avatar)"
                   :label="
-                    avatarUrl(data.avatar) ? undefined : data.username.charAt(0).toUpperCase()
+                    avatarUrl(data.avatar) ? undefined : getInitial(data.username)
                   "
                   shape="circle"
                 />
@@ -153,7 +154,7 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
             :label="
               avatarUrl(permissions.selectedUser.avatar)
                 ? undefined
-                : permissions.selectedUser.username.charAt(0).toUpperCase()
+                : getInitial(permissions.selectedUser.username)
             "
             shape="circle" />
           <div class="permissions-details__title">

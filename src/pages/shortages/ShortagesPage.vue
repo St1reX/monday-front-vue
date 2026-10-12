@@ -22,6 +22,7 @@ import ShortageFormDialog from './components/ShortageFormDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import { getInitial } from '@/utils/stringUtils'
 
 const {
   accessibleDepartments,
@@ -128,7 +129,7 @@ const {
           type="button"
           @click="goToDepartment(department.slug)"
         >
-          <strong>{{ department.shortcut || department.name.charAt(0) }}</strong>
+          <strong>{{ getInitial(department.shortcut || department.name) }}</strong>
           <span>{{ department.name }}</span>
         </button>
       </section>

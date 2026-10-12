@@ -5,7 +5,7 @@ import Tag from 'primevue/tag'
 
 import AppImage from '@/components/common/AppImage.vue'
 import type { Project } from '@/types/projects/responses/projects.response.types'
-import { getUserAcronym } from '@/utils/stringUtils'
+import { getAcronym } from '@/utils/stringUtils'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 defineProps<{
@@ -63,7 +63,7 @@ const emit = defineEmits<{
           class="project-card__avatar"
           :image-path="assignee.avatar"
           :alt="`Zdjęcie profilowe: ${assignee.username ?? 'Użytkownik'}`"
-          :fallback-text="getUserAcronym(assignee.username)"
+          :fallback-text="getAcronym(assignee.username)"
         />
         <span v-if="project.assignees.length > 3" class="project-card__more">
           +{{ project.assignees.length - 3 }}

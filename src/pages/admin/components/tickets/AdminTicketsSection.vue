@@ -24,6 +24,7 @@ import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import moment from '@/utils/formatDate'
+import { getInitial } from '@/utils/stringUtils'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 import { useAdminTickets } from './composables/useAdminTickets'
 
@@ -229,7 +230,7 @@ onMounted(() => {
         <section class="ticket-overview" aria-label="Informacje o zgłoszeniu">
           <div class="ticket-overview__author">
             <Avatar
-              :label="selectedTicket.createdBy?.charAt(0).toUpperCase() || '?'"
+              :label="getInitial(selectedTicket.createdBy)"
               shape="circle"
             />
             <div>
@@ -257,7 +258,7 @@ onMounted(() => {
             class="ticket-message"
             :class="{ 'ticket-message--admin': message.isAdmin }"
           >
-            <Avatar :label="(message.sender || 'U').charAt(0).toUpperCase()" shape="circle" />
+            <Avatar :label="getInitial(message.sender)" shape="circle" />
             <div>
               <header>
                 <strong>{{

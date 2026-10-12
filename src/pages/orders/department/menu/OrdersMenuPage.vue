@@ -18,6 +18,7 @@ import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
 import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { getInitial } from '@/utils/stringUtils'
 import { useOrdersMenuPage } from './composables/useOrdersMenuPage'
 import OrderChatDialog from './components/OrderChatDialog.vue'
 import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
@@ -132,7 +133,7 @@ const {
           type="button"
           @click="goToDepartment(department.slug)"
         >
-          <strong>{{ department.shortcut || department.name.charAt(0) }}</strong>
+          <strong>{{ getInitial(department.shortcut || department.name) }}</strong>
           <span>{{ department.name }}</span>
         </button>
       </section>

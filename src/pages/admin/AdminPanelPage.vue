@@ -42,6 +42,7 @@ import SidebarSpacer from 'primevue/sidebarspacer'
 
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getInitial } from '@/utils/stringUtils'
 import ContractorsAdminSection from './components/contractors/ContractorsAdminSection.vue'
 import AdminAnnouncementsSection from './components/announcements/AdminAnnouncementsSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
@@ -177,7 +178,7 @@ const navigationGroups: AdminNavigationGroup[] = [
 ]
 
 const userAvatarUrl = computed(() => resolveBackendAssetUrl(authStore.user?.avatar))
-const userInitial = computed(() => authStore.user?.username.charAt(0).toUpperCase() ?? '?')
+const userInitial = computed(() => getInitial(authStore.user?.username))
 const username = computed(() => authStore.user?.username ?? 'Administrator')
 
 async function logout(): Promise<void> {

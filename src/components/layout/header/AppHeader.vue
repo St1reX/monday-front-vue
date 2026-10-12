@@ -33,6 +33,7 @@ import { useAppTour } from '@/composables/ui/useAppTour'
 import type { Notification } from '@/types/notifications/responses/notifications.response.types'
 import { getAppTour } from '@/tutorials/appTours'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { getInitial } from '@/utils/stringUtils'
 import BackendHealthDialog from './BackendHealthDialog.vue'
 import NotificationsDrawer from './NotificationsDrawer.vue'
 
@@ -92,7 +93,7 @@ const pageSubtitle = computed(() => route.meta.pageSubtitle ?? 'System zarządza
 const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
 const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
 const userAvatarUrl = computed(() => resolveBackendAssetUrl(authStore.user?.avatar))
-const userInitial = computed(() => authStore.user?.username.charAt(0).toUpperCase() ?? '?')
+const userInitial = computed(() => getInitial(authStore.user?.username))
 const currentTour = computed(() => getAppTour(route.meta.tourId))
 const showTourButton = computed(() => Boolean(currentTour.value?.steps.length))
 const showBackendHealthButton = computed(() => authStore.canManageAllDepartments)
