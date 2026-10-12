@@ -22,8 +22,8 @@ import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import WarehouseContainerItems from './components/WarehouseContainerItems.vue'
 import { useWarehouseOrderContainersData } from './composables/useWarehouseOrderContainersData'
 import type {

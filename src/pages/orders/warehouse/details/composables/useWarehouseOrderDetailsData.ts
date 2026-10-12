@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { ApiError } from '@/api/errors'
-import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 

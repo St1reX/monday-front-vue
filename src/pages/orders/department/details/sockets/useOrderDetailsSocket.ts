@@ -3,7 +3,7 @@ import { computed, onScopeDispose, ref, type Ref } from 'vue'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type {
   OrderItemsSocketEvent,
   OrderSocketEvent,

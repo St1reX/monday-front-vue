@@ -14,8 +14,8 @@ import {
   warehouseOrderStatusCodes,
   warehouseOrderUsesPallets,
 } from '@/constants/warehouse/warehouseWorkflow.const'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type {
   WarehouseOrder,
   WarehouseOrderItem,

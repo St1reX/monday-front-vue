@@ -3,7 +3,7 @@ import axios, {
   type AxiosResponse,
 } from 'axios'
 
-import { showApiErrorToast } from '@/composables/useAppToast'
+import { showApiErrorToast } from '@/composables/ui/feedback/useAppToast'
 import { appConfig } from '@/config/app.config'
 import { socketClient } from '@/sockets/SocketClient'
 import type { ApiRequestConfig } from './api.types'

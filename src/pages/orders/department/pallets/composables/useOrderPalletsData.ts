@@ -2,7 +2,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
-import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
 
 export function useOrderPalletsData() {

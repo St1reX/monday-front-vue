@@ -1,6 +1,6 @@
 import { computed, toRef, unref, type MaybeRef, type Ref } from 'vue'
 
-import { useLocalStorageState } from '@/composables/useLocalStorageState'
+import { useLocalStorageState } from '@/composables/browser/useLocalStorageState'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'

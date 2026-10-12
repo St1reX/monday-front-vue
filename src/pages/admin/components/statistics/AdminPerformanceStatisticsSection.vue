@@ -5,7 +5,7 @@ import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 
-import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import {
   statisticsDepartments,

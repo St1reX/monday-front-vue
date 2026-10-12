@@ -27,7 +27,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemActionsDialog from './components/WarehouseOrderItemActionsDialog.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'

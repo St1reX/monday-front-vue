@@ -4,9 +4,9 @@ import { useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
-import { useAppToast } from '@/composables/useAppToast'
-import { useImagePreview } from '@/composables/useImagePreview'
-import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { useImagePreview } from '@/composables/media/useImagePreview'
+import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type {
   Laser,
   LaserQueueItem,

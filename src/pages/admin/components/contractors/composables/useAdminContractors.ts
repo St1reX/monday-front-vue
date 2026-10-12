@@ -3,8 +3,8 @@ import ContextMenu from 'primevue/contextmenu'
 
 import { contractorsApiClient } from '@/api/contractors/ContractorsApiClient'
 import type { ContractorSavePayload } from '@/types/contractors/requests/contractors.request.types'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type {
   Contractor,
   ContractorCourierOption,

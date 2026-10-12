@@ -21,7 +21,7 @@ import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow.const'
-import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 const router = useRouter()

@@ -4,8 +4,8 @@ import { useRouter } from 'vue-router'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { WarehouseOrder, WarehouseOrderItem, WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
 
 type CollectItem = (item: WarehouseOrderItem, quantity?: number, palletId?: number, packageId?: number) => Promise<void>

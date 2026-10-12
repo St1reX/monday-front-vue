@@ -1,7 +1,7 @@
 import { ref, type Ref } from 'vue'
 
 import { locationsApiClient } from '@/api/locations/LocationsApiClient'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { LocationSavePayload } from '@/types/locations/requests/locations.request.types'
 import type {
   LocationKind,

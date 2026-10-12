@@ -2,9 +2,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 
 import { permissionsApiClient } from '@/api/permissions/PermissionsApiClient'
 import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
-import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type {
   PermissionAccessOptions,
   PermissionUser,

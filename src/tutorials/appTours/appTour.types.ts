@@ -1,4 +1,4 @@
-import type { AppTourStep } from '@/composables/useAppTour'
+import type { AppTourStep } from '@/composables/ui/useAppTour'
 
 export type AppTourDefinition = {
   steps: AppTourStep[]

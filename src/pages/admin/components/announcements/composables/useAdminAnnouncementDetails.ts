@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 
 import { announcementsApiClient } from '@/api/announcements/AnnouncementsApiClient'
-import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type {
   Announcement,
   AnnouncementStats,

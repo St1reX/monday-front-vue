@@ -1,4 +1,4 @@
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { SocketActor } from '@/types/sockets/socket.types'
 
 type SocketRefreshToastOptions = {

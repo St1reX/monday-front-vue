@@ -13,7 +13,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
-import type { ImagePreviewInput } from '@/composables/useImagePreview'
+import type { ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'

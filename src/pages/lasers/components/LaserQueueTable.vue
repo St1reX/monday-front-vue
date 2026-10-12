@@ -6,7 +6,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
-import type { ImagePreviewInput } from '@/composables/useImagePreview'
+import type { ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'

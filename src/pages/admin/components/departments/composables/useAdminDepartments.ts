@@ -1,7 +1,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type {
   DepartmentSettings,
   DepartmentSettingsOptions,

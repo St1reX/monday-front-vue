@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue'
 
 import type { ProductCreatePayload } from '@/types/products/requests/products.request.types'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { ProductPatchRequest } from '@/types/products/requests/products.request.types'
 import type { Product } from '@/types/products/responses/products.response.types'
 

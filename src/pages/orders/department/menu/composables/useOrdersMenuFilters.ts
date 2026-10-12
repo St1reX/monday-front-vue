@@ -1,6 +1,6 @@
 import { computed, toRef, unref, type MaybeRef, type Ref } from 'vue'
 
-import { useLocalStorageState } from '@/composables/useLocalStorageState'
+import { useLocalStorageState } from '@/composables/browser/useLocalStorageState'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { orderStatusCodes } from '@/constants/orders/orders.const'

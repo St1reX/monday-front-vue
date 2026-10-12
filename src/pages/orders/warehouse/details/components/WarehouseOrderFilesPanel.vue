@@ -5,7 +5,7 @@ import { ref } from 'vue'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 
 const props = defineProps<{ orderId: number; isReadOnly: boolean }>()
 const fileInput = ref<HTMLInputElement | null>(null)

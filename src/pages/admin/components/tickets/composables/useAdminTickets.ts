@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue'
 
 import { ticketsApiClient } from '@/api/tickets/TicketsApiClient'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 
 export function useAdminTickets() {

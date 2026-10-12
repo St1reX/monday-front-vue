@@ -1,6 +1,6 @@
 import { computed, unref, type MaybeRef } from 'vue'
 
-import { useLocalStorageState } from '@/composables/useLocalStorageState'
+import { useLocalStorageState } from '@/composables/browser/useLocalStorageState'
 
 type OrderItemsTableColumn = {
   key: string

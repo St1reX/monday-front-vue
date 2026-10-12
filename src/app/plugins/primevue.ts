@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
 import ToastService from 'primevue/toastservice'
 
-import { setAppToastService } from '@/composables/useAppToast'
+import { setAppToastService } from '@/composables/ui/feedback/useAppToast'
 import { MondayPrimeVuePreset } from '@/theme/primevue.preset'
 
 export function installPrimeVue(app: App): void {

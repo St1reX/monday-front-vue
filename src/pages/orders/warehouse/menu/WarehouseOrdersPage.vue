@@ -19,6 +19,7 @@ import InputText from 'primevue/inputtext'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 
+import AppImage from '@/components/common/AppImage.vue'
 import {
   warehouseOrderStatusCodes,
   warehouseOrderTypeLabel,
@@ -35,6 +36,7 @@ type SortKey = 'order' | 'deadline' | 'status' | 'progress' | 'logistics'
 
 const {
   filteredOrders,
+  getCompanyPhoto,
   isPageLoadingVisible,
   loadPageData,
   search,
@@ -279,7 +281,13 @@ function openDepartmentOrder(
             >
               <td>
                 <div class="warehouse-compact-element">
-                  <span class="company-mark">{{ companyInitials(order) }}</span>
+                  <AppImage
+                    class="company-mark"
+                    :source="getCompanyPhoto(order.company)"
+                    :alt="`Logo ${order.company || order.orderNumber}`"
+                    :fallback-text="companyInitials(order)"
+                    fit="contain"
+                  />
                   <div class="warehouse-compact-name-wrap">
                     <div class="warehouse-compact-name">
                       {{ order.company || order.orderNumber }}

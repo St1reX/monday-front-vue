@@ -21,7 +21,7 @@ import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
-import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import moment from '@/utils/formatDate'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'

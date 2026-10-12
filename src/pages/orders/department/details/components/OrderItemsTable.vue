@@ -8,7 +8,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import AppImage from '@/components/common/AppImage.vue'
-import type { ImagePreviewInput } from '@/composables/useImagePreview'
+import type { ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
 

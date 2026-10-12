@@ -2,8 +2,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { printJobsApiClient } from '@/api/print-jobs/PrintJobsApiClient'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { UpdatePrintJobStatusInput } from '@/types/print-jobs/requests/printJobs.request.types'
 import type {
   PrintClient,

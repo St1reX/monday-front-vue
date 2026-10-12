@@ -8,8 +8,8 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { WarehouseTransportPalletInput } from '@/types/warehouse/requests/warehouse.request.types'
 import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/responses/warehouse.response.types'
 

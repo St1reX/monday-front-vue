@@ -12,7 +12,7 @@ import { Building2, Camera, KeyRound, ShieldCheck, UserCircle } from '@lucide/vu
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
 import { userSettingsApiClient } from '@/api/user-settings/UserSettingsApiClient'
-import { useAppToast } from '@/composables/useAppToast'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { AccessLevel } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'

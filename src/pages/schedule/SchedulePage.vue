@@ -14,9 +14,9 @@ import InputText from 'primevue/inputtext'
 
 import { ApiError } from '@/api/errors'
 import { scheduleApiClient } from '@/api/schedule/ScheduleApiClient'
-import { useAppConfirm } from '@/composables/useAppConfirm'
-import { useAppToast } from '@/composables/useAppToast'
-import { useLoadSpinner } from '@/composables/useLoadSpinner'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type {
   ScheduleDepartment,
   ScheduleEntry,

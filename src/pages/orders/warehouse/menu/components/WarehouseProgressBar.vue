@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, toRef } from 'vue'
 
-import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 
 const props = defineProps<{
   value: number
