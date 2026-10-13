@@ -21,6 +21,7 @@ import Select from 'primevue/select'
 
 import AppImage from '@/components/common/AppImage.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 import {
   warehouseOrderStatusCodes,
   warehouseOrderTypeLabel,
@@ -169,24 +170,15 @@ function openDepartmentOrder(
         /></Button>
       </template>
     </AppPageHeader>
-    <section class="warehouse-orders-page__metrics" aria-label="Podsumowanie zamówień">
-      <article>
-        <span><Boxes :size="19" /></span>
-        <div><small>Widoczne zamówienia</small><strong>{{ overview.total }}</strong></div>
-      </article>
-      <article>
-        <span><Package :size="19" /></span>
-        <div><small>{{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }} zamówienia</small><strong>{{ overview.small }}</strong></div>
-      </article>
-      <article>
-        <span><RefreshCw :size="19" /></span>
-        <div><small>W trakcie zbierania</small><strong>{{ overview.collecting }}</strong></div>
-      </article>
-      <article :class="{ 'is-attention': overview.overdue > 0 }">
-        <span><Timer :size="19" /></span>
-        <div><small>Po terminie</small><strong>{{ overview.overdue }}</strong></div>
-      </article>
-    </section>
+    <AppStatistics
+      aria-label="Podsumowanie zamówień"
+      :items="[
+        { icon: Boxes, label: 'Widoczne zamówienia', value: overview.total },
+        { icon: Package, label: `${warehouseOrderTypeLabel(warehouseOrderTypes.small)} zamówienia`, value: overview.small },
+        { icon: RefreshCw, label: 'W trakcie zbierania', value: overview.collecting },
+        { icon: Timer, label: 'Po terminie', value: overview.overdue, attention: overview.overdue > 0 },
+      ]"
+    />
     <section class="warehouse-orders-page__workspace">
       <div class="warehouse-orders-page__workspace-header">
         <div>
@@ -398,54 +390,6 @@ function openDepartmentOrder(
 .warehouse-orders-page {
   display: grid;
   gap: 18px;
-}
-.warehouse-orders-page__metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.warehouse-orders-page__metrics article {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: center;
-  min-height: 82px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 0.85rem 0.95rem;
-  background: #fff;
-  box-shadow: 0 4px 12px rgb(15 23 42 / 3%);
-}
-.warehouse-orders-page__metrics article > span {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--color-primary-50);
-  color: var(--app-primary);
-}
-.warehouse-orders-page__metrics article small,
-.warehouse-orders-page__metrics article strong {
-  display: block;
-}
-.warehouse-orders-page__metrics article small {
-  color: var(--app-text-muted);
-  font-size: 0.75rem;
-  font-weight: 750;
-}
-.warehouse-orders-page__metrics article strong {
-  margin-top: 0.15rem;
-  color: var(--app-text);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.warehouse-orders-page__metrics article.is-attention > span {
-  background: #fff1f2;
-  color: #be123c;
-}
-.warehouse-orders-page__metrics article.is-attention strong {
-  color: #be123c;
 }
 .warehouse-orders-page__workspace {
   overflow: hidden;
@@ -790,17 +734,11 @@ function openDepartmentOrder(
     align-items: flex-start;
     flex-direction: column;
   }
-  .warehouse-orders-page__metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .warehouse-orders-page__filters {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 480px) {
-  .warehouse-orders-page__metrics {
-    grid-template-columns: 1fr;
-  }
   .warehouse-orders-page__workspace-header,
   .warehouse-orders-page__filters {
     padding-inline: 14px;

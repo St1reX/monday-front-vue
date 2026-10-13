@@ -20,6 +20,7 @@ import LaserQueueTable from './components/LaserQueueTable.vue'
 import { useLaserPage } from './composables/useLaserPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 
 const {
   activeLasers,
@@ -66,23 +67,14 @@ const {
       :icon="Zap"
     />
 
-    <section class="laser-page__summary" aria-label="Podsumowanie lasera">
-      <div>
-        <Zap :size="20" />
-        <span>Maszyna</span>
-        <strong>{{ selectedLaser?.name ?? 'Brak' }}</strong>
-      </div>
-      <div>
-        <PackageOpen :size="20" />
-        <span>Pozycje</span>
-        <strong>{{ queueCount }}</strong>
-      </div>
-      <div>
-        <Sparkles :size="20" />
-        <span>Historia 24h</span>
-        <strong>{{ history.length }}</strong>
-      </div>
-    </section>
+    <AppStatistics
+      aria-label="Podsumowanie lasera"
+      :items="[
+        { icon: Zap, label: 'Maszyna', value: selectedLaser?.name ?? 'Brak' },
+        { icon: PackageOpen, label: 'Pozycje', value: queueCount },
+        { icon: Sparkles, label: 'Historia 24h', value: history.length },
+      ]"
+    />
 
     <section class="laser-page__tabs" aria-label="Lasery" data-tour="laser-machine">
       <button
@@ -210,38 +202,6 @@ const {
 .laser-page {
   display: grid;
   gap: 18px;
-}
-
-.laser-page__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(100px, 1fr));
-  gap: 10px;
-}
-
-.laser-page__summary div {
-  min-height: 72px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  background: var(--color-neutral-50);
-}
-
-.laser-page__summary span {
-  color: var(--app-text-muted);
-  font-size: 0.76rem;
-  font-weight: 850;
-  text-transform: uppercase;
-}
-
-.laser-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
-  font-size: 1.08rem;
-  font-weight: 950;
 }
 
 .laser-page__tabs,
@@ -375,11 +335,6 @@ const {
 
 @media (max-width: 760px) {
   .laser-page__toolbar {
-    grid-template-columns: 1fr;
-  }
-
-  .laser-page__summary {
-    width: 100%;
     grid-template-columns: 1fr;
   }
 

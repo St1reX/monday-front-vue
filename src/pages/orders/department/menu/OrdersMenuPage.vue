@@ -23,6 +23,7 @@ import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
 import OrdersMenuTable from './components/OrdersMenuTable.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 
 const {
   activeOrders,
@@ -126,23 +127,14 @@ const {
         @select="goToDepartment"
       />
 
-      <section class="orders-menu-page__summary" aria-label="Podsumowanie zamówień">
-        <div>
-          <ClipboardList :size="19" />
-          <span>Aktywne</span>
-          <strong>{{ activeOrders.length }}</strong>
-        </div>
-        <div>
-          <CopyCheck :size="19" />
-          <span>Średni postęp</span>
-          <strong>{{ overallProgressPercent }}%</strong>
-        </div>
-        <div>
-          <CalendarClock :size="19" />
-          <span>Po terminie</span>
-          <strong>{{ lateOrdersCount }}</strong>
-        </div>
-      </section>
+      <AppStatistics
+        aria-label="Podsumowanie zamówień"
+        :items="[
+          { icon: ClipboardList, label: 'Aktywne', value: activeOrders.length },
+          { icon: CopyCheck, label: 'Średni postęp', value: `${overallProgressPercent}%` },
+          { icon: CalendarClock, label: 'Po terminie', value: lateOrdersCount, attention: lateOrdersCount > 0 },
+        ]"
+      />
 
       <section class="orders-menu-page__filters">
         <div
@@ -271,38 +263,6 @@ const {
   gap: 18px;
 }
 
-.orders-menu-page__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.orders-menu-page__summary div {
-  min-height: 92px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 10px;
-  padding: 16px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-}
-
-.orders-menu-page__summary span {
-  color: var(--app-text-muted);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.orders-menu-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
-  font-size: 1.35rem;
-  font-weight: 950;
-}
-
 .orders-menu-page__filters {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(170px, 240px) minmax(170px, 240px);
@@ -394,8 +354,7 @@ const {
 }
 
 @media (max-width: 980px) {
-  .orders-menu-page__filters,
-  .orders-menu-page__summary {
+  .orders-menu-page__filters {
     grid-template-columns: 1fr;
   }
 

@@ -23,6 +23,7 @@ import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 
 const {
   accessibleDepartments,
@@ -121,28 +122,15 @@ const {
         @select="goToDepartment"
       />
 
-      <section class="shortages-page__summary" aria-label="Podsumowanie braków">
-        <div>
-          <FileWarning :size="19" />
-          <span>Aktywne</span>
-          <strong>{{ activeShortages.length }}</strong>
-        </div>
-        <div>
-          <PackageSearch :size="19" />
-          <span>Sztuki</span>
-          <strong>{{ totalQuantity }}</strong>
-        </div>
-        <div>
-          <Scissors :size="19" />
-          <span>Wycięte szt.</span>
-          <strong>{{ cutQuantity }}</strong>
-        </div>
-        <div>
-          <ImagePlus :size="19" />
-          <span>Ręczne zgłoszenia</span>
-          <strong>{{ manualCount }}</strong>
-        </div>
-      </section>
+      <AppStatistics
+        aria-label="Podsumowanie braków"
+        :items="[
+          { icon: FileWarning, label: 'Aktywne', value: activeShortages.length },
+          { icon: PackageSearch, label: 'Sztuki', value: totalQuantity },
+          { icon: Scissors, label: 'Wycięte szt.', value: cutQuantity },
+          { icon: ImagePlus, label: 'Ręczne zgłoszenia', value: manualCount },
+        ]"
+      />
 
       <section class="shortages-page__filters" data-tour="shortages-filters">
         <span class="shortages-page__search">
@@ -349,38 +337,6 @@ const {
   padding-top: 4px;
 }
 
-.shortages-page__summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.shortages-page__summary div {
-  min-height: 92px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 10px;
-  padding: 16px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-}
-
-.shortages-page__summary span {
-  color: var(--app-text-muted);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.shortages-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
-  font-size: 1.32rem;
-  font-weight: 950;
-}
-
 .shortages-page__filters {
   display: grid;
   align-items: center;
@@ -472,8 +428,7 @@ const {
 
 
 @media (max-width: 1240px) {
-  .shortages-page__filters,
-  .shortages-page__summary {
+  .shortages-page__filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -487,8 +442,7 @@ const {
 }
 
 @media (max-width: 720px) {
-  .shortages-page__filters,
-  .shortages-page__summary {
+  .shortages-page__filters {
     grid-template-columns: 1fr;
   }
 

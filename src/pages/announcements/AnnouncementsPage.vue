@@ -15,6 +15,7 @@ import AnnouncementCard from './components/AnnouncementCard.vue'
 import AnnouncementEditor from './components/AnnouncementEditor.vue'
 import { useAnnouncementsPage } from './composables/useAnnouncementsPage'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 
 const {
   announcements,
@@ -61,18 +62,13 @@ const {
       :icon="BellRing"
     />
 
-    <section class="announcements-page__summary" aria-label="Podsumowanie ogłoszeń">
-      <div>
-        <BellRing :size="19" />
-        <span>Nieprzeczytane</span>
-        <strong>{{ unreadCount }}</strong>
-      </div>
-      <div>
-        <Users :size="19" />
-        <span>Odbiorcy</span>
-        <strong>{{ canManageAnnouncements ? targets.length : 'Widoczne' }}</strong>
-      </div>
-    </section>
+    <AppStatistics
+      aria-label="Podsumowanie ogłoszeń"
+      :items="[
+        { icon: BellRing, label: 'Nieprzeczytane', value: unreadCount, attention: unreadCount > 0 },
+        { icon: Users, label: 'Odbiorcy', value: canManageAnnouncements ? targets.length : 'Widoczne' },
+      ]"
+    />
 
     <section class="announcements-page__toolbar">
       <div>
@@ -266,38 +262,6 @@ const {
   gap: 22px;
 }
 
-.announcements-page__summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.announcements-page__summary div {
-  min-height: 92px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 10px;
-  padding: 16px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-}
-
-.announcements-page__summary span {
-  color: var(--app-text-muted);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.announcements-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
-  font-size: 1.35rem;
-  font-weight: 950;
-}
-
 .announcements-page__toolbar {
   display: flex;
   align-items: center;
@@ -446,10 +410,6 @@ const {
 }
 
 @media (max-width: 900px) {
-  .announcements-page__summary {
-    grid-template-columns: 1fr;
-  }
-
   .announcements-page__toolbar {
     align-items: flex-start;
     flex-direction: column;

@@ -11,6 +11,7 @@ import ProjectDialog from './components/ProjectDialog.vue'
 import ProjectStatusSidebar from './components/ProjectStatusSidebar.vue'
 import { useProjectsPage } from './composables/useProjectsPage'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 
 const {
   addComment,
@@ -54,23 +55,14 @@ const {
       :icon="FolderKanban"
     />
 
-    <section class="projects-page__summary" aria-label="Podsumowanie projektów">
-      <div>
-        <ClipboardList :size="19" />
-        <span>Otwarte</span>
-        <strong>{{ openProjectsCount }}</strong>
-      </div>
-      <div>
-        <MessageCircle :size="19" />
-        <span>Komentarze</span>
-        <strong>{{ commentsCount }}</strong>
-      </div>
-      <div>
-        <Users :size="19" />
-        <span>Użytkownicy</span>
-        <strong>{{ users.length }}</strong>
-      </div>
-    </section>
+    <AppStatistics
+      aria-label="Podsumowanie projektów"
+      :items="[
+        { icon: ClipboardList, label: 'Otwarte', value: openProjectsCount },
+        { icon: MessageCircle, label: 'Komentarze', value: commentsCount },
+        { icon: Users, label: 'Użytkownicy', value: users.length },
+      ]"
+    />
 
     <section class="projects-page__toolbar">
       <div class="projects-page__search">
@@ -169,38 +161,6 @@ const {
 .projects-page {
   display: grid;
   gap: 22px;
-}
-
-.projects-page__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.projects-page__summary div {
-  min-height: 92px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 10px;
-  padding: 16px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-}
-
-.projects-page__summary span {
-  color: var(--app-text-muted);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.projects-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
-  font-size: 1.35rem;
-  font-weight: 950;
 }
 
 .projects-page__toolbar {
@@ -312,8 +272,7 @@ const {
 
 @media (max-width: 900px) {
   .projects-page__toolbar,
-  .projects-page__workspace,
-  .projects-page__summary {
+  .projects-page__workspace {
     grid-template-columns: 1fr;
   }
 

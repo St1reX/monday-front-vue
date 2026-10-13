@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { Building2 } from '@lucide/vue'
+import Select from 'primevue/select'
+
 type Department = {
   id: number
   slug: string
@@ -6,7 +10,7 @@ type Department = {
   shortcut: string | null
 }
 
-defineProps<{
+const props = defineProps<{
   departments: Department[]
   selectedSlug: string
   disabled?: boolean
@@ -16,95 +20,92 @@ const emit = defineEmits<{
   select: [slug: string]
 }>()
 
+const selectedDepartment = computed(() =>
+  props.departments.find((department) => department.slug === props.selectedSlug),
+)
+
 function getInitial(value: string): string {
   return value.trim().slice(0, 1).toUpperCase()
+}
+
+function selectDepartment(slug: string | null | undefined): void {
+  if (slug) emit('select', slug)
 }
 </script>
 
 <template>
   <section class="department-picker">
-    <button
-      v-for="department in departments"
-      :key="department.id"
-      type="button"
-      class="department-picker__item"
-      :class="{ 'is-active': department.slug === selectedSlug }"
+    <span class="department-picker__label"><Building2 :size="18" /> Dział</span>
+    <Select
+      class="department-picker__select"
+      :model-value="selectedSlug"
+      :options="departments"
+      option-label="name"
+      option-value="slug"
       :disabled="disabled"
-      :aria-pressed="department.slug === selectedSlug"
-      @click="emit('select', department.slug)"
+      aria-label="Wybierz dział"
+      @update:model-value="selectDepartment"
     >
-      <strong>{{ getInitial(department.shortcut || department.name) }}</strong>
-      <span>{{ department.name }}</span>
-    </button>
+      <template #value="{ value }">
+        <template v-if="value && selectedDepartment">
+          <strong class="department-picker__shortcut">
+            {{ getInitial(selectedDepartment.shortcut || selectedDepartment.name) }}
+          </strong>
+          <span>{{ selectedDepartment.name }}</span>
+        </template>
+        <span v-else>Wybierz dział</span>
+      </template>
+      <template #option="{ option }">
+        <strong class="department-picker__shortcut">{{ getInitial(option.shortcut || option.name) }}</strong>
+        <span>{{ option.name }}</span>
+      </template>
+    </Select>
   </section>
 </template>
 
 <style scoped>
 .department-picker {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-}
-.department-picker__item {
-  min-width: 0;
-  min-height: 62px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 9px;
+  gap: 10px;
+  padding: 10px 12px;
   border: 1px solid #dfe7f0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #fff 0%, #f8fbff 100%);
+  background: linear-gradient(120deg, #fff 0%, #f7faff 100%);
   box-shadow: 0 4px 12px rgb(15 23 42 / 3%);
-  color: var(--app-text);
-  cursor: pointer;
+}
+.department-picker__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
   font-weight: 850;
-  text-align: left;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  text-transform: uppercase;
 }
-.department-picker__item:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--app-primary) 35%, #dfe7f0);
-  box-shadow: 0 8px 18px rgb(15 23 42 / 8%);
-  transform: translateY(-1px);
+.department-picker__label svg { color: var(--app-primary); }
+.department-picker__select { width: min(320px, 100%); }
+.department-picker__select :deep(.p-select-label),
+.department-picker__select :deep(.p-select-option) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
 }
-.department-picker__item strong {
-  width: 42px;
-  height: 42px;
+.department-picker__shortcut {
+  width: 28px;
+  height: 28px;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--color-primary-50);
   color: var(--app-primary);
-  font-size: 0.9rem;
   font-weight: 950;
 }
-.department-picker__item span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.department-picker__item.is-active {
-  border-color: var(--app-primary);
-  background: linear-gradient(120deg, var(--color-primary-50) 0%, #fff 100%);
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--app-primary) 13%, transparent);
-  color: var(--app-primary);
-}
-.department-picker__item.is-active strong {
-  background: var(--app-primary);
-  color: var(--color-white);
-  box-shadow: 0 6px 12px color-mix(in srgb, var(--app-primary) 24%, transparent);
-}
-.department-picker__item:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--app-primary) 30%, transparent);
-  outline-offset: 2px;
-}
-.department-picker__item:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
 @media (max-width: 560px) {
-  .department-picker { grid-template-columns: 1fr; }
+  .department-picker { align-items: stretch; flex-direction: column; }
+  .department-picker__select { width: 100%; }
 }
 </style>
