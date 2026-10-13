@@ -94,6 +94,7 @@ const {
           type="button"
           severity="secondary"
           outlined
+          class="orders-menu-page__status-details-button"
           :class="{ 'is-active': showStatusDetails }"
           label="Szczegóły statusów"
           @click="showStatusDetails = !showStatusDetails"
@@ -517,6 +518,12 @@ const {
 
   .orders-menu-page__table-wrap :deep(.orders-table) {
     min-width: 920px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .orders-menu-page__status-details-button {
+    display: none;
   }
 }
 

@@ -24,6 +24,7 @@ import type {
 import type { ScheduleEntryInput } from '@/types/schedule/requests/schedule.request.types'
 import type { ScheduleEntryFormValues } from '@/types/schedule/views/schedule.view.types'
 import { scheduleEntryFormSchema } from '@/types/schedule/schemas/schedule.schema'
+import { getInitial } from '@/utils/stringUtils'
 import ScheduleCalendar from './components/ScheduleCalendar.vue'
 
 const toast = useAppToast()
@@ -128,6 +129,11 @@ function handleRangeChange(range: { from: string; to: string }): void {
 function handleDepartmentChange(): void {
   entryForm.departmentSlug = selectedDepartmentSlug.value
   void loadEntries()
+}
+
+function selectDepartment(departmentSlug: string): void {
+  selectedDepartmentSlug.value = departmentSlug
+  handleDepartmentChange()
 }
 
 function openCreateDialog(input?: ScheduleEntryInput): void {
@@ -303,6 +309,21 @@ function timeToMinutes(time: string): number {
       </div>
     </section>
 
+    <section class="schedule-page__departments" aria-label="Wybór działu">
+      <button
+        v-for="department in departments"
+        :key="department.id"
+        class="schedule-page__department"
+        :class="{ 'is-active': department.slug === selectedDepartmentSlug }"
+        type="button"
+        :disabled="isLoadingInitialData"
+        @click="selectDepartment(department.slug)"
+      >
+        <strong>{{ getInitial(department.shortcut || department.name) }}</strong>
+        <span>{{ department.name }}</span>
+      </button>
+    </section>
+
     <section class="schedule-page__panel">
       <header class="schedule-page__toolbar">
         <div class="schedule-page__toolbar-title">
@@ -317,17 +338,6 @@ function timeToMinutes(time: string): number {
         </div>
 
         <div class="schedule-page__toolbar-actions">
-          <Select
-            v-model="selectedDepartmentSlug"
-            class="schedule-page__department-select"
-            :options="departments"
-            option-label="name"
-            option-value="slug"
-            placeholder="Dział"
-            :disabled="isLoadingInitialData || !departments.length"
-            @change="handleDepartmentChange"
-          />
-
           <div class="schedule-page__nav">
             <Button
               type="button"
@@ -638,8 +648,47 @@ function timeToMinutes(time: string): number {
   gap: 9px;
 }
 
-.schedule-page__department-select {
-  min-width: 190px;
+.schedule-page__departments {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.schedule-page__department {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  padding: 7px 13px 7px 7px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--color-white);
+  color: var(--app-text-soft);
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.schedule-page__department strong {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.schedule-page__department.is-active {
+  border-color: rgba(18, 31, 104, 0.24);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+}
+
+.schedule-page__department:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .schedule-page__nav {
