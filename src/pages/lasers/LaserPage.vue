@@ -13,13 +13,13 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
-import Tag from 'primevue/tag'
 
 import LaserDxfUploadDialog from './components/LaserDxfUploadDialog.vue'
 import LaserHistoryTable from './components/LaserHistoryTable.vue'
 import LaserQueueTable from './components/LaserQueueTable.vue'
 import { useLaserPage } from './composables/useLaserPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 
 const {
   activeLasers,
@@ -59,32 +59,28 @@ const {
 
 <template>
   <main class="laser-page">
-    <section class="laser-page__hero">
-      <div class="laser-page__hero-title">
-        <span class="laser-page__hero-mark"><Zap :size="23" /></span>
-        <div>
-          <Tag value="Produkcja" />
-          <h1>Laser</h1>
-          <p>Kolejka cięcia z zamówień hurtowych i braków oraz historia ostatnich pozycji.</p>
-        </div>
-      </div>
+    <AppPageHeader
+      eyebrow="Produkcja"
+      title="Laser"
+      description="Kolejka cięcia z zamówień hurtowych i braków oraz historia ostatnich pozycji."
+      :icon="Zap"
+    />
 
-      <div class="laser-page__summary">
-        <div>
-          <Zap :size="20" />
-          <span>Maszyna</span>
-          <strong>{{ selectedLaser?.name ?? 'Brak' }}</strong>
-        </div>
-        <div>
-          <PackageOpen :size="20" />
-          <span>Pozycje</span>
-          <strong>{{ queueCount }}</strong>
-        </div>
-        <div>
-          <Sparkles :size="20" />
-          <span>Historia 24h</span>
-          <strong>{{ history.length }}</strong>
-        </div>
+    <section class="laser-page__summary" aria-label="Podsumowanie lasera">
+      <div>
+        <Zap :size="20" />
+        <span>Maszyna</span>
+        <strong>{{ selectedLaser?.name ?? 'Brak' }}</strong>
+      </div>
+      <div>
+        <PackageOpen :size="20" />
+        <span>Pozycje</span>
+        <strong>{{ queueCount }}</strong>
+      </div>
+      <div>
+        <Sparkles :size="20" />
+        <span>Historia 24h</span>
+        <strong>{{ history.length }}</strong>
       </div>
     </section>
 
@@ -214,50 +210,6 @@ const {
 .laser-page {
   display: grid;
   gap: 18px;
-}
-
-.laser-page__hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 18px 20px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-}
-
-.laser-page__hero-title {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.laser-page__hero-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.laser-page__hero h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.laser-page__hero p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
 }
 
 .laser-page__summary {
@@ -424,11 +376,6 @@ const {
 @media (max-width: 760px) {
   .laser-page__toolbar {
     grid-template-columns: 1fr;
-  }
-
-  .laser-page__hero {
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .laser-page__summary {

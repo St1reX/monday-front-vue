@@ -8,7 +8,6 @@ import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
-import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import InputText from 'primevue/inputtext'
 
@@ -26,6 +25,7 @@ import type { ScheduleEntryFormValues } from '@/types/schedule/views/schedule.vi
 import { scheduleEntryFormSchema } from '@/types/schedule/schemas/schedule.schema'
 import { getInitial } from '@/utils/stringUtils'
 import ScheduleCalendar from './components/ScheduleCalendar.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 
 const toast = useAppToast()
 const appConfirm = useAppConfirm()
@@ -298,16 +298,12 @@ function timeToMinutes(time: string): number {
 
 <template>
   <main class="schedule-page">
-    <section class="schedule-page__hero">
-      <div class="schedule-page__hero-title">
-        <span class="schedule-page__hero-mark"><CalendarDays :size="23" /></span>
-        <div>
-          <Tag value="Grafik produkcji" />
-          <h1>Plan pracy działów</h1>
-          <p>Układaj osoby, maszyny i godziny w jednym tygodniowym widoku produkcyjnym.</p>
-        </div>
-      </div>
-    </section>
+    <AppPageHeader
+      eyebrow="Grafik produkcji"
+      title="Plan pracy działów"
+      description="Układaj osoby, maszyny i godziny w jednym tygodniowym widoku produkcyjnym."
+      :icon="CalendarDays"
+    />
 
     <section class="schedule-page__departments" aria-label="Wybór działu">
       <button
@@ -541,50 +537,6 @@ function timeToMinutes(time: string): number {
 .schedule-page {
   display: grid;
   gap: 22px;
-}
-
-.schedule-page__hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 18px 20px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-}
-
-.schedule-page__hero-title {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.schedule-page__hero-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.schedule-page__hero h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.schedule-page__hero p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
 }
 
 .schedule-page__panel {

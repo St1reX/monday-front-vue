@@ -16,12 +16,12 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
-import Tag from 'primevue/tag'
 
 import ShortageFormDialog from './components/ShortageFormDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import { getInitial } from '@/utils/stringUtils'
 
 const {
@@ -76,19 +76,13 @@ const {
 
 <template>
   <main class="shortages-page">
-    <section class="shortages-page__toolbar">
-      <div class="shortages-page__title">
-        <span class="shortages-page__title-mark">
-          <PackageSearch :size="23" />
-        </span>
-        <div>
-          <Tag value="Braki" severity="danger" />
-          <h1>{{ currentDepartment?.name ?? 'Dział' }}</h1>
-          <p>Aktywne braki produkcyjne, szybkie statusy, zdjęcia i ręczne zgłoszenia.</p>
-        </div>
-      </div>
-
-      <div class="shortages-page__actions">
+    <AppPageHeader
+      eyebrow="Braki"
+      :title="currentDepartment?.name ?? 'Dział'"
+      description="Aktywne braki produkcyjne, szybkie statusy, zdjęcia i ręczne zgłoszenia."
+      :icon="PackageSearch"
+    >
+      <template #actions>
         <Button
           type="button"
           severity="secondary"
@@ -108,8 +102,8 @@ const {
         >
           <Plus :size="18" />
         </Button>
-      </div>
-    </section>
+      </template>
+    </AppPageHeader>
 
     <Message v-if="!isPageLoadingVisible && !requestedDepartmentExists" severity="error">
       Nie znaleziono działu „{{ departmentSlug }}”.
@@ -313,54 +307,6 @@ const {
   gap: 18px;
 }
 
-.shortages-page__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 22px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 245, 246, 0.7)),
-    var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-
-.shortages-page__title {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.shortages-page__title-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-danger);
-  color: var(--color-white);
-}
-
-.shortages-page__title h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.shortages-page__title p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
-}
-
-.shortages-page__actions,
 .shortages-page__departments,
 .shortages-page__duplicate div {
   display: flex;
@@ -409,10 +355,6 @@ const {
   justify-content: flex-end;
   gap: 8px;
   padding-top: 4px;
-}
-
-.shortages-page__actions {
-  justify-content: flex-end;
 }
 
 .shortages-page__departments {
@@ -590,27 +532,10 @@ const {
 }
 
 @media (max-width: 720px) {
-  .shortages-page__toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .shortages-page__actions {
-    justify-content: flex-start;
-  }
-
   .shortages-page__filters,
   .shortages-page__summary {
     grid-template-columns: 1fr;
   }
 
-  .shortages-page__title {
-    align-items: flex-start;
-  }
-
-  .shortages-page__title-mark {
-    width: 46px;
-    height: 46px;
-  }
 }
 </style>

@@ -14,7 +14,6 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
-import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
 import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
@@ -23,6 +22,7 @@ import { useOrdersMenuPage } from './composables/useOrdersMenuPage'
 import OrderChatDialog from './components/OrderChatDialog.vue'
 import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
 import OrdersMenuTable from './components/OrdersMenuTable.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 
 const {
   activeOrders,
@@ -67,19 +67,13 @@ const {
 
 <template>
   <main class="orders-menu-page">
-    <section class="orders-menu-page__toolbar">
-      <div class="orders-menu-page__title">
-        <span class="orders-menu-page__title-mark">
-          <ClipboardList :size="23" />
-        </span>
-        <div>
-          <Tag value="Zamówienia" />
-          <h1>{{ currentDepartment?.name ?? 'Dział' }}</h1>
-          <p>Aktywne zamówienia produkcyjne, postęp, terminy i rozmowy zespołu.</p>
-        </div>
-      </div>
-
-      <div class="orders-menu-page__actions">
+    <AppPageHeader
+      eyebrow="Zamówienia"
+      :title="currentDepartment?.name ?? 'Dział'"
+      description="Aktywne zamówienia produkcyjne, postęp, terminy i rozmowy zespołu."
+      :icon="ClipboardList"
+    >
+      <template #actions>
         <Button
           type="button"
           severity="secondary"
@@ -113,8 +107,8 @@ const {
             <CopyCheck :size="18" />
           </template>
         </Button>
-      </div>
-    </section>
+      </template>
+    </AppPageHeader>
 
     <Message v-if="!isPageLoadingVisible && !requestedDepartmentExists" severity="error">
       Nie znaleziono działu „{{ departmentSlug }}”.
@@ -284,59 +278,6 @@ const {
   gap: 18px;
 }
 
-.orders-menu-page__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 22px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-
-.orders-menu-page__title {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.orders-menu-page__title-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.orders-menu-page__title h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.orders-menu-page__title p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
-}
-
-.orders-menu-page__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 .orders-menu-page__departments {
   display: flex;
   gap: 10px;
@@ -498,15 +439,6 @@ const {
 }
 
 @media (max-width: 980px) {
-  .orders-menu-page__toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .orders-menu-page__actions {
-    justify-content: flex-start;
-  }
-
   .orders-menu-page__filters,
   .orders-menu-page__summary {
     grid-template-columns: 1fr;
@@ -539,13 +471,5 @@ const {
     min-width: 0;
   }
 
-  .orders-menu-page__title {
-    align-items: flex-start;
-  }
-
-  .orders-menu-page__title-mark {
-    width: 46px;
-    height: 46px;
-  }
 }
 </style>

@@ -4,13 +4,13 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
-import Tag from 'primevue/tag'
 
 import ProjectCard from './components/ProjectCard.vue'
 import ProjectDetail from './components/ProjectDetail.vue'
 import ProjectDialog from './components/ProjectDialog.vue'
 import ProjectStatusSidebar from './components/ProjectStatusSidebar.vue'
 import { useProjectsPage } from './composables/useProjectsPage'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 
 const {
   addComment,
@@ -47,16 +47,12 @@ const {
 
 <template>
   <main class="projects-page">
-    <section class="projects-page__heading">
-      <span class="projects-page__title-mark">
-        <FolderKanban :size="23" />
-      </span>
-      <div>
-        <Tag value="Projekty" />
-        <h1>Projekty</h1>
-        <p>Planowanie, przypisania, statusy i komentarze w jednym widoku roboczym.</p>
-      </div>
-    </section>
+    <AppPageHeader
+      eyebrow="Projekty"
+      title="Projekty"
+      description="Planowanie, przypisania, statusy i komentarze w jednym widoku roboczym."
+      :icon="FolderKanban"
+    />
 
     <section class="projects-page__summary" aria-label="Podsumowanie projektów">
       <div>
@@ -173,43 +169,6 @@ const {
 .projects-page {
   display: grid;
   gap: 22px;
-}
-
-.projects-page__heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 22px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-
-.projects-page__title-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.projects-page__heading h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.projects-page__heading p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
 }
 
 .projects-page__summary {
@@ -364,13 +323,5 @@ const {
 }
 
 @media (max-width: 560px) {
-  .projects-page__heading {
-    align-items: flex-start;
-  }
-
-  .projects-page__title-mark {
-    width: 46px;
-    height: 46px;
-  }
 }
 </style>

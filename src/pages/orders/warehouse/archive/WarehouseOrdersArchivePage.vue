@@ -24,6 +24,7 @@ import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import { getAcronym } from '@/utils/stringUtils'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 
 const router = useRouter()
 const loader = useLoadSpinner()
@@ -132,16 +133,13 @@ function endOfDay(date: Date): Date {
 
 <template>
   <main class="warehouse-orders-archive-page">
-    <section class="warehouse-orders-archive-page__toolbar">
-      <div class="warehouse-orders-archive-page__title">
-        <span><Archive :size="23" /></span>
-        <div>
-          <Tag value="Archiwum" severity="secondary" />
-          <h1>Zamówienia magazynowe</h1>
-          <p>Wspólna historia wysłanych i zarchiwizowanych zamówień.</p>
-        </div>
-      </div>
-      <div class="warehouse-orders-archive-page__actions">
+    <AppPageHeader
+      eyebrow="Archiwum"
+      title="Zamówienia magazynowe"
+      description="Wspólna historia wysłanych i zarchiwizowanych zamówień."
+      :icon="Archive"
+    >
+      <template #actions>
         <Button
           type="button"
           severity="secondary"
@@ -159,8 +157,8 @@ function endOfDay(date: Date): Date {
           @click="loadOrders"
           ><RefreshCw :size="18"
         /></Button>
-      </div>
-    </section>
+      </template>
+    </AppPageHeader>
     <section class="warehouse-orders-archive-page__summary" aria-label="Podsumowanie archiwum">
       <article>
         <ClipboardList :size="19" /><span>Zarchiwizowane</span><strong>{{ orders.length }}</strong>
@@ -260,49 +258,11 @@ function endOfDay(date: Date): Date {
   display: grid;
   gap: 18px;
 }
-.warehouse-orders-archive-page__toolbar,
 .warehouse-orders-archive-page__table-wrap {
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
   background: var(--color-white);
   box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-.warehouse-orders-archive-page__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 22px;
-}
-.warehouse-orders-archive-page__title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.warehouse-orders-archive-page__title > span {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--app-radius);
-  background: var(--color-neutral-800);
-  color: var(--color-white);
-}
-.warehouse-orders-archive-page__title h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-.warehouse-orders-archive-page__title p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-weight: 650;
-}
-.warehouse-orders-archive-page__actions {
-  display: flex;
-  gap: 8px;
 }
 .warehouse-orders-archive-page__summary {
   display: grid;
@@ -523,10 +483,6 @@ td {
   }
 }
 @media (max-width: 720px) {
-  .warehouse-orders-archive-page__toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .warehouse-orders-archive-page__summary,
   .warehouse-orders-archive-page__filters {
     grid-template-columns: 1fr;

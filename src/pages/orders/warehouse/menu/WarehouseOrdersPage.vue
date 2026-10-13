@@ -20,6 +20,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 
 import AppImage from '@/components/common/AppImage.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import {
   warehouseOrderStatusCodes,
   warehouseOrderTypeLabel,
@@ -149,16 +150,13 @@ function openDepartmentOrder(
 
 <template>
   <main class="warehouse-orders-page">
-    <section class="warehouse-orders-page__toolbar">
-      <div class="warehouse-orders-page__title">
-        <span class="warehouse-orders-page__title-mark"><Boxes :size="23" /></span>
-        <div>
-          <span class="warehouse-orders-page__eyebrow">Magazyn</span>
-          <h1>Lista zamówień</h1>
-          <p>Aktywne zamówienia, postęp produkcji i logistyki.</p>
-        </div>
-      </div>
-      <div class="warehouse-orders-page__toolbar-actions">
+    <AppPageHeader
+      eyebrow="Magazyn"
+      title="Lista zamówień"
+      description="Aktywne zamówienia, postęp produkcji i logistyki."
+      :icon="Boxes"
+    >
+      <template #actions>
         <WarehouseOrderImportDialog @created="loadPageData" />
         <Button
           type="button"
@@ -169,8 +167,8 @@ function openDepartmentOrder(
           @click="loadPageData"
           ><RefreshCw :size="18"
         /></Button>
-      </div>
-    </section>
+      </template>
+    </AppPageHeader>
     <section class="warehouse-orders-page__metrics" aria-label="Podsumowanie zamówień">
       <article>
         <span><Boxes :size="19" /></span>
@@ -400,57 +398,6 @@ function openDepartmentOrder(
 .warehouse-orders-page {
   display: grid;
   gap: 18px;
-}
-.warehouse-orders-page__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 24px;
-  border: 1px solid #dfe7f0;
-  border-radius: 14px;
-  background: linear-gradient(120deg, #fff 0%, #f7faff 100%);
-  box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
-}
-.warehouse-orders-page__toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.warehouse-orders-page__toolbar h1 {
-  margin: 4px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.45rem, 2vw, 1.75rem);
-  letter-spacing: -0.025em;
-  font-weight: 950;
-}
-.warehouse-orders-page__title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.warehouse-orders-page__title-mark {
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--app-primary);
-  color: var(--color-white);
-  box-shadow: 0 8px 16px color-mix(in srgb, var(--app-primary) 26%, transparent);
-}
-.warehouse-orders-page__eyebrow {
-  color: var(--app-primary);
-  font-size: 0.76rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.warehouse-orders-page__title p {
-  margin: 6px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
 }
 .warehouse-orders-page__metrics {
   display: grid;
@@ -839,7 +786,6 @@ function openDepartmentOrder(
   }
 }
 @media (max-width: 800px) {
-  .warehouse-orders-page__toolbar,
   .warehouse-orders-page__workspace-header {
     align-items: flex-start;
     flex-direction: column;
@@ -852,9 +798,6 @@ function openDepartmentOrder(
   }
 }
 @media (max-width: 480px) {
-  .warehouse-orders-page__toolbar {
-    padding: 18px;
-  }
   .warehouse-orders-page__metrics {
     grid-template-columns: 1fr;
   }

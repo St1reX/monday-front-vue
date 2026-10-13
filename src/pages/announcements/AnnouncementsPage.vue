@@ -14,6 +14,7 @@ import { getInitial } from '@/utils/stringUtils'
 import AnnouncementCard from './components/AnnouncementCard.vue'
 import AnnouncementEditor from './components/AnnouncementEditor.vue'
 import { useAnnouncementsPage } from './composables/useAnnouncementsPage'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 
 const {
   announcements,
@@ -53,18 +54,12 @@ const {
 
 <template>
   <main class="announcements-page">
-    <section class="announcements-page__heading">
-      <span class="announcements-page__title-mark">
-        <BellRing :size="23" />
-      </span>
-      <div>
-        <Tag value="Ogłoszenia" />
-        <h1>Tablica komunikatów</h1>
-        <p>
-          Publikuj informacje dla zespołu i domykaj odczyt, reakcje oraz komentarze w jednym widoku.
-        </p>
-      </div>
-    </section>
+    <AppPageHeader
+      eyebrow="Ogłoszenia"
+      title="Tablica komunikatów"
+      description="Publikuj informacje dla zespołu i domykaj odczyt, reakcje oraz komentarze w jednym widoku."
+      :icon="BellRing"
+    />
 
     <section class="announcements-page__summary" aria-label="Podsumowanie ogłoszeń">
       <div>
@@ -271,43 +266,6 @@ const {
   gap: 22px;
 }
 
-.announcements-page__heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 22px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-
-.announcements-page__title-mark {
-  width: 54px;
-  height: 54px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.announcements-page__heading h1 {
-  margin: 8px 0 0;
-  color: var(--app-text);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.announcements-page__heading p {
-  margin: 8px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.94rem;
-  font-weight: 650;
-}
-
 .announcements-page__summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -503,15 +461,6 @@ const {
 }
 
 @media (max-width: 560px) {
-  .announcements-page__heading {
-    align-items: flex-start;
-  }
-
-  .announcements-page__title-mark {
-    width: 46px;
-    height: 46px;
-  }
-
   .announcements-page__dialog-actions {
     display: grid;
     grid-template-columns: 1fr;
