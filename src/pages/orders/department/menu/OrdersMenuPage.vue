@@ -17,12 +17,12 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
 import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
-import { getInitial } from '@/utils/stringUtils'
 import { useOrdersMenuPage } from './composables/useOrdersMenuPage'
 import OrderChatDialog from './components/OrderChatDialog.vue'
 import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
 import OrdersMenuTable from './components/OrdersMenuTable.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
 
 const {
   activeOrders,
@@ -119,19 +119,12 @@ const {
     </Message>
 
     <template v-else>
-      <section class="orders-menu-page__departments" data-tour="orders-department">
-        <button
-          v-for="department in accessibleDepartments"
-          :key="department.id"
-          class="orders-menu-page__department"
-          :class="{ 'is-active': department.slug === departmentSlug }"
-          type="button"
-          @click="goToDepartment(department.slug)"
-        >
-          <strong>{{ getInitial(department.shortcut || department.name) }}</strong>
-          <span>{{ department.name }}</span>
-        </button>
-      </section>
+      <DepartmentPicker
+        :departments="accessibleDepartments"
+        :selected-slug="departmentSlug"
+        data-tour="orders-department"
+        @select="goToDepartment"
+      />
 
       <section class="orders-menu-page__summary" aria-label="Podsumowanie zamówień">
         <div>
@@ -278,44 +271,6 @@ const {
   gap: 18px;
 }
 
-.orders-menu-page__departments {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.orders-menu-page__department {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex: 0 0 auto;
-  padding: 7px 13px 7px 7px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  color: var(--app-text-soft);
-  cursor: pointer;
-  font-weight: 850;
-}
-
-.orders-menu-page__department strong {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--color-neutral-100);
-  color: var(--app-primary);
-}
-
-.orders-menu-page__department.is-active {
-  border-color: rgba(18, 31, 104, 0.24);
-  background: var(--color-primary-50);
-  color: var(--app-primary);
-}
-
 .orders-menu-page__summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -459,17 +414,4 @@ const {
   }
 }
 
-@media (max-width: 640px) {
-  .orders-menu-page__departments {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: visible;
-  }
-
-  .orders-menu-page__department {
-    width: 100%;
-    min-width: 0;
-  }
-
-}
 </style>

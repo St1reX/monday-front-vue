@@ -21,8 +21,8 @@ import ShortageFormDialog from './components/ShortageFormDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
-import { getInitial } from '@/utils/stringUtils'
 
 const {
   accessibleDepartments,
@@ -114,19 +114,12 @@ const {
     </Message>
 
     <template v-else>
-      <section class="shortages-page__departments" data-tour="shortages-department">
-        <button
-          v-for="department in accessibleDepartments"
-          :key="department.id"
-          class="shortages-page__department"
-          :class="{ 'is-active': department.slug === departmentSlug }"
-          type="button"
-          @click="goToDepartment(department.slug)"
-        >
-          <strong>{{ getInitial(department.shortcut || department.name) }}</strong>
-          <span>{{ department.name }}</span>
-        </button>
-      </section>
+      <DepartmentPicker
+        :departments="accessibleDepartments"
+        :selected-slug="departmentSlug"
+        data-tour="shortages-department"
+        @select="goToDepartment"
+      />
 
       <section class="shortages-page__summary" aria-label="Podsumowanie braków">
         <div>
@@ -307,7 +300,6 @@ const {
   gap: 18px;
 }
 
-.shortages-page__departments,
 .shortages-page__duplicate div {
   display: flex;
   align-items: center;
@@ -355,43 +347,6 @@ const {
   justify-content: flex-end;
   gap: 8px;
   padding-top: 4px;
-}
-
-.shortages-page__departments {
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.shortages-page__department {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex: 0 0 auto;
-  padding: 7px 13px 7px 7px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  color: var(--app-text-soft);
-  cursor: pointer;
-  font-weight: 850;
-}
-
-.shortages-page__department strong {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--color-danger-50);
-  color: var(--app-danger);
-}
-
-.shortages-page__department.is-active {
-  border-color: rgba(237, 28, 36, 0.24);
-  background: var(--color-danger-50);
-  color: var(--app-danger);
 }
 
 .shortages-page__summary {
