@@ -24,6 +24,7 @@ export type Product = {
   widthCm: number | null
   warehousePosition: string | null
   moq: number | null
+  currentStock: number | null
   minStock: number | null
   maxStock: number | null
   thumbnailPath: string | null

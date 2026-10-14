@@ -266,6 +266,10 @@ function getProductFilesCount(product: {
               <dd>{{ formatNumber(selectedProduct.moq) }}</dd>
             </div>
             <div>
+              <dt>Stan obecny</dt>
+              <dd>{{ formatNumber(selectedProduct.currentStock) }}</dd>
+            </div>
+            <div>
               <dt>Min / Max</dt>
               <dd>
                 {{ formatNumber(selectedProduct.minStock) }} /

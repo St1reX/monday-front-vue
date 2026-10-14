@@ -32,6 +32,7 @@ type ProductCreateForm = {
   widthCm: number | null
   warehousePosition: string
   moq: number | null
+  currentStock: number | null
   minStock: number | null
   maxStock: number | null
   weightKg: number | null
@@ -83,6 +84,7 @@ const form = reactive<ProductCreateForm>({
   widthCm: null,
   warehousePosition: '',
   moq: null,
+  currentStock: null,
   minStock: null,
   maxStock: null,
   weightKg: null,
@@ -152,6 +154,7 @@ function fillForm(product: Product | null): void {
   form.widthCm = product?.widthCm ?? null
   form.warehousePosition = product?.warehousePosition ?? ''
   form.moq = product?.moq ?? null
+  form.currentStock = product?.currentStock ?? null
   form.minStock = product?.minStock ?? null
   form.maxStock = product?.maxStock ?? null
   form.weightKg = product?.weightKg ?? null
@@ -377,6 +380,11 @@ function saveProduct(): void {
               <label>
                 <span>MOQ</span>
                 <InputNumber v-model="form.moq" :min="0" :use-grouping="false" />
+              </label>
+
+              <label>
+                <span>Stan obecny</span>
+                <InputNumber v-model="form.currentStock" :min="0" :use-grouping="false" />
               </label>
 
               <label>
