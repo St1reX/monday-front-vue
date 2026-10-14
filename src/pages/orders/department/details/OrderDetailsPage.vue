@@ -506,6 +506,7 @@ function printFilteredItems(): void {
 
 <style scoped>
 .order-details-page {
+  min-width: 0;
   display: grid;
   gap: 16px;
 }
@@ -536,6 +537,10 @@ function printFilteredItems(): void {
   gap: 13px;
 }
 
+.order-details-page__title > div {
+  min-width: 0;
+}
+
 .order-details-page__title-mark {
   width: 50px;
   height: 50px;
@@ -553,6 +558,7 @@ function printFilteredItems(): void {
   font-size: 1.7rem;
   font-weight: 950;
   line-height: 1.08;
+  overflow-wrap: anywhere;
 }
 
 .order-details-page__title p {
@@ -765,7 +771,8 @@ function printFilteredItems(): void {
 }
 
 .order-details-page__table-wrap {
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .order-details-page__table-columns-dialog {

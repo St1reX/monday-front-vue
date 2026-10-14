@@ -79,7 +79,7 @@ const orderTypeOptions = [
   <main class="orders-menu-page">
     <AppPageHeader
       eyebrow="Zamówienia"
-      :title="currentDepartment?.name ?? 'Dział'"
+      title="Zamówienia aktywne"
       description="Aktywne zamówienia produkcyjne, postęp, terminy i rozmowy zespołu."
       :icon="ClipboardList"
     >

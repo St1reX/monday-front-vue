@@ -36,7 +36,6 @@ const {
   clearFilters,
   confirmArchiveShortage,
   confirmDuplicate,
-  currentDepartment,
   cutQuantity,
   departmentSlug,
   duplicateVisible,
@@ -79,7 +78,7 @@ const {
   <main class="shortages-page">
     <AppPageHeader
       eyebrow="Braki"
-      :title="currentDepartment?.name ?? 'Dział'"
+      title="Braki aktywne"
       description="Aktywne braki produkcyjne, szybkie statusy, zdjęcia i ręczne zgłoszenia."
       :icon="PackageSearch"
     >

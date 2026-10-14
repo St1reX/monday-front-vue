@@ -19,6 +19,7 @@ import AppHeader from '@/components/layout/header/AppHeader.vue'
 .app-layout {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   background:
     radial-gradient(circle at 8% 8%, rgba(18, 31, 104, 0.08), transparent 24rem),

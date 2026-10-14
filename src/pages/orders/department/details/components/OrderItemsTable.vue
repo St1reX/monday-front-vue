@@ -300,7 +300,6 @@ function isItemLocked(item: OrderItem): boolean {
 .order-items-table__image {
   width: 52px;
   height: 42px;
-  display: block;
   border: 1px solid var(--app-border);
   border-radius: 6px;
 }

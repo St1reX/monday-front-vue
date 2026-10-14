@@ -65,6 +65,10 @@ function showDepartmentOptions(): void {
       option-label="name"
       option-value="slug"
       :disabled="disabled"
+      :pt="{
+        overlay: { class: 'department-picker__overlay' },
+        option: { class: 'department-picker__option' },
+      }"
       aria-label="Wybierz dział"
       @update:model-value="selectDepartment"
     >
@@ -130,11 +134,15 @@ function showDepartmentOptions(): void {
   pointer-events: none;
 }
 
-.department-picker__select :deep(.p-select-option) {
+:global(.department-picker__option) {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   font-weight: 800;
+}
+
+:global(.department-picker__overlay) {
+  width: min(380px, calc(100vw - 32px));
 }
 
 .department-picker__shortcut {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
 
-import AppStatisticValue from './AppStatisticValue.vue'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 
 type Statistic = {
   icon: Component
@@ -10,16 +10,44 @@ type Statistic = {
   attention?: boolean
 }
 
-defineProps<{
+const props = defineProps<{
   items: Statistic[]
 }>()
+
+const displayedValues = props.items.map((_, index) => {
+  const parsedValue = computed(() => parseStatisticValue(props.items[index]?.value))
+  const animatedValue = useAnimatedNumber(computed(() => parsedValue.value.number))
+
+  return computed(() =>
+    parsedValue.value.isNumeric
+      ? `${animatedValue.value}${parsedValue.value.suffix}`
+      : props.items[index]?.value ?? '',
+  )
+})
+
+function parseStatisticValue(value: Statistic['value'] | undefined): {
+  isNumeric: boolean
+  number: number
+  suffix: string
+} {
+  if (typeof value === 'number') {
+    return { isNumeric: true, number: value, suffix: '' }
+  }
+
+  const match = /^(-?\d+)(%)?$/.exec(value?.trim() ?? '')
+  if (!match) {
+    return { isNumeric: false, number: 0, suffix: '' }
+  }
+
+  return { isNumeric: true, number: Number(match[1]), suffix: match[2] ?? '' }
+}
 </script>
 
 <template>
   <section class="app-statistics">
-    <article v-for="statistic in items" :key="statistic.label" :class="{ 'is-attention': statistic.attention }">
+    <article v-for="(statistic, index) in items" :key="statistic.label" :class="{ 'is-attention': statistic.attention }">
       <span><component :is="statistic.icon" :size="19" /></span>
-      <div><small>{{ statistic.label }}</small><AppStatisticValue :value="statistic.value" /></div>
+      <div><small>{{ statistic.label }}</small><strong>{{ displayedValues[index] }}</strong></div>
     </article>
   </section>
 </template>
