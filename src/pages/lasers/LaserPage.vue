@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import {
   Filter,
   PackageOpen,
@@ -8,11 +9,11 @@ import {
   Zap,
 } from '@lucide/vue'
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
+import type { SelectMethods } from 'primevue/select'
 
 import LaserDxfUploadDialog from './components/LaserDxfUploadDialog.vue'
 import LaserHistoryTable from './components/LaserHistoryTable.vue'
@@ -51,11 +52,21 @@ const {
   search,
   selectedLaser,
   selectedLaserId,
-  setSourceFilter,
   sourceFilter,
   sourceOptions,
   uploadDxf,
 } = useLaserPage()
+
+const laserSelect = ref<SelectMethods | null>(null)
+const sourceSelect = ref<SelectMethods | null>(null)
+
+function showLaserOptions(): void {
+  laserSelect.value?.show(true)
+}
+
+function showSourceOptions(): void {
+  sourceSelect.value?.show(true)
+}
 </script>
 
 <template>
@@ -65,7 +76,21 @@ const {
       title="Laser"
       description="Kolejka cięcia z zamówień hurtowych i braków oraz historia ostatnich pozycji."
       :icon="Zap"
-    />
+    >
+      <template #actions>
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Odśwież"
+          aria-label="Odśwież"
+          :loading="isListLoadingVisible"
+          @click="refreshCurrentLaser"
+        >
+          <RefreshCcw :size="18" />
+        </Button>
+      </template>
+    </AppPageHeader>
 
     <AppStatistics
       aria-label="Podsumowanie lasera"
@@ -76,86 +101,102 @@ const {
       ]"
     />
 
-    <section class="laser-page__tabs" aria-label="Lasery" data-tour="laser-machine">
-      <button
-        v-for="laser in activeLasers"
-        :key="laser.id"
-        type="button"
-        class="laser-page__tab"
-        :class="{ 'is-active': laser.id === selectedLaserId }"
-        @click="selectedLaserId = laser.id"
-      >
-        <Zap :size="17" />
-        <span>{{ laser.name }}</span>
-      </button>
-    </section>
-
-    <section class="laser-page__toolbar" data-tour="laser-source">
-      <div class="laser-page__source-tabs">
-        <button
-          v-for="option in sourceOptions"
-          :key="option.value"
+    <section class="laser-page__selectors">
+      <section class="laser-page__selector" aria-label="Wybór lasera" data-tour="laser-machine">
+        <span class="laser-page__selector-icon"><Zap :size="18" /></span>
+        <div class="laser-page__selector-content">
+          <span>Wybrany laser</span>
+          <strong>{{ selectedLaser?.name ?? 'Brak aktywnego lasera' }}</strong>
+        </div>
+        <Button
           type="button"
-          class="laser-page__source-tab"
-          :class="{ 'is-active': sourceFilter === option.value }"
-          @click="setSourceFilter(option.value)"
-        >
-          <span>{{ option.label }}</span>
-          <strong>{{ option.count }}</strong>
-        </button>
-      </div>
+          label="Zmień"
+          severity="secondary"
+          outlined
+          size="small"
+          :disabled="!activeLasers.length"
+          @click="showLaserOptions"
+        />
+        <Select
+          ref="laserSelect"
+          v-model="selectedLaserId"
+          class="laser-page__selector-select"
+          :options="activeLasers"
+          option-label="name"
+          option-value="id"
+          aria-label="Wybierz laser"
+          :disabled="!activeLasers.length"
+        />
+      </section>
 
-      <Button
-        type="button"
-        label="Odśwież"
-        severity="secondary"
-        outlined
-        :loading="isListLoadingVisible"
-        @click="refreshCurrentLaser"
-      >
-        <template #icon>
-          <RefreshCcw :size="16" />
-        </template>
-      </Button>
+      <section class="laser-page__selector" aria-label="Źródło kolejki" data-tour="laser-source">
+        <span class="laser-page__selector-icon"><PackageOpen :size="18" /></span>
+        <div class="laser-page__selector-content">
+          <span>Źródło kolejki</span>
+          <strong>{{ sourceOptions.find((option) => option.value === sourceFilter)?.label ?? '-' }}</strong>
+        </div>
+        <Button
+          type="button"
+          label="Zmień"
+          severity="secondary"
+          outlined
+          size="small"
+          @click="showSourceOptions"
+        />
+        <Select
+          ref="sourceSelect"
+          v-model="sourceFilter"
+          class="laser-page__selector-select"
+          :options="sourceOptions"
+          option-label="label"
+          option-value="value"
+          aria-label="Wybierz źródło kolejki"
+        >
+          <template #option="{ option }">
+            <div class="laser-page__source-option">
+              <span>{{ option.label }}</span>
+              <strong>{{ option.count }}</strong>
+            </div>
+          </template>
+        </Select>
+      </section>
     </section>
 
     <section class="laser-page__filters" data-tour="laser-filters">
-      <label class="laser-page__search">
+      <span class="laser-page__search">
         <Search :size="18" />
         <InputText
           v-model="search"
           placeholder="Szukaj po nazwie, SKU, wymiarze lub zamówieniu"
-          fluid
         />
-      </label>
+      </span>
 
-      <label>
-        <span>Dział</span>
-        <Select
-          v-model="departmentFilter"
-          :options="departmentOptions"
-          option-label="label"
-          option-value="value"
-          :show-clear="Boolean(departmentFilter)"
-          fluid
-          placeholder="Wszystkie"
-        />
-      </label>
+      <Select
+        v-model="departmentFilter"
+        :options="departmentOptions"
+        option-label="label"
+        option-value="value"
+        :show-clear="Boolean(departmentFilter)"
+        placeholder="Dział"
+      />
 
-      <label>
-        <span>Zamówienie</span>
-        <Select
-          v-model="orderFilter"
-          :options="orderOptions"
-          option-label="label"
-          option-value="value"
-          :show-clear="Boolean(orderFilter)"
-          fluid
-          placeholder="Wszystkie"
-        />
-      </label>
+      <Select
+        v-model="orderFilter"
+        :options="orderOptions"
+        option-label="label"
+        option-value="value"
+        :show-clear="Boolean(orderFilter)"
+        placeholder="Zamówienie"
+      />
 
-      <Button type="button" label="Wyczyść" severity="secondary" text @click="clearFilters">
+      <Button
+        type="button"
+        label="Wyczyść"
+        class="laser-page__clear-filters"
+        severity="secondary"
+        outlined
+        @click="clearFilters"
+      >
         <template #icon>
           <Filter :size="16" />
         </template>
@@ -204,109 +245,131 @@ const {
   gap: 18px;
 }
 
-.laser-page__tabs,
-.laser-page__toolbar,
-.laser-page__filters {
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
-  background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+.laser-page__selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.laser-page__tabs {
+.laser-page__selector {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px;
-}
-
-.laser-page__tab,
-.laser-page__source-tab {
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--app-text-muted);
-  cursor: pointer;
-  font-weight: 850;
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease;
-}
-
-.laser-page__tab {
-  min-height: 42px;
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 13px;
+  gap: 10px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 5%);
 }
 
-.laser-page__tab:hover,
-.laser-page__tab.is-active,
-.laser-page__source-tab:hover,
-.laser-page__source-tab.is-active {
-  border-color: rgba(18, 31, 104, 0.2);
+.laser-page__selector-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
 
-.laser-page__toolbar {
+.laser-page__selector-content {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.laser-page__selector-content span {
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.laser-page__selector-content strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.laser-page__selector-select {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.laser-page__source-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 12px;
+  gap: 18px;
+  width: 100%;
 }
 
-.laser-page__source-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.laser-page__source-tab {
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 11px;
-}
-
-.laser-page__source-tab strong {
+.laser-page__source-option strong {
   min-width: 24px;
   height: 24px;
-  display: inline-grid;
+  display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(126, 131, 153, 0.12);
+  background: var(--color-primary-50);
+  color: var(--app-primary);
   font-size: 0.76rem;
 }
 
 .laser-page__filters {
   display: grid;
-  grid-template-columns: minmax(260px, 1.4fr) minmax(180px, 0.7fr) minmax(220px, 0.9fr) auto;
-  align-items: end;
-  gap: 12px;
-  padding: 14px;
-}
-
-.laser-page__filters label {
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.laser-page__filters label > span {
-  color: var(--app-text-soft);
-  font-size: 0.78rem;
-  font-weight: 850;
+  align-items: center;
+  grid-template-columns: minmax(280px, 1fr) repeat(2, minmax(150px, 220px)) auto;
+  gap: 10px;
 }
 
 .laser-page__search {
-  grid-template-columns: auto minmax(0, 1fr);
+  position: relative;
+  display: flex;
+  height: 38px;
   align-items: center;
   color: var(--app-text-muted);
+}
+
+.laser-page__search svg {
+  position: absolute;
+  left: 12px;
+  z-index: 1;
+}
+
+.laser-page__search :deep(input) {
+  width: 100%;
+  padding-left: 38px;
+}
+
+.laser-page__filters :deep(.p-inputtext),
+.laser-page__filters :deep(.p-select),
+.laser-page__clear-filters {
+  min-height: 38px;
+  height: 38px;
+}
+
+.laser-page__filters :deep(.p-inputtext),
+.laser-page__filters :deep(.p-select-label),
+.laser-page__clear-filters :deep(.p-button-label) {
+  line-height: 1;
+}
+
+.laser-page__filters :deep(.p-select-label) {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .laser-page__workspace {
@@ -327,19 +390,25 @@ const {
 
 
 @media (max-width: 1280px) {
-  .laser-page__workspace,
-  .laser-page__filters {
+  .laser-page__workspace {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 760px) {
-  .laser-page__toolbar {
+@media (max-width: 1240px) {
+  .laser-page__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .laser-page__selectors {
     grid-template-columns: 1fr;
   }
 
-  .laser-page__toolbar {
-    display: grid;
+  .laser-page__filters {
+    grid-template-columns: 1fr;
   }
+
 }
 </style>

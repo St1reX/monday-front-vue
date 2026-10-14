@@ -249,10 +249,6 @@ export function useLaserPage() {
     })
   }
 
-  function setSourceFilter(value: SourceFilter): void {
-    sourceFilter.value = value
-  }
-
   function clearFilters(): void {
     sourceFilter.value = 'order-item'
     departmentFilter.value = ''
@@ -299,7 +295,6 @@ export function useLaserPage() {
     search,
     selectedLaser,
     selectedLaserId,
-    setSourceFilter,
     sourceFilter,
     sourceOptions,
     uploadDxf,
