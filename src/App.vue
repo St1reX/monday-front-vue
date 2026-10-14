@@ -7,6 +7,7 @@ import Toast from 'primevue/toast'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import UnreadAnnouncementsDialog from '@/components/announcements/UnreadAnnouncementsDialog.vue'
+import MondayFunPanel from '@/components/fun/MondayFunPanel.vue'
 import { useAuthStore } from '@/stores/auth.store'
 
 const route = useRoute()
@@ -25,6 +26,7 @@ const usesAppLayout = computed(() => route.meta.layout === 'app')
   <Toast />
   <Toast group="notifications" position="bottom-center" />
   <UnreadAnnouncementsDialog v-if="authStore.isAuthenticated" />
+  <MondayFunPanel v-if="authStore.isAuthenticated" />
   <AppLayout v-if="usesAppLayout">
     <RouterView />
   </AppLayout>
