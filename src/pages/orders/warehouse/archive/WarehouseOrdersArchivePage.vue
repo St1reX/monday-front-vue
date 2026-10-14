@@ -24,6 +24,7 @@ import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import { getAcronym } from '@/utils/stringUtils'
+import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 
@@ -169,12 +170,12 @@ function endOfDay(date: Date): Date {
         { icon: Archive, label: 'Sztuki', value: archivedQuantity },
       ]"
     />
-    <section class="warehouse-orders-archive-page__filters">
-      <label
-        ><Search :size="17" /><InputText
-          v-model="search"
-          placeholder="Szukaj po numerze, firmie, statusie lub typie" /></label
-      ><Select
+    <AppFilterBar aria-label="Filtry archiwum">
+      <template #search>
+        <Search :size="17" />
+        <InputText v-model="search" placeholder="Szukaj po numerze, firmie, statusie lub typie" />
+      </template>
+      <Select
         v-model="selectedCompany"
         :options="companyOptions"
         placeholder="Firma"
@@ -194,7 +195,7 @@ function endOfDay(date: Date): Date {
         icon-display="input"
         placeholder="Zakres archiwizacji"
       />
-    </section>
+    </AppFilterBar>
     <section class="warehouse-orders-archive-page__table-wrap">
       <div v-if="isLoading" class="warehouse-orders-archive-page__state">
         <ProgressSpinner /><span>Ładuję archiwum...</span>
@@ -258,29 +259,6 @@ function endOfDay(date: Date): Date {
   border-radius: var(--app-radius);
   background: var(--color-white);
   box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-.warehouse-orders-archive-page__filters {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(170px, 220px) minmax(170px, 220px) minmax(
-      210px,
-      260px
-    );
-  gap: 10px;
-}
-.warehouse-orders-archive-page__filters label {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.warehouse-orders-archive-page__filters label svg {
-  position: absolute;
-  left: 12px;
-  z-index: 1;
-  color: var(--app-text-muted);
-}
-.warehouse-orders-archive-page__filters label :deep(input) {
-  width: 100%;
-  padding-left: 38px;
 }
 .warehouse-orders-archive-page__table-wrap {
   overflow: hidden;
@@ -438,19 +416,11 @@ td {
   color: var(--app-text);
 }
 @media (max-width: 1120px) {
-  .warehouse-orders-archive-page__filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .warehouse-orders-archive-page__table-wrap {
     overflow-x: auto;
   }
   table {
     min-width: 940px;
-  }
-}
-@media (max-width: 720px) {
-  .warehouse-orders-archive-page__filters {
-    grid-template-columns: 1fr;
   }
 }
 </style>

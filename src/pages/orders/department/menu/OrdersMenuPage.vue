@@ -23,6 +23,7 @@ import OrderChatDialog from './components/OrderChatDialog.vue'
 import OrderDuplicatesDialog from './components/OrderDuplicatesDialog.vue'
 import OrdersMenuTable from './components/OrdersMenuTable.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 
@@ -145,11 +146,11 @@ const orderTypeOptions = [
         ]"
       />
 
-      <section class="orders-menu-page__filters">
-        <span class="orders-menu-page__search">
+      <AppFilterBar aria-label="Filtry zamówień">
+        <template #search>
           <Search :size="17" />
           <InputText v-model="search" placeholder="Szukaj po zamówieniu, firmie, SKU lub modelu" />
-        </span>
+        </template>
 
         <Select
           v-model="selectedSegment"
@@ -179,17 +180,12 @@ const orderTypeOptions = [
           data-tour="orders-status"
         />
 
-        <Button
-          type="button"
-          class="orders-menu-page__clear-filters"
-          severity="secondary"
-          outlined
-          label="Wyczyść"
-          @click="clearFilters"
-        >
-          <FilterX :size="17" />
-        </Button>
-      </section>
+        <template #actions>
+          <Button type="button" severity="secondary" outlined label="Wyczyść" @click="clearFilters">
+            <FilterX :size="17" />
+          </Button>
+        </template>
+      </AppFilterBar>
 
       <section class="orders-menu-page__table-wrap">
         <div v-if="isPageLoadingVisible" class="orders-menu-page__state">
@@ -283,56 +279,6 @@ const orderTypeOptions = [
   gap: 18px;
 }
 
-.orders-menu-page__filters {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 220px)) auto;
-  gap: 10px;
-}
-
-.orders-menu-page__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 38px;
-}
-
-.orders-menu-page__search svg {
-  position: absolute;
-  left: 12px;
-  z-index: 1;
-  color: var(--app-text-muted);
-}
-
-.orders-menu-page__search :deep(input) {
-  width: 100%;
-  padding-left: 38px;
-}
-
-.orders-menu-page__filters :deep(.p-inputtext),
-.orders-menu-page__filters :deep(.p-select),
-.orders-menu-page__clear-filters {
-  height: 38px;
-  min-height: 38px;
-}
-
-.orders-menu-page__filters :deep(.p-inputtext),
-.orders-menu-page__filters :deep(.p-select-label),
-.orders-menu-page__clear-filters :deep(.p-button-label) {
-  line-height: 1;
-}
-
-.orders-menu-page__filters :deep(.p-select-label) {
-  display: flex;
-  align-items: center;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.orders-menu-page__clear-filters {
-  align-self: center;
-}
-
 .orders-menu-page__table-wrap {
   overflow: hidden;
   border: 1px solid rgba(126, 131, 153, 0.18);
@@ -376,22 +322,12 @@ const orderTypeOptions = [
 }
 
 @media (max-width: 1240px) {
-  .orders-menu-page__filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .orders-menu-page__table-wrap {
     overflow-x: auto;
   }
 
   .orders-menu-page__table-wrap :deep(.orders-table) {
     min-width: 920px;
-  }
-}
-
-@media (max-width: 720px) {
-  .orders-menu-page__filters {
-    grid-template-columns: 1fr;
   }
 }
 

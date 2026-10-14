@@ -20,6 +20,7 @@ import LaserHistoryTable from './components/LaserHistoryTable.vue'
 import LaserQueueTable from './components/LaserQueueTable.vue'
 import { useLaserPage } from './composables/useLaserPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 
@@ -162,14 +163,14 @@ function showSourceOptions(): void {
       </section>
     </section>
 
-    <section class="laser-page__filters" data-tour="laser-filters">
-      <span class="laser-page__search">
+    <AppFilterBar aria-label="Filtry kolejki" data-tour="laser-filters">
+      <template #search>
         <Search :size="18" />
         <InputText
           v-model="search"
           placeholder="Szukaj po nazwie, SKU, wymiarze lub zamówieniu"
         />
-      </span>
+      </template>
 
       <Select
         v-model="departmentFilter"
@@ -189,19 +190,14 @@ function showSourceOptions(): void {
         placeholder="Zamówienie"
       />
 
-      <Button
-        type="button"
-        label="Wyczyść"
-        class="laser-page__clear-filters"
-        severity="secondary"
-        outlined
-        @click="clearFilters"
-      >
-        <template #icon>
-          <Filter :size="16" />
-        </template>
-      </Button>
-    </section>
+      <template #actions>
+        <Button type="button" label="Wyczyść" severity="secondary" outlined @click="clearFilters">
+          <template #icon>
+            <Filter :size="16" />
+          </template>
+        </Button>
+      </template>
+    </AppFilterBar>
 
     <div v-if="isPageLoadingVisible" class="laser-page__loading">
       <ProgressSpinner :stroke-width="4" aria-label="Ładowanie lasera" />
@@ -326,52 +322,6 @@ function showSourceOptions(): void {
   font-size: 0.76rem;
 }
 
-.laser-page__filters {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(280px, 1fr) repeat(2, minmax(150px, 220px)) auto;
-  gap: 10px;
-}
-
-.laser-page__search {
-  position: relative;
-  display: flex;
-  height: 38px;
-  align-items: center;
-  color: var(--app-text-muted);
-}
-
-.laser-page__search svg {
-  position: absolute;
-  left: 12px;
-  z-index: 1;
-}
-
-.laser-page__search :deep(input) {
-  width: 100%;
-  padding-left: 38px;
-}
-
-.laser-page__filters :deep(.p-inputtext),
-.laser-page__filters :deep(.p-select),
-.laser-page__clear-filters {
-  min-height: 38px;
-  height: 38px;
-}
-
-.laser-page__filters :deep(.p-inputtext),
-.laser-page__filters :deep(.p-select-label),
-.laser-page__clear-filters :deep(.p-button-label) {
-  line-height: 1;
-}
-
-.laser-page__filters :deep(.p-select-label) {
-  display: flex;
-  align-items: center;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
 .laser-page__workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
@@ -395,20 +345,9 @@ function showSourceOptions(): void {
   }
 }
 
-@media (max-width: 1240px) {
-  .laser-page__filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
   .laser-page__selectors {
     grid-template-columns: 1fr;
   }
-
-  .laser-page__filters {
-    grid-template-columns: 1fr;
-  }
-
 }
 </style>

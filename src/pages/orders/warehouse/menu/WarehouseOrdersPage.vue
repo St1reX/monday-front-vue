@@ -21,6 +21,7 @@ import Select from 'primevue/select'
 
 import AppImage from '@/components/common/AppImage.vue'
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
+import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import {
@@ -187,12 +188,12 @@ function openDepartmentOrder(
         </div>
         <span>{{ sortedOrders.length }} wynik{{ sortedOrders.length === 1 ? '' : 'ów' }}</span>
       </div>
-      <div class="warehouse-orders-page__filters" aria-label="Filtry zamówień">
-        <span class="warehouse-orders-page__search"
-          ><Search :size="17" /><InputText
-            v-model="search"
-            placeholder="Szukaj po numerze, firmie lub statusie" /></span
-        ><Select
+      <AppFilterBar class="warehouse-orders-page__filters" aria-label="Filtry zamówień">
+        <template #search>
+          <Search :size="17" />
+          <InputText v-model="search" placeholder="Szukaj po numerze, firmie lub statusie" />
+        </template>
+        <Select
           v-model="selectedStatus"
           :options="statusOptions"
           option-label="label"
@@ -207,7 +208,7 @@ function openDepartmentOrder(
           placeholder="Typ zamówienia"
           show-clear
         />
-      </div>
+      </AppFilterBar>
       <div v-if="isPageLoadingVisible" class="warehouse-orders-page__state">
         <ProgressSpinner /><span>Ładuję zamówienia magazynowe...</span>
       </div>
@@ -436,28 +437,10 @@ function openDepartmentOrder(
   font-weight: 800;
 }
 .warehouse-orders-page__filters {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(170px, 240px) minmax(170px, 240px);
-  gap: 10px;
   border-top: 1px solid #edf1f6;
   border-bottom: 1px solid #edf1f6;
   padding: 12px 20px;
   background: #fafcff;
-}
-.warehouse-orders-page__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.warehouse-orders-page__search svg {
-  position: absolute;
-  z-index: 1;
-  left: 12px;
-  color: var(--app-text-muted);
-}
-.warehouse-orders-page__search :deep(input) {
-  width: 100%;
-  padding-left: 38px;
 }
 .warehouse-compact-table-wrap {
   overflow-x: auto;
@@ -736,12 +719,12 @@ function openDepartmentOrder(
     align-items: flex-start;
     flex-direction: column;
   }
-  .warehouse-orders-page__filters {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 480px) {
-  .warehouse-orders-page__workspace-header,
+  .warehouse-orders-page__workspace-header {
+    padding-inline: 14px;
+  }
+
   .warehouse-orders-page__filters {
     padding-inline: 14px;
   }

@@ -22,6 +22,7 @@ import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
+import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 
@@ -131,11 +132,11 @@ const {
         ]"
       />
 
-      <section class="shortages-page__filters" data-tour="shortages-filters">
-        <span class="shortages-page__search">
+      <AppFilterBar aria-label="Filtry braków" data-tour="shortages-filters">
+        <template #search>
           <Search :size="17" />
           <InputText v-model="search" placeholder="Szukaj po SKU, nazwie lub autorze" />
-        </span>
+        </template>
 
         <Select
           v-model="selectedStatus"
@@ -155,17 +156,12 @@ const {
           :show-clear="Boolean(selectedLaserId)"
         />
 
-        <Button
-          type="button"
-          class="shortages-page__clear-filters"
-          severity="secondary"
-          outlined
-          label="Wyczyść"
-          @click="clearFilters"
-        >
-          <FilterX :size="17" />
-        </Button>
-      </section>
+        <template #actions>
+          <Button type="button" severity="secondary" outlined label="Wyczyść" @click="clearFilters">
+            <FilterX :size="17" />
+          </Button>
+        </template>
+      </AppFilterBar>
 
       <section class="shortages-page__table-wrap">
         <div v-if="isPageLoadingVisible" class="shortages-page__state">
@@ -336,56 +332,6 @@ const {
   padding-top: 4px;
 }
 
-.shortages-page__filters {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 220px)) auto;
-  gap: 10px;
-}
-
-.shortages-page__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 38px;
-}
-
-.shortages-page__search svg {
-  position: absolute;
-  left: 12px;
-  z-index: 1;
-  color: var(--app-text-muted);
-}
-
-.shortages-page__search :deep(input) {
-  width: 100%;
-  padding-left: 38px;
-}
-
-.shortages-page__filters :deep(.p-inputtext),
-.shortages-page__filters :deep(.p-select),
-.shortages-page__clear-filters {
-  height: 38px;
-  min-height: 38px;
-}
-
-.shortages-page__filters :deep(.p-inputtext),
-.shortages-page__filters :deep(.p-select-label),
-.shortages-page__clear-filters :deep(.p-button-label) {
-  line-height: 1;
-}
-
-.shortages-page__filters :deep(.p-select-label) {
-  display: flex;
-  align-items: center;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.shortages-page__clear-filters {
-  align-self: center;
-}
-
 .shortages-page__table-wrap {
   overflow: hidden;
   border: 1px solid rgba(126, 131, 153, 0.18);
@@ -427,10 +373,6 @@ const {
 
 
 @media (max-width: 1240px) {
-  .shortages-page__filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .shortages-page__table-wrap {
     overflow-x: auto;
   }
@@ -440,10 +382,4 @@ const {
   }
 }
 
-@media (max-width: 720px) {
-  .shortages-page__filters {
-    grid-template-columns: 1fr;
-  }
-
-}
 </style>
