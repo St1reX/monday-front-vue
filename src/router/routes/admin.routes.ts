@@ -20,4 +20,19 @@ export const adminRoutes: RouteRecordRaw[] = [
       },
     },
   },
+  {
+    path: '/admin/easter-egg',
+    name: 'admin-easter-egg',
+    component: () => import('@/pages/admin/EasterEggGamesPage.vue'),
+    meta: {
+      layout: 'blank',
+      pageTitle: 'Easter Egg',
+      requiresAuth: true,
+      access: {
+        modules: {
+          [modules.adminUsers]: accessLevels.manage,
+        },
+      },
+    },
+  },
 ]

@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from '@lucide/vue'
 import Avatar from 'primevue/avatar'
+import ContextMenu from 'primevue/contextmenu'
 import Sidebar from 'primevue/sidebar'
 import SidebarAside from 'primevue/sidebaraside'
 import SidebarContent from 'primevue/sidebarcontent'
@@ -89,6 +90,15 @@ type AdminNavigationGroup = {
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const easterEggContextMenu = ref<InstanceType<typeof ContextMenu> | null>(null)
+const easterEggContextMenuItems = [
+  {
+    label: 'Easter Egg 🥚',
+    command: () => {
+      void router.push({ name: 'admin-easter-egg' })
+    },
+  },
+]
 const activeSection = ref<AdminSection>(
   route.query.locationsMap
     ? 'locations-map'
@@ -275,6 +285,10 @@ function openUserProfile(): void {
 function goHome(): void {
   void router.push('/')
 }
+
+function openEasterEggContextMenu(event: MouseEvent): void {
+  easterEggContextMenu.value?.show(event)
+}
 </script>
 
 <template>
@@ -367,7 +381,7 @@ function goHome(): void {
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter>
+          <SidebarFooter @contextmenu.prevent="openEasterEggContextMenu">
             <SidebarMenu>
               <SidebarMenuItem class="admin-sidebar__user-row">
                 <SidebarMenuButton
@@ -414,6 +428,8 @@ function goHome(): void {
       <MaterialInventorySection v-else-if="activeSection === 'material-inventory'" />
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
     </SidebarMain>
+
+    <ContextMenu ref="easterEggContextMenu" :model="easterEggContextMenuItems" />
   </SidebarLayout>
 </template>
 
