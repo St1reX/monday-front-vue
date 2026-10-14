@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { Building2 } from '@lucide/vue'
+import Button from 'primevue/button'
 import Select from 'primevue/select'
+import type { SelectMethods } from 'primevue/select'
 
 type Department = {
   id: number
@@ -20,6 +22,8 @@ const emit = defineEmits<{
   select: [slug: string]
 }>()
 
+const departmentSelect = ref<SelectMethods | null>(null)
+
 const selectedDepartment = computed(() =>
   props.departments.find((department) => department.slug === props.selectedSlug),
 )
@@ -31,12 +35,30 @@ function getInitial(value: string): string {
 function selectDepartment(slug: string | null | undefined): void {
   if (slug) emit('select', slug)
 }
+
+function showDepartmentOptions(): void {
+  departmentSelect.value?.show(true)
+}
 </script>
 
 <template>
   <section class="department-picker">
-    <span class="department-picker__label"><Building2 :size="18" /> Dział</span>
+    <span class="department-picker__icon"><Building2 :size="18" /></span>
+    <div class="department-picker__content">
+      <span>Przeglądasz dział</span>
+      <strong>{{ selectedDepartment?.name ?? 'Wybierz dział' }}</strong>
+    </div>
+    <Button
+      type="button"
+      label="Zmień dział"
+      severity="secondary"
+      outlined
+      size="small"
+      :disabled="disabled"
+      @click="showDepartmentOptions"
+    />
     <Select
+      ref="departmentSelect"
       class="department-picker__select"
       :model-value="selectedSlug"
       :options="departments"
@@ -46,15 +68,6 @@ function selectDepartment(slug: string | null | undefined): void {
       aria-label="Wybierz dział"
       @update:model-value="selectDepartment"
     >
-      <template #value="{ value }">
-        <template v-if="value && selectedDepartment">
-          <strong class="department-picker__shortcut">
-            {{ getInitial(selectedDepartment.shortcut || selectedDepartment.name) }}
-          </strong>
-          <span>{{ selectedDepartment.name }}</span>
-        </template>
-        <span v-else>Wybierz dział</span>
-      </template>
       <template #option="{ option }">
         <strong class="department-picker__shortcut">{{ getInitial(option.shortcut || option.name) }}</strong>
         <span>{{ option.name }}</span>
@@ -65,34 +78,65 @@ function selectDepartment(slug: string | null | undefined): void {
 
 <style scoped>
 .department-picker {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid #dfe7f0;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: linear-gradient(120deg, #fff 0%, #f7faff 100%);
-  box-shadow: 0 4px 12px rgb(15 23 42 / 3%);
+  background: var(--color-white);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 5%);
 }
-.department-picker__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+
+.department-picker__icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
   flex: 0 0 auto;
-  color: var(--app-text-muted);
-  font-size: 0.78rem;
-  font-weight: 850;
-  text-transform: uppercase;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
 }
-.department-picker__label svg { color: var(--app-primary); }
-.department-picker__select { width: min(320px, 100%); }
-.department-picker__select :deep(.p-select-label),
+
+.department-picker__content {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.department-picker__content span {
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.department-picker__content strong {
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.department-picker__select {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .department-picker__select :deep(.p-select-option) {
   display: flex;
   align-items: center;
   gap: 9px;
   font-weight: 800;
 }
+
 .department-picker__shortcut {
   width: 28px;
   height: 28px;
@@ -104,8 +148,14 @@ function selectDepartment(slug: string | null | undefined): void {
   color: var(--app-primary);
   font-weight: 950;
 }
+
 @media (max-width: 560px) {
-  .department-picker { align-items: stretch; flex-direction: column; }
-  .department-picker__select { width: 100%; }
+  .department-picker {
+    align-items: flex-start;
+  }
+
+  .department-picker :deep(.p-button) {
+    align-self: center;
+  }
 }
 </style>

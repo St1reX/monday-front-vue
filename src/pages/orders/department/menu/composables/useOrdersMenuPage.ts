@@ -51,6 +51,7 @@ export function useOrdersMenuPage() {
   const {
     activeOrders,
     companyOptions,
+    clearFilters,
     filteredOrders,
     lateOrdersCount,
     overallProgressPercent,
@@ -212,6 +213,7 @@ export function useOrdersMenuPage() {
     chatOrder,
     chatTitle,
     chatVisible,
+    clearFilters,
     clearUnread,
     companyOptions,
     confirmDeleteOrder,

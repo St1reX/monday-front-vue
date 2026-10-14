@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
+import AppStatisticValue from './AppStatisticValue.vue'
+
 type Statistic = {
   icon: Component
   label: string
@@ -17,7 +19,7 @@ defineProps<{
   <section class="app-statistics">
     <article v-for="statistic in items" :key="statistic.label" :class="{ 'is-attention': statistic.attention }">
       <span><component :is="statistic.icon" :size="19" /></span>
-      <div><small>{{ statistic.label }}</small><strong>{{ statistic.value }}</strong></div>
+      <div><small>{{ statistic.label }}</small><AppStatisticValue :value="statistic.value" /></div>
     </article>
   </section>
 </template>

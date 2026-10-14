@@ -3,6 +3,7 @@ import {
   CalendarClock,
   ClipboardList,
   CopyCheck,
+  FilterX,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -35,6 +36,7 @@ const {
   chatOrder,
   chatTitle,
   chatVisible,
+  clearFilters,
   clearUnread,
   companyOptions,
   confirmDeleteOrder,
@@ -64,6 +66,13 @@ const {
   statusOptions,
   unreadCounts,
 } = useOrdersMenuPage()
+
+const orderTypeOptions = [
+  { label: 'Wszystkie typy', value: 'all' },
+  { label: 'Standardowe', value: 'standard' },
+  { label: warehouseOrderTypeLabel(warehouseOrderTypes.small), value: 'small' },
+  { label: warehouseOrderTypeLabel(warehouseOrderTypes.internal), value: 'internal' },
+]
 </script>
 
 <template>
@@ -137,20 +146,20 @@ const {
       />
 
       <section class="orders-menu-page__filters">
-        <div
-          class="orders-menu-page__segments"
-          aria-label="Rodzaj zamówienia"
-          data-tour="orders-type"
-        >
-          <button type="button" :class="{ 'is-active': selectedSegment === 'all' }" @click="selectedSegment = 'all'">Wszystkie</button>
-          <button type="button" :class="{ 'is-active': selectedSegment === 'standard' }" @click="selectedSegment = 'standard'">Standardowe</button>
-          <button type="button" :class="{ 'is-active': selectedSegment === 'small' }" @click="selectedSegment = 'small'">{{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }}</button>
-          <button type="button" :class="{ 'is-active': selectedSegment === 'internal' }" @click="selectedSegment = 'internal'">{{ warehouseOrderTypeLabel(warehouseOrderTypes.internal) }}</button>
-        </div>
         <span class="orders-menu-page__search">
           <Search :size="17" />
           <InputText v-model="search" placeholder="Szukaj po zamówieniu, firmie, SKU lub modelu" />
         </span>
+
+        <Select
+          v-model="selectedSegment"
+          :options="orderTypeOptions"
+          option-label="label"
+          option-value="value"
+          aria-label="Typ zamówienia"
+          placeholder="Typ zamówienia"
+          data-tour="orders-type"
+        />
 
         <Select
           v-model="selectedCompany"
@@ -169,6 +178,17 @@ const {
           :show-clear="Boolean(selectedStatus)"
           data-tour="orders-status"
         />
+
+        <Button
+          type="button"
+          class="orders-menu-page__clear-filters"
+          severity="secondary"
+          outlined
+          label="Wyczyść"
+          @click="clearFilters"
+        >
+          <FilterX :size="17" />
+        </Button>
       </section>
 
       <section class="orders-menu-page__table-wrap">
@@ -265,38 +285,16 @@ const {
 
 .orders-menu-page__filters {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(170px, 240px) minmax(170px, 240px);
+  align-items: center;
+  grid-template-columns: minmax(280px, 1fr) repeat(3, minmax(150px, 220px)) auto;
   gap: 10px;
-}
-
-.orders-menu-page__segments {
-  display: flex;
-  gap: 6px;
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
-}
-
-.orders-menu-page__segments button {
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  padding: 7px 11px;
-  background: var(--color-white);
-  color: var(--app-text-muted);
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 850;
-}
-
-.orders-menu-page__segments button.is-active {
-  border-color: var(--app-primary);
-  background: var(--color-primary-50);
-  color: var(--app-primary);
 }
 
 .orders-menu-page__search {
   position: relative;
   display: flex;
   align-items: center;
+  height: 38px;
 }
 
 .orders-menu-page__search svg {
@@ -309,6 +307,30 @@ const {
 .orders-menu-page__search :deep(input) {
   width: 100%;
   padding-left: 38px;
+}
+
+.orders-menu-page__filters :deep(.p-inputtext),
+.orders-menu-page__filters :deep(.p-select),
+.orders-menu-page__clear-filters {
+  height: 38px;
+  min-height: 38px;
+}
+
+.orders-menu-page__filters :deep(.p-inputtext),
+.orders-menu-page__filters :deep(.p-select-label),
+.orders-menu-page__clear-filters :deep(.p-button-label) {
+  line-height: 1;
+}
+
+.orders-menu-page__filters :deep(.p-select-label) {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.orders-menu-page__clear-filters {
+  align-self: center;
 }
 
 .orders-menu-page__table-wrap {
@@ -353,9 +375,9 @@ const {
   gap: 8px;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1240px) {
   .orders-menu-page__filters {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .orders-menu-page__table-wrap {
@@ -364,6 +386,12 @@ const {
 
   .orders-menu-page__table-wrap :deep(.orders-table) {
     min-width: 920px;
+  }
+}
+
+@media (max-width: 720px) {
+  .orders-menu-page__filters {
+    grid-template-columns: 1fr;
   }
 }
 

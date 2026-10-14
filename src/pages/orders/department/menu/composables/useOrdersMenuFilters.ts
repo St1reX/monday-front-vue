@@ -104,6 +104,13 @@ export function useOrdersMenuFilters({
     () => activeOrders.value.filter((order) => getDeadlineSeverity(order) === 'danger').length,
   )
 
+  function clearFilters(): void {
+    search.value = defaultFilters.search
+    selectedCompany.value = defaultFilters.selectedCompany
+    selectedStatus.value = defaultFilters.selectedStatus
+    selectedSegment.value = defaultFilters.selectedSegment
+  }
+
   function getOrderProgress(order: Order): {
     totalQuantity: number
     finishedQuantity: number
@@ -159,6 +166,7 @@ export function useOrdersMenuFilters({
   return {
     activeOrders,
     companyOptions,
+    clearFilters,
     filteredOrders,
     lateOrdersCount,
     overallProgressPercent,
