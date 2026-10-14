@@ -7,7 +7,7 @@ import {
   Building2,
   CalendarClock,
   ClipboardList,
-  Eraser,
+  FilterX,
   RefreshCw,
   Search,
   UsersRound,
@@ -146,14 +146,6 @@ function endOfDay(date: Date): Date {
           type="button"
           severity="secondary"
           outlined
-          title="Wyczyść filtry"
-          aria-label="Wyczyść filtry"
-          @click="clearFilters"
-          ><Eraser :size="18" /></Button
-        ><Button
-          type="button"
-          severity="secondary"
-          outlined
           title="Odśwież"
           aria-label="Odśwież"
           @click="loadOrders"
@@ -195,6 +187,18 @@ function endOfDay(date: Date): Date {
         icon-display="input"
         placeholder="Zakres archiwizacji"
       />
+      <template #actions>
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Wyczyść filtry"
+          aria-label="Wyczyść filtry"
+          @click="clearFilters"
+        >
+          <FilterX :size="17" />
+        </Button>
+      </template>
     </AppFilterBar>
     <section class="warehouse-orders-archive-page__table-wrap">
       <div v-if="isLoading" class="warehouse-orders-archive-page__state">

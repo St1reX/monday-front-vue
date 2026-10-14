@@ -67,7 +67,14 @@ export function useWarehouseOrdersPage() {
     return company ? companyPhotos.value.get(company) ?? null : null
   }
 
+  function clearFilters(): void {
+    search.value = defaultFilters.search
+    selectedStatus.value = defaultFilters.selectedStatus
+    selectedOrderType.value = defaultFilters.selectedOrderType
+  }
+
   return {
+    clearFilters,
     filteredOrders,
     getCompanyPhoto,
     isPageLoadingVisible,

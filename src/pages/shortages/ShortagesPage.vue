@@ -157,7 +157,14 @@ const {
         />
 
         <template #actions>
-          <Button type="button" severity="secondary" outlined label="Wyczyść" @click="clearFilters">
+          <Button
+            type="button"
+            severity="secondary"
+            outlined
+            title="Wyczyść filtry"
+            aria-label="Wyczyść filtry"
+            @click="clearFilters"
+          >
             <FilterX :size="17" />
           </Button>
         </template>

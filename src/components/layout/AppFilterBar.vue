@@ -95,8 +95,10 @@ withDefaults(
 }
 
 .app-filter-bar__actions :deep(.p-button) {
+  width: 38px;
   min-height: 38px;
   height: 38px;
+  padding-inline: 0;
 }
 
 .app-filter-bar__actions :deep(.p-button-label) {

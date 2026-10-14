@@ -191,7 +191,14 @@ function showSourceOptions(): void {
       />
 
       <template #actions>
-        <Button type="button" label="Wyczyść" severity="secondary" outlined @click="clearFilters">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Wyczyść filtry"
+          aria-label="Wyczyść filtry"
+          @click="clearFilters"
+        >
           <template #icon>
             <Filter :size="16" />
           </template>

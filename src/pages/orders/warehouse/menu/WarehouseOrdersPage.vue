@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronsUpDown,
+  FilterX,
   Package,
   PackageX,
   RefreshCw,
@@ -39,6 +40,7 @@ import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 type SortKey = 'order' | 'deadline' | 'status' | 'progress' | 'logistics'
 
 const {
+  clearFilters,
   filteredOrders,
   getCompanyPhoto,
   isPageLoadingVisible,
@@ -208,6 +210,18 @@ function openDepartmentOrder(
           placeholder="Typ zamówienia"
           show-clear
         />
+        <template #actions>
+          <Button
+            type="button"
+            severity="secondary"
+            outlined
+            title="Wyczyść filtry"
+            aria-label="Wyczyść filtry"
+            @click="clearFilters"
+          >
+            <FilterX :size="17" />
+          </Button>
+        </template>
       </AppFilterBar>
       <div v-if="isPageLoadingVisible" class="warehouse-orders-page__state">
         <ProgressSpinner /><span>Ładuję zamówienia magazynowe...</span>
