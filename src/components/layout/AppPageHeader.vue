@@ -43,6 +43,7 @@ defineProps<{
   align-items: center;
   gap: 14px;
 }
+.app-page-header__title > div { min-width: 0; }
 .app-page-header__title-mark {
   width: 56px;
   height: 56px;
@@ -67,6 +68,7 @@ defineProps<{
   font-size: clamp(1.45rem, 2vw, 1.75rem);
   font-weight: 950;
   letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
 .app-page-header p {
   margin: 6px 0 0;

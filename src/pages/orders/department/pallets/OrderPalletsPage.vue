@@ -4,17 +4,16 @@ import { Boxes, Plus, RefreshCw } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
-import Tag from 'primevue/tag'
 import { useRoute } from 'vue-router'
 
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import OrderPalletDocumentsDialog from './components/OrderPalletDocumentsDialog.vue'
 import OrderPalletFormDialog from './components/OrderPalletFormDialog.vue'
 import OrderPalletsTable from './components/OrderPalletsTable.vue'
 import OrderPalletWorkspaceDialog from './components/OrderPalletWorkspaceDialog.vue'
 import { useOrderPalletsPage } from './composables/useOrderPalletsPage'
 import { usePalletDocuments } from './composables/usePalletDocuments'
-import { getDepartmentBadgeStyle } from '@/constants/departments'
 import type { Pallet } from '@/types/orders/responses/orders.response.types'
 
 const documentsDialogVisible = ref(false)
@@ -97,20 +96,14 @@ watch(
 
 <template>
   <main class="order-pallets-page">
-    <section class="order-pallets-page__toolbar" data-tour="order-pallets-header">
-      <div class="order-pallets-page__title">
-        <span><Boxes :size="23" /></span>
-        <div>
-          <Tag
-            :value="order?.department.name ?? 'Palety'"
-            :style="getDepartmentBadgeStyle(order?.department.slug)"
-          />
-          <h1>Palety zamówienia</h1>
-          <p>{{ order?.name || `Zamówienie #${order?.id ?? ''}` }}</p>
-        </div>
-      </div>
-
-      <div class="order-pallets-page__actions">
+    <AppPageHeader
+      data-tour="order-pallets-header"
+      :eyebrow="order?.department.name ?? 'Palety'"
+      title="Palety zamówienia"
+      :description="order?.name || `Zamówienie #${order?.id ?? ''}`"
+      :icon="Boxes"
+    >
+      <template #actions>
         <Button
           type="button"
           severity="secondary"
@@ -130,8 +123,8 @@ watch(
         >
           <Plus :size="18" />
         </Button>
-      </div>
-    </section>
+      </template>
+    </AppPageHeader>
 
     <div v-if="isPageLoadingVisible" class="order-pallets-page__state">
       <ProgressSpinner />
@@ -233,56 +226,11 @@ watch(
   gap: 16px;
 }
 
-.order-pallets-page__toolbar,
 .order-pallets-page__summary > div {
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
   background: var(--color-white);
   box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
-}
-
-.order-pallets-page__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px;
-}
-
-.order-pallets-page__title {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.order-pallets-page__title > span {
-  width: 50px;
-  height: 50px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.order-pallets-page__title h1 {
-  margin: 7px 0 0;
-  color: var(--app-text);
-  font-size: 1.65rem;
-  font-weight: 950;
-}
-
-.order-pallets-page__title p {
-  margin: 4px 0 0;
-  color: var(--app-text-muted);
-  font-weight: 750;
-}
-
-.order-pallets-page__actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .order-pallets-page__summary {
@@ -321,11 +269,6 @@ watch(
 }
 
 @media (max-width: 920px) {
-  .order-pallets-page__toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .order-pallets-page__summary {
     grid-template-columns: 1fr 1fr;
   }

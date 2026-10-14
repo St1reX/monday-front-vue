@@ -27,13 +27,13 @@ import Tag from 'primevue/tag'
 
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
 import { useOrderItemsTableColumns } from './composables/useOrderItemsTableColumns'
-import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
@@ -162,22 +162,14 @@ function printFilteredItems(): void {
 
 <template>
   <main class="order-details-page">
-    <section class="order-details-page__toolbar" data-tour="order-details-header">
-      <div class="order-details-page__title">
-        <span class="order-details-page__title-mark">
-          <ClipboardList :size="23" />
-        </span>
-        <div>
-          <Tag
-            :value="order?.department.name ?? 'Zamówienie'"
-            :style="getDepartmentBadgeStyle(order?.department.slug)"
-          />
-          <h1>{{ order?.name || `Zamówienie #${order?.id ?? ''}` }}</h1>
-          <p>{{ order?.company || order?.contractor?.name || 'Bez kontrahenta' }}</p>
-        </div>
-      </div>
-
-      <div class="order-details-page__actions">
+    <AppPageHeader
+      data-tour="order-details-header"
+      :eyebrow="order?.department.name ?? 'Zamówienie'"
+      :title="order?.name || `Zamówienie #${order?.id ?? ''}`"
+      :description="order?.company || order?.contractor?.name || 'Bez kontrahenta'"
+      :icon="ClipboardList"
+    >
+      <template #actions>
         <Button
           type="button"
           severity="secondary"
@@ -198,8 +190,8 @@ function printFilteredItems(): void {
           <Truck :size="18" />
           Zgłoś gotowość
         </Button>
-      </div>
-    </section>
+      </template>
+    </AppPageHeader>
 
     <div v-if="isPageLoadingVisible" class="order-details-page__state">
       <ProgressSpinner />
@@ -511,7 +503,6 @@ function printFilteredItems(): void {
   gap: 16px;
 }
 
-.order-details-page__toolbar,
 .order-details-page__table-wrap,
 .order-details-page__workbench,
 .order-details-page__meta,
@@ -522,53 +513,6 @@ function printFilteredItems(): void {
   box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
 }
 
-.order-details-page__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px;
-}
-
-.order-details-page__title {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.order-details-page__title > div {
-  min-width: 0;
-}
-
-.order-details-page__title-mark {
-  width: 50px;
-  height: 50px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-}
-
-.order-details-page__title h1 {
-  margin: 7px 0 0;
-  color: var(--app-text);
-  font-size: 1.7rem;
-  font-weight: 950;
-  line-height: 1.08;
-  overflow-wrap: anywhere;
-}
-
-.order-details-page__title p {
-  margin: 5px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.9rem;
-  font-weight: 750;
-}
-
-.order-details-page__actions,
 .order-details-page__table-head div:last-child {
   display: flex;
   flex-wrap: wrap;
@@ -910,15 +854,6 @@ function printFilteredItems(): void {
 }
 
 @media (max-width: 1120px) {
-  .order-details-page__toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .order-details-page__actions {
-    justify-content: flex-start;
-  }
-
   .order-details-page__summary,
   .order-details-page__meta,
   .order-details-page__filters {
