@@ -20,6 +20,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 
 import AppImage from '@/components/common/AppImage.vue'
+import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import {
@@ -29,7 +30,6 @@ import {
 } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import { getAcronym } from '@/utils/stringUtils'
-import WarehouseProgressBar from './components/WarehouseProgressBar.vue'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
 import { useWarehouseOrdersPage } from './composables/useWarehouseOrdersPage'
@@ -309,9 +309,10 @@ function openDepartmentOrder(
               </td>
               <td class="warehouse-compact-progress">
                 <div class="warehouse-progress-line">
-                  <WarehouseProgressBar
+                  <AnimatedProgressBar
                     :value="orderProgress(order).percent"
                     :color="order.status.color || '#607086'"
+                    aria-label="Postęp zamówienia"
                   /><strong>{{ orderProgress(order).percent }}%</strong>
                 </div>
                 <div class="warehouse-progress-caption">
@@ -336,8 +337,13 @@ function openDepartmentOrder(
                       @click="openDepartmentOrder($event, item)"
                       @keydown.enter="openDepartmentOrder($event, item)"
                       @keydown.space="openDepartmentOrder($event, item)"
-                      ><i :style="{ width: `${item.percent}%`, backgroundColor: item.color }"
-                    /></span>
+                      ><AnimatedProgressBar
+                        :value="item.percent"
+                        :color="item.color"
+                        height="100%"
+                        :rounded="false"
+                        :aria-label="`Postęp działu ${item.label}`"
+                      /></span>
                   </div>
                   <div class="warehouse-progress-department-list">
                     <span
@@ -627,10 +633,6 @@ function openDepartmentOrder(
   background: #e9edf5;
 }
 
-.warehouse-progress-segments span > i {
-  display: block;
-  height: 100%;
-}
 .warehouse-progress-segments span.is-clickable,
 .warehouse-progress-department.is-clickable {
   cursor: pointer;

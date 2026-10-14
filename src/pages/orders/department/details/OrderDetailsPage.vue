@@ -20,11 +20,11 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
-import ProgressBar from 'primevue/progressbar'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
@@ -239,7 +239,7 @@ function printFilteredItems(): void {
         <div class="order-details-page__progress">
           <span>Postęp zamówienia</span>
           <strong>{{ summary.progress }}%</strong>
-          <ProgressBar :value="summary.progress" :show-value="false" />
+          <AnimatedProgressBar :value="summary.progress" aria-label="Postęp zamówienia" />
         </div>
       </section>
 
@@ -567,9 +567,6 @@ function printFilteredItems(): void {
   font-weight: 900;
 }
 
-.order-details-page__progress :deep(.p-progressbar) {
-  height: 10px;
-}
 
 .order-details-page__workbench {
   display: grid;

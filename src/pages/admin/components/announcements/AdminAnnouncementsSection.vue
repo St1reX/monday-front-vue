@@ -23,6 +23,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import moment from '@/utils/formatDate'
 import { getInitial } from '@/utils/stringUtils'
 import AnnouncementEditor from '@/pages/announcements/components/AnnouncementEditor.vue'
@@ -235,9 +236,13 @@ const engagement = computed(() =>
               <strong>{{ animatedReadPercent }}%</strong
               ><span>{{ animatedReadCount }} / {{ animatedTotalCount }} osób</span>
             </div>
-            <div class="announcement-progress__track">
-              <i :style="{ width: `${animatedReadPercent}%` }" />
-            </div>
+            <AnimatedProgressBar
+              :value="readStats.percent"
+              color="#29d3bc"
+              background-color="rgba(255, 255, 255, 0.18)"
+              height="7px"
+              aria-label="Odsetek odczytanych komunikatów"
+            />
           </div>
           <section class="announcement-history">
             <div class="announcement-history__heading"><strong>Tempo odczytów</strong></div>
@@ -660,18 +665,6 @@ const engagement = computed(() =>
 .announcement-progress span {
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.78rem;
-}
-.announcement-progress__track {
-  height: 7px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.18);
-  overflow: hidden;
-}
-.announcement-progress__track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #29d3bc;
 }
 .announcement-history {
   margin-top: 16px;

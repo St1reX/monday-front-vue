@@ -4,9 +4,9 @@ import { MessageCircle, Pencil, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
-import ProgressBar from 'primevue/progressbar'
 import Tag from 'primevue/tag'
 
+import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -197,7 +197,11 @@ function isOrderReady(order: Order): boolean {
       <template #body="{ data: order }">
         <div class="orders-table__progress">
           <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
-          <ProgressBar :value="getOrderProgress(order, itemsByOrder).percent" :show-value="false" />
+          <AnimatedProgressBar
+            :value="getOrderProgress(order, itemsByOrder).percent"
+            height="16px"
+            aria-label="Postęp zamówienia"
+          />
         </div>
       </template>
     </Column>
@@ -491,14 +495,6 @@ function isOrderReady(order: Order): boolean {
   line-height: 1;
 }
 
-.orders-table__progress :deep(.p-progressbar) {
-  height: 16px;
-  border-radius: 999px;
-}
-
-.orders-table__progress :deep(.p-progressbar-value) {
-  border-radius: 999px;
-}
 
 .orders-table__notes {
   display: -webkit-box;
