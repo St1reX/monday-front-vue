@@ -484,7 +484,12 @@ function goToPacking(): void {
       :order="order"
       @updated="setOrder"
     />
-    <WarehouseOrderItemFormDialog v-model:visible="itemFormVisible" :order="order" @save="addItem" />
+    <WarehouseOrderItemFormDialog
+      v-if="order"
+      v-model:visible="itemFormVisible"
+      :order="order"
+      @save="addItem"
+    />
     <WarehouseOrderTransportDialog
       v-model:visible="transportDialogVisible"
       :order="order"

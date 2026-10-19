@@ -392,7 +392,7 @@ function openMap(): void {
 .contractors-workspace {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 440px;
   gap: 18px;
 }
 
@@ -405,7 +405,11 @@ function openMap(): void {
 }
 
 .contractors-list-panel {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
+  contain: size;
 }
 
 .contractors-toolbar {
@@ -433,9 +437,9 @@ function openMap(): void {
 }
 
 .contractors-grid {
-  max-height: calc(100vh - 360px);
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   overflow: hidden auto;
   padding: 14px;
@@ -702,8 +706,13 @@ function openMap(): void {
     grid-template-columns: 1fr;
   }
 
+  .contractors-list-panel {
+    display: block;
+    contain: none;
+  }
+
   .contractors-grid {
-    max-height: none;
+    overflow: visible;
   }
 }
 
