@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { Archive, Box, FileArchive, Image, PackageCheck, Ruler, Trash2, UserRound } from '@lucide/vue'
+import { Archive, Box, Boxes, FileArchive, Image, PackageCheck, Ruler, Trash2, UserRound } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import FileUpload, {
@@ -18,7 +18,8 @@ import Stepper from 'primevue/stepper'
 import Textarea from 'primevue/textarea'
 
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
-import type { Product, ProductAssignee, ProductFile } from '@/types/products/responses/products.response.types'
+import type { Container, Product, ProductAssignee, ProductFile } from '@/types/products/responses/products.response.types'
+import type { ProductContainerRequest } from '@/types/products/requests/products.request.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 type ProductCreateForm = {
@@ -37,6 +38,7 @@ type ProductCreateForm = {
   maxStock: number | null
   weightKg: number | null
   assignedToId: number | null
+  containers: ProductContainerRequest[]
 }
 
 type ProductCreateSubmitPayload = Omit<ProductCreateForm, 'departmentId'> & {
@@ -52,6 +54,7 @@ const props = defineProps<{
   product: Product | null
   departments: DepartmentResponse[]
   assignees: ProductAssignee[]
+  containers: Container[]
   saving: boolean
   managingAsset: boolean
 }>()
@@ -72,6 +75,7 @@ const imagePreviewObjectUrl = ref<string | null>(null)
 const summaryImageFailed = ref(false)
 const dxfFiles = ref<File[]>([])
 const manufacturingFiles = ref<File[]>([])
+const containerQuantities = reactive<Record<number, number | null>>({})
 
 const form = reactive<ProductCreateForm>({
   departmentId: null,
@@ -89,6 +93,7 @@ const form = reactive<ProductCreateForm>({
   maxStock: null,
   weightKg: null,
   assignedToId: null,
+  containers: [],
 })
 
 const departmentOptions = computed(() =>
@@ -142,6 +147,12 @@ function fillForm(product: Product | null): void {
   summaryImageFailed.value = false
   dxfFiles.value = []
   manufacturingFiles.value = []
+  Object.keys(containerQuantities).forEach((containerId) => delete containerQuantities[Number(containerId)])
+  props.containers.forEach((container) => {
+    containerQuantities[container.id] = product?.containers.find(
+      (productContainer) => productContainer.containerId === container.id,
+    )?.quantity ?? null
+  })
   void nextTick(clearFileUploads)
 
   form.departmentId = product?.departmentId ?? null
@@ -159,6 +170,7 @@ function fillForm(product: Product | null): void {
   form.maxStock = product?.maxStock ?? null
   form.weightKg = product?.weightKg ?? null
   form.assignedToId = product?.assignedToId ?? null
+  form.containers = []
 }
 
 function closeDialog(): void {
@@ -253,6 +265,11 @@ function saveProduct(): void {
     image: imageFile.value,
     dxfFiles: dxfFiles.value,
     manufacturingFiles: manufacturingFiles.value,
+    containers: props.containers.flatMap((container) => {
+      const quantity = containerQuantities[container.id]
+
+      return quantity && quantity > 0 ? [{ containerId: container.id, quantity }] : []
+    }),
   })
 }
 </script>
@@ -263,7 +280,7 @@ function saveProduct(): void {
     modal
     class="product-stepper-dialog"
     :header="dialogHeader"
-    :style="{ width: 'min(980px, calc(100vw - 32px))' }"
+    :style="{ width: 'min(1180px, calc(100vw - 32px))' }"
     @update:visible="emit('update:visible', $event)"
   >
     <Stepper v-model:value="activeStep" linear class="product-stepper">
@@ -277,14 +294,18 @@ function saveProduct(): void {
           Magazyn
         </Step>
         <Step :value="3" :disabled="!canContinueFromBasics">
+          <Boxes :size="15" />
+          Jednostki
+        </Step>
+        <Step :value="4" :disabled="!canContinueFromBasics">
           <Image :size="15" />
           Zdjęcie
         </Step>
-        <Step :value="4" :disabled="!canContinueFromBasics">
+        <Step :value="5" :disabled="!canContinueFromBasics">
           <FileArchive :size="15" />
           Pliki
         </Step>
-        <Step :value="5" :disabled="!canContinueFromBasics">
+        <Step :value="6" :disabled="!canContinueFromBasics">
           <PackageCheck :size="15" />
           Podsumowanie
         </Step>
@@ -423,6 +444,36 @@ function saveProduct(): void {
         <StepPanel v-slot="{ activateCallback }" :value="3">
           <div class="step-panel">
             <div class="step-heading">
+              <Boxes :size="18" />
+              <div>
+                <h3>Jednostki dodatkowe</h3>
+                <p>Podaj liczbę sztuk produktu w danej jednostce. Ten krok jest opcjonalny.</p>
+              </div>
+            </div>
+
+            <div v-if="containers.length" class="container-list">
+              <label v-for="container in containers" :key="container.id" class="container-list__item">
+                <span>{{ container.name }}</span>
+                <InputNumber
+                  v-model="containerQuantities[container.id]"
+                  :min="1"
+                  :use-grouping="false"
+                  placeholder="Liczba sztuk"
+                />
+              </label>
+            </div>
+            <p v-else class="empty-containers">Brak zdefiniowanych jednostek dodatkowych.</p>
+
+            <div class="step-actions">
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(2)" />
+              <Button type="button" label="Dalej" @click="activateCallback(4)" />
+            </div>
+          </div>
+        </StepPanel>
+
+        <StepPanel v-slot="{ activateCallback }" :value="4">
+          <div class="step-panel">
+            <div class="step-heading">
               <Image :size="18" />
               <div>
                 <h3>Zdjęcie produktu</h3>
@@ -463,13 +514,13 @@ function saveProduct(): void {
             </section>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(2)" />
-              <Button type="button" label="Dalej" @click="activateCallback(4)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(3)" />
+              <Button type="button" label="Dalej" @click="activateCallback(5)" />
             </div>
           </div>
         </StepPanel>
 
-        <StepPanel v-slot="{ activateCallback }" :value="4">
+        <StepPanel v-slot="{ activateCallback }" :value="5">
           <div class="step-panel">
             <div class="step-heading">
               <FileArchive :size="18" />
@@ -720,13 +771,13 @@ function saveProduct(): void {
             </div>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(3)" />
-              <Button type="button" label="Dalej" @click="activateCallback(5)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(4)" />
+              <Button type="button" label="Dalej" @click="activateCallback(6)" />
             </div>
           </div>
         </StepPanel>
 
-        <StepPanel v-slot="{ activateCallback }" :value="5">
+        <StepPanel v-slot="{ activateCallback }" :value="6">
           <div class="step-panel">
             <div class="step-heading">
               <UserRound :size="18" />
@@ -765,7 +816,7 @@ function saveProduct(): void {
             </figure>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(4)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(5)" />
               <Button type="button" :label="submitLabel" :loading="saving" @click="saveProduct" />
             </div>
           </div>
@@ -857,6 +908,37 @@ function saveProduct(): void {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.container-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.container-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #e4e9f2;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  color: #314057;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.container-list__item :deep(.p-inputnumber),
+.container-list__item :deep(.p-inputnumber-input) {
+  width: 100%;
+}
+
+.empty-containers {
+  margin: 0;
+  color: #7c8ba1;
+  font-size: 0.88rem;
 }
 
 .product-image-upload {
@@ -1244,8 +1326,13 @@ function saveProduct(): void {
   .product-form-grid,
   .product-form-grid--four,
   .file-grid,
+  .container-list,
   .product-image-upload,
   .summary-list {
+    grid-template-columns: 1fr;
+  }
+
+  .container-list__item {
     grid-template-columns: 1fr;
   }
 }

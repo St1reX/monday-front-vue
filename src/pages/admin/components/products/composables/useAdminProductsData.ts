@@ -8,7 +8,7 @@ import type {
 } from '@/types/products/requests/products.request.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { ProductPatchRequest } from '@/types/products/requests/products.request.types'
-import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
+import type { Container, Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 
 type UseAdminProductsDataOptions = {
   search: Ref<string>
@@ -19,6 +19,7 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
   const products = ref<Product[]>([])
   const departments = ref<DepartmentResponse[]>([])
   const assignees = ref<ProductAssignee[]>([])
+  const containers = ref<Container[]>([])
   const selectedProduct = ref<Product | null>(null)
   const page = ref(1)
   const pageSize = ref<20 | 30 | 40>(20)
@@ -39,13 +40,15 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
     isLoading.value = true
 
     try {
-      const [departmentList, assigneeList] = await Promise.all([
+      const [departmentList, assigneeList, containerList] = await Promise.all([
         departmentsApiClient.getDepartments(true),
         productsApiClient.getAssignees(),
+        productsApiClient.getContainers(),
       ])
 
       departments.value = departmentList
       assignees.value = assigneeList
+      containers.value = containerList
       await loadProducts()
     } finally {
       isLoading.value = false
@@ -152,6 +155,7 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
 
   return {
     assignees,
+    containers,
     addDxfFile,
     addManufacturingFile,
     changePage,

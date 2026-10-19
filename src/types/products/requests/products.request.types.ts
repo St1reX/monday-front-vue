@@ -1,3 +1,8 @@
+export type ProductContainerRequest = {
+  containerId: number
+  quantity: number
+}
+
 export type ProductCreateRequest = {
   departmentId: number
   skuCode: string
@@ -16,6 +21,7 @@ export type ProductCreateRequest = {
   imagePath?: string | null
   weightKg?: number | null
   assignedToId?: number | null
+  containers?: ProductContainerRequest[]
 }
 
 export type ProductPatchRequest = Partial<ProductCreateRequest>

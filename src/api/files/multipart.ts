@@ -9,7 +9,7 @@ export type MultipartValue =
   | object
   | null
   | undefined
-  | readonly (File | Blob)[]
+  | readonly (File | Blob | object)[]
 
 export type MultipartOptions = {
   fileFields?: Record<string, string>
@@ -35,7 +35,7 @@ export function createMultipartFormData(
     }
 
     if (Array.isArray(value)) {
-      value.forEach((file) => formData.append(fieldName, file))
+      value.forEach((file) => formData.append(fieldName, file as Blob))
       return
     }
 

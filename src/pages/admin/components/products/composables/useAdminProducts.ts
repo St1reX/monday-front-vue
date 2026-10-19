@@ -55,6 +55,7 @@ export function useAdminProducts() {
     ...dialogs,
     ...filters,
     assignees: data.assignees,
+    containers: data.containers,
     changePage: data.changePage,
     departments: data.departments,
     isLoading: data.isLoading,

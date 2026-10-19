@@ -8,6 +8,7 @@ import type {
   Product,
   ProductAssignee,
   ProductAssignment,
+  Container,
   ProductFile,
   ProductsPage,
 } from '@/types/products/responses/products.response.types'
@@ -34,6 +35,7 @@ export class ProductsApiClient extends ApiClient {
       fileFields: {
         dxfFiles: 'dxf',
       },
+      jsonFields: ['containers'],
     })
   }
 
@@ -47,6 +49,10 @@ export class ProductsApiClient extends ApiClient {
 
   getAssignees(): Promise<ProductAssignee[]> {
     return this.get<ProductAssignee[]>('/products/assignees')
+  }
+
+  getContainers(): Promise<Container[]> {
+    return this.get<Container[]>('/products/containers')
   }
 
   setProductImage(productId: number, file: File): Promise<Product> {

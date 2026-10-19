@@ -12,6 +12,17 @@ export type ProductAssignee = {
   avatar: string | null
 }
 
+export type Container = {
+  id: number
+  name: string
+}
+
+export type ProductContainer = {
+  containerId: number
+  name: string
+  quantity: number
+}
+
 export type Product = {
   id: number
   departmentId: number
@@ -44,6 +55,7 @@ export type Product = {
   } | null
   dxfFiles: ProductFile[]
   manufacturingFiles: ProductFile[]
+  containers: ProductContainer[]
   createdAt: string
   updatedAt: string
 }

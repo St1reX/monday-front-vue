@@ -33,6 +33,7 @@ import type { Product } from '@/types/products/responses/products.response.types
 
 const {
   assignees,
+  containers,
   contextMenu,
   contextMenuItems,
   contextMenuProduct,
@@ -354,6 +355,7 @@ function getProductFilesCount(product: {
       :product="editedProduct"
       :departments="departments"
       :assignees="assignees"
+      :containers="containers"
       :saving="isSaving"
       :managing-asset="isManagingAsset"
       @save="saveProduct"
