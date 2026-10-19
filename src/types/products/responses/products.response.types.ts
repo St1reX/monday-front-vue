@@ -15,6 +15,9 @@ export type ProductAssignee = {
 export type Container = {
   id: number
   name: string
+  productsCount: number
+  createdAt: string
+  updatedAt: string
 }
 
 export type ProductContainer = {

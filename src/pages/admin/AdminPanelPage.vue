@@ -47,6 +47,7 @@ import { getInitial } from '@/utils/stringUtils'
 import ContractorsAdminSection from './components/contractors/ContractorsAdminSection.vue'
 import AdminAnnouncementsSection from './components/announcements/AdminAnnouncementsSection.vue'
 import ProductsAdminSection from './components/products/ProductsAdminSection.vue'
+import ContainersAdminSection from './components/products/ContainersAdminSection.vue'
 import AdminStatisticsSection from './components/statistics/AdminStatisticsSection.vue'
 import AdminPerformanceStatisticsSection from './components/statistics/AdminPerformanceStatisticsSection.vue'
 import AdminPrintJobsSection from './components/print-jobs/AdminPrintJobsSection.vue'
@@ -61,6 +62,7 @@ import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.res
 
 type AdminSection =
   | 'products'
+  | 'containers'
   | 'contractors'
   | 'announcements'
   | 'statistics'
@@ -111,6 +113,7 @@ const activeSection = ref<AdminSection>(
           : 'products',
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
+  Produkty: false,
   'Kolejka druku': route.query.source !== undefined,
   'Oddziały firmy':
     route.query.locationType !== undefined || route.query.locationsMap !== undefined,
@@ -121,7 +124,14 @@ const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'Katalog',
     items: [
-      { label: 'Produkty', icon: Package, section: 'products' },
+      {
+        label: 'Produkty',
+        icon: Package,
+        children: [
+          { label: 'Produkty', icon: Package, section: 'products' },
+          { label: 'Jednostki pomocnicze', icon: Boxes, section: 'containers' },
+        ],
+      },
       { label: 'Kontrahenci', icon: Building2, section: 'contractors' },
       { label: 'Materiały', icon: Layers3, section: 'material-inventory' },
     ],
@@ -416,6 +426,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 
     <SidebarMain class="admin-main">
       <ProductsAdminSection v-if="activeSection === 'products'" />
+      <ContainersAdminSection v-else-if="activeSection === 'containers'" />
       <ContractorsAdminSection v-else-if="activeSection === 'contractors'" />
       <AdminAnnouncementsSection v-else-if="activeSection === 'announcements'" />
       <AdminStatisticsSection v-else-if="activeSection === 'statistics'" />

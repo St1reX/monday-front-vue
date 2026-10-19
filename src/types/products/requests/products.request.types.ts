@@ -3,6 +3,10 @@ export type ProductContainerRequest = {
   quantity: number
 }
 
+export type ContainerRequest = {
+  name: string
+}
+
 export type ProductCreateRequest = {
   departmentId: number
   skuCode: string

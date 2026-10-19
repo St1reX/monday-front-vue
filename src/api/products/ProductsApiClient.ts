@@ -2,6 +2,7 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   ProductCreatePayload,
   ProductPatchRequest,
+  ContainerRequest,
   ProductsQuery,
 } from '@/types/products/requests/products.request.types'
 import type {
@@ -53,6 +54,18 @@ export class ProductsApiClient extends ApiClient {
 
   getContainers(): Promise<Container[]> {
     return this.get<Container[]>('/products/containers')
+  }
+
+  createContainer(payload: ContainerRequest): Promise<Container> {
+    return this.post<Container, ContainerRequest>('/products/containers', payload)
+  }
+
+  patchContainer(containerId: number, payload: ContainerRequest): Promise<Container> {
+    return this.patch<Container, ContainerRequest>(`/products/containers/${containerId}`, payload)
+  }
+
+  deleteContainer(containerId: number): Promise<{ message: string }> {
+    return this.delete<{ message: string }>(`/products/containers/${containerId}`)
   }
 
   setProductImage(productId: number, file: File): Promise<Product> {
