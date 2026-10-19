@@ -51,6 +51,9 @@ export type WarehousePackagePatchInput = Omit<Partial<WarehousePackageInput>, 'n
 export type WarehouseOrderItemInput = {
   productId: number
   quantity: number
+  statusCode: 'NOT_COLLECTED' | 'COLLECTED' | 'IN_PRODUCTION' | 'PRODUCTION_READY'
+  palletId?: number
+  packageId?: number
 }
 
 export type WarehouseItemIdInput = {

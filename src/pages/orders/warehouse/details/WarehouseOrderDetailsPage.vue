@@ -83,8 +83,13 @@ const logistics = computed(() =>
 const canAddItem = computed(() => {
   const status = order.value?.status.code
   if (!status) return false
-  if (status === warehouseOrderStatusCodes.inProductionShortages) return !isReadOnly.value && !order.value?.isSmallOrder
-  return !isReadOnly.value && [warehouseOrderStatusCodes.new, warehouseOrderStatusCodes.readyForCollection, warehouseOrderStatusCodes.collecting].includes(status as never)
+  return !isReadOnly.value && [
+    warehouseOrderStatusCodes.new,
+    warehouseOrderStatusCodes.readyForCollection,
+    warehouseOrderStatusCodes.collecting,
+    warehouseOrderStatusCodes.inProductionShortages,
+    warehouseOrderStatusCodes.waitingForTransport,
+  ].includes(status as never)
 })
 const deadline = computed(() => {
   const value = order.value?.dateTo
@@ -135,7 +140,9 @@ function collectPartially(
   partialCollectionVisible.value = true
 }
 
-async function addItem(input: { productId: number; quantity: number }): Promise<void> {
+async function addItem(
+  input: import('@/types/warehouse/requests/warehouse.request.types').WarehouseOrderItemInput,
+): Promise<void> {
   if (!order.value) return
   setOrder(await warehouseApiClient.addItem(order.value.id, input))
   itemFormVisible.value = false
@@ -477,7 +484,7 @@ function goToPacking(): void {
       :order="order"
       @updated="setOrder"
     />
-    <WarehouseOrderItemFormDialog v-model:visible="itemFormVisible" @save="addItem" />
+    <WarehouseOrderItemFormDialog v-model:visible="itemFormVisible" :order="order" @save="addItem" />
     <WarehouseOrderTransportDialog
       v-model:visible="transportDialogVisible"
       :order="order"
