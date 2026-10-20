@@ -148,7 +148,6 @@ function formatDate(value: string): string {
                 <h2>{{ location.name }}</h2>
                 <span>{{ location.shortcut || location.slug }}</span>
               </div>
-              <Tag :value="isWarehouse ? 'Magazyn' : 'Produkcja'" :severity="isWarehouse ? 'info' : 'success'" />
             </div>
 
             <div class="location-card__details">
@@ -445,7 +444,6 @@ function formatDate(value: string): string {
   white-space: nowrap;
 }
 
-.location-card__heading :deep(.p-tag),
 .location-details__hero :deep(.p-tag) {
   width: fit-content;
   display: inline-flex;

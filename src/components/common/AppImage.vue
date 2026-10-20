@@ -13,7 +13,7 @@ const props = withDefaults(
     thumbnailPath?: string | null
     source?: string | null
     variant?: 'thumbnail' | 'full'
-    fit?: 'cover' | 'contain'
+    fit?: 'cover' | 'contain' | 'fill'
     fallbackText?: string | null
   }>(),
   {

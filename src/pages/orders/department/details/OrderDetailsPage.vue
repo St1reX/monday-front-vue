@@ -12,6 +12,7 @@ import {
   Scissors,
   Settings2,
   Truck,
+  Wrench,
   Zap,
 } from '@lucide/vue'
 import { computed, ref } from 'vue'
@@ -262,6 +263,7 @@ function printFilteredItems(): void {
             :class="{ 'is-active': activePanel === 'actions' }"
             @click="activePanel = 'actions'"
           >
+            <Wrench :size="16" />
             <span>Akcje</span>
           </button>
           <button

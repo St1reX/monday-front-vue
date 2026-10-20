@@ -531,8 +531,10 @@ function openDepartmentOrder(
   display: grid;
   place-items: center;
   border-radius: 7px;
-  background: var(--app-primary);
-  color: var(--color-white);
+  border: 1px solid #e5eaf1;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
+  color: var(--app-text-muted);
   font-size: 0.78rem;
   font-weight: 900;
 }

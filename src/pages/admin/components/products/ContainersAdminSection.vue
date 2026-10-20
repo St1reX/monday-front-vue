@@ -188,6 +188,7 @@ function formatDate(value: string): string {
 .container-actions { justify-content: flex-end; }
 .containers-table__actions { width: 1%; text-align: right !important; white-space: nowrap; }
 .containers-table__state { min-height: 220px; display: grid; place-content: center; gap: 9px; color: #7b899d; font-size: .85rem; text-align: center; }
+.containers-table__state svg { justify-self: center; }
 .containers-table__state strong { color: #4b5a71; }
 .container-form { display: grid; gap: 22px; }
 .container-form label { display: grid; gap: 7px; color: #475569; font-size: 0.82rem; font-weight: 700; }

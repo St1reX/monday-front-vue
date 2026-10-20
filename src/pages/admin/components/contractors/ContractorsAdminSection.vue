@@ -197,6 +197,7 @@ function openMap(): void {
               <AppImage
                 :source="selectedContractor.photo"
                 alt=""
+                fit="fill"
               />
             </div>
             <h2>{{ selectedContractor.name }}</h2>
@@ -440,6 +441,8 @@ function openMap(): void {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
   gap: 14px;
   overflow: hidden auto;
   padding: 14px;
@@ -591,6 +594,7 @@ function openMap(): void {
 }
 
 .contractor-details__logo {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
   display: grid;
@@ -603,10 +607,16 @@ function openMap(): void {
   font-weight: 850;
 }
 
-.contractor-details__logo img {
+.contractor-details__logo :deep(img) {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+}
+
+.contractor-details__logo :deep(.app-image__placeholder) {
+  position: absolute;
+  inset: 0;
 }
 
 .contractor-details__hero h2 {
