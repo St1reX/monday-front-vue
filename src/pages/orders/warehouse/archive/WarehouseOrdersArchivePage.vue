@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   Archive,
@@ -7,116 +7,155 @@ import {
   Building2,
   CalendarClock,
   ClipboardList,
-  FilterX,
+  FileWarning,
   RefreshCw,
   Search,
+  UserRound,
   UsersRound,
 } from '@lucide/vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import InputText from 'primevue/inputtext'
+import Paginator from 'primevue/paginator'
 import ProgressSpinner from 'primevue/progressspinner'
-import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
+import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
+import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import { getAcronym } from '@/utils/stringUtils'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
+import ArchiveSourcePicker, { type ArchiveSource } from './ArchiveSourcePicker.vue'
 
 const router = useRouter()
 const loader = useLoadSpinner()
-const orders = ref<WarehouseOrder[]>([])
+const source = ref<ArchiveSource>('warehouse')
+const warehouseOrders = ref<WarehouseOrder[]>([])
+const shortages = ref<Shortage[]>([])
 const search = ref('')
-const selectedCompany = ref<string | null>(null)
-const selectedStatus = ref<string | null>(null)
-const selectedDateRange = ref<Date[] | null>(null)
+const selectedArchiveDateRange = ref<Date[] | null>(null)
+const first = ref(0)
+const pageSize = ref(25)
 const isLoading = computed(() => loader.isVisible.value)
 
-const companyOptions = computed(() =>
-  [
-    ...new Set(
-      orders.value
-        .map((order) => order.company)
-        .filter((company): company is string => Boolean(company)),
-    ),
-  ].sort((left, right) => left.localeCompare(right, 'pl')),
-)
-const statusOptions = computed(() => [
-  ...new Map(
-    orders.value.map((order) => [
-      order.status.code,
-      { label: order.status.label, value: order.status.code },
-    ]),
-  ).values(),
-])
-const filteredOrders = computed(() => {
+const filteredWarehouseOrders = computed(() => {
   const phrase = search.value.trim().toLocaleLowerCase('pl-PL')
-  const [dateFrom, dateTo] = selectedDateRange.value ?? []
-
-  return orders.value.filter((order) => {
-    const archivedAt = order.archivedAt ? new Date(order.archivedAt) : null
-    const searchable = [
-      order.orderNumber,
-      order.company,
-      order.status.label,
-      warehouseOrderTypeLabel(order.orderType),
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLocaleLowerCase('pl-PL')
-    const matchesDateFrom = !dateFrom || (archivedAt && archivedAt >= startOfDay(dateFrom))
-    const matchesDateTo = !dateTo || (archivedAt && archivedAt <= endOfDay(dateTo))
-
-    return (
-      (!phrase || searchable.includes(phrase)) &&
-      (!selectedCompany.value || order.company === selectedCompany.value) &&
-      (!selectedStatus.value || order.status.code === selectedStatus.value) &&
-      matchesDateFrom &&
-      matchesDateTo
+  const [dateFrom, dateTo] = selectedArchiveDateRange.value ?? []
+  return warehouseOrders.value
+    .filter(
+      (order) =>
+        matchesArchiveDate(order.archivedAt, dateFrom, dateTo) &&
+        (!phrase ||
+          [order.orderNumber, order.company]
+            .filter(Boolean)
+            .join(' ')
+            .toLocaleLowerCase('pl-PL')
+            .includes(phrase)),
     )
-  }).sort((left, right) => {
-    return new Date(right.archivedAt ?? 0).getTime() - new Date(left.archivedAt ?? 0).getTime()
-  })
+    .sort(
+      (left, right) =>
+        new Date(right.archivedAt ?? 0).getTime() - new Date(left.archivedAt ?? 0).getTime(),
+    )
 })
+const filteredShortages = computed(() => {
+  const phrase = search.value.trim().toLocaleLowerCase('pl-PL')
+  const [dateFrom, dateTo] = selectedArchiveDateRange.value ?? []
+  return shortages.value
+    .filter(
+      (shortage) =>
+        matchesArchiveDate(shortage.archivedAt, dateFrom, dateTo) &&
+        (!phrase ||
+          [
+            shortage.product?.skuCode ?? shortage.skuCode,
+            shortage.product?.model ?? shortage.productName,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLocaleLowerCase('pl-PL')
+            .includes(phrase)),
+    )
+    .sort(
+      (left, right) =>
+        new Date(right.archivedAt ?? 0).getTime() - new Date(left.archivedAt ?? 0).getTime(),
+    )
+})
+const visibleWarehouseOrders = computed(() =>
+  filteredWarehouseOrders.value.slice(first.value, first.value + pageSize.value),
+)
+const visibleShortages = computed(() =>
+  filteredShortages.value.slice(first.value, first.value + pageSize.value),
+)
+const totalRecords = computed(() =>
+  source.value === 'warehouse'
+    ? filteredWarehouseOrders.value.length
+    : filteredShortages.value.length,
+)
 const archivedQuantity = computed(() =>
-  orders.value.reduce((total, order) => total + order.counts.totalQuantity, 0),
+  source.value === 'warehouse'
+    ? warehouseOrders.value.reduce((total, order) => total + order.counts.totalQuantity, 0)
+    : shortages.value.reduce((total, shortage) => total + shortage.quantity, 0),
 )
-const latestArchiveDate = computed(() =>
-  [...orders.value].sort((left, right) => {
-    return new Date(right.archivedAt ?? 0).getTime() - new Date(left.archivedAt ?? 0).getTime()
-  })[0]?.archivedAt ?? null,
-)
+const latestArchiveDate = computed(() => {
+  const rows = source.value === 'warehouse' ? warehouseOrders.value : shortages.value
+  return (
+    [...rows].sort(
+      (left, right) =>
+        new Date(right.archivedAt ?? 0).getTime() - new Date(left.archivedAt ?? 0).getTime(),
+    )[0]?.archivedAt ?? null
+  )
+})
 
-onMounted(() => void loadOrders())
+onMounted(() => void loadArchive())
+watch([source, search, selectedArchiveDateRange, pageSize], () => {
+  first.value = 0
+})
+watch(source, () => void loadArchive())
 
-async function loadOrders(): Promise<void> {
+async function loadArchive(): Promise<void> {
   await loader.run(async () => {
-    orders.value = await warehouseApiClient.getOrders(true)
+    if (source.value === 'warehouse') {
+      warehouseOrders.value = await warehouseApiClient.getOrders(true)
+      return
+    }
+    shortages.value = await shortagesApiClient.getShortages({ isArchived: true })
   })
-}
-
-function clearFilters(): void {
-  search.value = ''
-  selectedCompany.value = null
-  selectedStatus.value = null
-  selectedDateRange.value = null
 }
 
 function openOrder(order: WarehouseOrder): void {
   void router.push({ name: 'warehouse-order-details', params: { id: order.id } })
 }
-
-function formatDate(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '-' : new Intl.DateTimeFormat('pl-PL').format(date)
+function getShortageName(shortage: Shortage): string {
+  return shortage.product?.model ?? shortage.productName ?? 'Brak ręczny'
 }
+function getShortageSku(shortage: Shortage): string {
+  return shortage.product?.skuCode ?? shortage.skuCode ?? 'Bez SKU'
+}
+function matchesArchiveDate(
+  archivedAt: string | null,
+  dateFrom: Date | undefined,
+  dateTo: Date | undefined,
+): boolean {
+  if (!dateFrom && !dateTo) return true
+  if (!archivedAt) return false
 
+  const date = new Date(archivedAt)
+  return (!dateFrom || date >= startOfDay(dateFrom)) && (!dateTo || date <= endOfDay(dateTo))
+}
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+}
+function endOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999)
+}
+function changePage(event: { first: number; rows: number }): void {
+  first.value = event.first
+  pageSize.value = event.rows
+}
 function formatDateTime(value: string | null): string {
   if (!value) return '-'
   const date = new Date(value)
@@ -124,131 +163,181 @@ function formatDateTime(value: string | null): string {
     ? '-'
     : new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(date)
 }
-
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-function endOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999)
-}
 </script>
 
 <template>
   <main class="warehouse-orders-archive-page">
     <AppPageHeader
       eyebrow="Archiwum"
-      title="Zamówienia magazynowe"
-      description="Wspólna historia wysłanych i zarchiwizowanych zamówień."
+      title="Historia realizacji"
+      :description="
+        source === 'warehouse'
+          ? 'Wspólna historia wysłanych i zarchiwizowanych zamówień.'
+          : 'Zakończone braki produkcyjne — widok tylko do odczytu.'
+      "
       :icon="Archive"
-    >
-      <template #actions>
-        <Button
+      ><template #actions
+        ><Button
           type="button"
           severity="secondary"
           outlined
           title="Odśwież"
           aria-label="Odśwież"
-          @click="loadOrders"
-          ><RefreshCw :size="18"
-        /></Button>
-      </template>
-    </AppPageHeader>
+          @click="loadArchive"
+          ><RefreshCw :size="18" /></Button></template
+    ></AppPageHeader>
+    <ArchiveSourcePicker :source="source" :disabled="isLoading" @select="source = $event" />
     <AppStatistics
       aria-label="Podsumowanie archiwum"
       :items="[
-        { icon: ClipboardList, label: 'Zarchiwizowane', value: orders.length },
-        { icon: UsersRound, label: 'Firmy', value: companyOptions.length },
-        { icon: CalendarClock, label: 'Ostatni wpis', value: formatDate(latestArchiveDate) },
+        {
+          icon: source === 'warehouse' ? ClipboardList : FileWarning,
+          label: source === 'warehouse' ? 'Zarchiwizowane' : 'Zarchiwizowane braki',
+          value: totalRecords,
+        },
+        {
+          icon: source === 'warehouse' ? UsersRound : UserRound,
+          label: source === 'warehouse' ? 'Firmy' : 'Działy',
+          value:
+            source === 'warehouse'
+              ? new Set(warehouseOrders.map((order) => order.company).filter(Boolean)).size
+              : new Set(shortages.map((shortage) => shortage.department.id)).size,
+        },
+        { icon: CalendarClock, label: 'Ostatni wpis', value: formatDateTime(latestArchiveDate) },
         { icon: Archive, label: 'Sztuki', value: archivedQuantity },
       ]"
     />
-    <AppFilterBar aria-label="Filtry archiwum">
-      <template #search>
-        <Search :size="17" />
-        <InputText v-model="search" placeholder="Szukaj po numerze, firmie, statusie lub typie" />
-      </template>
-      <Select
-        v-model="selectedCompany"
-        :options="companyOptions"
-        placeholder="Firma"
-        :show-clear="Boolean(selectedCompany)"
-      /><Select
-        v-model="selectedStatus"
-        :options="statusOptions"
-        option-label="label"
-        option-value="value"
-        placeholder="Status"
-        :show-clear="Boolean(selectedStatus)"
-      /><DatePicker
-        v-model="selectedDateRange"
+    <AppFilterBar aria-label="Filtry archiwum"
+      ><template #search
+        ><Search :size="17" /><InputText
+          v-model="search"
+          :placeholder="
+            source === 'warehouse'
+              ? 'Szukaj po numerze lub firmie'
+              : 'Szukaj po nazwie produktu lub SKU'
+          "
+      /></template>
+      <DatePicker
+        v-model="selectedArchiveDateRange"
         selection-mode="range"
         date-format="dd.mm.yy"
+        placeholder="Zakres dat archiwizacji"
         show-icon
         icon-display="input"
-        placeholder="Zakres archiwizacji"
+        show-clear
       />
-      <template #actions>
-        <Button
-          type="button"
-          severity="secondary"
-          outlined
-          title="Wyczyść filtry"
-          aria-label="Wyczyść filtry"
-          @click="clearFilters"
-        >
-          <FilterX :size="17" />
-        </Button>
-      </template>
     </AppFilterBar>
     <section class="warehouse-orders-archive-page__table-wrap">
       <div v-if="isLoading" class="warehouse-orders-archive-page__state">
         <ProgressSpinner /><span>Ładuję archiwum...</span>
       </div>
-      <div v-else-if="filteredOrders.length === 0" class="warehouse-orders-archive-page__state">
-        <Archive :size="44" /><strong>Brak zamówień</strong
-        ><span>Nie ma archiwalnych zamówień dla wybranych filtrów.</span>
+      <div v-else-if="totalRecords === 0" class="warehouse-orders-archive-page__state">
+        <Archive :size="44" /><strong>Brak wpisów</strong
+        ><span>Nie ma archiwalnych wpisów dla podanego wyszukiwania.</span>
       </div>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>Zamówienie</th>
-            <th>Status</th>
-            <th>Archiwizacja</th>
-            <th>Pozycje</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="order in filteredOrders"
-            :key="order.id"
-            tabindex="0"
-            @click="openOrder(order)"
-            @keydown.enter="openOrder(order)"
-          >
-            <td>
-              <div class="warehouse-orders-archive-page__order-cell">
-                <span class="warehouse-orders-archive-page__company-mark">{{ getAcronym(order.company || order.orderNumber, 3) }}</span>
-                <div>
-                  <strong>{{ order.company || 'Zamówienie wewnętrzne' }}</strong>
-                  <span><Building2 :size="13" /> {{ order.orderNumber }}</span>
-                  <small>{{ warehouseOrderTypeLabel(order.orderType) }}</small>
+      <template v-else>
+        <table v-if="source === 'warehouse'">
+          <thead>
+            <tr>
+              <th>Zamówienie</th>
+              <th>Status</th>
+              <th>Archiwizacja</th>
+              <th>Pozycje</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="order in visibleWarehouseOrders"
+              :key="order.id"
+              tabindex="0"
+              @click="openOrder(order)"
+              @keydown.enter="openOrder(order)"
+            >
+              <td>
+                <div class="warehouse-orders-archive-page__order-cell">
+                  <span class="warehouse-orders-archive-page__company-mark">{{
+                    getAcronym(order.company || order.orderNumber, 3)
+                  }}</span>
+                  <div>
+                    <strong>{{ order.company || 'Zamówienie wewnętrzne' }}</strong
+                    ><span><Building2 :size="13" /> {{ order.orderNumber }}</span
+                    ><small>{{ warehouseOrderTypeLabel(order.orderType) }}</small>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td>
-              <Tag
-                :value="order.status.label"
-                class="warehouse-orders-archive-page__status"
-                :style="{ backgroundColor: order.status.color || '#607086', color: '#fff' }"
-              />
-            </td>
-            <td class="warehouse-orders-archive-page__date-cell"><small>Zarchiwizowano</small><strong>{{ formatDateTime(order.archivedAt) }}</strong></td>
-            <td><div class="warehouse-orders-archive-page__quantity-cell"><ClipboardList :size="18" /><div><strong>{{ order.counts.totalQuantity }}</strong><span>{{ order.counts.itemCount }} pozycji</span></div></div></td>
-            <td><span class="warehouse-orders-archive-page__open"><ArrowUpRight :size="18" /></span></td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td>
+                <Tag
+                  :value="order.status.label"
+                  class="warehouse-orders-archive-page__status"
+                  :style="{ backgroundColor: order.status.color || '#607086', color: '#fff' }"
+                />
+              </td>
+              <td class="warehouse-orders-archive-page__date-cell">
+                <small>Zarchiwizowano</small><strong>{{ formatDateTime(order.archivedAt) }}</strong>
+              </td>
+              <td>
+                <div class="warehouse-orders-archive-page__quantity-cell">
+                  <ClipboardList :size="18" />
+                  <div>
+                    <strong>{{ order.counts.totalQuantity }}</strong
+                    ><span>{{ order.counts.itemCount }} pozycji</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="warehouse-orders-archive-page__open"><ArrowUpRight :size="18" /></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <table v-else>
+          <thead>
+            <tr>
+              <th>Produkt</th>
+              <th>Dział</th>
+              <th>Ilość</th>
+              <th>Archiwizował</th>
+              <th>Ukończono</th>
+              <th>Dodano</th>
+              <th>Archiwizacja</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="shortage in visibleShortages"
+              :key="shortage.id"
+              class="warehouse-orders-archive-page__read-only-row"
+            >
+              <td>
+                <div class="warehouse-orders-archive-page__shortage-product">
+                  <strong>{{ getShortageName(shortage) }}</strong
+                  ><span>{{ getShortageSku(shortage) }}</span>
+                </div>
+              </td>
+              <td>{{ shortage.department.name }}</td>
+              <td>
+                <strong class="warehouse-orders-archive-page__shortage-quantity">{{
+                  shortage.quantity
+                }}</strong>
+              </td>
+              <td>{{ shortage.archivedByName || '-' }}</td>
+              <td>{{ formatDateTime(shortage.finishedAt) }}</td>
+              <td>{{ formatDateTime(shortage.timestamp) }}</td>
+              <td>{{ formatDateTime(shortage.archivedAt) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <Paginator
+          v-if="totalRecords > pageSize"
+          :first="first"
+          :rows="pageSize"
+          :rows-per-page-options="[25, 50, 100]"
+          :total-records="totalRecords"
+          template="RowsPerPageDropdown FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+          @page="changePage"
+        />
+      </template>
     </section>
   </main>
 </template>
@@ -259,15 +348,12 @@ function endOfDay(date: Date): Date {
   gap: 18px;
 }
 .warehouse-orders-archive-page__table-wrap {
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
-}
-.warehouse-orders-archive-page__table-wrap {
   overflow: hidden;
   padding: 8px;
+  border: 1px solid rgba(126, 131, 153, 0.18);
+  border-radius: var(--app-radius);
   background: linear-gradient(180deg, #f8faff, #fff);
+  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
 }
 table {
   width: 100%;
@@ -288,13 +374,16 @@ th {
   text-transform: uppercase;
 }
 tbody tr {
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 tbody td {
   border-top: 1px solid #e8edf5;
   border-bottom: 1px solid #e8edf5;
   background: #fff;
+  color: var(--app-text-muted);
+  font-weight: 700;
 }
 tbody td:first-child {
   border-left: 1px solid #e8edf5;
@@ -303,6 +392,9 @@ tbody td:first-child {
 tbody td:last-child {
   border-right: 1px solid #e8edf5;
   border-radius: 0 10px 10px 0;
+}
+tbody tr:not(.warehouse-orders-archive-page__read-only-row) {
+  cursor: pointer;
 }
 tbody tr:hover,
 tbody tr:focus {
@@ -321,11 +413,6 @@ td span {
 }
 td strong {
   color: var(--app-text);
-}
-td span,
-td {
-  color: var(--app-text-muted);
-  font-weight: 700;
 }
 .warehouse-orders-archive-page__order-cell {
   display: flex;
@@ -388,11 +475,9 @@ td {
   align-items: center;
   gap: 9px;
 }
-.warehouse-orders-archive-page__quantity-cell svg {
+.warehouse-orders-archive-page__quantity-cell svg,
+.warehouse-orders-archive-page__shortage-quantity {
   color: var(--app-primary);
-}
-.warehouse-orders-archive-page__quantity-cell strong {
-  color: var(--app-text);
 }
 .warehouse-orders-archive-page__quantity-cell span {
   margin-top: 2px;
@@ -407,6 +492,17 @@ td {
   background: var(--color-primary-50);
   color: var(--app-primary) !important;
 }
+.warehouse-orders-archive-page__shortage-product {
+  min-width: 240px;
+  display: grid;
+  gap: 4px;
+}
+.warehouse-orders-archive-page__shortage-product span {
+  font-size: 0.78rem;
+}
+.warehouse-orders-archive-page__shortage-quantity {
+  font-size: 1.2rem;
+}
 .warehouse-orders-archive-page__state {
   min-height: 320px;
   display: grid;
@@ -418,6 +514,10 @@ td {
 }
 .warehouse-orders-archive-page__state strong {
   color: var(--app-text);
+}
+.warehouse-orders-archive-page__table-wrap :deep(.p-paginator) {
+  border: 0;
+  background: transparent;
 }
 @media (max-width: 1120px) {
   .warehouse-orders-archive-page__table-wrap {

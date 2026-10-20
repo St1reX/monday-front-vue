@@ -30,8 +30,6 @@ export type Shortage = {
     id: number
     name: string
   } | null
-  sourceWarehouseOrderId: number | null
-  sourceWarehouseOrderItemId: number | null
   productName: string | null
   skuCode: string | null
   dimension: string | null
@@ -42,6 +40,7 @@ export type Shortage = {
   timestamp: string | null
   createdBy: number | null
   creatorName: string | null
+  archivedByName: string | null
   status: StatusResponse
   isArchived: boolean
   cutAt: string | null

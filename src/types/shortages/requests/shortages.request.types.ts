@@ -11,8 +11,6 @@ export type ShortageInput = {
   departmentId?: number
   departmentSlug?: string
   productId?: number | null
-  sourceWarehouseOrderId?: number
-  sourceWarehouseOrderItemId?: number
   skuCode?: string
   productName?: string
   dimension: string | null
