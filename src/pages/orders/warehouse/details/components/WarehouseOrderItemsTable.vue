@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 
 import type { WarehouseOrderItem } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { getWarehouseContainerNames } from '@/utils/warehouseContainerNames'
 
 const props = defineProps<{
   canEditStatuses: boolean
@@ -34,11 +35,7 @@ function isPartiallyCollected(item: WarehouseOrderItem): boolean {
 }
 
 function containerNames(item: WarehouseOrderItem): string {
-  if (props.isSmallOrder) return item.package?.name ?? '-'
-
-  return [item.pallet?.name, ...item.departmentPallets.map((pallet) => pallet.name)]
-    .filter((name, index, names): name is string => Boolean(name) && names.indexOf(name) === index)
-    .join(', ') || '-'
+  return getWarehouseContainerNames(item, props.isSmallOrder) || '-'
 }
 
 watch(

@@ -84,6 +84,14 @@ function isItemLocked(item: OrderItem): boolean {
   return Boolean(props.disabled || props.lockedItemIds?.has(item.id))
 }
 
+function getPalletOptions(item: OrderItem): Array<Option<number | null>> {
+  return props.palletOptions.filter((option) => !option.locked || option.value === item.palletId)
+}
+
+function isPalletLocked(item: OrderItem): boolean {
+  return Boolean(props.palletOptions.find((option) => option.value === item.palletId)?.locked)
+}
+
 function getImagePath(item: OrderItem): string | null {
   return item.product.thumbnailPath || item.product.imagePath || null
 }
@@ -199,11 +207,11 @@ function hasItemImage(item: OrderItem): boolean {
       <template #body="{ data: item }">
         <Select
           :model-value="item.palletId"
-          :options="palletOptions"
+          :options="getPalletOptions(item)"
           option-label="label"
           option-value="value"
           class="order-items-table__select"
-          :disabled="isItemLocked(item)"
+          :disabled="isItemLocked(item) || isPalletLocked(item)"
           @update:model-value="emit('updatePallet', item, $event)"
         />
       </template>

@@ -92,6 +92,10 @@ const canReprintPackageLabel = computed(() =>
   && Boolean((selected.value as WarehousePackage | null)?.labelPath),
 )
 const canOpenActions = computed(() => canManageContainers.value || canReprintPackageLabel.value)
+const canManageContainerItems = computed(() =>
+  canManageContainers.value && Boolean(selected.value) &&
+  (isPackages.value || !(selected.value as WarehousePallet).locked),
+)
 const palletAssignments = computed(() => {
   if (!selected.value || isPackages.value) return []
   const assignments = (selected.value as WarehousePallet).assignments
@@ -253,7 +257,14 @@ function deleteContainer(): void {
   })
 }
 async function moveItem(item: WarehouseContainerItem, add: boolean): Promise<void> {
-  if (!selected.value) return
+  if (!selected.value || !canManageContainerItems.value || isSaving.value) return
+  const itemId = !add && order.value?.status.code === warehouseOrderStatusCodes.inProductionShortages
+    ? item.sourceWarehouseOrderItemId
+    : item.id
+  if (itemId === null) {
+    toast.error('Nie znaleziono pozycji magazynowej', 'Pozycja przekazana do produkcji nie ma powiązania z magazynem.')
+    return
+  }
   isSaving.value = true
   try {
     if (isPackages.value)
@@ -262,8 +273,8 @@ async function moveItem(item: WarehouseContainerItem, add: boolean): Promise<voi
         : warehouseApiClient.removePackageItem(orderId.value, selected.value.id, item.id))
     else
       await (add
-        ? warehouseApiClient.addPalletItem(orderId.value, selected.value.id, item.id)
-        : warehouseApiClient.removePalletItem(orderId.value, selected.value.id, item.id))
+        ? warehouseApiClient.addPalletItem(orderId.value, selected.value.id, itemId)
+        : warehouseApiClient.removePalletItem(orderId.value, selected.value.id, itemId))
     await refreshContainers(selected.value.id)
     toast.success(
       add ? 'Pozycja przypisana' : 'Pozycja usunięta',
@@ -450,7 +461,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
           </section>
           <WarehouseContainerItems
             v-model:search="itemSearch"
-            :can-manage="canManageContainers"
+            :can-manage="canManageContainerItems"
             :is-packages="isPackages"
             :is-saving="isSaving"
             :order-status-code="order?.status.code"

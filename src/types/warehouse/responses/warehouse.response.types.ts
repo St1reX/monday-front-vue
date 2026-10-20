@@ -101,6 +101,7 @@ export type WarehouseContainerItem = {
   id: number
   sourceType: 'warehouse' | 'order'
   productId: number | null
+  sourceWarehouseOrderItemId: number | null
   skuCode?: string | null
   model?: string | null
   quantity: number

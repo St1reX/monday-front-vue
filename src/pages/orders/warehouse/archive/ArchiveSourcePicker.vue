@@ -26,7 +26,7 @@ const sources = [
   },
 ]
 const selectedSource = computed(
-  () => sources.find((source) => source.value === props.source) ?? sources[0],
+  () => sources.find((source) => source.value === props.source) ?? sources[0]!,
 )
 
 function selectSource(source: ArchiveSource | null | undefined): void {

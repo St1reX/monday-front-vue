@@ -56,9 +56,10 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
           <table>
             <thead><tr><th>Produkt</th><th>Ilość</th><th>Waga</th><th>Akcje</th></tr></thead>
             <tbody>
-              <tr v-for="item in filterItems(selected.items)" :key="item.id">
+              <tr v-for="item in filterItems(selected.items)" :key="`${item.sourceType}:${item.id}`">
                 <td>
                   <strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small>
+                  <small v-if="item.sourceType === palletItemSourceTypes.order">Pozycja produkcyjna</small>
                   <small v-if="isLocked(item)" class="warehouse-container-items__locked">Nie można zdjąć — zebrana w magazynie.</small>
                 </td>
                 <td>{{ item.quantity }}</td>
@@ -70,7 +71,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
         </div>
         <p v-else>Brak produktów pasujących do filtra.</p>
       </section>
-      <section>
+      <section v-if="canManage">
         <header>
           <div>
             <h3>Produkty możliwe do dodania</h3>
@@ -82,7 +83,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
           <table>
             <thead><tr><th>Produkt</th><th>Ilość</th><th>Obecny kontener</th><th>Akcje</th></tr></thead>
             <tbody>
-              <tr v-for="item in filterItems(selected.availableItems)" :key="item.id">
+              <tr v-for="item in filterItems(selected.availableItems)" :key="`${item.sourceType}:${item.id}`">
                 <td><strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small></td>
                 <td>{{ item.quantity }}</td>
                 <td>-</td>

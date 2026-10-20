@@ -78,7 +78,11 @@ export class WarehouseApiClient extends ApiClient {
     )
   }
 
-  removePalletItem(orderId: number, palletId: number, itemId: number): Promise<void> {
+  removePalletItem(
+    orderId: number,
+    palletId: number,
+    itemId: number,
+  ): Promise<void> {
     return this.delete<void>(`/warehouse/orders/${orderId}/pallets/${palletId}/items/${itemId}`)
   }
 

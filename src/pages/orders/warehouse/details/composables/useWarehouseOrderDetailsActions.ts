@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
+import { getWarehouseContainerNames } from '@/utils/warehouseContainerNames'
 
 export function useWarehouseOrderDetailsActions(
   order: () => WarehouseOrder | null,
@@ -64,7 +65,7 @@ function toExportRows(items: NonNullable<WarehouseOrder['items']>, isSmallOrder:
       item.quantity,
       item.product.model,
       item.product.department.name,
-      isSmallOrder ? (item.package?.name ?? '') : (item.pallet?.name ?? ''),
+      getWarehouseContainerNames(item, isSmallOrder),
       item.status.label,
     ]),
   ]

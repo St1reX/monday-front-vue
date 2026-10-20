@@ -408,9 +408,11 @@ export function useShortagesPage() {
   function updateProductAssignment(productId: number, assignedTo: ProductAssignee | null): void {
     const productIndex = products.value.findIndex((product) => product.id === productId)
     if (productIndex < 0) return
+    const product = products.value[productIndex]
+    if (!product) return
 
     products.value[productIndex] = {
-      ...products.value[productIndex],
+      ...product,
       assignedToId: assignedTo?.id ?? null,
       assignedTo,
     }

@@ -303,6 +303,8 @@ function showSourceOptions(): void {
 
 .laser-page__selector-select {
   position: absolute;
+  top: 16px;
+  right: 16px;
   width: 1px;
   height: 1px;
   overflow: hidden;

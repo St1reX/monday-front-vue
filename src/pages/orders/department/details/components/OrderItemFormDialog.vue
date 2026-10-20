@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -10,11 +11,12 @@ import type { OrderItemForm } from '@/pages/orders/department/details/composable
 type Option<TValue> = {
   label: string
   value: TValue
+  locked?: boolean
 }
 
 const visible = defineModel<boolean>('visible', { required: true })
 
-defineProps<{
+const props = defineProps<{
   canSave: boolean
   error: string | null
   form: OrderItemForm
@@ -24,6 +26,13 @@ defineProps<{
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
 }>()
+
+const availablePalletOptions = computed(() =>
+  props.palletOptions.filter((option) => !option.locked || option.value === props.form.palletId),
+)
+const isPalletLocked = computed(() =>
+  Boolean(props.palletOptions.find((option) => option.value === props.form.palletId)?.locked),
+)
 
 const emit = defineEmits<{
   save: []
@@ -74,9 +83,10 @@ const emit = defineEmits<{
         <span>Paleta</span>
         <Select
           v-model="form.palletId"
-          :options="palletOptions"
+          :options="availablePalletOptions"
           option-label="label"
           option-value="value"
+          :disabled="isPalletLocked"
         />
       </label>
 

@@ -139,9 +139,11 @@ export function useOrderDetailsItems({
   ])
   const palletAssignmentOptions = computed(() => [
     { label: 'Bez palety', value: null },
-    ...pallets.value
-      .filter((pallet) => !pallet.locked)
-      .map((pallet) => ({ label: pallet.name, value: pallet.id })),
+    ...pallets.value.map((pallet) => ({
+      label: pallet.name,
+      value: pallet.id,
+      locked: pallet.locked,
+    })),
   ])
   const statusOptions = computed(() => [
     { label: 'Puste', value: null },
