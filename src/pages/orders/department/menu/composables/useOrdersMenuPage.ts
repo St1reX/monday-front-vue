@@ -32,6 +32,7 @@ export function useOrdersMenuPage() {
   const itemsByOrder = ref<Record<number, OrderItem[]>>({})
   const unreadCounts = ref<ChatUnreadCounts>({})
   const showStatusDetails = ref(false)
+  const hasLoadedInitialPageData = ref(false)
   let dataRevision = 0
 
   const departmentSlug = computed(() => String(route.params.department || '').trim().toLowerCase())
@@ -88,7 +89,9 @@ export function useOrdersMenuPage() {
     upsertOrder,
   })
 
-  const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
+  const isPageLoadingVisible = computed(
+    () => !hasLoadedInitialPageData.value || pageLoader.isVisible.value,
+  )
 
   useSocketPresence(computed(() => (departmentSlug.value ? `${departmentSlug.value}-orders-menu` : null)))
   useOrdersMenuChatBadgesSocket({
@@ -152,6 +155,10 @@ export function useOrdersMenuPage() {
       unreadCounts.value = unreadRows
       itemsByOrder.value = orderItems
     })
+
+    if (isCurrentRequest(requestRevision, targetDepartmentSlug)) {
+      hasLoadedInitialPageData.value = true
+    }
   }
 
   function isCurrentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {

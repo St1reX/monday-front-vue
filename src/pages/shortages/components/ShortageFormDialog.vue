@@ -271,9 +271,9 @@ function selectImage(event: Event): void {
   max-width: 100%;
 }
 
-.shortage-form__product-select :deep(.p-autocomplete-overlay),
-.shortage-form__product-select :deep(.p-autocomplete-list-container) {
-  max-width: 100%;
+.shortage-form__product-select :deep(.p-autocomplete-overlay) {
+  width: calc(200% + 12px);
+  max-width: none;
 }
 
 .shortage-form__image {
@@ -339,6 +339,10 @@ function selectImage(event: Event): void {
 @media (max-width: 720px) {
   .shortage-form__grid {
     grid-template-columns: 1fr;
+  }
+
+  .shortage-form__product-select :deep(.p-autocomplete-overlay) {
+    width: 100%;
   }
 }
 </style>

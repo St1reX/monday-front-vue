@@ -74,9 +74,7 @@ export function useShortagesFilters({
           !normalizedSearch ||
           normalizeSearchText(shortage.productName).includes(normalizedSearch) ||
           normalizeSearchText(shortage.skuCode).includes(normalizedSearch) ||
-          normalizeSearchText(shortage.dimension).includes(normalizedSearch) ||
-          normalizeSearchText(shortage.reason).includes(normalizedSearch) ||
-          normalizeSearchText(shortage.creatorName).includes(normalizedSearch) ||
+          normalizeSearchText(product?.skuCode).includes(normalizedSearch) ||
           normalizeSearchText(product?.model).includes(normalizedSearch)
 
         return matchesStatus && matchesLaser && matchesSearch

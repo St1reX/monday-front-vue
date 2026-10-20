@@ -135,7 +135,7 @@ const {
       <AppFilterBar aria-label="Filtry braków" data-tour="shortages-filters">
         <template #search>
           <Search :size="17" />
-          <InputText v-model="search" placeholder="Szukaj po SKU, nazwie lub autorze" />
+          <InputText v-model="search" placeholder="Szukaj po SKU lub nazwie" />
         </template>
 
         <Select
