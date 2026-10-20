@@ -17,6 +17,8 @@ export function useOrderPalletsPage() {
     order: data.order,
     pallets: data.pallets,
     workspacePallet,
+    canWritePallets: access.canWritePallets,
+    canManagePallets: access.canManagePallets,
     isOrderLocked: access.isOrderLocked,
     isWorkspaceReadonly: access.isWorkspaceReadonly,
     keepPalletLists: data.keepPalletLists,

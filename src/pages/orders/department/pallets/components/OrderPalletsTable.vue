@@ -12,6 +12,7 @@ import { getStatusStyle } from '@/utils/statusUtils'
 
 const props = defineProps<{
   canManagePallets: boolean
+  canWritePallets: boolean
   departmentId: number
   isOrderLocked: boolean
   pallets: Pallet[]
@@ -112,7 +113,7 @@ function isPalletOwner(pallet: Pallet): boolean {
               <Pencil :size="16" />
             </Button>
             <Button
-              v-if="canManagePallets && !isOrderLocked && isPalletOwner(pallet)"
+              v-if="canWritePallets && !isOrderLocked && isPalletOwner(pallet)"
               type="button"
               text
               rounded

@@ -24,6 +24,7 @@ const openedPalletQuery = ref<string | null>(null)
 
 const {
   canManagePallets,
+  canWritePallets,
   confirmDeletePallet,
   confirmPalletReady,
   dialogVisible,
@@ -115,7 +116,7 @@ watch(
           <RefreshCw :size="18" />
         </Button>
         <Button
-          v-if="!isOrderLocked"
+          v-if="canWritePallets && !isOrderLocked"
           type="button"
           label="Dodaj paletę"
           data-tour="order-pallets-add"
@@ -155,6 +156,7 @@ watch(
 
       <OrderPalletsTable
         :can-manage-pallets="canManagePallets"
+        :can-write-pallets="canWritePallets"
         :department-id="order.departmentId"
         :is-order-locked="isOrderLocked"
         :pallets="pallets"

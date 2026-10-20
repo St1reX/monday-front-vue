@@ -19,6 +19,8 @@ type UseOrderPalletsDialogsOptions = {
   order: Ref<Order | null>
   pallets: Ref<Pallet[]>
   workspacePallet: Ref<Pallet | null>
+  canWritePallets: Ref<boolean>
+  canManagePallets: Ref<boolean>
   isOrderLocked: Ref<boolean>
   isWorkspaceReadonly: Ref<boolean>
   keepPalletLists: (pallet: Pallet, currentPallet: Ref<Pallet | null>) => Pallet
@@ -30,6 +32,8 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     order,
     pallets,
     workspacePallet,
+    canWritePallets,
+    canManagePallets,
     isOrderLocked,
     isWorkspaceReadonly,
     keepPalletLists,
@@ -72,7 +76,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   })
 
   function openAddDialog(): void {
-    if (isOrderLocked.value) return
+    if (!canWritePallets.value || isOrderLocked.value) return
     formError.value = null
     Object.assign(form, {
       id: null,
@@ -90,7 +94,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   }
 
   async function savePallet(): Promise<void> {
-    if (isOrderLocked.value) return
+    if (!canWritePallets.value || isOrderLocked.value) return
     if (!order.value) {
       return
     }
@@ -116,7 +120,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   }
 
   function confirmPalletReady(pallet: Pallet): void {
-    if (!order.value || isOrderLocked.value) return
+    if (!order.value || !canWritePallets.value || isOrderLocked.value) return
     palletReadyCandidate.value = pallet
     palletReadyConfirmed.value = false
     palletReadyErrors.value = []
@@ -126,6 +130,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   async function markPalletReady(): Promise<void> {
     if (
       !order.value ||
+      !canWritePallets.value ||
       isOrderLocked.value ||
       !palletReadyCandidate.value ||
       !palletReadyConfirmed.value
@@ -152,7 +157,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   }
 
   function confirmDeletePallet(pallet: Pallet): void {
-    if (!order.value || isOrderLocked.value) return
+    if (!order.value || !canManagePallets.value || isOrderLocked.value) return
     confirm.require({
       header: 'Usunąć paletę?',
       message: `Czy na pewno usunąć paletę ${pallet.name}?`,
@@ -220,7 +225,13 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   }
 
   async function loadImportablePallets(): Promise<void> {
-    if (!order.value || isOrderLocked.value || isLoadingImportablePallets.value) return
+    if (
+      !order.value ||
+      !canWritePallets.value ||
+      isOrderLocked.value ||
+      isLoadingImportablePallets.value
+    )
+      return
     isLoadingImportablePallets.value = true
     formError.value = null
     try {
@@ -235,7 +246,13 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   }
 
   async function importPallet(): Promise<void> {
-    if (!order.value || isOrderLocked.value || !importPalletId.value) return
+    if (
+      !order.value ||
+      !canWritePallets.value ||
+      isOrderLocked.value ||
+      !importPalletId.value
+    )
+      return
     isSaving.value = true
     formError.value = null
     try {

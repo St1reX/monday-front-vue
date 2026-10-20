@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue'
 
-import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
+import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { useAuthStore } from '@/stores/auth.store'
@@ -14,27 +14,40 @@ export function useOrderPalletsAccess({
   workspacePallet: Ref<Pallet | null>
 }) {
   const authStore = useAuthStore()
-  const canManagePallets = computed(() => {
+  function hasOrderAndDepartmentAccess(level: AccessLevel): boolean {
     if (!authStore.user || !order.value) return false
-    const hasOrderManageAccess = authStore.user.access.modules.some(
+
+    const hasModuleAccess = authStore.user.access.modules.some(
       (access) =>
         access.moduleSlug === modules.orders &&
-        hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
+        hasRequiredAccessLevel(access.accessLevel, level),
     )
-    const hasDepartmentManageAccess = authStore.user.access.departments.some(
+    const hasDepartmentAccess = authStore.user.access.departments.some(
       (access) =>
         access.departmentSlug === order.value?.department.slug &&
-        hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
+        hasRequiredAccessLevel(access.accessLevel, level),
     )
-    return hasOrderManageAccess && hasDepartmentManageAccess
-  })
+
+    return hasModuleAccess && hasDepartmentAccess
+  }
+  const canWritePallets = computed(() =>
+    hasOrderAndDepartmentAccess(accessLevels.write),
+  )
+  const canManagePallets = computed(() =>
+    hasOrderAndDepartmentAccess(accessLevels.manage),
+  )
   const isOrderLocked = computed(() =>
     Boolean(
       order.value?.isArchived || order.value?.status?.code === orderStatusCodes.sentToWarehouse,
     ),
   )
   const isWorkspaceReadonly = computed(() =>
-    Boolean(isOrderLocked.value || workspacePallet.value?.locked || workspacePallet.value?.ready),
+    Boolean(
+      !canWritePallets.value ||
+        isOrderLocked.value ||
+        workspacePallet.value?.locked ||
+        workspacePallet.value?.ready,
+    ),
   )
   const isWorkspaceOwner = computed(
     () => workspacePallet.value?.ownerDepartmentId === order.value?.departmentId,
@@ -45,6 +58,7 @@ export function useOrderPalletsAccess({
 
   return {
     canManagePallets,
+    canWritePallets,
     isOrderLocked,
     isWorkspaceParametersReadonly,
     isWorkspaceReadonly,
