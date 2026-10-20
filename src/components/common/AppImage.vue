@@ -79,8 +79,8 @@ function handleError(): void {
 }
 
 .app-image__placeholder--text {
-  background: var(--app-primary);
-  color: var(--color-white);
+  background: var(--app-image-fallback-background, var(--app-primary));
+  color: var(--app-image-fallback-color, var(--color-white));
   font-size: 0.72rem;
   font-weight: 900;
 }

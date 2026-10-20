@@ -484,8 +484,8 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   overflow: hidden;
   border-radius: 50%;
   border: 5px solid var(--color-white);
-  background: linear-gradient(135deg, var(--app-primary), var(--color-danger-500));
-  color: var(--color-white);
+  --app-image-fallback-background: transparent;
+  --app-image-fallback-color: var(--app-text-soft);
   font-size: 3rem;
   font-weight: 950;
   box-shadow: 0 18px 38px rgba(18, 31, 104, 0.18);

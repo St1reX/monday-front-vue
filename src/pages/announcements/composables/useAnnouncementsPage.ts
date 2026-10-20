@@ -21,7 +21,6 @@ import type {
   AnnouncementTarget,
 } from '@/types/announcements/responses/announcements.response.types'
 import type { AnnouncementFormValues } from '@/types/announcements/views/announcements.view.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getPlainTextFromHtml, sanitizeAnnouncementContent } from '../announcementUtils'
 
 export function useAnnouncementsPage() {
@@ -324,10 +323,6 @@ export function useAnnouncementsPage() {
     }
   }
 
-  function getTargetAvatar(target: AnnouncementTarget): string | undefined {
-    return resolveBackendAssetUrl(target.avatar) || undefined
-  }
-
   return {
     announcements,
     canManageAnnouncements,
@@ -336,7 +331,6 @@ export function useAnnouncementsPage() {
     formDialogVisible,
     formError,
     formTitle,
-    getTargetAvatar,
     isDeleting,
     isMarkingAllRead,
     isPageLoadingVisible,

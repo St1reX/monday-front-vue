@@ -710,8 +710,8 @@ function logoutFromNavigationDrawer(): void {
   height: 28px;
   overflow: hidden;
   border-radius: 7px;
-  background: linear-gradient(135deg, var(--app-primary), var(--color-danger-500));
-  color: var(--color-white);
+  --app-image-fallback-background: transparent;
+  --app-image-fallback-color: var(--app-text-soft);
   font-size: 0.78rem;
   font-weight: 900;
   line-height: 1;
