@@ -20,7 +20,6 @@ import {
   Warehouse,
   type LucideIcon,
 } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import ContextMenu from 'primevue/contextmenu'
 import Sidebar from 'primevue/sidebar'
 import SidebarAside from 'primevue/sidebaraside'
@@ -43,6 +42,7 @@ import SidebarSpacer from 'primevue/sidebarspacer'
 
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import AppImage from '@/components/common/AppImage.vue'
 import { getInitial } from '@/utils/stringUtils'
 import ContractorsAdminSection from './components/contractors/ContractorsAdminSection.vue'
 import AdminAnnouncementsSection from './components/announcements/AdminAnnouncementsSection.vue'
@@ -399,11 +399,12 @@ function openEasterEggContextMenu(event: MouseEvent): void {
                   title="Przejdź do profilu"
                   @click="openUserProfile"
                 >
-                  <Avatar
+                  <AppImage
                     class="admin-sidebar__avatar"
-                    :image="userAvatarUrl"
-                    :label="userAvatarUrl ? undefined : userInitial"
-                    shape="circle"
+                    :source="userAvatarUrl"
+                    :alt="`Zdjęcie profilowe: ${username}`"
+                    :fallback-text="userInitial"
+                    fit="cover"
                   />
                   <span>{{ username }}</span>
                 </SidebarMenuButton>
@@ -562,6 +563,8 @@ function openEasterEggContextMenu(event: MouseEvent): void {
   width: 24px;
   height: 24px;
   flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
   background: #eef2f7;
   color: #26364f;
   font-size: 0.76rem;

@@ -13,7 +13,6 @@ import {
   Trash2,
   UsersRound,
 } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -24,6 +23,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
+import AppImage from '@/components/common/AppImage.vue'
 import moment from '@/utils/formatDate'
 import { getInitial } from '@/utils/stringUtils'
 import AnnouncementEditor from '@/pages/announcements/components/AnnouncementEditor.vue'
@@ -262,7 +262,12 @@ const engagement = computed(() =>
             </div>
             <ul>
               <li v-for="item in stats.slice(0, 5)" :key="item.username">
-                <Avatar :label="getInitial(item.username)" shape="circle" /><span>{{
+                <AppImage
+                  class="announcement-audience__avatar"
+                  alt="Zdjęcie profilowe odbiorcy"
+                  :fallback-text="getInitial(item.username)"
+                  fit="cover"
+                /><span>{{
                   item.username
                 }}</span
                 ><small>{{ item.isRead ? 'Przeczytał' : 'Oczekuje' }}</small
@@ -327,7 +332,12 @@ const engagement = computed(() =>
         </div>
         <div class="announcement-recipients-dialog__table">
           <div v-for="item in stats" :key="item.username">
-            <Avatar :label="getInitial(item.username)" shape="circle" />
+            <AppImage
+              class="announcement-recipients-dialog__avatar"
+              alt="Zdjęcie profilowe odbiorcy"
+              :fallback-text="getInitial(item.username)"
+              fit="cover"
+            />
             <strong>{{ item.username }}</strong>
             <Tag
               :value="item.isRead ? 'Przeczytał' : 'Oczekuje'"
@@ -723,9 +733,11 @@ const engagement = computed(() =>
   font-size: 0.8rem;
   font-weight: 700;
 }
-.announcement-audience :deep(.p-avatar) {
+.announcement-audience__avatar {
   width: 25px;
   height: 25px;
+  overflow: hidden;
+  border-radius: 50%;
   background: #e8edff;
   color: var(--app-primary);
   font-size: 0.66rem;
@@ -814,9 +826,11 @@ const engagement = computed(() =>
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.announcement-recipients-dialog__table :deep(.p-avatar) {
+.announcement-recipients-dialog__avatar {
   width: 28px;
   height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
   background: #e8edff;
   color: var(--app-primary);
   font-size: 0.7rem;

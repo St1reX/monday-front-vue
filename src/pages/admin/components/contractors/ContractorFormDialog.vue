@@ -11,6 +11,7 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
+import AppImage from '@/components/common/AppImage.vue'
 import type { ContractorSavePayload } from '@/types/contractors/requests/contractors.request.types'
 import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
 import type {
@@ -48,7 +49,6 @@ const emit = defineEmits<{
 const photoUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const photoFile = ref<File | null>(null)
 const photoPreviewUrl = ref<string | null>(null)
-const photoPreviewFailed = ref(false)
 
 const form = reactive<ContractorForm>({
   name: '',
@@ -101,7 +101,6 @@ watch(
 function fillForm(contractor: Contractor | null): void {
   revokePhotoPreview()
   photoFile.value = null
-  photoPreviewFailed.value = false
   void nextTick(() => photoUpload.value?.clear())
 
   form.name = contractor?.name ?? ''
@@ -124,13 +123,11 @@ function selectPhoto(event: FileUploadSelectEvent): void {
   revokePhotoPreview()
   photoFile.value = event.files[0] ?? null
   photoPreviewUrl.value = photoFile.value ? URL.createObjectURL(photoFile.value) : null
-  photoPreviewFailed.value = false
 }
 
 function clearPhotoSelection(): void {
   revokePhotoPreview()
   photoFile.value = null
-  photoPreviewFailed.value = false
 }
 
 function revokePhotoPreview(): void {
@@ -140,15 +137,10 @@ function revokePhotoPreview(): void {
   photoPreviewUrl.value = null
 }
 
-function handlePhotoPreviewError(): void {
-  photoPreviewFailed.value = true
-}
-
 function removePhotoFile(event: FileUploadRemoveEvent): void {
   revokePhotoPreview()
   photoFile.value = event.files[0] ?? null
   photoPreviewUrl.value = photoFile.value ? URL.createObjectURL(photoFile.value) : null
-  photoPreviewFailed.value = false
 }
 
 function submit(): void {
@@ -274,15 +266,13 @@ function submit(): void {
         </div>
 
         <div class="contractor-photo">
-          <div class="contractor-photo__preview">
-            <img
-              v-if="visiblePhotoUrl && !photoPreviewFailed"
-              :src="visiblePhotoUrl"
-              alt=""
-              @error="handlePhotoPreviewError"
-            />
-            <span v-else>{{ form.name.slice(0, 2).toUpperCase() || 'KO' }}</span>
-          </div>
+          <AppImage
+            class="contractor-photo__preview"
+            :source="visiblePhotoUrl"
+            alt="Logo kontrahenta"
+            fit="contain"
+            :fallback-text="form.name.slice(0, 2).toUpperCase() || 'KO'"
+          />
 
           <FileUpload
             ref="photoUpload"
@@ -416,12 +406,6 @@ function submit(): void {
   background: #eaf0f7;
   color: #516079;
   font-weight: 850;
-}
-
-.contractor-photo__preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .contractor-photo__upload :deep(.p-fileupload-header),

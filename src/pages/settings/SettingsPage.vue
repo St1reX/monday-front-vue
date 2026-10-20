@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { Form, FormField, type FormSubmitEvent } from '@primevue/forms'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import InputPassword from 'primevue/inputpassword'
 import Message from 'primevue/message'
@@ -16,6 +15,7 @@ import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { AccessLevel } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import AppImage from '@/components/common/AppImage.vue'
 import { getInitial } from '@/utils/stringUtils'
 import { changePasswordFormSchema, changePasswordSchema } from '@/types/auth/schemas/auth.schema'
 import type { ChangePasswordFormInput } from '@/types/auth/views/auth.view.types'
@@ -202,13 +202,14 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
               aria-label="Zmień zdjęcie profilowe"
               @click="openAvatarPicker"
             >
-              <Avatar
+              <AppImage
                 class="settings-page__avatar"
-                :image="avatarImage"
-                :label="avatarImage ? undefined : userInitial"
-                shape="circle"
+                :source="avatarImage"
+                :alt="`Zdjęcie profilowe: ${user?.username ?? 'Użytkownik'}`"
+                :fallback-text="userInitial"
+                fit="cover"
               />
-              <span>
+              <span class="settings-page__avatar-edit">
                 <Camera :size="18" />
               </span>
             </button>
@@ -480,6 +481,8 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
 .settings-page__avatar {
   width: 132px;
   height: 132px;
+  overflow: hidden;
+  border-radius: 50%;
   border: 5px solid var(--color-white);
   background: linear-gradient(135deg, var(--app-primary), var(--color-danger-500));
   color: var(--color-white);
@@ -488,7 +491,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   box-shadow: 0 18px 38px rgba(18, 31, 104, 0.18);
 }
 
-.settings-page__avatar-button span {
+.settings-page__avatar-edit {
   position: absolute;
   right: 6px;
   bottom: 6px;

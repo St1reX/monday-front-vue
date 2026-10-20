@@ -151,6 +151,11 @@ export function useWarehouseOrderImport() {
     selectedSheetIndex.value = 0
     mapping.value = createEmptyMapping()
     if (!nextFile) return
+    if (!/\.xlsx?$/i.test(nextFile.name)) {
+      file.value = null
+      fileReadError.value = 'Wybierz plik w formacie XLSX lub XLS.'
+      return
+    }
 
     try {
       const workbook = XLSX.read(await nextFile.arrayBuffer(), { type: 'array' })
@@ -337,6 +342,7 @@ export function useWarehouseOrderImport() {
     courierOptions,
     fileReadError,
     fileName,
+    file,
     firstRowIsHeader,
     isAddingContractor,
     isCreating,

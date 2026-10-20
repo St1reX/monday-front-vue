@@ -17,6 +17,7 @@ import StepPanels from 'primevue/steppanels'
 import Stepper from 'primevue/stepper'
 import Textarea from 'primevue/textarea'
 
+import AppImage from '@/components/common/AppImage.vue'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Container, Product, ProductAssignee, ProductFile } from '@/types/products/responses/products.response.types'
 import type { ProductContainerRequest } from '@/types/products/requests/products.request.types'
@@ -72,7 +73,6 @@ const dxfUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const manufacturingUpload = ref<InstanceType<typeof FileUpload> | null>(null)
 const imageFile = ref<File | null>(null)
 const imagePreviewObjectUrl = ref<string | null>(null)
-const summaryImageFailed = ref(false)
 const dxfFiles = ref<File[]>([])
 const manufacturingFiles = ref<File[]>([])
 const containerQuantities = reactive<Record<number, number | null>>({})
@@ -144,7 +144,6 @@ function fillForm(product: Product | null): void {
   activeStep.value = 1
   revokeImagePreview()
   imageFile.value = null
-  summaryImageFailed.value = false
   dxfFiles.value = []
   manufacturingFiles.value = []
   Object.keys(containerQuantities).forEach((containerId) => delete containerQuantities[Number(containerId)])
@@ -181,7 +180,6 @@ function selectImage(event: FileUploadSelectEvent): void {
   revokeImagePreview()
   imageFile.value = event.files[0] ?? null
   imagePreviewObjectUrl.value = imageFile.value ? URL.createObjectURL(imageFile.value) : null
-  summaryImageFailed.value = false
 }
 
 function selectDxfFiles(event: FileUploadSelectEvent): void {
@@ -195,7 +193,6 @@ function selectManufacturingFiles(event: FileUploadSelectEvent): void {
 function clearImageSelection(): void {
   revokeImagePreview()
   imageFile.value = null
-  summaryImageFailed.value = false
 }
 
 function revokeImagePreview(): void {
@@ -205,15 +202,10 @@ function revokeImagePreview(): void {
   imagePreviewObjectUrl.value = null
 }
 
-function handleSummaryImageError(): void {
-  summaryImageFailed.value = true
-}
-
 function removeImageFile(event: FileUploadRemoveEvent): void {
   revokeImagePreview()
   imageFile.value = event.files[0] ?? null
   imagePreviewObjectUrl.value = imageFile.value ? URL.createObjectURL(imageFile.value) : null
-  summaryImageFailed.value = false
 }
 
 function removeSelectedFile(removeCallback: (index: number) => void, index: number): void {
@@ -805,13 +797,14 @@ function saveProduct(): void {
             <figure class="summary-image">
               <figcaption>Zdjęcie produktu</figcaption>
               <div class="summary-image__preview">
-                <img
-                  v-if="summaryImageUrl && !summaryImageFailed"
-                  :src="summaryImageUrl"
+                <AppImage
+                  class="summary-image__preview-image"
+                  :source="summaryImageUrl"
                   :alt="summaryImageTitle"
-                  @error="handleSummaryImageError"
-                />
-                <Image v-else :size="42" />
+                  fit="contain"
+                >
+                  <template #fallback><Image :size="42" /></template>
+                </AppImage>
               </div>
             </figure>
 
@@ -1309,11 +1302,10 @@ function saveProduct(): void {
   color: #8a99ae;
 }
 
-.summary-image__preview img {
+.summary-image__preview-image {
   width: 100%;
   height: 100%;
   max-height: 440px;
-  object-fit: contain;
 }
 
 .step-actions {

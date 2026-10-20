@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import moment from '@/utils/formatDate'
 import { BellRing, Check, CheckCheck, Plus, Users, X } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -11,6 +10,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
 import { getInitial } from '@/utils/stringUtils'
+import AppImage from '@/components/common/AppImage.vue'
 import AnnouncementCard from './components/AnnouncementCard.vue'
 import AnnouncementEditor from './components/AnnouncementEditor.vue'
 import { useAnnouncementsPage } from './composables/useAnnouncementsPage'
@@ -172,10 +172,12 @@ const {
           >
             <template #option="{ option }">
               <div class="announcements-page__target-option">
-                <Avatar
-                  :image="getTargetAvatar(option)"
-                  :label="getTargetAvatar(option) ? undefined : getInitial(option.username)"
-                  shape="square"
+                <AppImage
+                  class="announcements-page__target-avatar"
+                  :source="getTargetAvatar(option)"
+                  :alt="`Zdjęcie profilowe: ${option.username}`"
+                  :fallback-text="getInitial(option.username)"
+                  fit="cover"
                 />
                 <span>{{ option.username }}</span>
               </div>
@@ -347,6 +349,17 @@ const {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+
+.announcements-page__target-avatar {
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+  font-size: 0.76rem;
+  font-weight: 900;
 }
 
 .announcements-page__dialog-actions {

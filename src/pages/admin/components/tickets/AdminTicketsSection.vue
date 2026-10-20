@@ -11,7 +11,6 @@ import {
   Trash2,
   UserRound,
 } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Divider from 'primevue/divider'
@@ -21,6 +20,7 @@ import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import AppImage from '@/components/common/AppImage.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import moment from '@/utils/formatDate'
@@ -229,9 +229,11 @@ onMounted(() => {
       <div v-if="selectedTicket" class="ticket-details__content">
         <section class="ticket-overview" aria-label="Informacje o zgłoszeniu">
           <div class="ticket-overview__author">
-            <Avatar
-              :label="getInitial(selectedTicket.createdBy)"
-              shape="circle"
+            <AppImage
+              class="ticket-overview__avatar"
+              alt="Zdjęcie profilowe zgłaszającego"
+              :fallback-text="getInitial(selectedTicket.createdBy)"
+              fit="cover"
             />
             <div>
               <span>Zgłoszone przez</span>
@@ -258,7 +260,12 @@ onMounted(() => {
             class="ticket-message"
             :class="{ 'ticket-message--admin': message.isAdmin }"
           >
-            <Avatar :label="getInitial(message.sender)" shape="circle" />
+            <AppImage
+              class="ticket-message__avatar"
+              alt="Zdjęcie profilowe autora wiadomości"
+              :fallback-text="getInitial(message.sender)"
+              fit="cover"
+            />
             <div>
               <header>
                 <strong>{{
@@ -610,10 +617,12 @@ onMounted(() => {
   gap: 9px;
   min-width: 0;
 }
-.ticket-overview__author :deep(.p-avatar) {
+.ticket-overview__avatar {
   width: 31px;
   height: 31px;
   flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
   color: #5666d9;
   background: #e8ebff;
   font-size: 0.74rem;
@@ -657,10 +666,12 @@ onMounted(() => {
   flex-direction: row-reverse;
   justify-self: end;
 }
-.ticket-message :deep(.p-avatar) {
+.ticket-message__avatar {
   flex: 0 0 auto;
   width: 28px;
   height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
   color: #5666d9;
   background: #e8ebff;
   font-size: 0.73rem;

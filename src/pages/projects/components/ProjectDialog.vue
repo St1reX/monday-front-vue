@@ -130,6 +130,7 @@ function submit(): void {
                 :image-path="option.avatar"
                 :alt="`Zdjęcie profilowe: ${option.username}`"
                 :fallback-text="getAcronym(option.username)"
+                fit="cover"
               />
               <span>{{ option.username }}</span>
             </div>

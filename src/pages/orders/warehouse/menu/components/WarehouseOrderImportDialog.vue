@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { FileSpreadsheet, Plus, Trash2, Upload, WandSparkles } from '@lucide/vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
-import FileUpload, { type FileUploadSelectEvent } from 'primevue/fileupload'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
@@ -15,6 +14,7 @@ import { useWarehouseOrderImport } from '../composables/useWarehouseOrderImport'
 
 const emit = defineEmits<{ created: [] }>()
 const importer = useWarehouseOrderImport()
+const isFileDragActive = ref(false)
 const minimumDate = new Date()
 minimumDate.setHours(0, 0, 0, 0)
 
@@ -26,12 +26,15 @@ function open(): void {
   importer.visible.value = true
 }
 
-function selectFile(event: FileUploadSelectEvent): void {
-  void importer.selectFile(event.files[0] ?? null)
+function selectFile(event: Event): void {
+  const input = event.target as HTMLInputElement
+  void importer.selectFile(input.files?.[0] ?? null)
+  input.value = ''
 }
 
-function clearFile(): void {
-  void importer.selectFile(null)
+function selectDroppedFile(event: DragEvent): void {
+  isFileDragActive.value = false
+  void importer.selectFile(event.dataTransfer?.files[0] ?? null)
 }
 
 async function createOrder(): Promise<void> {
@@ -114,33 +117,21 @@ async function createOrder(): Promise<void> {
 
         <section v-if="!importer.isManualOrder.value" class="warehouse-import-dialog__section">
           <h3>Plik XLSX</h3>
-          <FileUpload
-            class="warehouse-import-dialog__upload"
-            custom-upload
-            accept=".xlsx,.xls"
-            :file-limit="1"
-            :show-upload-button="false"
-            :show-cancel-button="false"
-            @select="selectFile"
-            @remove="clearFile"
-            @clear="clearFile"
-            ><template #header="{ chooseCallback }"
-              ><div class="warehouse-import-dialog__file-picker">
-                <Button
-                  type="button"
-                  label="Wybierz plik XLSX"
-                  severity="secondary"
-                  outlined
-                  @click="chooseCallback"
-                />
-                <span>{{ importer.fileName.value }}</span>
-              </div></template
-            ><template #empty
-              ><div class="warehouse-import-dialog__file-drop">
-                <FileSpreadsheet :size="22" /><span>Plik XLSX lub XLS, maksymalnie 10 MB.</span>
-              </div></template
-            ></FileUpload
+          <label
+            class="warehouse-import-dialog__file-drop"
+            :class="{ 'is-drag-active': isFileDragActive }"
+            @dragenter.prevent="isFileDragActive = true"
+            @dragover.prevent
+            @dragleave.prevent="isFileDragActive = false"
+            @drop.prevent="selectDroppedFile"
           >
+            <input type="file" accept=".xlsx,.xls" @change="selectFile">
+            <FileSpreadsheet :size="22" />
+            <span>
+              <strong>{{ importer.file.value ? importer.fileName.value : 'Przeciągnij plik XLSX lub XLS tutaj' }}</strong>
+              <small>{{ importer.file.value ? 'Kliknij, aby wybrać inny plik.' : 'lub kliknij, aby wybrać plik (maksymalnie 10 MB).' }}</small>
+            </span>
+          </label>
           <Message v-if="importer.fileReadError.value" severity="error" :closable="false">
             {{ importer.fileReadError.value }}
           </Message>
@@ -454,36 +445,45 @@ async function createOrder(): Promise<void> {
   color: var(--app-text-soft);
   font-size: 0.8rem;
 }
-.warehouse-import-dialog__upload :deep(.p-fileupload-header),
-.warehouse-import-dialog__upload :deep(.p-fileupload-content) {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.warehouse-import-dialog__file-picker {
-  display: flex;
+.warehouse-import-dialog__file-drop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  min-height: 42px;
-}
-.warehouse-import-dialog__file-picker span {
-  overflow: hidden;
-  color: var(--app-text-muted);
-  font-size: 0.83rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.warehouse-import-dialog__file-drop {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  min-height: 76px;
   padding: 14px;
   border: 1px dashed var(--app-border);
   border-radius: 9px;
+  background: var(--color-neutral-50);
   color: var(--app-text-muted);
   font-size: 0.84rem;
   font-weight: 650;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.warehouse-import-dialog__file-drop:hover,
+.warehouse-import-dialog__file-drop.is-drag-active {
+  border-color: var(--app-primary);
+  background: color-mix(in srgb, var(--app-primary) 7%, var(--color-white));
+}
+.warehouse-import-dialog__file-drop input {
+  display: none;
+}
+.warehouse-import-dialog__file-drop span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.warehouse-import-dialog__file-drop strong {
+  overflow: hidden;
+  color: var(--app-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.warehouse-import-dialog__file-drop small {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 .warehouse-import-dialog__preview strong {
   display: inline-flex;

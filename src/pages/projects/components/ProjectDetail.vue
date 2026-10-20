@@ -202,6 +202,7 @@ function openGallery(commentId: number): void {
               :image-path="assignee.avatar"
               :alt="`Zdjęcie profilowe: ${assignee.username ?? 'Użytkownik'}`"
               :fallback-text="getAcronym(assignee.username)"
+              fit="cover"
             />
             {{ assignee.username ?? 'Użytkownik' }}
           </span>
@@ -226,6 +227,7 @@ function openGallery(commentId: number): void {
               :image-path="commentRow.avatar"
               :alt="`Zdjęcie profilowe: ${commentRow.username ?? 'Użytkownik'}`"
               :fallback-text="getAcronym(commentRow.username)"
+              fit="cover"
             />
             <div class="project-detail__comment-body">
               <div class="project-detail__comment-meta">
@@ -251,7 +253,12 @@ function openGallery(commentId: number): void {
                 class="project-detail__comment-image"
                 @click="openGallery(commentRow.id)"
               >
-                <img :src="resolveBackendAssetUrl(commentRow.image)" alt="Załącznik komentarza" />
+                <AppImage
+                  class="project-detail__comment-image-preview"
+                  :source="commentRow.image"
+                  alt="Załącznik komentarza"
+                  fit="cover"
+                />
               </button>
             </div>
           </article>
@@ -262,7 +269,12 @@ function openGallery(commentId: number): void {
         <form v-if="canWrite" class="project-detail__comment-form" @submit.prevent="submitComment">
           <Textarea v-model="comment" rows="3" auto-resize placeholder="Dodaj komentarz..." fluid />
           <div v-if="imagePreviewUrl" class="project-detail__image-preview">
-            <img :src="imagePreviewUrl" alt="Podgląd załącznika" />
+            <AppImage
+              class="project-detail__image-preview-image"
+              :source="imagePreviewUrl"
+              alt="Podgląd załącznika"
+              fit="cover"
+            />
             <Button
               type="button"
               aria-label="Usuń obraz"
@@ -308,10 +320,10 @@ function openGallery(commentId: number): void {
         container-class="project-detail__gallery"
       >
         <template #item="{ item }">
-          <img :src="item.src" :alt="item.alt" class="project-detail__gallery-image" />
+          <AppImage :source="item.src" :alt="item.alt" class="project-detail__gallery-image" fit="contain" />
         </template>
         <template #thumbnail="{ item }">
-          <img :src="item.src" :alt="item.alt" class="project-detail__gallery-thumbnail" />
+          <AppImage :source="item.src" :alt="item.alt" class="project-detail__gallery-thumbnail" fit="cover" />
         </template>
       </Galleria>
     </template>
@@ -535,8 +547,8 @@ function openGallery(commentId: number): void {
   cursor: zoom-in;
 }
 
-.project-detail__comment-image img,
-.project-detail__image-preview img {
+.project-detail__comment-image-preview,
+.project-detail__image-preview-image {
   max-width: 220px;
   max-height: 160px;
   display: block;

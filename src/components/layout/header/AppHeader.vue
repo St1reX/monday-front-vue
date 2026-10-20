@@ -18,7 +18,6 @@ import {
   Zap,
   type LucideIcon,
 } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Drawer from 'primevue/drawer'
@@ -35,6 +34,7 @@ import { useAppTour } from '@/composables/ui/useAppTour'
 import type { Notification } from '@/types/notifications/responses/notifications.response.types'
 import { getAppTour } from '@/tutorials/appTours'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import AppImage from '@/components/common/AppImage.vue'
 import { getInitial } from '@/utils/stringUtils'
 import BackendHealthDialog from './BackendHealthDialog.vue'
 import NotificationsDrawer from './NotificationsDrawer.vue'
@@ -327,11 +327,12 @@ function logoutFromNavigationDrawer(): void {
           to="/ustawienia"
           title="Ustawienia konta"
         >
-          <Avatar
+          <AppImage
             class="app-header__avatar"
-            :image="userAvatarUrl"
-            :label="userAvatarUrl ? undefined : userInitial"
-            shape="square"
+            :source="userAvatarUrl"
+            :alt="`Zdjęcie profilowe: ${authStore.user?.username ?? 'Użytkownik'}`"
+            :fallback-text="userInitial"
+            fit="cover"
           />
           <span class="app-header__username">{{ authStore.user?.username ?? 'User' }}</span>
         </RouterLink>
@@ -423,11 +424,12 @@ function logoutFromNavigationDrawer(): void {
             to="/ustawienia"
             @click="closeNavigationDrawer"
           >
-            <Avatar
+            <AppImage
               class="app-header__avatar"
-              :image="userAvatarUrl"
-              :label="userAvatarUrl ? undefined : userInitial"
-              shape="square"
+              :source="userAvatarUrl"
+              :alt="`Zdjęcie profilowe: ${authStore.user?.username ?? 'Użytkownik'}`"
+              :fallback-text="userInitial"
+              fit="cover"
             />
             <span class="app-navigation-drawer__account-content">
               <strong>{{ authStore.user?.username ?? 'User' }}</strong>

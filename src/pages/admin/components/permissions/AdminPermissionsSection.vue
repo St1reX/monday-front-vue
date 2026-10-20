@@ -10,7 +10,6 @@ import {
   UserRound,
   UsersRound,
 } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
@@ -22,6 +21,7 @@ import Password from 'primevue/password'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import AppImage from '@/components/common/AppImage.vue'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getInitial } from '@/utils/stringUtils'
@@ -115,12 +115,12 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
           ><Column header="Użytkownik"
             ><template #body="{ data }"
               ><div class="user-cell">
-                <Avatar
-                  :image="avatarUrl(data.avatar)"
-                  :label="
-                    avatarUrl(data.avatar) ? undefined : getInitial(data.username)
-                  "
-                  shape="circle"
+                <AppImage
+                  class="user-cell__avatar"
+                  :source="avatarUrl(data.avatar)"
+                  :alt="`Zdjęcie profilowe: ${data.username}`"
+                  :fallback-text="getInitial(data.username)"
+                  fit="cover"
                 />
                 <div>
                   <strong>{{ data.username }}</strong
@@ -148,15 +148,12 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
       </div>
       <aside class="permissions-details">
         <template v-if="permissions.selectedUser"
-          ><Avatar
+          ><AppImage
             class="permissions-details__avatar"
-            :image="avatarUrl(permissions.selectedUser.avatar)"
-            :label="
-              avatarUrl(permissions.selectedUser.avatar)
-                ? undefined
-                : getInitial(permissions.selectedUser.username)
-            "
-            shape="circle" />
+            :source="avatarUrl(permissions.selectedUser.avatar)"
+            :alt="`Zdjęcie profilowe: ${permissions.selectedUser.username}`"
+            :fallback-text="getInitial(permissions.selectedUser.username)"
+            fit="cover" />
           <div class="permissions-details__title">
             <p>Wybrany użytkownik</p>
             <h2>{{ permissions.selectedUser.username }}</h2>
@@ -482,10 +479,11 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
 .permissions-table {
   font-size: 0.84rem;
 }
-.user-cell :deep(.p-avatar),
+.user-cell__avatar,
 .permissions-details__avatar {
   width: 38px;
   height: 38px;
+  border-radius: 50%;
   background: #dce4f7;
   color: #354663;
   font-size: 0.8rem;
@@ -632,16 +630,10 @@ function openContextMenu(event: Event, user: NonNullable<typeof permissions.sele
 .permissions-details {
   align-self: start;
 }
-.user-cell :deep(.p-avatar),
+.user-cell__avatar,
 .permissions-details__avatar {
   flex: 0 0 38px;
   overflow: hidden;
-}
-.user-cell :deep(.p-avatar img),
-.permissions-details__avatar :deep(img) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .permissions-details__avatar {
   flex-basis: 72px;

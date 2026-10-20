@@ -2,7 +2,6 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { EllipsisVertical, MessageCircle, Send } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import ContextMenu from 'primevue/contextmenu'
 import Dialog from 'primevue/dialog'
@@ -11,6 +10,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Textarea from 'primevue/textarea'
 
 import { chatApiClient } from '@/api/chat/ChatApiClient'
+import AppImage from '@/components/common/AppImage.vue'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { accessLevels } from '@/constants/accessLevels'
@@ -258,10 +258,11 @@ function getMessageTime(message: ChatOrderMessage): string {
             :class="{ 'is-mine': message.isMine, 'is-deleted': message.deleted }"
             @contextmenu.prevent="openMessageMenu($event, message)"
           >
-            <Avatar
+            <AppImage
               class="order-chat-message__avatar"
-              :label="getInitial(message.username ?? '?')"
-              shape="square"
+              alt="Zdjęcie profilowe autora wiadomości"
+              :fallback-text="getInitial(message.username ?? '?')"
+              fit="cover"
             />
 
             <div class="order-chat-message__content">
@@ -293,12 +294,14 @@ function getMessageTime(message: ChatOrderMessage): string {
         </template>
         <div v-if="typingUsers.length" class="order-chat-dialog__typing">
           <div class="order-chat-dialog__typing-avatars">
-            <Avatar
+            <AppImage
               v-for="typingUser in typingUsers"
               :key="typingUser.userId"
-              :image="typingAvatar(typingUser.userAvatar)"
-              :label="typingAvatar(typingUser.userAvatar) ? undefined : getInitial(typingUser.username)"
-              shape="circle"
+              class="order-chat-dialog__typing-avatar"
+              :source="typingAvatar(typingUser.userAvatar)"
+              :alt="`Zdjęcie profilowe: ${typingUser.username}`"
+              :fallback-text="getInitial(typingUser.username)"
+              fit="cover"
             />
           </div>
           <div class="order-chat-dialog__typing-bubble">
@@ -490,7 +493,7 @@ function getMessageTime(message: ChatOrderMessage): string {
 
 .order-chat-dialog__typing { align-self: flex-start; display: flex; align-items: center; gap: 8px; margin-top: auto; min-height: 34px; color: var(--app-text-muted); font-size: .8rem; font-weight: 750; animation: typing-enter .22s ease-out; }
 .order-chat-dialog__typing-avatars { display: flex; padding-left: 4px; }
-.order-chat-dialog__typing-avatars :deep(.p-avatar) { width: 29px; height: 29px; margin-left: -7px; border: 2px solid var(--color-neutral-50); background: var(--color-primary-50); color: var(--app-primary); font-size: .68rem; font-weight: 900; }
+.order-chat-dialog__typing-avatar { width: 29px; height: 29px; margin-left: -7px; border: 2px solid var(--color-neutral-50); border-radius: 50%; background: var(--color-primary-50); color: var(--app-primary); font-size: .68rem; font-weight: 900; }
 .order-chat-dialog__typing-bubble { display: flex; align-items: center; gap: 4px; min-width: 46px; padding: 10px 11px; border: 1px solid var(--app-border); border-radius: 14px 14px 14px 4px; background: var(--color-white); box-shadow: 0 7px 18px rgba(18, 31, 104, .08); }
 .order-chat-dialog__typing-bubble i { width: 5px; height: 5px; border-radius: 50%; background: var(--app-primary); opacity: .7; animation: typing-dot .9s ease-in-out infinite; }
 .order-chat-dialog__typing-bubble i:nth-child(2) { animation-delay: .12s; }

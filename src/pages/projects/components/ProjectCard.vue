@@ -64,6 +64,7 @@ const emit = defineEmits<{
           :image-path="assignee.avatar"
           :alt="`Zdjęcie profilowe: ${assignee.username ?? 'Użytkownik'}`"
           :fallback-text="getAcronym(assignee.username)"
+          fit="cover"
         />
         <span v-if="project.assignees.length > 3" class="project-card__more">
           +{{ project.assignees.length - 3 }}

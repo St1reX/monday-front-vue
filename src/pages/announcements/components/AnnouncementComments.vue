@@ -2,7 +2,6 @@
 import { computed, reactive, ref } from 'vue'
 import moment from '@/utils/formatDate'
 import { MessageCircle, Send } from '@lucide/vue'
-import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 
@@ -10,6 +9,7 @@ import type {
   Announcement,
   AnnouncementComment,
 } from '@/types/announcements/responses/announcements.response.types'
+import AppImage from '@/components/common/AppImage.vue'
 import { getInitial } from '@/utils/stringUtils'
 
 const props = defineProps<{
@@ -82,10 +82,11 @@ function submitReply(commentId: number): void {
         class="announcement-comments__thread"
       >
         <div class="announcement-comments__item">
-          <Avatar
+          <AppImage
             class="announcement-comments__avatar"
-            :label="getInitial(comment.username)"
-            shape="square"
+            alt="Zdjęcie profilowe autora komentarza"
+            :fallback-text="getInitial(comment.username)"
+            fit="cover"
           />
           <div class="announcement-comments__bubble">
             <div class="announcement-comments__meta">
@@ -130,10 +131,11 @@ function submitReply(commentId: number): void {
             :key="reply.id"
             class="announcement-comments__item"
           >
-            <Avatar
+            <AppImage
               class="announcement-comments__avatar"
-              :label="getInitial(reply.username)"
-              shape="square"
+              alt="Zdjęcie profilowe autora odpowiedzi"
+              :fallback-text="getInitial(reply.username)"
+              fit="cover"
             />
             <div class="announcement-comments__bubble is-reply">
               <div class="announcement-comments__meta">
