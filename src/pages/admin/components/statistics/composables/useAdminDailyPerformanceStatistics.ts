@@ -27,26 +27,28 @@ export { statisticsDepartments }
 export function useAdminDailyPerformanceStatistics() {
   const statistics = ref<DailyPerformanceStatistics>(emptyStatistics)
   const department = ref('all')
-  const selectedDate = ref(new Date())
+  const dateRange = ref<[Date | null, Date | null]>([new Date(), new Date()])
   const isLoading = ref(true)
   const loadFailed = ref(false)
 
-  const formattedDate = computed(() =>
-    new Intl.DateTimeFormat('pl-PL', { dateStyle: 'full' }).format(selectedDate.value),
-  )
+  const formattedDateRange = computed(() => formatDateRange(dateRange.value))
 
   function formatNumber(value: number): string {
     return new Intl.NumberFormat('pl-PL').format(value)
   }
 
   async function loadStatistics(): Promise<void> {
+    const [dateFrom, dateTo] = dateRange.value
+    if (!dateFrom || !dateTo) return
+
     isLoading.value = true
     loadFailed.value = false
 
     try {
       statistics.value = await adminStatisticsApiClient.getDailyPerformanceStatistics({
         department: department.value,
-        date: toDateParam(selectedDate.value),
+        dateFrom: toDateParam(dateFrom),
+        dateTo: toDateParam(dateTo),
       })
     } catch {
       loadFailed.value = true
@@ -59,18 +61,18 @@ export function useAdminDailyPerformanceStatistics() {
     void loadStatistics()
   })
 
-  watch([department, selectedDate], () => {
+  watch([department, dateRange], () => {
     void loadStatistics()
   })
 
   return {
     department,
     formatNumber,
-    formattedDate,
+    dateRange,
+    formattedDateRange,
     isLoading,
     loadFailed,
     loadStatistics,
-    selectedDate,
     statistics,
   }
 }
@@ -78,4 +80,13 @@ export function useAdminDailyPerformanceStatistics() {
 function toDateParam(date: Date): string {
   const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
   return offsetDate.toISOString().slice(0, 10)
+}
+
+function formatDateRange([dateFrom, dateTo]: [Date | null, Date | null]): string {
+  if (!dateFrom || !dateTo) return 'Wybierz zakres dat'
+
+  const formatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'full' })
+  if (dateFrom.getTime() === dateTo.getTime()) return formatter.format(dateFrom)
+
+  return `${formatter.format(dateFrom)} – ${formatter.format(dateTo)}`
 }

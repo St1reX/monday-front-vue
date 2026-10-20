@@ -120,15 +120,17 @@ export function useShortagesPage() {
     isLoadingPage.value = true
 
     try {
-      const [departmentList, statusList, laserList] = await Promise.all([
+      const [departmentList, statusList, laserList, productList] = await Promise.all([
         departmentsApiClient.getDepartments(true),
         shortagesApiClient.getStatuses(),
         lasersApiClient.getLasers(),
+        productsApiClient.getProducts(),
       ])
 
       departments.value = departmentList
       statuses.value = statusList
       lasers.value = laserList
+      products.value = productList
       await loadDepartmentData(departmentSlug.value)
     } finally {
       isLoadingPage.value = false
@@ -143,24 +145,17 @@ export function useShortagesPage() {
       if (!isCurrentDepartmentRequest(requestRevision, targetDepartmentSlug)) return
 
       shortages.value = []
-      products.value = []
       return
     }
 
-    const [shortageList, productList] = await Promise.all([
-      shortagesApiClient.getShortages({
-        departmentSlug: department.slug,
-        isArchived: false,
-      }),
-      productsApiClient.getProducts({
-        departmentSlug: department.slug,
-      }),
-    ])
+    const shortageList = await shortagesApiClient.getShortages({
+      departmentSlug: department.slug,
+      isArchived: false,
+    })
 
     if (!isCurrentDepartmentRequest(requestRevision, targetDepartmentSlug)) return
 
     shortages.value = shortageList
-    products.value = productList
     await highlightShortageFromQuery()
   }
 
@@ -339,7 +334,7 @@ export function useShortagesPage() {
 
     try {
       await productsApiClient.addDxfFile(shortage.productId, file)
-      products.value = await productsApiClient.getProducts({ departmentSlug: currentDepartment.value?.slug })
+      products.value = await productsApiClient.getProducts()
       toast.success('DXF zapisany', getShortageLabel(shortage))
     } finally {
       uploadingDxfShortageId.value = null
@@ -382,6 +377,11 @@ export function useShortagesPage() {
   }
 
   function upsertShortage(shortage: Shortage): void {
+    if (shortage.department.slug !== departmentSlug.value) {
+      shortages.value = shortages.value.filter((item) => item.id !== shortage.id)
+      return
+    }
+
     const index = shortages.value.findIndex((item) => item.id === shortage.id)
     if (index >= 0) {
       shortages.value[index] = shortage

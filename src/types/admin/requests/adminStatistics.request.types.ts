@@ -6,5 +6,6 @@ export type AdminStatisticsQuery = {
 
 export type DailyPerformanceStatisticsQuery = {
   department: string
-  date: string
+  dateFrom: string
+  dateTo: string
 }

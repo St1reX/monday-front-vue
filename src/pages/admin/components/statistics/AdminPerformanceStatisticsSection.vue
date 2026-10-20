@@ -15,12 +15,12 @@ import { useAdminDailyPerformanceCharts } from './composables/useAdminDailyPerfo
 
 const {
   department,
+  dateRange,
   formatNumber,
-  formattedDate,
+  formattedDateRange,
   isLoading,
   loadFailed,
   loadStatistics,
-  selectedDate,
   statistics,
 } = useAdminDailyPerformanceStatistics()
 
@@ -39,7 +39,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 
 <template>
   <main class="performance-page">
-    <AdminSectionHeader eyebrow="System" title="Wydajność" description="Dzienny obraz wykonania i cięcia dla wybranego działu.">
+    <AdminSectionHeader eyebrow="System" title="Wydajność" description="Wykonanie i cięcie w wybranym okresie dla danego działu.">
       <template #actions><div class="performance-page__filters">
         <Select
           v-model="department"
@@ -49,12 +49,15 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
           aria-label="Dział"
         />
         <DatePicker
-          v-model="selectedDate"
+          v-model="dateRange"
+          selection-mode="range"
           date-format="dd.mm.yy"
+          placeholder="Wybierz zakres dat"
           show-icon
           icon-display="input"
+          show-clear
           fluid
-          aria-label="Dzień statystyk"
+          aria-label="Zakres dat statystyk"
         />
         <Button
           type="button"
@@ -73,7 +76,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
       Nie udało się pobrać statystyk. Sprawdź połączenie z serwerem i spróbuj ponownie.
     </div>
 
-    <p class="performance-page__date"><CalendarDays :size="15" /> {{ formattedDate }}</p>
+    <p class="performance-page__date"><CalendarDays :size="15" /> {{ formattedDateRange }}</p>
 
     <section class="performance-metrics" :aria-busy="isLoading">
       <article>
@@ -99,7 +102,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
         <div class="performance-card__heading">
           <div>
             <span class="performance-card__eyebrow"><UsersRound :size="15" /> Wykonawcy</span>
-            <h2>Ukończone sztuki według użytkownika</h2>
+            <h2>Najaktywniejsi wykonawcy</h2>
           </div>
           <span>sztuki</span>
         </div>
@@ -108,14 +111,14 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
           ref="workerCompletionChart"
           class="performance-chart"
         />
-        <p v-else class="performance-card__empty">Brak ukończonych sztuk tego dnia.</p>
+        <p v-else class="performance-card__empty">Brak ukończonych sztuk w wybranym okresie.</p>
       </article>
 
       <article class="performance-card">
         <div class="performance-card__heading">
           <div>
             <span class="performance-card__eyebrow"><Factory :size="15" /> Tempo wykonania</span>
-            <h2>Średnia z dnia</h2>
+            <h2>Średnia z okresu</h2>
           </div>
         </div>
         <div ref="productionRateChart" class="performance-rate-chart" />
@@ -123,7 +126,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
           {{ formatNumber(statistics.productionRate.completedQty) }} szt. w {{ formatNumber(statistics.productionRate.elapsedMinutes) }} min
         </p>
         <p v-else class="performance-rate-summary">
-          Potrzebne są co najmniej dwa oznaczenia ukończenia tego dnia.
+          Potrzebne są co najmniej dwa oznaczenia ukończenia w jednym dniu.
         </p>
       </article>
 
@@ -161,7 +164,8 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 .performance-page__header h1 { margin: 0; color: #13213a; font-size: 1.7rem; letter-spacing: -.035em; }
 .performance-page__header > div:first-child > span { display: block; margin-top: 7px; color: var(--app-text-muted); font-size: .9rem; }
 .performance-page__filters { display: flex; gap: 8px; align-items: center; }
-.performance-page__filters :deep(.p-select), .performance-page__filters :deep(.p-datepicker) { width: 180px; }
+.performance-page__filters :deep(.p-select) { width: 180px; }
+.performance-page__filters :deep(.p-datepicker) { width: 320px; }
 .performance-page__filters :deep(.p-datepicker-input) { width: 100%; }
 .performance-page__error { padding: 12px 14px; border: 1px solid var(--color-danger-200); border-radius: var(--app-radius); background: var(--color-danger-50); color: var(--app-danger-strong); font-size: .86rem; }
 .performance-page__date { display: flex; align-items: center; gap: 6px; margin: -8px 0 -2px; color: var(--app-text-muted); font-size: .82rem; font-weight: 650; text-transform: capitalize; }

@@ -4,6 +4,8 @@ import { init, type BarSeriesOption, type ECharts, type EChartsOption } from 'ec
 import { uiAnimationDurations } from '@/constants/ui.constants'
 import type { DailyPerformanceStatistics } from '@/types/admin/responses/adminStatistics.response.types'
 
+const maxWorkerChartEntries = 8
+
 export function useAdminDailyPerformanceCharts(
   statistics: Ref<DailyPerformanceStatistics>,
   formatNumber: (value: number) => string,
@@ -97,7 +99,7 @@ function createWorkerCompletionChartOption(
   statistics: DailyPerformanceStatistics,
   formatNumber: (value: number) => string,
 ): EChartsOption {
-  const workers = statistics.workerCompletion
+  const workers = statistics.workerCompletion.slice(0, maxWorkerChartEntries)
 
   return {
     animationDuration: uiAnimationDurations.chart,
