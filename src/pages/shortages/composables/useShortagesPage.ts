@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
-import type { Product } from '@/types/products/responses/products.response.types'
+import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { ShortageInput, ShortagePatchInput } from '@/types/shortages/requests/shortages.request.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -32,6 +32,7 @@ export type ShortageFormState = {
   source: ShortageSourceCode | null
   laserId: number | null
   status: string
+  assignedToId: number | null
   imageFile: File | null
 }
 
@@ -47,6 +48,7 @@ const emptyForm: ShortageFormState = {
   source: null,
   laserId: null,
   status: '',
+  assignedToId: null,
   imageFile: null,
 }
 
@@ -61,6 +63,7 @@ export function useShortagesPage() {
   const statuses = ref<StatusResponse[]>([])
   const lasers = ref<Laser[]>([])
   const products = ref<Product[]>([])
+  const assignees = ref<ProductAssignee[]>([])
   const form = reactive<ShortageFormState>({ ...emptyForm })
   const formVisible = ref(false)
   const formError = ref<string | null>(null)
@@ -80,6 +83,7 @@ export function useShortagesPage() {
   const productsById = computed(() => new Map(products.value.map((product) => [product.id, product])))
   const {
     accessibleDepartments,
+    canEditProductAssignments,
     canEditShortages,
     canUseDepartment,
     currentDepartment,
@@ -120,17 +124,19 @@ export function useShortagesPage() {
     isLoadingPage.value = true
 
     try {
-      const [departmentList, statusList, laserList, productList] = await Promise.all([
+      const [departmentList, statusList, laserList, productList, assigneeList] = await Promise.all([
         departmentsApiClient.getDepartments(true),
         shortagesApiClient.getStatuses(),
         lasersApiClient.getLasers(),
         productsApiClient.getProducts(),
+        productsApiClient.getAssignees(),
       ])
 
       departments.value = departmentList
       statuses.value = statusList
       lasers.value = laserList
       products.value = productList
+      assignees.value = assigneeList
       await loadDepartmentData(departmentSlug.value)
     } finally {
       isLoadingPage.value = false
@@ -213,6 +219,7 @@ export function useShortagesPage() {
       source: shortage.source,
       laserId: shortage.laserId,
       status: shortage.status.code,
+      assignedToId: shortage.product?.assignedToId ?? null,
       imageFile: null,
     })
     formError.value = null
@@ -239,6 +246,7 @@ export function useShortagesPage() {
         savedShortage = await shortagesApiClient.uploadShortageImage(savedShortage.id, form.imageFile)
       }
 
+      savedShortage = await saveProductAssignment(savedShortage)
       upsertShortage(savedShortage)
       formVisible.value = false
       pendingDuplicateInput.value = null
@@ -296,6 +304,19 @@ export function useShortagesPage() {
       )
       upsertShortage(updatedShortage)
       showShortageFieldChanged('Status', updatedShortage)
+    } catch (error) {
+      handleShortageUpdateError(error, shortage.id)
+    }
+  }
+
+  async function changeProductAssignment(shortage: Shortage, assignedToId: number | null): Promise<void> {
+    if (!shortage.productId || shortage.product?.assignedToId === assignedToId) return
+
+    try {
+      const assignment = await productsApiClient.setProductAssignment(shortage.productId, assignedToId)
+      updateProductAssignment(shortage.productId, assignment.assignedTo)
+      upsertShortage(withUpdatedProductAssignment(shortage, assignment.assignedTo))
+      showShortageFieldChanged('Osoba odpowiedzialna', shortage)
     } catch (error) {
       handleShortageUpdateError(error, shortage.id)
     }
@@ -376,6 +397,38 @@ export function useShortagesPage() {
     return { ...patchInput, expectedUpdatedAt }
   }
 
+  async function saveProductAssignment(shortage: Shortage): Promise<Shortage> {
+    if (!form.productId || form.assignedToId === shortage.product?.assignedToId) return shortage
+
+    const assignment = await productsApiClient.setProductAssignment(form.productId, form.assignedToId)
+    updateProductAssignment(form.productId, assignment.assignedTo)
+    return withUpdatedProductAssignment(shortage, assignment.assignedTo)
+  }
+
+  function updateProductAssignment(productId: number, assignedTo: ProductAssignee | null): void {
+    const productIndex = products.value.findIndex((product) => product.id === productId)
+    if (productIndex < 0) return
+
+    products.value[productIndex] = {
+      ...products.value[productIndex],
+      assignedToId: assignedTo?.id ?? null,
+      assignedTo,
+    }
+  }
+
+  function withUpdatedProductAssignment(shortage: Shortage, assignedTo: ProductAssignee | null): Shortage {
+    return {
+      ...shortage,
+      product: shortage.product
+        ? {
+            ...shortage.product,
+            assignedToId: assignedTo?.id ?? null,
+            assignedTo,
+          }
+        : null,
+    }
+  }
+
   function upsertShortage(shortage: Shortage): void {
     if (shortage.department.slug !== departmentSlug.value) {
       shortages.value = shortages.value.filter((item) => item.id !== shortage.id)
@@ -441,8 +494,11 @@ export function useShortagesPage() {
     ...filters,
     accessibleDepartments,
     archiveConfirmVisible,
+    assignees,
     archiveShortage,
     canEditShortages,
+    canEditProductAssignments,
+    changeProductAssignment,
     canUseDepartment,
     changeStatus,
     confirmArchiveShortage,

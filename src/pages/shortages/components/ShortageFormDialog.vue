@@ -12,7 +12,7 @@ import Textarea from 'primevue/textarea'
 
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
-import type { Product } from '@/types/products/responses/products.response.types'
+import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { ShortageFormState } from '../composables/useShortagesPage'
 import { normalizeSearchText } from '@/utils/stringUtils'
@@ -27,6 +27,8 @@ const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{
   form: ShortageFormState
   products: Product[]
+  assignees: ProductAssignee[]
+  canEditProductAssignments: boolean
   statuses: StatusResponse[]
   lasers: Laser[]
   departments: DepartmentResponse[]
@@ -70,6 +72,10 @@ const departmentOptions = computed(() =>
     value: department.slug,
   })),
 )
+const assigneeOptions = computed(() => [
+  { label: 'Bez opiekuna', value: null },
+  ...(props.assignees ?? []).map((assignee) => ({ label: assignee.username, value: assignee.id })),
+])
 
 watch(
   () => [props.form.productId, props.products.length] as const,
@@ -109,6 +115,7 @@ function selectProduct(option: ProductOption | string | null): void {
   props.form.productName = product.model
   props.form.dimension = product.manualDimensions ?? props.form.dimension
   props.form.departmentSlug = product.department.slug
+  props.form.assignedToId = product.assignedToId
 }
 
 function selectImage(event: Event): void {
@@ -201,6 +208,18 @@ function selectImage(event: Event): void {
             option-value="value"
             show-clear
             placeholder="Bez lasera"
+          />
+        </label>
+
+        <label>
+          <span>Osoba odpowiedzialna</span>
+          <Select
+            v-model="form.assignedToId"
+            :options="assigneeOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Bez opiekuna"
+            :disabled="!hasCatalogProduct || !canEditProductAssignments"
           />
         </label>
 

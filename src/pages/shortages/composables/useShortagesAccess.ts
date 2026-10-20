@@ -28,6 +28,10 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
   const canEditShortages = computed(() => hasModuleAccess(modules.shortages, accessLevels.write))
+  const canEditProductAssignments = computed(() =>
+    hasModuleAccess(modules.products, accessLevels.write) &&
+    canAccessDepartment(departmentSlug.value, accessLevels.write),
+  )
 
   function canAccessDepartment(
     departmentSlugValue: string | null | undefined,
@@ -51,6 +55,7 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
   return {
     accessibleDepartments,
     canEditShortages,
+    canEditProductAssignments,
     canUseDepartment,
     currentDepartment,
     requestedDepartmentExists,

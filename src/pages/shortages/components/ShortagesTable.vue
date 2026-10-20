@@ -14,7 +14,7 @@ import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
-import type { Product } from '@/types/products/responses/products.response.types'
+import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
@@ -25,7 +25,9 @@ const props = defineProps<{
   shortages: Shortage[]
   statuses: StatusResponse[]
   productsById: Map<number, Product>
+  assignees: ProductAssignee[]
   canEditShortages: boolean
+  canEditProductAssignments: boolean
   highlightedShortageId: number | null
   lockedShortageIds?: ReadonlySet<number>
   uploadingDxfShortageId: number | null
@@ -36,6 +38,7 @@ const emit = defineEmits<{
   edit: [shortage: Shortage]
   openImage: [preview: ImagePreviewInput]
   status: [shortage: Shortage, status: string]
+  assignment: [shortage: Shortage, assignedToId: number | null]
   uploadDxf: [shortage: Shortage]
 }>()
 
@@ -45,6 +48,10 @@ const statusOptions = computed(() =>
     value: status.code,
   })),
 )
+const assigneeOptions = computed(() => [
+  { label: 'Bez opiekuna', value: null },
+  ...(props.assignees ?? []).map((assignee) => ({ label: assignee.username, value: assignee.id })),
+])
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 
 function getShortageName(shortage: Shortage): string {
@@ -184,6 +191,23 @@ function isShortageLocked(shortage: Shortage): boolean {
           @update:model-value="emit('status', shortage, $event)"
         />
         <Tag v-else :value="shortage.status.label" :style="getStatusStyle(shortage.status)" />
+      </template>
+    </Column>
+
+    <Column header="Osoba odpowiedzialna">
+      <template #body="{ data: shortage }">
+        <Select
+          v-if="shortage.product && canEditProductAssignments"
+          :model-value="shortage.product.assignedToId"
+          :options="assigneeOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="Bez opiekuna"
+          class="shortages-table__assignee-select"
+          :disabled="isShortageLocked(shortage)"
+          @update:model-value="emit('assignment', shortage, $event)"
+        />
+        <span v-else class="shortages-table__muted">{{ shortage.product?.assignedTo?.username || '-' }}</span>
       </template>
     </Column>
 
@@ -389,6 +413,10 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 .shortages-table__status-select {
   min-width: 160px;
+}
+
+.shortages-table__assignee-select {
+  min-width: 170px;
 }
 
 .shortages-table :deep(.shortages-table__laser-badge) {

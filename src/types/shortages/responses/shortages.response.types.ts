@@ -18,6 +18,12 @@ export type Shortage = {
     manualDimensions: string | null
     thumbnailPath: string | null
     imagePath: string | null
+    assignedToId: number | null
+    assignedTo: {
+      id: number
+      username: string
+      avatar: string | null
+    } | null
   } | null
   laserId: number | null
   laser: {

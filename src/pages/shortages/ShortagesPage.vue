@@ -31,8 +31,11 @@ const {
   activeShortages,
   archiveConfirmVisible,
   archiveShortage,
+  assignees,
+  canEditProductAssignments,
   canEditShortages,
   canUseDepartment,
+  changeProductAssignment,
   changeStatus,
   clearFilters,
   confirmArchiveShortage,
@@ -187,7 +190,9 @@ const {
           :shortages="filteredShortages"
           :statuses="statuses"
           :products-by-id="productsById"
+          :assignees="assignees"
           :can-edit-shortages="canEditShortages"
+          :can-edit-product-assignments="canEditProductAssignments"
           :highlighted-shortage-id="highlightedShortageId"
           :locked-shortage-ids="lockedShortageIds"
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
@@ -195,6 +200,7 @@ const {
           @edit="openEditDialog"
           @open-image="openImagePreview"
           @status="changeStatus"
+          @assignment="changeProductAssignment"
           @upload-dxf="uploadProductDxf"
         />
       </section>
@@ -204,6 +210,8 @@ const {
       v-model:visible="formVisible"
       :form="form"
       :products="products"
+      :assignees="assignees"
+      :can-edit-product-assignments="canEditProductAssignments"
       :statuses="statuses"
       :lasers="lasers"
       :departments="accessibleDepartments"
