@@ -6,7 +6,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
-import type { ImagePreviewInput } from '@/composables/media/useImagePreview'
+import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
@@ -27,6 +27,7 @@ const emit = defineEmits<{
   uploadDxf: [item: LaserQueueItem]
   openOrder: [item: LaserQueueItem]
 }>()
+const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 
 function getItemKey(item: LaserQueueItem): string {
   return `${item.source}:${item.id}`
@@ -56,6 +57,14 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
   }
 
   return 'ok'
+}
+
+function getImagePath(item: LaserQueueItem): string | null {
+  return item.product.thumbnailPath || item.product.imagePath || null
+}
+
+function hasItemImage(item: LaserQueueItem): boolean {
+  return isImageAvailable(getImagePath(item))
 }
 </script>
 
@@ -102,8 +111,8 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
           <button
             type="button"
             class="laser-item__image"
-            :disabled="!item.product.thumbnailPath && !item.product.imagePath"
-            :title="item.product.thumbnailPath || item.product.imagePath ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+            :disabled="!hasItemImage(item)"
+            :title="hasItemImage(item) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
             @click="emit('previewImage', {
               imagePath: item.product.imagePath,
               thumbnailPath: item.product.thumbnailPath,
@@ -114,6 +123,7 @@ function getDueDateTone(date: string | null): 'ok' | 'warning' | 'danger' | null
               :thumbnail-path="item.product.thumbnailPath"
               :image-path="item.product.imagePath"
               :alt="getProductName(item)"
+              @error="markImageAsFailed"
             />
           </button>
 

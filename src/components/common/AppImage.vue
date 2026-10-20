@@ -26,6 +26,9 @@ const props = withDefaults(
 )
 
 const failed = ref(false)
+const emit = defineEmits<{
+  error: [sourcePath: string | null]
+}>()
 
 const sourcePath = computed(() => {
   if (props.source) return props.source
@@ -43,6 +46,7 @@ watch(sourcePath, () => {
 
 function handleError(): void {
   failed.value = true
+  emit('error', sourcePath.value)
 }
 </script>
 

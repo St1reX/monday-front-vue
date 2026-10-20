@@ -25,7 +25,7 @@ import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/constants/departments'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import { useImagePreview } from '@/composables/media/useImagePreview'
+import { useImageAvailability, useImagePreview } from '@/composables/media/useImagePreview'
 import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
 import AppImage from '@/components/common/AppImage.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
@@ -68,9 +68,11 @@ const {
 } = useAdminProducts()
 
 const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } = useImagePreview()
+const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 
 function hasProductImage(product: Product): boolean {
-  return Boolean(product.imagePath || product.thumbnailPath)
+  const imagePath = product.thumbnailPath || product.imagePath
+  return isImageAvailable(imagePath)
 }
 
 const animatedTotalProducts = useAnimatedNumber(totalProducts)
@@ -233,6 +235,7 @@ function getProductFilesCount(product: {
               :thumbnail-path="selectedProduct.thumbnailPath"
               :image-path="selectedProduct.imagePath"
               alt=""
+              @error="markImageAsFailed"
             />
           </button>
 

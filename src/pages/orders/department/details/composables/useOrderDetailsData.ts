@@ -22,13 +22,15 @@ export function useOrderDetailsData() {
   const lasers = ref<Laser[]>([])
   const users = ref<ProductAssignee[]>([])
   const isLoadingPage = ref(false)
+  const hasLoadedPageData = ref(false)
 
   const orderId = computed(() => Number(route.params.id))
-  const isPageLoadingVisible = computed(() => isLoadingPage.value && !order.value)
+  const isPageLoadingVisible = computed(() => isLoadingPage.value && !hasLoadedPageData.value)
 
   watch(
     orderId,
     () => {
+      hasLoadedPageData.value = false
       void loadPageData()
     },
     { immediate: true },
@@ -66,6 +68,7 @@ export function useOrderDetailsData() {
       statuses.value = loadedStatuses
       lasers.value = loadedLasers
       users.value = loadedUsers
+      hasLoadedPageData.value = true
       if (scrollPosition) {
         await nextTick()
         requestAnimationFrame(() => {

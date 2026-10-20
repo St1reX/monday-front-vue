@@ -13,7 +13,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
-import type { ImagePreviewInput } from '@/composables/media/useImagePreview'
+import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -45,6 +45,7 @@ const statusOptions = computed(() =>
     value: status.code,
   })),
 )
+const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 
 function getShortageName(shortage: Shortage): string {
   return shortage.product?.model || shortage.productName || 'Brak ręczny'
@@ -60,6 +61,14 @@ function getShortageDimension(shortage: Shortage): string | null {
 
 function getProduct(shortage: Shortage): Product | null {
   return shortage.productId ? props.productsById.get(shortage.productId) ?? null : null
+}
+
+function getImagePath(shortage: Shortage): string | null {
+  return shortage.imagePath || shortage.product?.thumbnailPath || shortage.product?.imagePath || null
+}
+
+function hasShortageImage(shortage: Shortage): boolean {
+  return isImageAvailable(getImagePath(shortage))
 }
 
 function getDxfCount(shortage: Shortage): number {
@@ -128,8 +137,8 @@ function isShortageLocked(shortage: Shortage): boolean {
           <button
             class="shortages-table__thumb"
             type="button"
-            :disabled="!shortage.imagePath && !shortage.product?.thumbnailPath && !shortage.product?.imagePath"
-            title="Otwórz zdjęcie"
+            :disabled="!hasShortageImage(shortage)"
+            :title="hasShortageImage(shortage) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
             @click="emit('openImage', {
               imagePath: shortage.imagePath || shortage.product?.imagePath,
               thumbnailPath: shortage.product?.thumbnailPath,
@@ -141,6 +150,7 @@ function isShortageLocked(shortage: Shortage): boolean {
               :thumbnail-path="shortage.product?.thumbnailPath"
               :image-path="shortage.product?.imagePath"
               :alt="getShortageName(shortage)"
+              @error="markImageAsFailed"
             />
           </button>
           <div>

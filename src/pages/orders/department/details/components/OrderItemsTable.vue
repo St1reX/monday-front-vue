@@ -8,7 +8,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import AppImage from '@/components/common/AppImage.vue'
-import type { ImagePreviewInput } from '@/composables/media/useImagePreview'
+import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
 
@@ -45,6 +45,7 @@ const virtualScrollerOptions = {
 }
 const tableRenderKey = computed(() => props.items.map((item) => item.id).join('-'))
 const visibleColumns = computed(() => new Set(props.visibleColumns))
+const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 const tableColumnWidths: Record<string, number> = {
   product: 320,
   image: 86,
@@ -83,6 +84,14 @@ function isItemLocked(item: OrderItem): boolean {
   return Boolean(props.disabled || props.lockedItemIds?.has(item.id))
 }
 
+function getImagePath(item: OrderItem): string | null {
+  return item.product.thumbnailPath || item.product.imagePath || null
+}
+
+function hasItemImage(item: OrderItem): boolean {
+  return isImageAvailable(getImagePath(item))
+}
+
 </script>
 
 <template>
@@ -114,8 +123,8 @@ function isItemLocked(item: OrderItem): boolean {
         <button
           type="button"
           class="order-items-table__image-button"
-          :disabled="!item.product.thumbnailPath && !item.product.imagePath"
-          :title="item.product.thumbnailPath || item.product.imagePath ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+          :disabled="!hasItemImage(item)"
+          :title="hasItemImage(item) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
           @click="emit('previewImage', {
             imagePath: item.product.imagePath,
             thumbnailPath: item.product.thumbnailPath,
@@ -128,6 +137,7 @@ function isItemLocked(item: OrderItem): boolean {
             :image-path="item.product.imagePath"
             :alt="`Zdjęcie produktu ${item.product.model}`"
             fit="contain"
+            @error="markImageAsFailed"
           />
         </button>
       </template>
