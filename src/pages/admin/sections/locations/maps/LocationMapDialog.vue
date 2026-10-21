@@ -6,7 +6,7 @@ import type {
   LocationKind,
   LocationResponse,
 } from '@/types/locations/responses/locations.response.types'
-import LocationsMap from '@/pages/admin/components/shared/maps/LocationsMap.vue'
+import LocationsMap from '@/pages/admin/sections/shared/maps/LocationsMap.vue'
 import { toCompanyLocationMapPoint } from './locationsMap.utils'
 
 const props = defineProps<{

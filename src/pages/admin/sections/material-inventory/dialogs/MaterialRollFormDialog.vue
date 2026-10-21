@@ -8,6 +8,10 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
+import {
+  defaultMaterialRollLaserName,
+  materialRollAutomaticLaserRules,
+} from '@/constants/material-inventory/materialInventory.const'
 import type { MaterialRollCreatePayload } from '@/types/material-inventory/requests/materialInventory.request.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
@@ -91,9 +95,13 @@ function assignAutomaticLaser(): void {
 }
 
 function getAutomaticLaserName(width: number, hardness: number): string {
-  if (width >= 1100 && width <= 1400 && hardness <= 5) return 'Laser Kamionka'
-  if (width >= 1400 && width <= 1560 && hardness <= 5) return 'Laser Groszek Tomek'
-  return 'Laser Groszek'
+  const matchingRule = materialRollAutomaticLaserRules.find((rule) => (
+    width >= rule.minimumWidth
+    && width <= rule.maximumWidth
+    && hardness <= rule.maximumHardness
+  ))
+
+  return matchingRule?.laserName ?? defaultMaterialRollLaserName
 }
 
 function selectDocument(event: FileUploadSelectEvent): void {

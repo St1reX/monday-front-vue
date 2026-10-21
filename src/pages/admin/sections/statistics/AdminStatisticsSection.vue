@@ -17,7 +17,7 @@ import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import { statisticsDepartments, useAdminStatistics } from './composables/useAdminStatistics'
 import { useAdminStatisticsCharts } from './composables/useAdminStatisticsCharts'
 

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 
-import LocationsMap from '@/pages/admin/components/shared/maps/LocationsMap.vue'
+import LocationsMap from '@/pages/admin/sections/shared/maps/LocationsMap.vue'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 
 const props = defineProps<{

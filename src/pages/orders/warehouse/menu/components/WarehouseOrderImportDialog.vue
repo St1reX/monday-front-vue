@@ -9,7 +9,7 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 
-import ContractorFormDialog from '@/pages/admin/components/contractors/ContractorFormDialog.vue'
+import ContractorFormDialog from '@/pages/admin/sections/contractors/ContractorFormDialog.vue'
 import { useWarehouseOrderImport } from '../composables/useWarehouseOrderImport'
 
 const emit = defineEmits<{ created: [] }>()

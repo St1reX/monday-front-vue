@@ -32,7 +32,7 @@ import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useAdminAnnouncementReadChart } from './composables/useAdminAnnouncementReadChart'
 import { useAdminAnnouncements } from './composables/useAdminAnnouncements'
 import { announcementSortOptions } from './composables/useAdminAnnouncementsFilters'
-import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 
 const {
   announcements,

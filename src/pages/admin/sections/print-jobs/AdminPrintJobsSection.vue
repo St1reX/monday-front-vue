@@ -30,7 +30,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import type { PrintJob } from '@/types/print-jobs/responses/printJobs.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPrintJobs } from './composables/useAdminPrintJobs'

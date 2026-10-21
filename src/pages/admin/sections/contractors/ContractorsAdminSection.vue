@@ -26,7 +26,7 @@ import { useAdminContractors } from './composables/useAdminContractors'
 import { contractorCourierMeta } from '@/constants/contractors/contractorCouriers.const'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AppImage from '@/components/common/AppImage.vue'
 
 const {

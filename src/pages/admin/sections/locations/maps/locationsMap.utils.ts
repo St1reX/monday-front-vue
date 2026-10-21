@@ -1,4 +1,4 @@
-import type { LocationMapPoint } from '@/pages/admin/components/shared/maps/locationMap.types'
+import type { LocationMapPoint } from '@/pages/admin/sections/shared/maps/locationMap.types'
 import type {
   LocationKind,
   LocationResponse,

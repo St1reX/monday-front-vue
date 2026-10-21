@@ -7,7 +7,7 @@ import Select from 'primevue/select'
 import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import { useAdminDepartments } from './composables/useAdminDepartments'
 
 const departments = useAdminDepartments()

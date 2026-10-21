@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LocationsMap from '@/pages/admin/components/shared/maps/LocationsMap.vue'
-import AdminSectionHeader from '@/pages/admin/components/shared/AdminSectionHeader.vue'
+import LocationsMap from '@/pages/admin/sections/shared/maps/LocationsMap.vue'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import { useCompanyLocationsMapData } from './composables/useCompanyLocationsMapData'
 
 const { isLoading, points } = useCompanyLocationsMapData()
