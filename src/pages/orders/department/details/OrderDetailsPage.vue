@@ -160,6 +160,13 @@ function printFilteredItems(): void {
 
   toast.warning('Nie udało się otworzyć wydruku', 'Zezwól przeglądarce na otwieranie nowych kart.')
 }
+
+async function copySku(skuCode: string): Promise<void> {
+  if (!skuCode) return
+
+  await navigator.clipboard.writeText(skuCode)
+  toast.info('SKU skopiowane', skuCode)
+}
 </script>
 
 <template>
@@ -275,6 +282,10 @@ function printFilteredItems(): void {
             <ClipboardCheck :size="16" />
             <span>Kontrola</span>
           </button>
+          <button v-if="canUsePallets" type="button" @click="goToPallets">
+            <Boxes :size="16" />
+            <span>Palety</span>
+          </button>
         </nav>
 
         <div
@@ -286,7 +297,7 @@ function printFilteredItems(): void {
             <Search :size="17" />
             <InputText
               v-model="filters.search"
-              placeholder="Szukaj po SKU, modelu, osobie, palecie, laserze lub uwagach"
+              placeholder="Szukaj po SKU, modelu, uwagach lub wymiarze"
             />
           </span>
           <Select
@@ -333,10 +344,6 @@ function printFilteredItems(): void {
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <button v-if="canUsePallets" type="button" class="order-details-page__action-card" @click="goToPallets">
-            <Boxes :size="18" />
-            <strong>Palety</strong>
-          </button>
           <button type="button" class="order-details-page__action-card" @click="cuttingPalletsVisible = true">
             <Scissors :size="18" />
             <strong>Palety cięcia</strong>
@@ -394,6 +401,7 @@ function printFilteredItems(): void {
           :status-options="statusOptions"
           :user-options="userOptions"
           :visible-columns="visibleTableColumns"
+          @copy-sku="copySku"
           @edit="openEditDialog"
           @preview-image="openImagePreview"
           @update-assignee="changeItemAssignee"

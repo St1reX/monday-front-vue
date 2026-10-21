@@ -10,6 +10,7 @@ type OrderItemsTableColumn = {
 
 const orderItemsTableColumns: OrderItemsTableColumn[] = [
   { key: 'product', label: 'Nazwa', locked: true },
+  { key: 'dimensions', label: 'Wymiar' },
   { key: 'image', label: 'Zdjęcie' },
   { key: 'quantity', label: 'Ilość' },
   { key: 'status', label: 'Status' },
@@ -24,7 +25,7 @@ const defaultVisibleTableColumns = orderItemsTableColumns.map((column) => column
 
 export function useOrderItemsTableColumns(userId: MaybeRef<number | null | undefined>) {
   const tableColumnsStorageKey = computed(
-    () => `monday:order-items-table-columns:${unref(userId) ?? 'anonymous'}`,
+    () => `monday:order-items-table-columns:v2:${unref(userId) ?? 'anonymous'}`,
   )
 
   const visibleTableColumns = useLocalStorageState(

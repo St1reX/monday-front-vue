@@ -34,6 +34,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  copySku: [skuCode: string]
   edit: [item: OrderItem]
   previewImage: [preview: ImagePreviewInput]
   updateStatus: [item: OrderItem, status: string | null]
@@ -53,6 +54,7 @@ const visibleColumns = computed(() => new Set(props.visibleColumns))
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 const tableColumnWidths: Record<string, number> = {
   product: 320,
+  dimensions: 150,
   image: 86,
   quantity: 82,
   status: 170,
@@ -78,10 +80,14 @@ function getRowStyle(item: OrderItem): Record<string, string> {
     }
   }
 
-  if (!item.status?.color) return {}
+  if (!item.status?.color) {
+    return {
+      background: 'linear-gradient(90deg, rgba(220, 38, 38, 0.72) 0, rgba(220, 38, 38, 0.72) 7px, rgba(254, 226, 226, 0.9) 7px, rgba(254, 226, 226, 0.9) 100%)',
+    }
+  }
 
   return {
-    background: `linear-gradient(90deg, ${item.status.color}30 0, ${item.status.color}30 5px, ${item.status.color}18 5px, ${item.status.color}18 100%)`,
+    background: `linear-gradient(90deg, ${item.status.color}c2 0, ${item.status.color}c2 7px, ${item.status.color}42 7px, ${item.status.color}42 100%)`,
   }
 }
 
@@ -132,11 +138,21 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       <template #body="{ data: item }">
         <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
-          <span>
+          <button
+            type="button"
+            class="order-items-table__sku"
+            title="Kliknij, aby skopiować SKU"
+            @click="emit('copySku', item.product.skuCode)"
+          >
             {{ item.product.skuCode }}
-            <template v-if="item.product.manualDimensions"> • {{ item.product.manualDimensions }}</template>
-          </span>
+          </button>
         </div>
+      </template>
+    </Column>
+
+    <Column v-if="isColumnVisible('dimensions')" header="Wymiar" style="width: 150px; min-width: 150px">
+      <template #body="{ data: item }">
+        <span class="order-items-table__dimensions">{{ item.product.manualDimensions || '-' }}</span>
       </template>
     </Column>
 
@@ -183,7 +199,11 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
           @update:model-value="emit('updateStatus', item, $event)"
         >
           <template #value>
-            <Tag :value="item.status?.label ?? '-'" :style="getStatusStyle(item.status)" />
+          <Tag
+            :value="item.status?.label ?? 'Brak statusu'"
+            :severity="item.status ? undefined : 'danger'"
+            :style="getStatusStyle(item.status)"
+          />
           </template>
         </Select>
       </template>
@@ -290,7 +310,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 }
 
 .order-items-table :deep(.p-datatable-tbody > tr:hover > td) {
-  background-color: rgba(246, 249, 255, 0.94);
+  background-color: transparent;
 }
 
 .order-items-table__product {
@@ -301,8 +321,8 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   border-left: 3px solid transparent;
 }
 
-.order-items-table__product span,
-.order-items-table__notes {
+.order-items-table__notes,
+.order-items-table__dimensions {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -317,11 +337,53 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   white-space: normal;
 }
 
-.order-items-table__product span,
-.order-items-table__notes {
+.order-items-table__notes,
+.order-items-table__dimensions {
   color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 750;
+}
+
+.order-items-table__sku {
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: default;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 850;
+  line-height: 1.25;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-items-table__sku:hover,
+.order-items-table__sku:focus-visible {
+  color: var(--app-primary);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+
+.order-items-table__sku:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.order-items-table__dimensions {
+  display: block;
+  max-width: 140px;
+  font-size: 0.86rem;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .order-items-table__quantity {
