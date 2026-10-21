@@ -23,13 +23,16 @@ const props = defineProps<{
   importablePalletOptions: Array<Option<number>>
   importPalletId: number | null
   isLoadingImportablePallets: boolean
+  isLoadingPalletOwners: boolean
   isSaving: boolean
+  palletOwnerOptions: Array<Option<number>>
   typeOptions: Array<Option<PalletType>>
 }>()
 
 const emit = defineEmits<{
   importPallet: []
   'load-importable-pallets': []
+  'load-pallet-owners': []
   'update:importPalletId': [value: number | null]
   save: []
 }>()
@@ -96,6 +99,22 @@ watch(visible, (isVisible) => {
       @submit.prevent="emit('save')"
     >
       <Message v-if="error" severity="error">{{ error }}</Message>
+      <label v-if="!form.id">
+        <span>Właściciel palety</span>
+        <Select
+          v-model="form.ownerUserId"
+          :options="palletOwnerOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="Wybierz właściciela"
+          :loading="isLoadingPalletOwners"
+          :disabled="isLoadingPalletOwners || palletOwnerOptions.length === 0"
+          @show="emit('load-pallet-owners')"
+        />
+        <small v-if="!isLoadingPalletOwners && palletOwnerOptions.length === 0">
+          Brak użytkowników z dostępem do tego działu.
+        </small>
+      </label>
       <label>
         <span>Typ</span>
         <Select
@@ -122,7 +141,12 @@ watch(visible, (isVisible) => {
           outlined
           @click="visible = false"
         />
-        <Button type="submit" label="Zapisz" :loading="isSaving" />
+        <Button
+          type="submit"
+          label="Zapisz"
+          :disabled="!form.id && !form.ownerUserId"
+          :loading="isSaving"
+        />
       </div>
     </form>
 
@@ -276,6 +300,12 @@ watch(visible, (isVisible) => {
   font-size: 0.72rem;
   font-weight: 950;
   text-transform: uppercase;
+}
+
+.order-pallet-form-dialog__form label small {
+  color: var(--app-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .order-pallet-form-dialog__actions {

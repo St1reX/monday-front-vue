@@ -6,10 +6,11 @@ import type { PalletReadyErrorDetails } from '@/types/orders/responses/orders.re
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
-import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
+import type { Order, Pallet, PalletItem, PalletOwner } from '@/types/orders/responses/orders.response.types'
 
 export type PalletForm = {
   id: number | null
+  ownerUserId: number | null
   type: PalletType
   extraWeight: number | null
   manualWeightKg: number | null
@@ -45,8 +46,10 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   const workspaceDialogVisible = ref(false)
   const workspaceError = ref<string | null>(null)
   const importablePallets = ref<Pallet[]>([])
+  const palletOwners = ref<PalletOwner[]>([])
   const importPalletId = ref<number | null>(null)
   const isLoadingImportablePallets = ref(false)
+  const isLoadingPalletOwners = ref(false)
   const palletReadyDialogVisible = ref(false)
   const palletReadyConfirmed = ref(false)
   const palletReadyErrors = ref<string[]>([])
@@ -55,6 +58,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
   const formError = ref<string | null>(null)
   const form = reactive<PalletForm>({
     id: null,
+    ownerUserId: null,
     type: palletTypes.crate,
     extraWeight: null,
     manualWeightKg: null,
@@ -69,9 +73,13 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
       value: pallet.id,
     })),
   )
+  const palletOwnerOptions = computed(() =>
+    palletOwners.value.map((owner) => ({ label: owner.username, value: owner.id })),
+  )
 
   watch(order, () => {
     importablePallets.value = []
+    palletOwners.value = []
     importPalletId.value = null
   })
 
@@ -80,11 +88,13 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     formError.value = null
     Object.assign(form, {
       id: null,
+      ownerUserId: null,
       type: palletTypes.crate,
       extraWeight: null,
       manualWeightKg: null,
     })
     dialogVisible.value = true
+    void loadPalletOwners()
   }
 
   function openEditDialog(pallet: Pallet): void {
@@ -98,6 +108,10 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     if (!order.value) {
       return
     }
+    if (!form.id && !form.ownerUserId) {
+      formError.value = 'Wybierz właściciela palety.'
+      return
+    }
     isSaving.value = true
     formError.value = null
     try {
@@ -108,7 +122,10 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
       }
       const savedPallet = form.id
         ? await ordersApiClient.patchPallet(order.value.id, form.id, payload)
-        : await ordersApiClient.addPallet(order.value.id, payload)
+        : await ordersApiClient.addPallet(order.value.id, {
+            ...payload,
+            ownerUserId: form.ownerUserId!,
+          })
       upsertPallet(savedPallet)
       dialogVisible.value = false
       toast.success('Paleta zapisana', savedPallet.name)
@@ -245,6 +262,21 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     }
   }
 
+  async function loadPalletOwners(): Promise<void> {
+    if (!order.value || isLoadingPalletOwners.value) return
+
+    isLoadingPalletOwners.value = true
+    formError.value = null
+    try {
+      palletOwners.value = await ordersApiClient.getPalletOwners(order.value.id)
+    } catch (error) {
+      formError.value =
+        error instanceof ApiError ? error.message : 'Nie udało się pobrać właścicieli palet.'
+    } finally {
+      isLoadingPalletOwners.value = false
+    }
+  }
+
   async function importPallet(): Promise<void> {
     if (
       !order.value ||
@@ -311,8 +343,10 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     importPallet,
     importPalletId,
     isLoadingImportablePallets,
+    isLoadingPalletOwners,
     isSaving,
     loadImportablePallets,
+    loadPalletOwners,
     markPalletReady,
     openAddDialog,
     openEditDialog,
@@ -320,6 +354,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
     palletReadyConfirmed,
     palletReadyDialogVisible,
     palletReadyErrors,
+    palletOwnerOptions,
     savePallet,
     saveWorkspacePalletItems,
     saveWorkspacePalletParams,

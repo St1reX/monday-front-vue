@@ -171,6 +171,8 @@ export type Pallet = {
   }
 }
 
+export type PalletOwner = NonNullable<Pallet['ownerUser']>
+
 export type CuttingPalletItem = {
   id: number
   orderItemId: number | null

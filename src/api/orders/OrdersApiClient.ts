@@ -8,6 +8,7 @@ import type {
   CuttingPallet,
   CuttingPalletItemUpdate,
   Pallet,
+  PalletOwner,
 } from '@/types/orders/responses/orders.response.types'
 import type {
   OrderItemPatchInput,
@@ -86,6 +87,10 @@ export class OrdersApiClient extends ApiClient {
 
   getImportablePallets(orderId: number): Promise<Pallet[]> {
     return this.get<Pallet[]>(`/orders/${orderId}/pallets/importable`)
+  }
+
+  getPalletOwners(orderId: number): Promise<PalletOwner[]> {
+    return this.get<PalletOwner[]>(`/orders/${orderId}/pallets/owners`)
   }
 
   addPallet(orderId: number, input: PalletInput): Promise<Pallet> {

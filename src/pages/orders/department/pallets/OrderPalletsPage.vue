@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Boxes, Plus, RefreshCw } from '@lucide/vue'
+import { Boxes, Package, Plus, RefreshCw, Weight } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router'
 
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 import OrderPalletDocumentsDialog from './components/OrderPalletDocumentsDialog.vue'
 import OrderPalletFormDialog from './components/OrderPalletFormDialog.vue'
 import OrderPalletsTable from './components/OrderPalletsTable.vue'
@@ -37,10 +38,12 @@ const {
   isPageLoadingVisible,
   isOrderLocked,
   isLoadingImportablePallets,
+  isLoadingPalletOwners,
   isSaving,
   isWorkspaceParametersReadonly,
   isWorkspaceReadonly,
   loadImportablePallets,
+  loadPalletOwners,
   loadPageData,
   markPalletReady,
   openAddDialog,
@@ -50,6 +53,7 @@ const {
   palletReadyConfirmed,
   palletReadyDialogVisible,
   palletReadyErrors,
+  palletOwnerOptions,
   pallets,
   savePallet,
   saveWorkspacePalletItems,
@@ -153,24 +157,16 @@ watch(
     <Message v-else-if="!order" severity="error"> Nie znaleziono zamówienia. </Message>
 
     <template v-else>
-      <section class="order-pallets-page__summary" data-tour="order-pallets-summary">
-        <div>
-          <span>Palety</span>
-          <strong>{{ summary.count }}</strong>
-        </div>
-        <div>
-          <span>Waga zamówienia</span>
-          <strong>{{ summary.orderWeight.toFixed(2) }} kg</strong>
-        </div>
-        <div>
-          <span>Ilość</span>
-          <strong>{{ summary.quantity }} szt.</strong>
-        </div>
-        <div>
-          <span>Waga</span>
-          <strong>{{ summary.weight.toFixed(2) }} kg</strong>
-        </div>
-      </section>
+      <AppStatistics
+        data-tour="order-pallets-summary"
+        aria-label="Podsumowanie palet"
+        :items="[
+          { icon: Boxes, label: 'Palety', value: summary.count },
+          { icon: Weight, label: 'Waga zamówienia', value: `${summary.orderWeight.toFixed(2)} kg` },
+          { icon: Package, label: 'Ilość na paletach', value: `${summary.quantity} szt.` },
+          { icon: Weight, label: 'Waga palet', value: `${summary.weight.toFixed(2)} kg` },
+        ]"
+      />
 
       <OrderPalletsTable
         :can-manage-pallets="canManagePallets"
@@ -192,10 +188,13 @@ watch(
       v-model:import-pallet-id="importPalletId"
       :importable-pallet-options="importablePalletOptions"
       :is-loading-importable-pallets="isLoadingImportablePallets"
+      :is-loading-pallet-owners="isLoadingPalletOwners"
       :is-saving="isSaving"
       :type-options="typeOptions"
+      :pallet-owner-options="palletOwnerOptions"
       @import-pallet="importPallet"
       @load-importable-pallets="loadImportablePallets"
+      @load-pallet-owners="loadPalletOwners"
       @save="savePallet"
     />
 
@@ -246,39 +245,6 @@ watch(
   gap: 16px;
 }
 
-.order-pallets-page__summary > div {
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: var(--app-radius);
-  background: var(--color-white);
-  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
-}
-
-.order-pallets-page__summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.order-pallets-page__summary > div {
-  min-height: 76px;
-  display: grid;
-  gap: 4px;
-  padding: 13px;
-}
-
-.order-pallets-page__summary span {
-  color: var(--app-text-muted);
-  font-size: 0.72rem;
-  font-weight: 950;
-  text-transform: uppercase;
-}
-
-.order-pallets-page__summary strong {
-  color: var(--app-text);
-  font-size: 1.15rem;
-  font-weight: 950;
-}
-
 .order-pallets-page__state {
   min-height: 320px;
   display: grid;
@@ -288,9 +254,4 @@ watch(
   color: var(--app-text-muted);
 }
 
-@media (max-width: 920px) {
-  .order-pallets-page__summary {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 </style>
