@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Gauge,
   Hammer,
+  Layers3,
   PackageOpen,
   RadioTower,
   ShieldCheck,
@@ -117,6 +118,17 @@ const systemTiles: HomeTile[] = [
     icon: Zap,
     href: '/laser',
     moduleSlug: modules.laser,
+    isSpaRoute: true,
+    requiredLevel: 'read',
+  },
+  {
+    key: 'materials',
+    title: 'Materiały',
+    description: 'Rejestr wałków materiału dostępnych dla laserów.',
+    accent: 'steel',
+    icon: Layers3,
+    href: '/materialy',
+    moduleSlug: modules.materialInventory,
     isSpaRoute: true,
     requiredLevel: 'read',
   },
@@ -407,7 +419,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 
 .home-page__tiles {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
 }
 

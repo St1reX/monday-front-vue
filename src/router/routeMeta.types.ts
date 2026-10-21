@@ -9,6 +9,7 @@ export type AppNavigationKey =
   | 'dashboard'
   | 'orders'
   | 'shortages'
+  | 'materials'
   | 'schedule'
   | 'archive'
   | 'announcements'

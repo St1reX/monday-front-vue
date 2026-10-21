@@ -5,7 +5,7 @@ export function printMaterialRollLabel(roll: MaterialRoll): void {
   const printWindow = window.open('', '_blank')
   if (!printWindow) return
 
-  const qrUrl = new URL('/admin', window.location.origin)
+  const qrUrl = new URL('/materialy', window.location.origin)
   qrUrl.searchParams.set('materialRollId', String(roll.id))
   qrUrl.searchParams.set('install', 'true')
 

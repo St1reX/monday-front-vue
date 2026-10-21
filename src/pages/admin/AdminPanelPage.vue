@@ -11,7 +11,6 @@ import {
   Gauge,
   LogOut,
   Map,
-  Layers3,
   Package,
   Printer,
   Settings2,
@@ -55,7 +54,6 @@ import AdminTicketsSection from './sections/tickets/AdminTicketsSection.vue'
 import AdminPermissionsSection from './sections/permissions/AdminPermissionsSection.vue'
 import AdminLocationsSection from './sections/locations/AdminLocationsSection.vue'
 import AdminLocationsMapSection from './sections/locations/maps/AdminLocationsMapSection.vue'
-import MaterialInventorySection from './sections/material-inventory/MaterialInventorySection.vue'
 import AdminDepartmentsSection from './sections/departments/AdminDepartmentsSection.vue'
 import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
@@ -72,7 +70,6 @@ type AdminSection =
   | 'locations-map'
   | 'tickets'
   | 'permissions'
-  | 'material-inventory'
   | 'departments'
 
 type AdminNavigationItem = {
@@ -102,9 +99,7 @@ const easterEggContextMenuItems = [
   },
 ]
 const activeSection = ref<AdminSection>(
-  route.query.materialRollId
-    ? 'material-inventory'
-    : route.query.locationsMap
+  route.query.locationsMap
     ? 'locations-map'
     : route.query.locationType
       ? 'locations'
@@ -135,7 +130,6 @@ const navigationGroups: AdminNavigationGroup[] = [
         ],
       },
       { label: 'Kontrahenci', icon: Building2, section: 'contractors' },
-      { label: 'Materiały', icon: Layers3, section: 'material-inventory' },
     ],
   },
   {
@@ -244,7 +238,7 @@ function selectSection(
   activeSection.value = section
   if (section === 'print-jobs') {
     void router.replace({
-      query: { ...route.query, source: printSource ?? 'production-site', locationType: undefined, materialRollId: undefined, install: undefined },
+      query: { ...route.query, source: printSource ?? 'production-site', locationType: undefined },
     })
     return
   }
@@ -255,15 +249,13 @@ function selectSection(
         source: undefined,
         locationType: locationKind ?? 'production-site',
         locationsMap: undefined,
-        materialRollId: undefined,
-        install: undefined,
       },
     })
     return
   }
   if (section === 'locations-map') {
     void router.replace({
-      query: { ...route.query, source: undefined, locationType: undefined, locationsMap: 'true', materialRollId: undefined, install: undefined },
+      query: { ...route.query, source: undefined, locationType: undefined, locationsMap: 'true' },
     })
     return
   }
@@ -288,8 +280,6 @@ function selectSection(
       locationType: undefined,
       locationsMap: undefined,
       statisticsView: undefined,
-      materialRollId: undefined,
-      install: undefined,
     },
   })
 }
@@ -443,7 +433,6 @@ function openEasterEggContextMenu(event: MouseEvent): void {
       <AdminLocationsMapSection v-else-if="activeSection === 'locations-map'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
       <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
-      <MaterialInventorySection v-else-if="activeSection === 'material-inventory'" />
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
     </SidebarMain>
 

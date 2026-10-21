@@ -11,6 +11,7 @@ import { projectsRoutes } from './routes/projects.routes'
 import { lasersRoutes } from './routes/lasers.routes'
 import { ordersRoutes } from './routes/orders.routes'
 import { adminRoutes } from './routes/admin.routes'
+import { materialsRoutes } from './routes/materials.routes'
 import { errorRoutes } from './routes/errors.routes'
 
 import { registerRouterGuards } from './guards'
@@ -30,6 +31,7 @@ const router = createRouter({
     ...lasersRoutes,
     ...ordersRoutes,
     ...adminRoutes,
+    ...materialsRoutes,
     ...errorRoutes,
   ],
 })
