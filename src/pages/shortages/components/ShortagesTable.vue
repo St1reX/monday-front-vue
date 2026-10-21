@@ -35,6 +35,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   archive: [shortage: Shortage]
+  copySku: [skuCode: string]
   edit: [shortage: Shortage]
   openImage: [preview: ImagePreviewInput]
   status: [shortage: Shortage, status: string]
@@ -58,8 +59,8 @@ function getShortageName(shortage: Shortage): string {
   return shortage.product?.model || shortage.productName || 'Brak ręczny'
 }
 
-function getShortageSku(shortage: Shortage): string {
-  return shortage.product?.skuCode || shortage.skuCode || 'Bez SKU'
+function getShortageSku(shortage: Shortage): string | null {
+  return shortage.product?.skuCode || shortage.skuCode || null
 }
 
 function getShortageDimension(shortage: Shortage): string | null {
@@ -162,10 +163,21 @@ function isShortageLocked(shortage: Shortage): boolean {
           </button>
           <div>
             <strong>{{ getShortageName(shortage) }}</strong>
-            <span>
-              {{ getShortageSku(shortage) }}
-              <template v-if="getShortageDimension(shortage)"> • {{ getShortageDimension(shortage) }}</template>
-            </span>
+            <div class="shortages-table__product-meta">
+              <button
+                v-if="getShortageSku(shortage)"
+                type="button"
+                class="shortages-table__sku"
+                title="Kliknij, aby skopiować SKU"
+                @click="emit('copySku', getShortageSku(shortage) || '')"
+              >
+                {{ getShortageSku(shortage) }}
+              </button>
+              <span v-else>Bez SKU</span>
+              <span v-if="getShortageDimension(shortage)" class="shortages-table__dimensions">
+                • {{ getShortageDimension(shortage) }}
+              </span>
+            </div>
           </div>
         </div>
       </template>
@@ -350,9 +362,9 @@ function isShortageLocked(shortage: Shortage): boolean {
 }
 
 .shortages-table__product {
-  min-width: 250px;
+  min-width: 269px;
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-columns: 65px minmax(0, 1fr);
   align-items: center;
   gap: 11px;
 }
@@ -379,15 +391,61 @@ function isShortageLocked(shortage: Shortage): boolean {
   font-weight: 750;
 }
 
+.shortages-table__sku {
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 850;
+  line-height: 1.25;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortages-table__sku:hover,
+.shortages-table__sku:focus-visible {
+  color: var(--app-primary);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+
+.shortages-table__sku:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.shortages-table__dimensions {
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.shortages-table__product .shortages-table__product-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 .shortages-table__thumb {
-  width: 46px;
-  height: 46px;
+  width: 65px;
+  height: 45px;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  background: var(--color-neutral-50);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--app-text-muted);
   cursor: pointer;
 }
@@ -400,7 +458,19 @@ function isShortageLocked(shortage: Shortage): boolean {
 .shortages-table__thumb :deep(.app-image__placeholder) {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.shortages-table__thumb :deep(.app-image__placeholder) {
+  border: 1px dashed var(--app-border);
+}
+
+.shortages-table__thumb:not(:disabled):hover :deep(img),
+.shortages-table__thumb:not(:disabled):hover :deep(.app-image__placeholder),
+.shortages-table__thumb:not(:disabled):focus-visible :deep(img),
+.shortages-table__thumb:not(:disabled):focus-visible :deep(.app-image__placeholder) {
+  outline: 1px solid var(--app-primary);
 }
 
 .shortages-table__quantity {

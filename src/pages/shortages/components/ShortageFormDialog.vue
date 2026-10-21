@@ -46,6 +46,15 @@ let productSearchTimeout: ReturnType<typeof window.setTimeout> | undefined
 
 const title = computed(() => (props.form.id ? 'Edytuj brak' : 'Dodaj brak'))
 const hasCatalogProduct = computed(() => Boolean(props.form.productId))
+const hasPendingCatalogProduct = computed(
+  () => typeof selectedProduct.value === 'string' && Boolean(selectedProduct.value.trim()),
+)
+const hasManualProductDetails = computed(
+  () =>
+    !hasCatalogProduct.value &&
+    Boolean(props.form.productName.trim() || props.form.dimension.trim() || props.form.imageFile),
+)
+const isCatalogProductMode = computed(() => hasCatalogProduct.value || hasPendingCatalogProduct.value)
 const productOptions = computed(() =>
   props.products.map((product) => ({
     label: `${product.skuCode} - ${product.model}`,
@@ -101,7 +110,12 @@ function searchProducts(event: { query: string }): void {
 
 function selectProduct(option: ProductOption | string | null): void {
   if (typeof option === 'string') {
-    if (!option.trim()) props.form.productId = null
+    if (!option.trim()) {
+      props.form.productId = null
+      props.form.productName = ''
+      props.form.dimension = ''
+      props.form.assignedToId = null
+    }
     return
   }
 
@@ -111,11 +125,16 @@ function selectProduct(option: ProductOption | string | null): void {
   const product = props.products.find((entry) => entry.id === option?.value)
   if (!product) return
 
-  props.form.skuCode = product.skuCode
   props.form.productName = product.model
   props.form.dimension = product.manualDimensions ?? props.form.dimension
   props.form.departmentSlug = product.department.slug
   props.form.assignedToId = product.assignedToId
+}
+
+function save(): void {
+  if (hasPendingCatalogProduct.value) return
+
+  emit('save')
 }
 
 function selectImage(event: Event): void {
@@ -136,8 +155,11 @@ function selectImage(event: Event): void {
       <strong>{{ title }}</strong>
     </template>
 
-    <form class="shortage-form" @submit.prevent="emit('save')">
+    <form class="shortage-form" @submit.prevent="save">
       <Message v-if="error" severity="error">{{ error }}</Message>
+      <Message v-if="hasPendingCatalogProduct" class="shortage-form__catalog-message" severity="warn">
+        Wybierz produkt z listy albo wyczyść pole, aby dodać brak ręcznie.
+      </Message>
 
       <section class="shortage-form__grid">
         <label>
@@ -150,7 +172,8 @@ function selectImage(event: Event): void {
             fluid
             append-to="self"
             class="shortage-form__product-select"
-            placeholder="Wybierz SKU albo zostaw ręcznie"
+            placeholder="Wyszukaj po SKU lub nazwie"
+            :disabled="hasManualProductDetails"
             @complete="searchProducts"
             @update:model-value="selectProduct"
           />
@@ -164,23 +187,18 @@ function selectImage(event: Event): void {
             option-label="label"
             option-value="value"
             placeholder="Dział"
-            :disabled="hasCatalogProduct"
+            :disabled="isCatalogProductMode"
           />
         </label>
 
         <label>
-          <span>SKU</span>
-          <InputText v-model="form.skuCode" placeholder="Opcjonalnie" :disabled="hasCatalogProduct" />
-        </label>
-
-        <label>
           <span>Nazwa / opis</span>
-          <InputText v-model="form.productName" placeholder="Nazwa elementu" :disabled="hasCatalogProduct" />
+          <InputText v-model="form.productName" placeholder="Nazwa elementu" :disabled="isCatalogProductMode" />
         </label>
 
         <label>
           <span>Wymiar</span>
-          <InputText v-model="form.dimension" placeholder="np. 1200 x 300" :disabled="hasCatalogProduct" />
+          <InputText v-model="form.dimension" placeholder="np. 1200 x 300" :disabled="isCatalogProductMode" />
         </label>
 
         <label>
@@ -232,20 +250,20 @@ function selectImage(event: Event): void {
 
       <label
         class="shortage-form__image"
-        :class="{ 'is-disabled': hasCatalogProduct }"
+        :class="{ 'is-disabled': isCatalogProductMode }"
       >
         <span>Zdjęcie</span>
         <div>
           <ImagePlus :size="19" />
           <strong>{{ form.imageFile?.name || 'Wybierz obraz' }}</strong>
           <small>
-            {{ hasCatalogProduct ? 'Zdjęcie produktu jest zarządzane w katalogu' : 'PNG, JPG, JPEG albo WEBP' }}
+            {{ isCatalogProductMode ? 'Zdjęcie produktu jest zarządzane w katalogu' : 'PNG, JPG, JPEG albo WEBP' }}
           </small>
         </div>
         <input
           type="file"
           accept="image/*"
-          :disabled="hasCatalogProduct"
+          :disabled="isCatalogProductMode"
           @change="selectImage"
         />
       </label>
@@ -258,7 +276,7 @@ function selectImage(event: Event): void {
           outlined
           @click="visible = false"
         />
-        <Button type="submit" label="Zapisz" :loading="isSaving" />
+        <Button type="submit" label="Zapisz" :loading="isSaving" :disabled="hasPendingCatalogProduct" />
       </footer>
     </form>
   </Dialog>
@@ -293,6 +311,10 @@ function selectImage(event: Event): void {
 .shortage-form__product-select :deep(.p-autocomplete-overlay) {
   width: calc(200% + 12px);
   max-width: none;
+}
+
+.shortage-form__catalog-message {
+  margin: 0;
 }
 
 .shortage-form__image {

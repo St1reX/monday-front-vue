@@ -156,7 +156,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('image')" header="Zdjęcie" style="width: 86px; min-width: 86px">
+    <Column v-if="isColumnVisible('image')" header="Zdjęcie" style="width: 96px; min-width: 96px">
       <template #body="{ data: item }">
         <button
           type="button"
@@ -352,7 +352,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   border: 0;
   background: transparent;
   color: var(--app-text-muted);
-  cursor: default;
+  cursor: pointer;
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 850;
@@ -392,10 +392,13 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 }
 
 .order-items-table__image {
-  width: 52px;
-  height: 42px;
-  border: 1px solid var(--app-border);
+  width: 65px;
+  height: 45px;
   border-radius: 6px;
+}
+
+.order-items-table__image.app-image__placeholder {
+  border: 1px dashed var(--app-border);
 }
 
 .order-items-table__image-button {
@@ -407,7 +410,11 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 }
 
 .order-items-table__image-button:not(:disabled):hover .order-items-table__image {
-  border-color: var(--app-primary);
+  outline: 1px solid var(--app-primary);
+}
+
+.order-items-table__image-button:not(:disabled):focus-visible .order-items-table__image {
+  outline: 1px solid var(--app-primary);
 }
 
 .order-items-table__image-button:disabled {

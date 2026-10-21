@@ -24,7 +24,6 @@ export type ShortageFormState = {
   id: number | null
   departmentSlug: string
   productId: number | null
-  skuCode: string
   productName: string
   dimension: string
   quantity: number
@@ -40,7 +39,6 @@ const emptyForm: ShortageFormState = {
   id: null,
   departmentSlug: '',
   productId: null,
-  skuCode: '',
   productName: '',
   dimension: '',
   quantity: 1,
@@ -211,7 +209,6 @@ export function useShortagesPage() {
       id: shortage.id,
       departmentSlug: shortage.department.slug,
       productId: shortage.productId,
-      skuCode: shortage.product?.skuCode ?? shortage.skuCode ?? '',
       productName: shortage.product?.model ?? shortage.productName ?? '',
       dimension: shortage.product?.manualDimensions ?? shortage.dimension ?? '',
       quantity: shortage.quantity,
@@ -375,7 +372,7 @@ export function useShortagesPage() {
     return {
       departmentSlug: form.departmentSlug || currentDepartment.value?.slug || departmentSlug.value,
       productId: form.id ? form.productId : form.productId || undefined,
-      skuCode: normalizeText(form.skuCode || product?.skuCode),
+      skuCode: product?.skuCode,
       productName: normalizeText(form.productName || product?.model),
       dimension: normalizeText(form.dimension || product?.manualDimensions) ?? null,
       quantity: Number(form.quantity) || 1,

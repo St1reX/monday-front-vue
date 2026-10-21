@@ -25,6 +25,9 @@ import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+
+const toast = useAppToast()
 
 const {
   accessibleDepartments,
@@ -76,6 +79,13 @@ const {
   uploadProductDxf,
   uploadingDxfShortageId,
 } = useShortagesPage()
+
+async function copySku(skuCode: string): Promise<void> {
+  if (!skuCode) return
+
+  await navigator.clipboard.writeText(skuCode)
+  toast.info('SKU skopiowane', skuCode)
+}
 </script>
 
 <template>
@@ -197,6 +207,7 @@ const {
           :locked-shortage-ids="lockedShortageIds"
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
           @archive="archiveShortage"
+          @copy-sku="copySku"
           @edit="openEditDialog"
           @open-image="openImagePreview"
           @status="changeStatus"

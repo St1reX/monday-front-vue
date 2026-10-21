@@ -215,7 +215,7 @@ function formatDate(value: Date): string {
 <style scoped>
 .roll-form { display: grid; gap: 24px; }
 .roll-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.roll-form label { display: grid; gap: 7px; color: #46566d; font-size: .78rem; font-weight: 750; }
+.roll-form label { display: grid; align-content: start; gap: 7px; color: #46566d; font-size: .78rem; font-weight: 750; }
 .roll-form label small { color: #7c8ba1; font-size: .7rem; font-weight: 600; }
 .roll-form :deep(.p-inputnumber), .roll-form :deep(.p-select) { width: 100%; }
 .roll-form__document { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #e6ebf2; }
