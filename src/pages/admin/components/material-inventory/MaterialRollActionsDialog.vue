@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Archive, Pencil, RotateCcw, Settings2, Trash2 } from '@lucide/vue'
+import { Archive, Pencil, Printer, RotateCcw, Settings2, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 
@@ -16,9 +16,10 @@ const emit = defineEmits<{
   archive: []
   unarchive: []
   delete: []
+  print: []
 }>()
 
-function run(action: 'install' | 'edit' | 'archive' | 'unarchive' | 'delete'): void {
+function run(action: 'install' | 'edit' | 'archive' | 'unarchive' | 'delete' | 'print'): void {
   visible.value = false
   switch (action) {
     case 'install':
@@ -35,6 +36,9 @@ function run(action: 'install' | 'edit' | 'archive' | 'unarchive' | 'delete'): v
       return
     case 'delete':
       emit('delete')
+      return
+    case 'print':
+      emit('print')
   }
 }
 </script>
@@ -44,6 +48,7 @@ function run(action: 'install' | 'edit' | 'archive' | 'unarchive' | 'delete'): v
     <template #header><strong>Akcje: {{ roll?.number }}</strong></template>
 
     <div class="roll-actions">
+      <Button v-if="roll" type="button" label="Drukuj etykietę QR" severity="secondary" outlined @click="run('print')"><template #icon><Printer :size="16" /></template></Button>
       <template v-if="archiveView">
         <Button type="button" label="Przywróć do rejestru" severity="secondary" outlined @click="run('unarchive')"><template #icon><RotateCcw :size="16" /></template></Button>
         <Button type="button" label="Usuń trwale" severity="danger" outlined @click="run('delete')"><template #icon><Trash2 :size="16" /></template></Button>

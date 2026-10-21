@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import DatePicker from 'primevue/datepicker'
 import FileUpload, { type FileUploadSelectEvent } from 'primevue/fileupload'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
@@ -36,6 +37,12 @@ const form = reactive<MaterialRollCreatePayload>({
 
 const title = computed(() => (props.roll ? 'Edytuj wałek' : 'Dodaj wałek'))
 const laserOptions = computed(() => props.lasers.filter((laser) => laser.active))
+const isCreating = computed(() => props.roll === null)
+const receivedDate = computed<Date | null>({
+  get: () => parseDate(form.receivedDate),
+  set: (value) => { form.receivedDate = value ? formatDate(value) : '' },
+})
+let laserAssignmentTimeout: ReturnType<typeof setTimeout> | undefined
 
 watch(
   () => [visible.value, props.roll, laserOptions.value.length] as const,
@@ -55,6 +62,21 @@ watch(
   { immediate: true },
 )
 
+watch(
+  [() => visible.value, () => form.width, () => form.hardness, () => laserOptions.value],
+  () => {
+    if (!visible.value || !isCreating.value) return
+
+    if (laserAssignmentTimeout) clearTimeout(laserAssignmentTimeout)
+    laserAssignmentTimeout = setTimeout(assignAutomaticLaser, 250)
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(() => {
+  if (laserAssignmentTimeout) clearTimeout(laserAssignmentTimeout)
+})
+
 function submit(): void {
   emit('save', {
     ...form,
@@ -63,8 +85,32 @@ function submit(): void {
   }, document.value)
 }
 
+function assignAutomaticLaser(): void {
+  const laserName = getAutomaticLaserName(form.width, form.hardness)
+  form.laserId = laserOptions.value.find((laser) => laser.name === laserName)?.id ?? 0
+}
+
+function getAutomaticLaserName(width: number, hardness: number): string {
+  if (width >= 1100 && width <= 1400 && hardness <= 5) return 'Laser Kamionka'
+  if (width >= 1400 && width <= 1560 && hardness <= 5) return 'Laser Groszek Tomek'
+  return 'Laser Groszek'
+}
+
 function selectDocument(event: FileUploadSelectEvent): void {
   document.value = event.files[0] ?? null
+}
+
+function parseDate(value: string): Date | null {
+  if (!value) return null
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+function formatDate(value: Date): string {
+  const year = value.getFullYear()
+  const month = String(value.getMonth() + 1).padStart(2, '0')
+  const day = String(value.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 </script>
 
@@ -85,7 +131,7 @@ function selectDocument(event: FileUploadSelectEvent): void {
         </label>
         <label>
           <span>Data przyjęcia</span>
-          <InputText v-model="form.receivedDate" type="date" required />
+          <DatePicker v-model="receivedDate" date-format="dd.mm.yy" show-icon icon-display="input" fluid />
         </label>
         <label>
           <span>Waga (t)</span>
@@ -108,15 +154,17 @@ function selectDocument(event: FileUploadSelectEvent): void {
           <InputText v-model="form.grade" autocomplete="off" placeholder="np. DX51D" />
         </label>
         <label>
-          <span>Laser</span>
+          <span>{{ isCreating ? 'Laser (dobierany automatycznie)' : 'Laser' }}</span>
           <Select
             v-model="form.laserId"
             :options="laserOptions"
             option-label="name"
             option-value="id"
             placeholder="Wybierz laser"
+            :disabled="isCreating"
             required
           />
+          <small v-if="isCreating">Laser zostanie dobrany po zmianie szerokości lub twardości.</small>
         </label>
       </div>
 
@@ -160,6 +208,7 @@ function selectDocument(event: FileUploadSelectEvent): void {
 .roll-form { display: grid; gap: 24px; }
 .roll-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .roll-form label { display: grid; gap: 7px; color: #46566d; font-size: .78rem; font-weight: 750; }
+.roll-form label small { color: #7c8ba1; font-size: .7rem; font-weight: 600; }
 .roll-form :deep(.p-inputnumber), .roll-form :deep(.p-select) { width: 100%; }
 .roll-form__document { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #e6ebf2; }
 .roll-form__document > div { display: grid; gap: 3px; }.roll-form__document strong { color: #46566d; font-size: .78rem; }.roll-form__document small { color: #7c8ba1; font-size: .72rem; font-weight: 600; }

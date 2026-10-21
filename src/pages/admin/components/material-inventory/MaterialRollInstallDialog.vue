@@ -2,9 +2,9 @@
 import { computed, reactive, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
+import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
 import {
@@ -43,6 +43,10 @@ const canInstall = computed(() => {
   return !form.isPartial
     || (form.partialWeight !== null && form.partialWeight > 0 && form.partialWeight < roll.weight)
 })
+const installDate = computed<Date | null>({
+  get: () => parseDate(form.installDate),
+  set: (value) => { form.installDate = value ? formatDate(value) : '' },
+})
 
 watch(visible, (isVisible) => {
   if (!isVisible) return
@@ -60,6 +64,19 @@ function submit(): void {
     isPartial: form.isPartial,
     partialWeight: form.isPartial ? form.partialWeight ?? undefined : undefined,
   })
+}
+
+function parseDate(value: string): Date | null {
+  if (!value) return null
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+function formatDate(value: Date): string {
+  const year = value.getFullYear()
+  const month = String(value.getMonth() + 1).padStart(2, '0')
+  const day = String(value.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 </script>
 
@@ -79,7 +96,7 @@ function submit(): void {
       </label>
       <label>
         <span>Data założenia</span>
-        <InputText v-model="form.installDate" type="date" required />
+        <DatePicker v-model="installDate" date-format="dd.mm.yy" show-icon icon-display="input" fluid />
       </label>
       <label class="install-form__checkbox"><Checkbox v-model="form.isPartial" binary /><span>Załóż tylko część wałka</span></label>
       <label v-if="form.isPartial">

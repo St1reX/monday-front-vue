@@ -102,7 +102,9 @@ const easterEggContextMenuItems = [
   },
 ]
 const activeSection = ref<AdminSection>(
-  route.query.locationsMap
+  route.query.materialRollId
+    ? 'material-inventory'
+    : route.query.locationsMap
     ? 'locations-map'
     : route.query.locationType
       ? 'locations'
@@ -242,7 +244,7 @@ function selectSection(
   activeSection.value = section
   if (section === 'print-jobs') {
     void router.replace({
-      query: { ...route.query, source: printSource ?? 'production-site', locationType: undefined },
+      query: { ...route.query, source: printSource ?? 'production-site', locationType: undefined, materialRollId: undefined, install: undefined },
     })
     return
   }
@@ -253,13 +255,15 @@ function selectSection(
         source: undefined,
         locationType: locationKind ?? 'production-site',
         locationsMap: undefined,
+        materialRollId: undefined,
+        install: undefined,
       },
     })
     return
   }
   if (section === 'locations-map') {
     void router.replace({
-      query: { ...route.query, source: undefined, locationType: undefined, locationsMap: 'true' },
+      query: { ...route.query, source: undefined, locationType: undefined, locationsMap: 'true', materialRollId: undefined, install: undefined },
     })
     return
   }
@@ -284,6 +288,8 @@ function selectSection(
       locationType: undefined,
       locationsMap: undefined,
       statisticsView: undefined,
+      materialRollId: undefined,
+      install: undefined,
     },
   })
 }

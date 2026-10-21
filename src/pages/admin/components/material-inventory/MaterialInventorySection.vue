@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Box, Expand, Plus, Settings2, Weight } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import { useRoute } from 'vue-router'
 import { materialInventoryApiClient } from '@/api/material-inventory/MaterialInventoryApiClient'
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
@@ -18,14 +19,17 @@ import MaterialRollActionsDialog from './MaterialRollActionsDialog.vue'
 import MaterialRollFormDialog from './MaterialRollFormDialog.vue'
 import MaterialRollInstallDialog from './MaterialRollInstallDialog.vue'
 import MaterialRollsTable from './MaterialRollsTable.vue'
+import { printMaterialRollLabel } from './materialRollLabel'
 import SteelCoilViewer from './SteelCoilViewer.vue'
 
 const confirm = useAppConfirm()
 const toast = useAppToast()
+const route = useRoute()
 const rolls = ref<MaterialRoll[]>([])
 const lasers = ref<Laser[]>([])
 const search = ref('')
 const selectedLaserId = ref<number | null>(null)
+const selectedThicknessRange = ref<string | null>(null)
 const isLoading = ref(false)
 const isSaving = ref(false)
 const archiveMode = ref(false)
@@ -37,6 +41,7 @@ const editedRoll = ref<MaterialRoll | null>(null)
 const rollToInstall = ref<MaterialRoll | null>(null)
 const rollForAction = ref<MaterialRoll | null>(null)
 const isCoilModelLoading = ref(true)
+const hasHandledScannedRoll = ref(false)
 
 const availableRolls = computed(() => rolls.value.filter((roll) => roll.machine === null))
 const installedRolls = computed(() => rolls.value.filter((roll) => roll.machine !== null))
@@ -47,7 +52,7 @@ const animatedAvailableWeight = useAnimatedNumber(availableWeight)
 const animatedInstalledRolls = useAnimatedNumber(computed(() => installedRolls.value.length))
 
 onMounted(() => { void loadData() })
-watch(archiveMode, () => { search.value = ''; selectedLaserId.value = null; void loadData() })
+watch(archiveMode, () => { search.value = ''; selectedLaserId.value = null; selectedThicknessRange.value = null; void loadData() })
 
 async function loadData(): Promise<void> {
   isLoading.value = true
@@ -55,6 +60,7 @@ async function loadData(): Promise<void> {
     const [rollRows, laserRows] = await Promise.all([materialInventoryApiClient.getRolls(archiveMode.value), lasersApiClient.getLasers()])
     rolls.value = rollRows
     lasers.value = laserRows
+    openScannedRollInstall()
   } finally { isLoading.value = false }
 }
 
@@ -62,6 +68,20 @@ function openCreateDialog(): void { editedRoll.value = null; formDialogVisible.v
 function openActionsDialog(roll: MaterialRoll): void { rollForAction.value = roll; actionDialogVisible.value = true }
 function openActionEdit(): void { if (rollForAction.value) { editedRoll.value = rollForAction.value; formDialogVisible.value = true } }
 function openActionInstall(): void { if (rollForAction.value) { rollToInstall.value = rollForAction.value; installDialogVisible.value = true } }
+function printRollLabel(): void { if (rollForAction.value) printMaterialRollLabel(rollForAction.value) }
+
+function openScannedRollInstall(): void {
+  if (hasHandledScannedRoll.value || route.query.install !== 'true') return
+
+  const rollId = Number(route.query.materialRollId)
+  const roll = rolls.value.find((item) => item.id === rollId)
+  hasHandledScannedRoll.value = true
+
+  if (roll && roll.machine === null) {
+    rollToInstall.value = roll
+    installDialogVisible.value = true
+  }
+}
 
 async function saveRoll(payload: MaterialRollCreatePayload, document: File | null): Promise<void> {
   if (isSaving.value) return
@@ -125,10 +145,10 @@ function confirmDeleteDocument(roll: MaterialRoll): void {
   <main class="material-inventory">
     <AdminSectionHeader eyebrow="Katalog" title="Materiały" :description="archiveMode ? 'Zarchiwizowane wałki materiału.' : 'Samodzielny rejestr materiału dostępnego dla laserów.'"><template #actions><div class="material-inventory__header-actions"><Button type="button" :label="archiveMode ? 'Przejdź do rejestru' : 'Pokaż archiwum'" severity="secondary" outlined @click="archiveMode = !archiveMode" /><Button type="button" label="Odśwież" severity="secondary" outlined :loading="isLoading" @click="loadData" /><Button v-if="!archiveMode" type="button" label="Dodaj wałek" @click="openCreateDialog"><template #icon><Plus :size="16" /></template></Button></div></template><template v-if="!archiveMode" #metrics><section class="material-inventory__overview"><div class="inventory-metrics"><article><Box :size="18" /><span>Dostępne wałki</span><strong>{{ animatedAvailableRolls }}</strong></article><article><Weight :size="18" /><span>Dostępna masa</span><strong>{{ formatWeight(animatedAvailableWeight) }} <small>t</small></strong></article><article class="inventory-metrics__accent"><Settings2 :size="18" /><span>Założone obecnie</span><strong>{{ animatedInstalledRolls }}</strong></article></div><button type="button" class="coil-card" @click="modelDialogVisible = true"><SteelCoilViewer :show-loading-status="false" @loaded="isCoilModelLoading = false" @failed="isCoilModelLoading = false" /><template v-if="!isCoilModelLoading"><span><strong>Model materiału</strong><small>Kliknij, aby otworzyć podgląd 3D</small></span><Expand :size="17" /></template><span v-else class="coil-card__loading">Ładowanie modelu…</span></button></section></template></AdminSectionHeader>
     <InstalledRollsPanel v-if="!archiveMode" :rolls="installedRolls" @action="openActionsDialog" />
-    <MaterialRollsTable class="material-inventory__rolls-table" :class="{ 'material-inventory__rolls-table--archive': archiveMode }" v-model:search="search" v-model:selected-laser-id="selectedLaserId" :rolls="displayedRolls" :lasers="lasers" :is-loading="isLoading" :archive-mode="archiveMode" @action="openActionsDialog" @delete-document="confirmDeleteDocument" />
+    <MaterialRollsTable class="material-inventory__rolls-table" :class="{ 'material-inventory__rolls-table--archive': archiveMode }" v-model:search="search" v-model:selected-laser-id="selectedLaserId" v-model:selected-thickness-range="selectedThicknessRange" :rolls="displayedRolls" :lasers="lasers" :is-loading="isLoading" :archive-mode="archiveMode" @action="openActionsDialog" @delete-document="confirmDeleteDocument" />
     <MaterialRollFormDialog v-model:visible="formDialogVisible" :roll="editedRoll" :lasers="lasers" :saving="isSaving" @save="saveRoll" />
     <MaterialRollInstallDialog v-model:visible="installDialogVisible" :roll="rollToInstall" :saving="isSaving" @install="installRoll" />
-    <MaterialRollActionsDialog v-model:visible="actionDialogVisible" :roll="rollForAction" :archive-view="archiveMode" @install="openActionInstall" @edit="openActionEdit" @archive="archiveRoll" @unarchive="unarchiveRoll" @delete="rollForAction && confirmDeleteRoll(rollForAction)" />
+    <MaterialRollActionsDialog v-model:visible="actionDialogVisible" :roll="rollForAction" :archive-view="archiveMode" @print="printRollLabel" @install="openActionInstall" @edit="openActionEdit" @archive="archiveRoll" @unarchive="unarchiveRoll" @delete="rollForAction && confirmDeleteRoll(rollForAction)" />
     <Dialog v-model:visible="modelDialogVisible" modal :draggable="false" :style="{ width: 'min(920px, calc(100vw - 24px))' }"><template #header><strong>Wałek blachy</strong></template><div class="model-dialog"><SteelCoilViewer interactive /><p>Przeciągnij, aby obrócić model; przewijaj, aby przybliżyć.</p></div></Dialog>
   </main>
 </template>

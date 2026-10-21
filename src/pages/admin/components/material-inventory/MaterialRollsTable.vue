@@ -15,6 +15,7 @@ import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 const search = defineModel<string>('search', { required: true })
 const selectedLaserId = defineModel<number | null>('selectedLaserId', { required: true })
+const selectedThicknessRange = defineModel<string | null>('selectedThicknessRange', { required: true })
 const props = defineProps<{
   rolls: MaterialRoll[]
   lasers: Laser[]
@@ -26,11 +27,21 @@ const emit = defineEmits<{
   deleteDocument: [roll: MaterialRoll]
 }>()
 
+const thicknessRangeOptions = [
+  { label: '0,7–0,9 mm', value: '0.7-0.9' },
+  { label: '0,9–1,2 mm', value: '0.9-1.2' },
+  { label: '1,2–1,6 mm', value: '1.2-1.6' },
+]
+
 const filteredRolls = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('pl-PL')
 
   return props.rolls.filter((roll) => {
     if (selectedLaserId.value !== null && roll.laserId !== selectedLaserId.value) return false
+    if (selectedThicknessRange.value) {
+      const [minimumThickness, maximumThickness] = selectedThicknessRange.value.split('-').map(Number)
+      if (roll.thickness < minimumThickness || roll.thickness > maximumThickness) return false
+    }
     if (!query) return true
 
     return [roll.number, roll.grade, roll.laserName, roll.width, roll.thickness]
@@ -50,6 +61,7 @@ function formatDate(value: string): string {
       <div class="rolls-panel__filters">
         <label class="rolls-search"><Search :size="16" /><InputText v-model="search" placeholder="Szukaj po numerze, gatunku lub laserze" /></label>
         <Select v-model="selectedLaserId" class="rolls-laser-filter" :options="lasers" option-label="name" option-value="id" placeholder="Wszystkie lasery" show-clear />
+        <Select v-model="selectedThicknessRange" class="rolls-thickness-filter" :options="thicknessRangeOptions" option-label="label" option-value="value" placeholder="Wszystkie grubości" show-clear />
       </div>
     </div>
     <div v-if="isLoading" class="rolls-state">Ładowanie wałków…</div>
@@ -70,6 +82,6 @@ function formatDate(value: string): string {
 </template>
 
 <style scoped>
-.rolls-panel { overflow: hidden; border: 1px solid #e4e9f2; border-radius: 8px; background: #fff; }.rolls-panel__toolbar { display: flex; gap: 14px; padding: 14px; border-bottom: 1px solid #e4e9f2; }.rolls-panel__filters { display: flex; align-items: center; gap: 10px; width: min(650px, 100%); }.rolls-search { position: relative; flex: 1 1 auto; }.rolls-search svg { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: #7c8ba1; }.rolls-search :deep(.p-inputtext) { width: 100%; padding-left: 38px; }.rolls-laser-filter { flex: 0 0 220px; }.rolls-table-wrap { overflow: auto; }.rolls-table { width: 100%; min-width: 1080px; border-collapse: collapse; }.rolls-table th { padding: 12px 16px; color: #75849a; font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }.rolls-table td { padding: 14px 16px; border-top: 1px solid #eef1f5; color: #45556c; font-size: .82rem; font-weight: 600; white-space: nowrap; }.rolls-table td > strong { color: #172033; }.rolls-table td small { display: block; margin-top: 5px; color: #8491a4; font-size: .7rem; }.rolls-table :deep(.p-tag) { font-size: .68rem; font-weight: 750; }.rolls-table :deep(.laser-badge) { border: 1px solid transparent; }.rolls-table__actions { width: 64px; }.rolls-state { min-height: 240px; display: grid; place-content: center; gap: 9px; color: #7b899d; font-size: .85rem; text-align: center; }.rolls-state strong { color: #4b5a71; }.roll-document { display: flex; align-items: center; gap: 3px; max-width: 190px; }.roll-document a { min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--app-primary); text-decoration: none; }.roll-document a:hover { text-decoration: underline; }.roll-document a span { overflow: hidden; text-overflow: ellipsis; }.roll-document--empty { color: #94a0b1; font-size: .76rem; }
-@media (max-width: 680px) { .rolls-panel__toolbar, .rolls-panel__filters { align-items: stretch; flex-direction: column; }.rolls-panel__filters { width: 100%; }.rolls-laser-filter { flex-basis: auto; width: 100%; } }
+.rolls-panel { overflow: hidden; border: 1px solid #e4e9f2; border-radius: 8px; background: #fff; }.rolls-panel__toolbar { display: flex; gap: 14px; padding: 14px; border-bottom: 1px solid #e4e9f2; }.rolls-panel__filters { display: flex; align-items: center; gap: 10px; width: min(870px, 100%); }.rolls-search { position: relative; flex: 1 1 auto; }.rolls-search svg { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: #7c8ba1; }.rolls-search :deep(.p-inputtext) { width: 100%; padding-left: 38px; }.rolls-laser-filter, .rolls-thickness-filter { flex: 0 0 220px; }.rolls-table-wrap { overflow: auto; }.rolls-table { width: 100%; min-width: 1080px; border-collapse: collapse; }.rolls-table th { padding: 12px 16px; color: #75849a; font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }.rolls-table td { padding: 14px 16px; border-top: 1px solid #eef1f5; color: #45556c; font-size: .82rem; font-weight: 600; white-space: nowrap; }.rolls-table td > strong { color: #172033; }.rolls-table td small { display: block; margin-top: 5px; color: #8491a4; font-size: .7rem; }.rolls-table :deep(.p-tag) { font-size: .68rem; font-weight: 750; }.rolls-table :deep(.laser-badge) { border: 1px solid transparent; }.rolls-table__actions { width: 64px; }.rolls-state { min-height: 240px; display: grid; place-content: center; gap: 9px; color: #7b899d; font-size: .85rem; text-align: center; }.rolls-state strong { color: #4b5a71; }.roll-document { display: flex; align-items: center; gap: 3px; max-width: 190px; }.roll-document a { min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--app-primary); text-decoration: none; }.roll-document a:hover { text-decoration: underline; }.roll-document a span { overflow: hidden; text-overflow: ellipsis; }.roll-document--empty { color: #94a0b1; font-size: .76rem; }
+@media (max-width: 680px) { .rolls-panel__toolbar, .rolls-panel__filters { align-items: stretch; flex-direction: column; }.rolls-panel__filters { width: 100%; }.rolls-laser-filter, .rolls-thickness-filter { flex-basis: auto; width: 100%; } }
 </style>
