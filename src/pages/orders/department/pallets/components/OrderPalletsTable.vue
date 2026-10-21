@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Boxes, CheckCircle2, Pencil, Printer, Share2, Trash2 } from '@lucide/vue'
+import { Boxes, CheckCircle2, Pencil, Printer, Share2, Trash2, UserRound } from '@lucide/vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 
-import { palletStatusCodes } from '@/constants/pallets/pallets.const'
+import {
+  getPalletConstructionWeight,
+  palletStatusCodes,
+} from '@/constants/pallets/pallets.const'
 import type { Pallet } from '@/types/orders/responses/orders.response.types'
 import moment from '@/utils/formatDate'
 import { getStatusStyle } from '@/utils/statusUtils'
@@ -100,6 +103,10 @@ function isPalletOwner(pallet: Pallet): boolean {
             <span class="order-pallets-workspace__eyebrow">{{ selectedPallet.type || 'Paleta' }}</span>
             <h2>{{ selectedPallet.name }}</h2>
             <p>Ukończona: {{ formatDate(selectedPallet.finishedAt) }}</p>
+            <span class="order-pallets-workspace__owner">
+              <UserRound :size="14" />
+              Właściciel: {{ selectedPallet.ownerUser?.username || 'Brak właściciela' }}
+            </span>
           </div>
           <div class="order-pallets-workspace__actions">
             <Button
@@ -154,6 +161,7 @@ function isPalletOwner(pallet: Pallet): boolean {
         <div class="order-pallets-workspace__stats">
           <article><strong>{{ selectedPallet.summary.itemCount }}</strong><span>Pozycje</span></article>
           <article><strong>{{ selectedPallet.summary.quantity }}</strong><span>Sztuki</span></article>
+          <article><strong>{{ getPalletConstructionWeight(selectedPallet.type).toFixed(2) }} kg</strong><span>Waga konstrukcji</span></article>
           <article><strong>{{ selectedPallet.summary.productsWeightKg.toFixed(2) }} kg</strong><span>Waga produktów</span></article>
           <article><strong>{{ selectedPallet.summary.totalWeightKg.toFixed(2) }} kg</strong><span>Waga całkowita</span></article>
         </div>
@@ -314,6 +322,21 @@ function isPalletOwner(pallet: Pallet): boolean {
   text-transform: uppercase;
 }
 
+.order-pallets-workspace__owner {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 18%, transparent);
+  border-radius: 999px;
+  background: var(--color-primary-50);
+  color: var(--app-primary);
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
 .order-pallets-workspace__actions {
   display: flex;
   align-items: center;
@@ -324,7 +347,7 @@ function isPalletOwner(pallet: Pallet): boolean {
 
 .order-pallets-workspace__stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   border-bottom: 1px solid var(--color-neutral-100);
   background: var(--color-neutral-100);

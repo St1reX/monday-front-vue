@@ -12,6 +12,15 @@ export const palletTypes = {
 
 export type PalletType = (typeof palletTypes)[keyof typeof palletTypes]
 
+export const palletConstructionWeights: Record<PalletType, number> = {
+  [palletTypes.euroPallet]: 25,
+  [palletTypes.crate]: 65,
+}
+
+export function getPalletConstructionWeight(type: PalletType | null): number {
+  return type ? palletConstructionWeights[type] : 0
+}
+
 export const palletItemSourceTypes = {
   order: 'order',
   warehouse: 'warehouse',

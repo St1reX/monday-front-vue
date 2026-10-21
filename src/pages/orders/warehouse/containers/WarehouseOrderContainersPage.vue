@@ -31,7 +31,11 @@ import type {
   WarehousePackage,
   WarehousePallet,
 } from '@/types/warehouse/responses/warehouse.response.types'
-import { palletTypes, type PalletType } from '@/constants/pallets/pallets.const'
+import {
+  getPalletConstructionWeight,
+  palletTypes,
+  type PalletType,
+} from '@/constants/pallets/pallets.const'
 import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
 const toast = useAppToast()
@@ -288,7 +292,7 @@ function itemLabel(item: WarehouseContainerItem): string {
   return item.product?.skuCode ?? item.skuCode ?? `Pozycja #${item.id}`
 }
 function palletConstructionWeight(pallet: WarehousePallet): number {
-  return pallet.type === palletTypes.crate ? 65 : pallet.type === palletTypes.euroPallet ? 25 : 0
+  return getPalletConstructionWeight(pallet.type)
 }
 </script>
 
