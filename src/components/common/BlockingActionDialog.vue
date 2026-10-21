@@ -36,6 +36,7 @@ function confirmAction(): void {
   <Dialog
     v-model:visible="visible"
     modal
+    :closable="false"
     :draggable="false"
     class="blocking-action-dialog"
     :style="{ width: 'min(720px, calc(100vw - 24px))' }"

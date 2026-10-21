@@ -20,8 +20,10 @@ import Paginator from 'primevue/paginator'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
+import { contractorsApiClient } from '@/api/contractors/ContractorsApiClient'
 import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import AppImage from '@/components/common/AppImage.vue'
 import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
@@ -36,6 +38,7 @@ const router = useRouter()
 const loader = useLoadSpinner()
 const source = ref<ArchiveSource>('warehouse')
 const warehouseOrders = ref<WarehouseOrder[]>([])
+const companyPhotos = ref(new Map<string, string>())
 const shortages = ref<Shortage[]>([])
 const search = ref('')
 const selectedArchiveDateRange = ref<Date[] | null>(null)
@@ -119,7 +122,17 @@ watch(source, () => void loadArchive())
 async function loadArchive(): Promise<void> {
   await loader.run(async () => {
     if (source.value === 'warehouse') {
-      warehouseOrders.value = await warehouseApiClient.getOrders(true)
+      const [orderRows, contractorRows] = await Promise.all([
+        warehouseApiClient.getOrders(true),
+        contractorsApiClient.getContractors().catch(() => []),
+      ])
+
+      warehouseOrders.value = orderRows
+      companyPhotos.value = new Map(
+        contractorRows.flatMap((contractor) =>
+          contractor.photo ? [[contractor.name, contractor.photo] as const] : [],
+        ),
+      )
       return
     }
     shortages.value = await shortagesApiClient.getShortages({ isArchived: true })
@@ -128,6 +141,9 @@ async function loadArchive(): Promise<void> {
 
 function openOrder(order: WarehouseOrder): void {
   void router.push({ name: 'warehouse-order-details', params: { id: order.id } })
+}
+function getCompanyPhoto(company: string | null): string | null {
+  return company ? companyPhotos.value.get(company) ?? null : null
 }
 function getShortageName(shortage: Shortage): string {
   return shortage.product?.model ?? shortage.productName ?? 'Brak ręczny'
@@ -256,9 +272,13 @@ function formatDateTime(value: string | null): string {
             >
               <td>
                 <div class="warehouse-orders-archive-page__order-cell">
-                  <span class="warehouse-orders-archive-page__company-mark">{{
-                    getAcronym(order.company || order.orderNumber, 3)
-                  }}</span>
+                  <AppImage
+                    class="warehouse-orders-archive-page__company-mark"
+                    :source="getCompanyPhoto(order.company)"
+                    :alt="`Logo ${order.company || order.orderNumber}`"
+                    :fallback-text="getAcronym(order.company || order.orderNumber, 3)"
+                    fit="contain"
+                  />
                   <div>
                     <strong>{{ order.company || 'Zamówienie wewnętrzne' }}</strong
                     ><span><Building2 :size="13" /> {{ order.orderNumber }}</span
@@ -421,16 +441,18 @@ td strong {
   gap: 12px;
 }
 .warehouse-orders-archive-page__company-mark {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--app-primary), #4054ba);
-  color: #fff !important;
+  border: 1px solid #e5eaf1;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
+  color: var(--app-text-muted);
   font-size: 0.78rem;
-  font-weight: 950;
+  font-weight: 900;
 }
 .warehouse-orders-archive-page__order-cell > div {
   min-width: 0;
