@@ -40,6 +40,7 @@ const filteredRolls = computed(() => {
     if (selectedLaserId.value !== null && roll.laserId !== selectedLaserId.value) return false
     if (selectedThicknessRange.value) {
       const [minimumThickness, maximumThickness] = selectedThicknessRange.value.split('-').map(Number)
+      if (minimumThickness === undefined || maximumThickness === undefined) return false
       if (roll.thickness < minimumThickness || roll.thickness > maximumThickness) return false
     }
     if (!query) return true

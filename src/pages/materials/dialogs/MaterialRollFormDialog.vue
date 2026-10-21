@@ -111,6 +111,8 @@ function selectDocument(event: FileUploadSelectEvent): void {
 function parseDate(value: string): Date | null {
   if (!value) return null
   const [year, month, day] = value.split('-').map(Number)
+  if (year === undefined || month === undefined || day === undefined) return null
+
   return new Date(year, month - 1, day)
 }
 

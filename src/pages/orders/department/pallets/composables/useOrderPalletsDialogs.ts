@@ -190,7 +190,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
 
   async function saveWorkspacePalletParams(
     pallet: Pallet,
-    input: Omit<PalletForm, 'id'>,
+    input: Pick<PalletForm, 'type' | 'extraWeight' | 'manualWeightKg'>,
   ): Promise<void> {
     if (!order.value || isWorkspaceReadonly.value) {
       return
