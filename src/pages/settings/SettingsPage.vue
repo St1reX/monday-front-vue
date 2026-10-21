@@ -12,7 +12,6 @@ import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
 import { userSettingsApiClient } from '@/api/user-settings/UserSettingsApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
-import type { AccessLevel } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import AppImage from '@/components/common/AppImage.vue'
@@ -24,7 +23,6 @@ import { avatarFileSchema } from '@/types/user-settings/schemas/userSettings.sch
 type DepartmentAccessItem = {
   id: string | number
   name: string
-  accessLevel: AccessLevel
 }
 
 const authStore = useAuthStore()
@@ -49,7 +47,6 @@ const departmentItems = computed<DepartmentAccessItem[]>(() => {
   return user.value.access.departments.map((department) => ({
     id: department.departmentId,
     name: department.departmentName,
-    accessLevel: department.accessLevel,
   }))
 })
 const accessSummary = computed(() => {
@@ -67,32 +64,6 @@ const passwordInitialValues: ChangePasswordFormInput = {
 
 function openAvatarPicker(): void {
   avatarInput.value?.click()
-}
-
-function getAccessLevelLabel(accessLevel: AccessLevel): string {
-  if (accessLevel === 'manage') {
-    return 'Zarządzanie'
-  }
-
-  if (accessLevel === 'write') {
-    return 'Edycja'
-  }
-
-  return 'Podgląd'
-}
-
-function getAccessLevelSeverity(
-  accessLevel: AccessLevel,
-): 'success' | 'info' | 'secondary' {
-  if (accessLevel === 'manage') {
-    return 'success'
-  }
-
-  if (accessLevel === 'write') {
-    return 'info'
-  }
-
-  return 'secondary'
 }
 
 async function handleAvatarChange(event: Event): Promise<void> {
@@ -248,11 +219,6 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
                     <Building2 :size="18" />
                   </span>
                   <strong>{{ department.name }}</strong>
-                  <Tag
-                    :value="getAccessLevelLabel(department.accessLevel)"
-                    :severity="getAccessLevelSeverity(department.accessLevel)"
-                    rounded
-                  />
                 </div>
               </div>
               <strong v-else>Brak przypisanych działów</strong>

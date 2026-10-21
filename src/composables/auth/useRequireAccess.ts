@@ -11,7 +11,7 @@ export type AccessRequirementMode = 'all' | 'any'
 
 export type AccessRequirement = {
   modules?: Partial<Record<ModuleSlug, AccessLevel>>
-  departments?: Partial<Record<DepartmentSlug, AccessLevel>>
+  departments?: Partial<Record<DepartmentSlug, true>>
   mode?: AccessRequirementMode
   fallback?: RouteLocationRaw
 }
@@ -56,8 +56,8 @@ export function useRequireAccess() {
       ...Object.entries(requirement.modules ?? {}).map(([moduleSlug, accessLevel]) =>
         authStore.hasModuleAccess(moduleSlug as ModuleSlug, accessLevel as AccessLevel),
       ),
-      ...Object.entries(requirement.departments ?? {}).map(([departmentSlug, accessLevel]) =>
-        authStore.hasDepartmentAccess(departmentSlug as DepartmentSlug, accessLevel as AccessLevel),
+      ...Object.keys(requirement.departments ?? {}).map((departmentSlug) =>
+        authStore.hasDepartmentAccess(departmentSlug as DepartmentSlug),
       ),
     ]
 

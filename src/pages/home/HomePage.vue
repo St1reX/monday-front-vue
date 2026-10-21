@@ -19,9 +19,10 @@ import {
 } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
-import type { AccessLevel } from '@/constants/accessLevels'
+import { accessRequirements } from '@/constants/accessRequirements'
 import { departments, type DepartmentSlug } from '@/constants/departments'
-import { modules, type ModuleSlug } from '@/constants/modules'
+import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
 
 type HomeTile = {
@@ -34,11 +35,11 @@ type HomeTile = {
   isSpaRoute?: boolean
   departmentSlug?: DepartmentSlug
   departmentShortcut?: string
-  moduleSlug?: ModuleSlug
-  requiredLevel?: AccessLevel
+  access?: AccessRequirement
 }
 
 const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 
 const productionTiles: HomeTile[] = [
   {
@@ -96,8 +97,7 @@ const systemTiles: HomeTile[] = [
     icon: BellRing,
     href: '/ogloszenia',
     isSpaRoute: true,
-    moduleSlug: modules.announcements,
-    requiredLevel: 'read',
+    access: accessRequirements.announcements,
   },
   {
     key: 'warehouse',
@@ -106,8 +106,7 @@ const systemTiles: HomeTile[] = [
     accent: 'steel',
     icon: PackageOpen,
     href: '/magazyn/zamowienia',
-    moduleSlug: modules.warehouse,
-    requiredLevel: 'read',
+    access: accessRequirements.warehouse,
     isSpaRoute: true,
   },
   {
@@ -117,9 +116,8 @@ const systemTiles: HomeTile[] = [
     accent: 'blue',
     icon: Zap,
     href: '/laser',
-    moduleSlug: modules.laser,
+    access: accessRequirements.laser,
     isSpaRoute: true,
-    requiredLevel: 'read',
   },
   {
     key: 'materials',
@@ -128,9 +126,8 @@ const systemTiles: HomeTile[] = [
     accent: 'steel',
     icon: Layers3,
     href: '/materialy',
-    moduleSlug: modules.materialInventory,
+    access: accessRequirements.materials,
     isSpaRoute: true,
-    requiredLevel: 'read',
   },
   {
     key: 'projects',
@@ -140,8 +137,7 @@ const systemTiles: HomeTile[] = [
     icon: FolderKanban,
     href: '/projekty',
     isSpaRoute: true,
-    moduleSlug: modules.projects,
-    requiredLevel: 'read',
+    access: accessRequirements.projects,
   },
   {
     key: 'admin',
@@ -151,8 +147,7 @@ const systemTiles: HomeTile[] = [
     icon: ShieldCheck,
     href: '/admin',
     isSpaRoute: true,
-    moduleSlug: modules.adminUsers,
-    requiredLevel: 'manage',
+    access: accessRequirements.admin,
   },
 ]
 
@@ -178,14 +173,15 @@ function canOpenTile(tile: HomeTile): boolean {
   }
 
   if (tile.departmentSlug) {
-    return authStore.hasDepartmentAccess(tile.departmentSlug, 'read')
+    return authStore.hasDepartmentAccess(tile.departmentSlug) &&
+      (canAccess(accessRequirements.ordersMenu) || canAccess(accessRequirements.shortages))
   }
 
-  if (!tile.moduleSlug) {
+  if (!tile.access) {
     return false
   }
 
-  return authStore.hasModuleAccess(tile.moduleSlug, tile.requiredLevel ?? 'read')
+  return canAccess(tile.access)
 }
 
 function getTileHref(tile: HomeTile): string {
@@ -193,11 +189,11 @@ function getTileHref(tile: HomeTile): string {
     return tile.href
   }
 
-  if (authStore.hasModuleAccess(modules.orders, 'read')) {
+  if (canAccess(accessRequirements.ordersMenu)) {
     return tile.href
   }
 
-  if (authStore.hasModuleAccess(modules.shortages, 'read')) {
+  if (canAccess(accessRequirements.shortages)) {
     return `/dzialy/${tile.departmentSlug}/braki`
   }
 

@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { accessRequirements } from '@/constants/accessRequirements'
 
 export const adminRoutes: RouteRecordRaw[] = [
   {
@@ -13,11 +12,7 @@ export const adminRoutes: RouteRecordRaw[] = [
       pageTitle: 'Panel admina',
       navigationKey: 'admin',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.adminUsers]: accessLevels.manage,
-        },
-      },
+      access: accessRequirements.admin,
     },
   },
   {
@@ -28,11 +23,7 @@ export const adminRoutes: RouteRecordRaw[] = [
       layout: 'blank',
       pageTitle: 'Easter Egg',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.adminUsers]: accessLevels.manage,
-        },
-      },
+      access: accessRequirements.admin,
     },
   },
 ]

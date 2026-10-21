@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue'
 
-import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
+import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
@@ -15,7 +15,7 @@ export function useOrdersMenuAccess({ departments, departmentSlug }: UseOrdersMe
 
   const accessibleDepartments = computed(() =>
     departments.value.filter((department) =>
-      canAccessDepartment(department.slug, accessLevels.read),
+      canAccessDepartment(department.slug),
     ),
   )
   const currentDepartment = computed(
@@ -32,20 +32,15 @@ export function useOrdersMenuAccess({ departments, departmentSlug }: UseOrdersMe
     () =>
       Boolean(currentDepartment.value) &&
       hasModuleAccess(modules.orders, accessLevels.manage) &&
-      canAccessDepartment(currentDepartment.value!.slug, accessLevels.manage),
+      canAccessDepartment(currentDepartment.value!.slug),
   )
   const canUseChat = computed(() => authStore.hasModuleAccess(modules.chat, accessLevels.read))
 
   function canAccessDepartment(
     departmentSlugValue: string | null | undefined,
-    level: AccessLevel,
   ): boolean {
     if (!departmentSlugValue || !authStore.user) return false
-    return authStore.user.access.departments.some(
-      (access) =>
-        access.departmentSlug === departmentSlugValue &&
-        hasRequiredAccessLevel(access.accessLevel, level),
-    )
+    return authStore.hasDepartmentAccess(departmentSlugValue)
   }
 
   function hasModuleAccess(

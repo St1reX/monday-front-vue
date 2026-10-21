@@ -16,7 +16,6 @@ import type {
 export function useAdminPermissions() {
   const toast = useAppToast()
   const confirm = useAppConfirm()
-  const activeTab = ref<'users' | 'roles'>('users')
   const users = ref<PermissionUser[]>([])
   const roles = ref<PermissionRole[]>([])
   const options = ref<PermissionAccessOptions>({ departments: [], modules: [], roles: [] })
@@ -250,7 +249,7 @@ export function useAdminPermissions() {
   }
 
   return {
-    activeTab, animatedFullDepartmentsCount, animatedRolesCount, animatedUsersCount,
+    animatedFullDepartmentsCount, animatedRolesCount, animatedUsersCount,
     confirmDeleteRole, confirmDeleteUser, editedRole, editedUser, filteredRoles, filteredUsers,
     isLoading, isSaving, levelOptions, openCreateRoleDialog, openCreateUserDialog, openEditRoleDialog,
     openEditUserDialog, openPasswordDialog, options, password, passwordDialogVisible, roleDialogVisible,

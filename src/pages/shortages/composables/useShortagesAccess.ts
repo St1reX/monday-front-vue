@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue'
 
-import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
+import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
@@ -15,7 +15,7 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
 
   const accessibleDepartments = computed(() =>
     departments.value.filter((department) =>
-      canAccessDepartment(department.slug, accessLevels.read),
+      canAccessDepartment(department.slug),
     ),
   )
   const currentDepartment = computed(
@@ -30,19 +30,14 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
   const canEditShortages = computed(() => hasModuleAccess(modules.shortages, accessLevels.write))
   const canEditProductAssignments = computed(() =>
     hasModuleAccess(modules.products, accessLevels.write) &&
-    canAccessDepartment(departmentSlug.value, accessLevels.write),
+    canAccessDepartment(departmentSlug.value),
   )
 
   function canAccessDepartment(
     departmentSlugValue: string | null | undefined,
-    level: AccessLevel,
   ): boolean {
     if (!departmentSlugValue || !authStore.user) return false
-    return authStore.user.access.departments.some(
-      (access) =>
-        access.departmentSlug === departmentSlugValue &&
-        hasRequiredAccessLevel(access.accessLevel, level),
-    )
+    return authStore.hasDepartmentAccess(departmentSlugValue)
   }
 
   function hasModuleAccess(

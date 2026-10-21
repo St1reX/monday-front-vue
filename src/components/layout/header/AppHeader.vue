@@ -24,10 +24,12 @@ import Drawer from 'primevue/drawer'
 import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
-import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
+import { accessRequirements } from '@/constants/accessRequirements'
 import type { DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
+import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { notificationsApiClient } from '@/api/notifications/NotificationsApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useAppTour } from '@/composables/ui/useAppTour'
@@ -45,6 +47,7 @@ type NavigationItem = {
   icon: LucideIcon
   to?: RouteLocationRaw
   departmentRouteName?: 'orders-menu' | 'shortages'
+  access?: AccessRequirement
   disabled?: boolean
 }
 
@@ -52,6 +55,7 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
 const notificationsVisible = ref(false)
@@ -63,20 +67,18 @@ const unreadNotificationsCount = computed(() => notifications.value.length)
 
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu' },
-  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages' },
-  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy' },
-  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum' },
-  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },
-  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia' },
+  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu', access: accessRequirements.ordersMenu },
+  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages', access: accessRequirements.shortages },
+  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy', access: accessRequirements.materials },
+  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum', access: accessRequirements.warehouseArchive },
+  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser', access: accessRequirements.laser },
+  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia', access: accessRequirements.warehouse },
 ])
 
 const activeNavigationKey = computed(() => route.meta.navigationKey)
 const activeDepartmentSlug = computed<DepartmentSlug | undefined>(() => {
   const currentDepartmentSlug = String(route.params.department ?? '') as DepartmentSlug
-  const accessibleDepartments = (authStore.user?.access.departments ?? []).filter(({ accessLevel }) =>
-    hasRequiredAccessLevel(accessLevel, accessLevels.read),
-  )
+  const accessibleDepartments = authStore.user?.access.departments ?? []
 
   return accessibleDepartments.some(({ departmentSlug }) => departmentSlug === currentDepartmentSlug)
     ? currentDepartmentSlug
@@ -86,6 +88,7 @@ const enabledNavigationItems = computed(() =>
   navigationItems.value.filter(
     (navigationItem) =>
       (navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
+      (!navigationItem.access || canAccess(navigationItem.access)) &&
       !navigationItem.disabled,
   ),
 )
