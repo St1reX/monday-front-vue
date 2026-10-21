@@ -344,7 +344,9 @@ export function useOrderDetailsItems({
     readyForWarehouseErrors.value = []
 
     try {
-      setOrder(await ordersApiClient.markReadyForWarehouse(order.value.id))
+      const updatedOrder = await ordersApiClient.markReadyForWarehouse(order.value.id)
+      setOrder(updatedOrder)
+      await refreshItemsAndPallets(updatedOrder.id)
       readyForWarehouseDialogVisible.value = false
       readyForWarehouseConfirmed.value = false
       toast.success('Zamówienie zgłoszone', order.value.name ?? `#${order.value.id}`)

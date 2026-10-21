@@ -34,6 +34,7 @@ export type Order = {
   contractor: OrderContractor | null
   sourceWarehouseOrderId: number | null
   sourceWarehouseOrderType: WarehouseOrderType | null
+  sourceWarehouseOrderNoPallets: boolean
   status: StatusResponse | null
   type: string
   name: string | null

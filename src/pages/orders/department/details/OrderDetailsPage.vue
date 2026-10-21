@@ -465,11 +465,15 @@ function printFilteredItems(): void {
       eyebrow="Uwaga: to zgłosi zamówienie na magazyn"
       title="Zamówienie zostanie przekazane do magazynu"
       confirm-label="Zgłoś do magazynu"
-      confirmation-label="Potwierdzam, że wszystkie pozycje są skończone, przypisane do palet, a palety są zgłoszone do odbioru."
+      :confirmation-label="order?.sourceWarehouseOrderNoPallets
+        ? 'Potwierdzam, że wszystkie pozycje są skończone.'
+        : 'Potwierdzam, że wszystkie pozycje są skończone, przypisane do palet, a palety są zgłoszone do odbioru.'"
       :warnings="[
         'Po zatwierdzeniu zamówienie przejdzie w status wysłany na magazyn.',
         'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma terminalnego statusu.',
-        'Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.',
+        ...(order?.sourceWarehouseOrderNoPallets
+          ? ['Brakujące przypisania zostaną automatycznie uzupełnione pierwszą paletą działu.']
+          : ['Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.']),
       ]"
       :errors="readyForWarehouseErrors"
       :is-loading="isSaving"
