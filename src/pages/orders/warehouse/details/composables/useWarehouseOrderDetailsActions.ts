@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
-import { getWarehouseContainerNames } from '@/utils/warehouseContainerNames'
+import { getWarehouseContainerNames } from '../utils/warehouseContainerNames'
 
 export function useWarehouseOrderDetailsActions(
   order: () => WarehouseOrder | null,
@@ -55,7 +55,10 @@ export function useWarehouseOrderDetailsActions(
   return { exportProducts, refresh }
 }
 
-function toExportRows(items: NonNullable<WarehouseOrder['items']>, isSmallOrder: boolean): unknown[][] {
+function toExportRows(
+  items: NonNullable<WarehouseOrder['items']>,
+  isSmallOrder: boolean,
+): unknown[][] {
   const containerLabel = isSmallOrder ? 'Paczka' : 'Paleta'
 
   return [
@@ -88,9 +91,11 @@ function getSafeSheetName(name: string, index: number, usedNames: Set<string>): 
 }
 
 function toSafeFilePart(value: string): string {
-  return value
-    .trim()
-    .replace(/[\\/?*\[\]:]+/g, '-')
-    .replace(/\s+/g, '_')
-    .replace(/^-+|-+$/g, '') || 'zamowienie'
+  return (
+    value
+      .trim()
+      .replace(/[\\/?*\[\]:]+/g, '-')
+      .replace(/\s+/g, '_')
+      .replace(/^-+|-+$/g, '') || 'zamowienie'
+  )
 }

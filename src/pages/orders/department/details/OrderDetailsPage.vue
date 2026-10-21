@@ -77,6 +77,7 @@ const {
   formError,
   formatDate,
   goToPallets,
+  goToPalletsToAdd,
   isPageLoadingVisible,
   isOrderLocked,
   lockedItemIds,
@@ -398,6 +399,7 @@ function printFilteredItems(): void {
           @update-assignee="changeItemAssignee"
           @update-laser="changeItemLaser"
           @update-pallet="changeItemPallet"
+          @add-pallet="goToPalletsToAdd"
           @update-status="changeItemStatus"
         />
       </section>
@@ -414,6 +416,7 @@ function printFilteredItems(): void {
       :status-options="statusOptions"
       :user-options="userOptions"
       @save="saveItem"
+      @add-pallet="goToPalletsToAdd"
     />
 
     <CuttingPalletsDialog

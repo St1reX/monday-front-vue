@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue'
 
 import type { WarehouseOrderItem } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
-import { getWarehouseContainerNames } from '@/utils/warehouseContainerNames'
+import { getWarehouseContainerNames } from '../utils/warehouseContainerNames'
 
 const props = defineProps<{
   canEditStatuses: boolean
@@ -25,9 +25,7 @@ const partiallyCollectedProductIds = computed(() => {
     occurrences.set(item.productId, (occurrences.get(item.productId) ?? 0) + 1)
   }
 
-  return new Set(
-    [...occurrences].filter(([, count]) => count > 1).map(([productId]) => productId),
-  )
+  return new Set([...occurrences].filter(([, count]) => count > 1).map(([productId]) => productId))
 })
 
 function isPartiallyCollected(item: WarehouseOrderItem): boolean {
@@ -68,7 +66,9 @@ const emit = defineEmits<{
       <template #body="{ data }">
         <strong>{{ data.product.skuCode }}</strong>
         <small>{{ data.product.model }}</small>
-        <span v-if="isPartiallyCollected(data)" class="warehouse-item-partial">Produkt częściowo zrealizowany</span>
+        <span v-if="isPartiallyCollected(data)" class="warehouse-item-partial"
+          >Produkt częściowo zrealizowany</span
+        >
       </template>
     </Column>
     <Column field="product.department.name" header="Dział" style="min-width: 150px" />
@@ -95,23 +95,48 @@ const emit = defineEmits<{
       body-style="text-align: right"
     >
       <template #header>
-        <span class="p-datatable-column-title warehouse-order-items-table__actions-header">Akcje</span>
+        <span class="p-datatable-column-title warehouse-order-items-table__actions-header"
+          >Akcje</span
+        >
       </template>
       <template #body="{ data }">
         <div v-if="canEditStatuses && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
-          <button class="item-action" :disabled="data.status.code === warehouseItemStatusCodes.collected" @click="emit('collect', data)">
+          <button
+            class="item-action"
+            :disabled="data.status.code === warehouseItemStatusCodes.collected"
+            @click="emit('collect', data)"
+          >
             <Check :size="15" /> Zebrane
           </button>
-          <button class="item-action" :disabled="data.status.code !== warehouseItemStatusCodes.notCollected || data.quantity <= 1" @click="emit('collectPartially', data)">
+          <button
+            class="item-action"
+            :disabled="
+              data.status.code !== warehouseItemStatusCodes.notCollected || data.quantity <= 1
+            "
+            @click="emit('collectPartially', data)"
+          >
             <Split :size="15" /> Częściowo
           </button>
-          <button class="item-action" :disabled="data.status.code === warehouseItemStatusCodes.notCollected" @click="emit('uncollect', data)">
+          <button
+            class="item-action"
+            :disabled="data.status.code === warehouseItemStatusCodes.notCollected"
+            @click="emit('uncollect', data)"
+          >
             <X :size="15" /> Niezebrane
           </button>
-          <button class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>
+          <button class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)">
+            <Ellipsis :size="18" />
+          </button>
         </div>
         <span v-else-if="isReadOnly">-</span>
-        <button v-else class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)"><Ellipsis :size="18" /></button>
+        <button
+          v-else
+          class="item-menu-button"
+          title="Akcje pozycji"
+          @click="emit('actions', data)"
+        >
+          <Ellipsis :size="18" />
+        </button>
       </template>
     </Column>
   </DataTable>
@@ -121,7 +146,8 @@ const emit = defineEmits<{
 .warehouse-order-items-table :deep(.p-datatable-tbody td) {
   vertical-align: middle;
 }
-.warehouse-order-items-table :deep(.warehouse-order-items-table__actions-column .p-column-header-content) {
+.warehouse-order-items-table
+  :deep(.warehouse-order-items-table__actions-column .p-column-header-content) {
   width: 100%;
 }
 .warehouse-order-items-table__actions-header {
@@ -130,9 +156,9 @@ const emit = defineEmits<{
   text-align: right;
 }
 .warehouse-order-items-table :deep(.p-paginator) {
-  gap: .3rem;
+  gap: 0.3rem;
   border-top: 1px solid var(--app-border-color, #e2e8f0);
-  padding: .75rem;
+  padding: 0.75rem;
 }
 
 strong,
@@ -160,10 +186,57 @@ small {
   font-weight: 850;
   line-height: 1.2;
 }
-.warehouse-item-status, .warehouse-item-status :deep(.p-tag-label) { color: #fff !important; font-weight: 800; }
-.row-actions { display: inline-grid; grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px; gap: .25rem; padding: .25rem; border: 1px solid var(--app-border-color, #e2e8f0); border-radius: 8px; background: #f8fafc; text-align: left; }
-.item-action { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: .35rem; border: 1px solid transparent; border-radius: 6px; padding: .42rem .58rem; background: #fff; color: var(--app-text-color, #172033); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
-.item-action:hover:not(:disabled), .item-menu-button:hover:not(:disabled) { border-color: #c7d2fe; background: #eff6ff; color: #1d4ed8; }
-.item-action:disabled { cursor: default; background: #e2e8f0; color: #94a3b8; }
-.item-menu-button { display: inline-grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--app-border-color, #cbd5e1); border-radius: 8px; background: #fff; color: var(--app-text-color, #172033); cursor: pointer; }
+.warehouse-item-status,
+.warehouse-item-status :deep(.p-tag-label) {
+  color: #fff !important;
+  font-weight: 800;
+}
+.row-actions {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--app-border-color, #e2e8f0);
+  border-radius: 8px;
+  background: #f8fafc;
+  text-align: left;
+}
+.item-action {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.42rem 0.58rem;
+  background: #fff;
+  color: var(--app-text-color, #172033);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.item-action:hover:not(:disabled),
+.item-menu-button:hover:not(:disabled) {
+  border-color: #c7d2fe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.item-action:disabled {
+  cursor: default;
+  background: #e2e8f0;
+  color: #94a3b8;
+}
+.item-menu-button {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--app-border-color, #cbd5e1);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--app-text-color, #172033);
+  cursor: pointer;
+}
 </style>

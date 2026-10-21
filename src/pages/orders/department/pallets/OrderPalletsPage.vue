@@ -21,6 +21,7 @@ const documentPallet = ref<Pallet | null>(null)
 const { printPackingList, printPalletLabel } = usePalletDocuments()
 const route = useRoute()
 const openedPalletQuery = ref<string | null>(null)
+const openedCreateQuery = ref(false)
 
 const {
   canManagePallets,
@@ -88,9 +89,26 @@ function openPalletFromUrl(): void {
   openEditDialog(pallet)
 }
 
+function openAddDialogFromUrl(): void {
+  if (route.query.create !== 'true') {
+    openedCreateQuery.value = false
+    return
+  }
+  if (!order.value || !canWritePallets.value || isOrderLocked.value || openedCreateQuery.value) return
+
+  openedCreateQuery.value = true
+  openAddDialog()
+}
+
 watch(
   [pallets, () => route.query.pallet],
   () => openPalletFromUrl(),
+  { immediate: true },
+)
+
+watch(
+  [order, canWritePallets, isOrderLocked, () => route.query.create],
+  () => openAddDialogFromUrl(),
   { immediate: true },
 )
 </script>

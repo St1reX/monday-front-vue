@@ -35,6 +35,9 @@ export type OrderItemForm = {
   notes: string
 }
 
+export const addPalletOptionValue = 'add-pallet' as const
+export type PalletOptionValue = number | null | typeof addPalletOptionValue
+
 const defaultFilters: OrderItemFilters = {
   assignedToId: null,
   search: '',
@@ -144,6 +147,7 @@ export function useOrderDetailsItems({
       value: pallet.id,
       locked: pallet.locked,
     })),
+    { label: 'Dodaj nową paletę', value: addPalletOptionValue },
   ])
   const statusOptions = computed(() => [
     { label: 'Puste', value: null },
@@ -364,6 +368,19 @@ export function useOrderDetailsItems({
     })
   }
 
+  function goToPalletsToAdd(): void {
+    if (!order.value) return
+
+    void router.push({
+      name: 'orders-pallets',
+      params: {
+        department: order.value.department.slug,
+        id: order.value.id,
+      },
+      query: { create: 'true' },
+    })
+  }
+
   function clearFilters(): void {
     Object.assign(filters, defaultFilters)
   }
@@ -563,6 +580,7 @@ export function useOrderDetailsItems({
     filters,
     form,
     formError,
+    goToPalletsToAdd,
     getPalletName,
     goToPallets,
     isOrderLocked,

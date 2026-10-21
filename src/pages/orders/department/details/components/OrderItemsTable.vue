@@ -11,6 +11,10 @@ import AppImage from '@/components/common/AppImage.vue'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
+import {
+  addPalletOptionValue,
+  type PalletOptionValue,
+} from '../composables/useOrderDetailsItems'
 
 type Option<TValue> = {
   label: string
@@ -23,7 +27,7 @@ const props = defineProps<{
   lockedItemIds?: ReadonlySet<number>
   items: OrderItem[]
   laserOptions: Array<Option<number | null>>
-  palletOptions: Array<Option<number | null>>
+  palletOptions: Array<Option<PalletOptionValue>>
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
   visibleColumns: string[]
@@ -35,6 +39,7 @@ const emit = defineEmits<{
   updateStatus: [item: OrderItem, status: string | null]
   updateLaser: [item: OrderItem, laserId: number | null]
   updatePallet: [item: OrderItem, palletId: number | null]
+  addPallet: []
   updateAssignee: [item: OrderItem, userId: number | null]
 }>()
 
@@ -84,7 +89,7 @@ function isItemLocked(item: OrderItem): boolean {
   return Boolean(props.disabled || props.lockedItemIds?.has(item.id))
 }
 
-function getPalletOptions(item: OrderItem): Array<Option<number | null>> {
+function getPalletOptions(item: OrderItem): Array<Option<PalletOptionValue>> {
   return props.palletOptions.filter((option) => !option.locked || option.value === item.palletId)
 }
 
@@ -98,6 +103,15 @@ function getImagePath(item: OrderItem): string | null {
 
 function hasItemImage(item: OrderItem): boolean {
   return isImageAvailable(getImagePath(item))
+}
+
+function updatePallet(item: OrderItem, value: PalletOptionValue): void {
+  if (value === addPalletOptionValue) {
+    emit('addPallet')
+    return
+  }
+
+  emit('updatePallet', item, value)
 }
 
 </script>
@@ -212,7 +226,7 @@ function hasItemImage(item: OrderItem): boolean {
           option-value="value"
           class="order-items-table__select"
           :disabled="isItemLocked(item) || isPalletLocked(item)"
-          @update:model-value="emit('updatePallet', item, $event)"
+          @update:model-value="updatePallet(item, $event)"
         />
       </template>
     </Column>

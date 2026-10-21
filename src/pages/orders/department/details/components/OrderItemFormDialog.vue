@@ -8,6 +8,10 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
 import type { OrderItemForm } from '@/pages/orders/department/details/composables/useOrderDetailsPage'
+import {
+  addPalletOptionValue,
+  type PalletOptionValue,
+} from '../composables/useOrderDetailsItems'
 type Option<TValue> = {
   label: string
   value: TValue
@@ -22,7 +26,7 @@ const props = defineProps<{
   form: OrderItemForm
   isSaving: boolean
   laserOptions: Array<Option<number | null>>
-  palletOptions: Array<Option<number | null>>
+  palletOptions: Array<Option<PalletOptionValue>>
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
 }>()
@@ -36,7 +40,17 @@ const isPalletLocked = computed(() =>
 
 const emit = defineEmits<{
   save: []
+  addPallet: []
 }>()
+
+function updatePallet(value: PalletOptionValue): void {
+  if (value === addPalletOptionValue) {
+    emit('addPallet')
+    return
+  }
+
+  props.form.palletId = value
+}
 </script>
 
 <template>
@@ -82,11 +96,12 @@ const emit = defineEmits<{
       <label>
         <span>Paleta</span>
         <Select
-          v-model="form.palletId"
+          :model-value="form.palletId"
           :options="availablePalletOptions"
           option-label="label"
           option-value="value"
           :disabled="isPalletLocked"
+          @update:model-value="updatePallet"
         />
       </label>
 
