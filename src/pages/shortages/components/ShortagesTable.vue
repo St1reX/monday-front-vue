@@ -440,7 +440,9 @@ function isShortageLocked(shortage: Shortage): boolean {
 .shortages-table__thumb {
   width: 65px;
   height: 45px;
+  min-height: 45px;
   display: grid;
+  box-sizing: border-box;
   place-items: center;
   padding: 0;
   border: 0;
@@ -456,10 +458,17 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 .shortages-table__thumb :deep(img),
 .shortages-table__thumb :deep(.app-image__placeholder) {
-  width: 100%;
-  height: 100%;
+  width: 65px;
+  height: 45px;
+  max-width: 65px;
+  max-height: 45px;
+  display: block;
   border-radius: 6px;
   object-fit: contain;
+}
+
+.shortages-table__thumb :deep(.app-image__placeholder) {
+  display: grid;
 }
 
 .shortages-table__thumb :deep(.app-image__placeholder) {

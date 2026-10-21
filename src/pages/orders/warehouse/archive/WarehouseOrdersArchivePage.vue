@@ -317,7 +317,7 @@ function formatDateTime(value: string | null): string {
               <th>Produkt</th>
               <th>Dział</th>
               <th>Ilość</th>
-              <th>Archiwizował</th>
+              <th>Ukończył</th>
               <th>Ukończono</th>
               <th>Dodano</th>
               <th>Archiwizacja</th>
@@ -341,7 +341,7 @@ function formatDateTime(value: string | null): string {
                   shortage.quantity
                 }}</strong>
               </td>
-              <td>{{ shortage.archivedByName || '-' }}</td>
+              <td>{{ shortage.finishedByName || '-' }}</td>
               <td>{{ formatDateTime(shortage.finishedAt) }}</td>
               <td>{{ formatDateTime(shortage.timestamp) }}</td>
               <td>{{ formatDateTime(shortage.archivedAt) }}</td>
