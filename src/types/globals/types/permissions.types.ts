@@ -17,10 +17,16 @@ export type PermissionDepartment = {
   name: string
 }
 
-export type PermissionUserAccess = {
-  id: number
-  name: string
-  accessLevel: AccessLevel
+export type PermissionDepartmentAccess = { id: number; name: string }
+export type PermissionModuleAccess = { id: number; name: string; accessLevel: AccessLevel }
+
+export type PermissionRoleSummary = { id: number; slug: string; name: string }
+
+export type PermissionRole = PermissionRoleSummary & {
+  description: string | null
+  moduleAccesses: PermissionModuleAccess[]
+  createdAt: string
+  updatedAt: string
 }
 
 export type PermissionUser = {
@@ -28,19 +34,27 @@ export type PermissionUser = {
   username: string
   avatar: string | null
   createdAt: string
-  departmentAccesses: PermissionUserAccess[]
-  moduleAccesses: PermissionUserAccess[]
+  role: PermissionRoleSummary | null
+  departmentAccesses: PermissionDepartmentAccess[]
 }
 
 export type PermissionAccessOptions = {
   departments: PermissionDepartment[]
   modules: PermissionModule[]
+  roles: PermissionRoleSummary[]
+}
+
+export type PermissionRoleInput = {
+  slug: string
+  name: string
+  description?: string | null
+  moduleAccesses: { moduleId: number; accessLevel: AccessLevel }[]
 }
 
 export type PermissionUserInput = {
   username: string
-  departmentAccesses: { departmentId: number; accessLevel: AccessLevel }[]
-  moduleAccesses: { moduleId: number; accessLevel: AccessLevel }[]
+  roleId: number
+  departmentAccesses: { departmentId: number }[]
 }
 
 export type CreatePermissionUserInput = PermissionUserInput & { password: string }
