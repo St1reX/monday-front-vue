@@ -10,6 +10,7 @@ import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflo
 import { getWarehouseContainerNames } from '../utils/warehouseContainerNames'
 
 const props = defineProps<{
+  canManageItems: boolean
   canEditStatuses: boolean
   isSmallOrder: boolean
   isReadOnly: boolean
@@ -100,43 +101,37 @@ const emit = defineEmits<{
         >
       </template>
       <template #body="{ data }">
-        <div v-if="canEditStatuses && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
-          <button
-            class="item-action"
-            :disabled="data.status.code === warehouseItemStatusCodes.collected"
-            @click="emit('collect', data)"
-          >
-            <Check :size="15" /> Zebrane
-          </button>
-          <button
-            class="item-action"
-            :disabled="
-              data.status.code !== warehouseItemStatusCodes.notCollected || data.quantity <= 1
-            "
-            @click="emit('collectPartially', data)"
-          >
-            <Split :size="15" /> Częściowo
-          </button>
-          <button
-            class="item-action"
-            :disabled="data.status.code === warehouseItemStatusCodes.notCollected"
-            @click="emit('uncollect', data)"
-          >
-            <X :size="15" /> Niezebrane
-          </button>
+        <div v-if="canManageItems && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
+          <template v-if="canEditStatuses">
+            <button
+              class="item-action"
+              :disabled="data.status.code === warehouseItemStatusCodes.collected"
+              @click="emit('collect', data)"
+            >
+              <Check :size="15" /> Zebrane
+            </button>
+            <button
+              class="item-action"
+              :disabled="
+                data.status.code !== warehouseItemStatusCodes.notCollected || data.quantity <= 1
+              "
+              @click="emit('collectPartially', data)"
+            >
+              <Split :size="15" /> Częściowo
+            </button>
+            <button
+              class="item-action"
+              :disabled="data.status.code === warehouseItemStatusCodes.notCollected"
+              @click="emit('uncollect', data)"
+            >
+              <X :size="15" /> Niezebrane
+            </button>
+          </template>
           <button class="item-menu-button" title="Akcje pozycji" @click="emit('actions', data)">
             <Ellipsis :size="18" />
           </button>
         </div>
-        <span v-else-if="isReadOnly">-</span>
-        <button
-          v-else
-          class="item-menu-button"
-          title="Akcje pozycji"
-          @click="emit('actions', data)"
-        >
-          <Ellipsis :size="18" />
-        </button>
+        <span v-else>-</span>
       </template>
     </Column>
   </DataTable>

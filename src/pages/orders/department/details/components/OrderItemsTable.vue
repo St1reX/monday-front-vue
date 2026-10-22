@@ -23,6 +23,7 @@ type Option<TValue> = {
 }
 
 const props = defineProps<{
+  canEdit: boolean
   disabled?: boolean
   lockedItemIds?: ReadonlySet<number>
   items: OrderItem[]
@@ -92,7 +93,7 @@ function getRowStyle(item: OrderItem): Record<string, string> {
 }
 
 function isItemLocked(item: OrderItem): boolean {
-  return Boolean(props.disabled || props.lockedItemIds?.has(item.id))
+  return Boolean(!props.canEdit || props.disabled || props.lockedItemIds?.has(item.id))
 }
 
 function getPalletOptions(item: OrderItem): Array<Option<PalletOptionValue>> {
@@ -263,7 +264,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
           class="order-items-table__actions"
           :data-tour="item.id === props.items[0]?.id ? 'order-details-edit' : undefined"
         >
-          <Button type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="isItemLocked(item)" @click="emit('edit', item)">
+          <Button v-if="canEdit" type="button" text rounded title="Edytuj" aria-label="Edytuj" :disabled="isItemLocked(item)" @click="emit('edit', item)">
             <Pencil :size="16" />
           </Button>
         </div>

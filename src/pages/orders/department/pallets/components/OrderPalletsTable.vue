@@ -121,6 +121,7 @@ function isPalletOwner(pallet: Pallet): boolean {
               <Printer :size="16" />
             </Button>
             <Button
+              v-if="canWritePallets && !isOrderLocked && isPalletOwner(selectedPallet)"
               type="button"
               label="Edytuj paletę"
               :data-tour="selectedPallet.id === props.pallets[0]?.id ? 'order-pallets-workspace' : undefined"

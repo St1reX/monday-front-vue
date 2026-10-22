@@ -17,4 +17,14 @@ export const materialsAccess = {
       [modules.lasers]: accessLevels.read,
     },
   },
+  write: {
+    modules: {
+      [modules.materialInventory]: accessLevels.write,
+    },
+  },
+  manage: {
+    modules: {
+      [modules.materialInventory]: accessLevels.manage,
+    },
+  },
 } as const satisfies Record<string, AccessRequirement>

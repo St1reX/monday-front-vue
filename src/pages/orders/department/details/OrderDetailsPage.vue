@@ -41,6 +41,8 @@ import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useImagePreview } from '@/composables/media/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { ordersAccess } from '@/constants/access'
 import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
@@ -54,6 +56,7 @@ const {
   openImagePreview,
 } = useImagePreview()
 const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 const { orderItemsTableColumns, visibleTableColumns } = useOrderItemsTableColumns(
   computed(() => authStore.user?.id),
 )
@@ -125,6 +128,11 @@ const requiredPace = computed(() => {
 const canUsePallets = computed(() =>
   !order.value?.sourceWarehouseOrderType || warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType),
 )
+const canEditOrder = computed(() =>
+  Boolean(order.value) &&
+  canAccess(ordersAccess.edit) &&
+  authStore.hasDepartmentAccess(order.value!.department.slug),
+)
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
     item.id === updatedItem.id
@@ -191,6 +199,7 @@ async function copySku(skuCode: string): Promise<void> {
           <RefreshCw :size="18" />
         </Button>
         <Button
+          v-if="canEditOrder"
           type="button"
           label="Zgłoś gotowość"
           :disabled="!canSendToWarehouse"
@@ -393,6 +402,7 @@ async function copySku(skuCode: string): Promise<void> {
         </div>
 
         <OrderItemsTable
+          :can-edit="canEditOrder"
           :disabled="isOrderLocked"
           :items="filteredItems"
           :locked-item-ids="lockedItemIds"
@@ -415,7 +425,7 @@ async function copySku(skuCode: string): Promise<void> {
 
     <OrderItemFormDialog
       v-model:visible="dialogVisible"
-      :can-save="canSaveForm && !isOrderLocked"
+      :can-save="canEditOrder && canSaveForm && !isOrderLocked"
       :error="formError"
       :form="form"
       :is-saving="isSaving"
@@ -429,7 +439,7 @@ async function copySku(skuCode: string): Promise<void> {
 
     <CuttingPalletsDialog
       v-model:visible="cuttingPalletsVisible"
-      :disabled="isOrderLocked"
+      :disabled="isOrderLocked || !canEditOrder"
       :order="order"
       @item-updated="updateCuttingPalletItem"
     />

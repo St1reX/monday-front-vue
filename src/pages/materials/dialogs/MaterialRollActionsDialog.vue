@@ -9,6 +9,8 @@ const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{
   roll: MaterialRoll | null
   archiveView: boolean
+  canManage: boolean
+  canWrite: boolean
 }>()
 const emit = defineEmits<{
   install: []
@@ -50,17 +52,17 @@ function run(action: 'install' | 'edit' | 'archive' | 'unarchive' | 'delete' | '
     <div class="roll-actions">
       <Button v-if="roll" type="button" label="Drukuj etykietę QR" severity="secondary" outlined @click="run('print')"><template #icon><Printer :size="16" /></template></Button>
       <template v-if="archiveView">
-        <Button type="button" label="Przywróć do rejestru" severity="secondary" outlined @click="run('unarchive')"><template #icon><RotateCcw :size="16" /></template></Button>
-        <Button type="button" label="Usuń trwale" severity="danger" outlined @click="run('delete')"><template #icon><Trash2 :size="16" /></template></Button>
+        <Button v-if="canWrite" type="button" label="Przywróć do rejestru" severity="secondary" outlined @click="run('unarchive')"><template #icon><RotateCcw :size="16" /></template></Button>
+        <Button v-if="canManage" type="button" label="Usuń trwale" severity="danger" outlined @click="run('delete')"><template #icon><Trash2 :size="16" /></template></Button>
       </template>
       <template v-else-if="roll?.machine">
-        <Button type="button" label="Archiwizuj wałek" severity="secondary" outlined @click="run('archive')"><template #icon><Archive :size="16" /></template></Button>
+        <Button v-if="canWrite" type="button" label="Archiwizuj wałek" severity="secondary" outlined @click="run('archive')"><template #icon><Archive :size="16" /></template></Button>
       </template>
       <template v-else>
-        <Button type="button" label="Załóż na maszynę" severity="secondary" outlined @click="run('install')"><template #icon><Settings2 :size="16" /></template></Button>
-        <Button type="button" label="Edytuj wałek" severity="secondary" outlined @click="run('edit')"><template #icon><Pencil :size="16" /></template></Button>
-        <Button type="button" label="Archiwizuj wałek" severity="secondary" outlined @click="run('archive')"><template #icon><Archive :size="16" /></template></Button>
-        <Button type="button" label="Usuń trwale" severity="danger" outlined @click="run('delete')"><template #icon><Trash2 :size="16" /></template></Button>
+        <Button v-if="canWrite" type="button" label="Załóż na maszynę" severity="secondary" outlined @click="run('install')"><template #icon><Settings2 :size="16" /></template></Button>
+        <Button v-if="canWrite" type="button" label="Edytuj wałek" severity="secondary" outlined @click="run('edit')"><template #icon><Pencil :size="16" /></template></Button>
+        <Button v-if="canWrite" type="button" label="Archiwizuj wałek" severity="secondary" outlined @click="run('archive')"><template #icon><Archive :size="16" /></template></Button>
+        <Button v-if="canManage" type="button" label="Usuń trwale" severity="danger" outlined @click="run('delete')"><template #icon><Trash2 :size="16" /></template></Button>
       </template>
     </div>
   </Dialog>

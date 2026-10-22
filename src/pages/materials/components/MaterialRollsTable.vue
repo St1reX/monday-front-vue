@@ -21,6 +21,7 @@ const props = defineProps<{
   lasers: Laser[]
   isLoading: boolean
   archiveMode: boolean
+  canWrite: boolean
 }>()
 const emit = defineEmits<{
   action: [roll: MaterialRoll]
@@ -73,7 +74,7 @@ function formatDate(value: string): string {
         <tbody>
           <tr v-for="roll in filteredRolls" :key="roll.id">
             <td><strong>{{ roll.number }}</strong></td><td><small>Twardość: {{ roll.hardness }}</small></td><td>{{ roll.width }} × {{ roll.thickness }} mm</td><td><strong>{{ formatWeight(roll.weight) }} t</strong></td><td><Tag :value="roll.laserName" class="laser-badge" :style="getLaserBadgeStyle(roll.laserName)" /></td>
-            <td><div v-if="roll.documentPath" class="roll-document"><a :href="resolveBackendAssetUrl(roll.documentPath)" target="_blank" rel="noopener noreferrer" :title="roll.documentOriginalName || 'Otwórz dokument'"><FileText :size="15" /><span>{{ roll.documentOriginalName }}</span></a><Button v-if="!archiveMode && roll.machine === null" type="button" severity="secondary" text rounded aria-label="Usuń dokument" @click="emit('deleteDocument', roll)"><template #icon><X :size="14" /></template></Button></div><span v-else class="roll-document--empty">Brak</span></td>
+            <td><div v-if="roll.documentPath" class="roll-document"><a :href="resolveBackendAssetUrl(roll.documentPath)" target="_blank" rel="noopener noreferrer" :title="roll.documentOriginalName || 'Otwórz dokument'"><FileText :size="15" /><span>{{ roll.documentOriginalName }}</span></a><Button v-if="canWrite && !archiveMode && roll.machine === null" type="button" severity="secondary" text rounded aria-label="Usuń dokument" @click="emit('deleteDocument', roll)"><template #icon><X :size="14" /></template></Button></div><span v-else class="roll-document--empty">Brak</span></td>
             <td>{{ formatDate(roll.receivedDate) }}</td><td class="rolls-table__actions"><Button type="button" severity="secondary" text rounded aria-label="Akcje wałka" @click="emit('action', roll)"><template #icon><Ellipsis :size="19" /></template></Button></td>
           </tr>
         </tbody>

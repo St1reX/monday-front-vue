@@ -8,6 +8,16 @@ export const warehouseAccess = {
       [modules.warehouse]: accessLevels.read,
     },
   },
+  write: {
+    modules: {
+      [modules.warehouse]: accessLevels.write,
+    },
+  },
+  manage: {
+    modules: {
+      [modules.warehouse]: accessLevels.manage,
+    },
+  },
   archive: {
     modules: {
       [modules.warehouse]: accessLevels.read,
