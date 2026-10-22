@@ -28,6 +28,7 @@ import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import TableColumnSettingsDialog from '@/components/common/TableColumnSettingsDialog.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
+import AppStatistics from '@/components/layout/AppStatistics.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
@@ -141,6 +142,13 @@ const requiredPace = computed(() => {
 const canUsePallets = computed(() =>
   !order.value?.sourceWarehouseOrderType || warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType),
 )
+const orderStatistics = computed(() => [
+  { icon: ClipboardList, label: 'Pozycje', value: summary.value.totalItems },
+  { icon: Zap, label: 'Tempo wymagane', value: requiredPace.value },
+  ...(canUsePallets.value
+    ? [{ icon: Boxes, label: 'Palety', value: summary.value.palletCount }]
+    : []),
+])
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
     item.id === updatedItem.id
@@ -226,27 +234,11 @@ async function copySku(skuCode: string): Promise<void> {
     <Message v-else-if="!order" severity="error"> Nie znaleziono zamówienia. </Message>
 
     <template v-else>
-      <section
-        class="order-details-page__summary"
+      <AppStatistics
         aria-label="Podsumowanie zamówienia"
+        :items="orderStatistics"
         data-tour="order-details-summary"
-      >
-        <div>
-          <ClipboardList :size="18" />
-          <span>Pozycje</span>
-          <strong>{{ summary.totalItems }}</strong>
-        </div>
-        <div>
-          <Zap :size="18" />
-          <span>Tempo wymagane</span>
-          <strong>{{ requiredPace }}</strong>
-        </div>
-        <div v-if="canUsePallets">
-          <Boxes :size="18" />
-          <span>Palety</span>
-          <strong>{{ summary.palletCount }}</strong>
-        </div>
-      </section>
+      />
 
       <section class="order-details-page__meta">
         <div>
@@ -518,8 +510,7 @@ async function copySku(skuCode: string): Promise<void> {
 
 .order-details-page__table-wrap,
 .order-details-page__workbench,
-.order-details-page__meta,
-.order-details-page__summary > div {
+.order-details-page__meta {
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
   background: var(--color-white);
@@ -533,34 +524,11 @@ async function copySku(skuCode: string): Promise<void> {
   gap: 8px;
 }
 
-.order-details-page__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.order-details-page__summary > div {
-  min-height: 78px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 9px;
-  padding: 13px;
-}
-
-.order-details-page__summary span,
 .order-details-page__meta span {
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 950;
   text-transform: uppercase;
-}
-
-.order-details-page__summary strong {
-  grid-column: 2;
-  color: var(--app-text);
-  font-size: 1.2rem;
-  font-weight: 950;
 }
 
 .order-details-page__meta {
@@ -828,7 +796,6 @@ async function copySku(skuCode: string): Promise<void> {
 }
 
 @media (max-width: 1120px) {
-  .order-details-page__summary,
   .order-details-page__meta,
   .order-details-page__filters {
     grid-template-columns: 1fr 1fr;
@@ -847,7 +814,6 @@ async function copySku(skuCode: string): Promise<void> {
 }
 
 @media (max-width: 640px) {
-  .order-details-page__summary,
   .order-details-page__meta,
   .order-details-page__filters {
     grid-template-columns: 1fr;

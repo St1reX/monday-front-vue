@@ -127,6 +127,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
     class="order-items-table"
     :value="items"
     data-key="id"
+    removable-sort
     scrollable
     scroll-height="calc(100vh - 482px)"
     :row-style="getRowStyle"
