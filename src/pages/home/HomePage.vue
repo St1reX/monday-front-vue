@@ -210,7 +210,7 @@ function canOpenTile(tile: HomeTile): boolean {
   const { access } = tile
 
   if (!access) {
-    return false
+    return true
   }
 
   if (tile.departmentSlug) {
