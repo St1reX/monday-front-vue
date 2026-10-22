@@ -55,7 +55,7 @@ let typingRequestTimer: ReturnType<typeof window.setTimeout> | undefined
 const { user } = storeToRefs(authStore)
 
 const canManageChat = computed(() =>
-  authStore.hasModuleAccess(modules.chat, accessLevels.manage),
+  authStore.hasModuleAccess(modules.orderChat, accessLevels.manage),
 )
 const canSendMessage = computed(() => Boolean(draft.value.trim()) && !isSending.value)
 const messageMenuItems = computed(() => [

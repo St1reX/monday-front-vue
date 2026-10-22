@@ -12,7 +12,7 @@ export const accessRequirements = {
     modules: {
       [modules.orders]: accessLevels.read,
       [modules.products]: accessLevels.read,
-      [modules.laser]: accessLevels.read,
+      [modules.lasers]: accessLevels.read,
     },
   },
   departmentOrderPallets: {
@@ -24,18 +24,18 @@ export const accessRequirements = {
     modules: {
       [modules.shortages]: accessLevels.read,
       [modules.products]: accessLevels.read,
-      [modules.laser]: accessLevels.read,
+      [modules.lasers]: accessLevels.read,
     },
   },
   materials: {
     modules: {
       [modules.materialInventory]: accessLevels.read,
-      [modules.laser]: accessLevels.read,
+      [modules.lasers]: accessLevels.read,
     },
   },
   laser: {
     modules: {
-      [modules.laser]: accessLevels.read,
+      [modules.lasers]: accessLevels.read,
     },
   },
   warehouse: {
@@ -61,7 +61,7 @@ export const accessRequirements = {
   },
   admin: {
     modules: {
-      [modules.adminUsers]: accessLevels.manage,
+      [modules.administration]: accessLevels.manage,
     },
   },
 } as const satisfies Record<string, AccessRequirement>

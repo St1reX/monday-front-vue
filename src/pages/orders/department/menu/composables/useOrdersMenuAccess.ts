@@ -34,7 +34,7 @@ export function useOrdersMenuAccess({ departments, departmentSlug }: UseOrdersMe
       hasModuleAccess(modules.orders, accessLevels.manage) &&
       canAccessDepartment(currentDepartment.value!.slug),
   )
-  const canUseChat = computed(() => authStore.hasModuleAccess(modules.chat, accessLevels.read))
+  const canUseChat = computed(() => authStore.hasModuleAccess(modules.orderChat, accessLevels.read))
 
   function canAccessDepartment(
     departmentSlugValue: string | null | undefined,

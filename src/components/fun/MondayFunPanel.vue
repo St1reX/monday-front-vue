@@ -26,7 +26,7 @@ const terminalLines = ref<TerminalLine[]>([
 ])
 const drawResult = ref('')
 const canOpenGames = computed(() =>
-  authStore.hasModuleAccess(modules.adminUsers, accessLevels.manage),
+  authStore.hasModuleAccess(modules.administration, accessLevels.manage),
 )
 
 const drawOptions = [

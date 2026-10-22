@@ -29,7 +29,7 @@ export const useAuthStore = defineStore('auth', {
       }
 
       const canManageAdmin = state.user.access.modules.some(
-        (access) => access.moduleSlug === modules.adminUsers && hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
+        (access) => access.moduleSlug === modules.administration && hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
       )
       const hasAllDepartments = Object.values(departments).every((departmentSlug) =>
         state.user?.access.departments.some((access) => access.departmentSlug === departmentSlug),
