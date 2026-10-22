@@ -13,6 +13,7 @@ import {
   Map,
   Package,
   Printer,
+  Palette,
   Settings2,
   ShieldCheck,
   Ticket,
@@ -55,6 +56,7 @@ import AdminPermissionsSection from './sections/permissions/AdminPermissionsSect
 import AdminLocationsSection from './sections/locations/AdminLocationsSection.vue'
 import AdminLocationsMapSection from './sections/locations/maps/AdminLocationsMapSection.vue'
 import AdminDepartmentsSection from './sections/departments/AdminDepartmentsSection.vue'
+import AdminStatusesSection from './sections/statuses/AdminStatusesSection.vue'
 import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
@@ -71,6 +73,7 @@ type AdminSection =
   | 'tickets'
   | 'permissions'
   | 'departments'
+  | 'statuses'
 
 type AdminNavigationItem = {
   label: string
@@ -188,6 +191,7 @@ const navigationGroups: AdminNavigationGroup[] = [
         ],
       },
       { label: 'Ustawienia działów', icon: Settings2, section: 'departments' },
+      { label: 'Statusy', icon: Palette, section: 'statuses' },
       { label: 'Uprawnienia', icon: ShieldCheck, section: 'permissions' },
     ],
   },
@@ -434,6 +438,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
       <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
+      <AdminStatusesSection v-else-if="activeSection === 'statuses'" />
     </SidebarMain>
 
     <ContextMenu ref="easterEggContextMenu" :model="easterEggContextMenuItems" />
