@@ -316,6 +316,9 @@ function openDepartmentOrder(
                 }}</span>
               </td>
               <td class="warehouse-compact-status">
+                <span v-if="order.allDepartmentOrdersReady" class="warehouse-departments-ready-badge">
+                  Wszystkie działy gotowe
+                </span>
                 <span
                   class="compact-status-pill"
                   :style="{ backgroundColor: order.status.color || '#607086' }"
@@ -591,6 +594,20 @@ function openDepartmentOrder(
 .warehouse-compact-status {
   min-width: 170px;
   text-align: center;
+}
+.warehouse-departments-ready-badge {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 0.35rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  padding: 0.14rem 0.42rem;
+  background: #ecfdf3;
+  color: #166534;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .compact-status-pill {
   display: inline-flex;

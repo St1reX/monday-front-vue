@@ -48,6 +48,7 @@ export type WarehouseOrder = {
     packagesCount: number
     departmentOrdersCount: number
   }
+  allDepartmentOrdersReady: boolean
   departmentProgress: WarehouseDepartmentProgress[]
   palletProgress: WarehouseLogisticsProgress
   packageProgress: WarehouseLogisticsProgress
