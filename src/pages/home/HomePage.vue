@@ -2,8 +2,10 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
+  Archive,
   BellRing,
   Boxes,
+  CalendarDays,
   CarFront,
   FolderKanban,
   Gauge,
@@ -89,6 +91,15 @@ const productionTiles: HomeTile[] = [
 
 const systemTiles: HomeTile[] = [
   {
+    key: 'schedule',
+    title: 'Grafik',
+    description: 'Plan pracy i harmonogram działów produkcyjnych.',
+    accent: 'blue',
+    icon: CalendarDays,
+    href: '/grafik',
+    isSpaRoute: true,
+  },
+  {
     key: 'announcements',
     title: 'Ogłoszenia',
     description: 'Tablica komunikatów i informacji systemowych.',
@@ -106,6 +117,17 @@ const systemTiles: HomeTile[] = [
     accent: 'steel',
     icon: PackageOpen,
     href: '/magazyn/zamowienia',
+    moduleSlug: modules.warehouse,
+    requiredLevel: 'read',
+    isSpaRoute: true,
+  },
+  {
+    key: 'archive',
+    title: 'Archiwum',
+    description: 'Zakończone zamówienia magazynowe.',
+    accent: 'steel',
+    icon: Archive,
+    href: '/archiwum',
     moduleSlug: modules.warehouse,
     requiredLevel: 'read',
     isSpaRoute: true,
@@ -181,9 +203,7 @@ function canOpenTile(tile: HomeTile): boolean {
     return authStore.hasDepartmentAccess(tile.departmentSlug, 'read')
   }
 
-  if (!tile.moduleSlug) {
-    return false
-  }
+  if (!tile.moduleSlug) return true
 
   return authStore.hasModuleAccess(tile.moduleSlug, tile.requiredLevel ?? 'read')
 }
@@ -419,7 +439,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 
 .home-page__tiles {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 

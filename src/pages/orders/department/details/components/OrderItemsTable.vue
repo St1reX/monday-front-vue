@@ -32,6 +32,7 @@ const props = defineProps<{
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
   columns: TableColumnDefinition[]
+  duplicateProductIds?: ReadonlySet<number>
 }>()
 
 const emit = defineEmits<{
@@ -43,6 +44,7 @@ const emit = defineEmits<{
   updatePallet: [item: OrderItem, palletId: number | null]
   addPallet: []
   updateAssignee: [item: OrderItem, userId: number | null]
+  showDuplicates: [item: OrderItem]
 }>()
 
 const rowHeightPx = 54
@@ -110,6 +112,10 @@ function hasItemImage(item: OrderItem): boolean {
   return isImageAvailable(getImagePath(item))
 }
 
+function hasDuplicates(item: OrderItem): boolean {
+  return Boolean(props.duplicateProductIds?.has(item.productId))
+}
+
 function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   if (value === addPalletOptionValue) {
     emit('addPallet')
@@ -139,14 +145,25 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       <template #body="{ data: item }">
         <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
-          <button
-            type="button"
-            class="order-items-table__sku"
-            title="Kliknij, aby skopiować SKU"
-            @click="emit('copySku', item.product.skuCode)"
-          >
-            {{ item.product.skuCode }}
-          </button>
+          <div class="order-items-table__product-meta">
+            <button
+              type="button"
+              class="order-items-table__sku"
+              title="Kliknij, aby skopiować SKU"
+              @click="emit('copySku', item.product.skuCode)"
+            >
+              {{ item.product.skuCode }}
+            </button>
+            <button
+              v-if="hasDuplicates(item)"
+              type="button"
+              class="order-items-table__duplicate-badge"
+              title="Pokaż wystąpienia produktu w innych zamówieniach"
+              @click="emit('showDuplicates', item)"
+            >
+              Duplikat
+            </button>
+          </div>
         </div>
       </template>
     </Column>
@@ -323,6 +340,14 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   border-left: 3px solid transparent;
 }
 
+.order-items-table__product-meta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .order-items-table__notes,
 .order-items-table__dimensions {
   overflow: hidden;
@@ -370,6 +395,32 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   text-decoration: underline;
   text-decoration-style: dashed;
   text-underline-offset: 3px;
+}
+
+.order-items-table__duplicate-badge {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border: 1px solid #fbbf24;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.order-items-table__duplicate-badge:hover,
+.order-items-table__duplicate-badge:focus-visible {
+  border-color: #f59e0b;
+  background: #fde68a;
+}
+
+.order-items-table__duplicate-badge:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
 }
 
 .order-items-table__sku:focus-visible {

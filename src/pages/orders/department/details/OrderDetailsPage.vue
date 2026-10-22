@@ -2,6 +2,7 @@
 import {
   Boxes,
   ClipboardList,
+  CopyCheck,
   Download,
   Printer,
   ClipboardCheck,
@@ -31,6 +32,9 @@ import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
+import OrderItemDuplicatesDialog, {
+  type OrderItemDuplicate,
+} from './components/OrderItemDuplicatesDialog.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
@@ -41,12 +45,16 @@ import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useImagePreview } from '@/composables/media/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
-import type { CuttingPalletItemUpdate } from '@/types/orders/responses/orders.response.types'
+import type { CuttingPalletItemUpdate, OrderItem } from '@/types/orders/responses/orders.response.types'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
 const isDownloadingDxfArchive = ref(false)
 const tableColumnsDialogVisible = ref(false)
+const duplicateDialogVisible = ref(false)
+const isLoadingDuplicates = ref(false)
+const duplicateItemsByProductId = ref(new Map<number, OrderItemDuplicate[]>())
+const selectedDuplicateItem = ref<OrderItem | null>(null)
 const {
   imagePreviewTitle,
   imagePreviewUrl,
@@ -149,12 +157,89 @@ const orderStatistics = computed(() => [
     ? [{ icon: Boxes, label: 'Palety', value: summary.value.palletCount }]
     : []),
 ])
+const duplicateProductIds = computed(() => new Set(duplicateItemsByProductId.value.keys()))
+const selectedItemDuplicates = computed(() =>
+  selectedDuplicateItem.value
+    ? duplicateItemsByProductId.value.get(selectedDuplicateItem.value.productId) ?? []
+    : [],
+)
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
     item.id === updatedItem.id
       ? { ...item, status: updatedItem.status, updatedAt: updatedItem.updatedAt }
       : item,
   )
+}
+
+async function markDuplicateProducts(): Promise<void> {
+  if (!order.value || isLoadingDuplicates.value) return
+
+  isLoadingDuplicates.value = true
+  try {
+    const departmentOrders = await ordersApiClient.getOrders({
+      departmentId: order.value.departmentId,
+      type: 'standard',
+      isArchived: false,
+    })
+    const otherOrders = departmentOrders.filter((departmentOrder) => departmentOrder.id !== order.value?.id)
+    const otherItemsByOrder: Record<number, OrderItem[]> = otherOrders.length
+      ? await ordersApiClient.getItemsBatch(otherOrders.map((departmentOrder) => departmentOrder.id))
+      : {}
+    const duplicatesBySku = new Map<string, OrderItemDuplicate[]>()
+    const duplicatesByProductId = new Map<number, OrderItemDuplicate[]>()
+
+    otherOrders.forEach((departmentOrder) => {
+      const duplicatesByOrder = new Map<string, OrderItemDuplicate>()
+      const otherOrderItems = otherItemsByOrder[departmentOrder.id] ?? []
+
+      otherOrderItems.forEach((otherItem) => {
+        const skuCode = otherItem.product.skuCode.trim()
+        if (!skuCode) return
+
+        const duplicate = duplicatesByOrder.get(skuCode)
+        if (duplicate) {
+          duplicate.quantity += otherItem.quantity
+          return
+        }
+
+        duplicatesByOrder.set(skuCode, {
+          orderId: departmentOrder.id,
+          orderName: departmentOrder.name || `Zamówienie #${departmentOrder.id}`,
+          company: departmentOrder.company || departmentOrder.contractor?.name || null,
+          dateTo: departmentOrder.dateTo,
+          quantity: otherItem.quantity,
+        })
+      })
+
+      duplicatesByOrder.forEach((duplicate, skuCode) => {
+        const duplicates = duplicatesBySku.get(skuCode) ?? []
+        duplicates.push(duplicate)
+        duplicatesBySku.set(skuCode, duplicates)
+      })
+    })
+
+    items.value.forEach((item) => {
+      const skuCode = item.product.skuCode.trim()
+      const duplicates = duplicatesBySku.get(skuCode)
+
+      if (skuCode && duplicates?.length) {
+        duplicatesByProductId.set(item.productId, duplicates)
+      }
+    })
+
+    duplicateItemsByProductId.value = duplicatesByProductId
+  } catch {
+    toast.error('Nie udało się sprawdzić duplikatów')
+  } finally {
+    isLoadingDuplicates.value = false
+  }
+}
+
+function showItemDuplicates(item: OrderItem): void {
+  if (!duplicateItemsByProductId.value.has(item.productId)) return
+
+  selectedDuplicateItem.value = item
+  duplicateDialogVisible.value = true
 }
 
 async function downloadDxfArchive(): Promise<void> {
@@ -375,6 +460,15 @@ async function copySku(skuCode: string): Promise<void> {
           <button
             type="button"
             class="order-details-page__action-card"
+            :disabled="isLoadingDuplicates"
+            @click="markDuplicateProducts"
+          >
+            <CopyCheck :size="18" />
+            <strong>{{ isLoadingDuplicates ? 'Sprawdzam duplikaty...' : 'Oznacz duplikaty' }}</strong>
+          </button>
+          <button
+            type="button"
+            class="order-details-page__action-card"
             @click="tableColumnsDialogVisible = true"
           >
             <Settings2 :size="18" />
@@ -409,6 +503,7 @@ async function copySku(skuCode: string): Promise<void> {
           :status-options="statusOptions"
           :user-options="userOptions"
           :columns="orderedColumns"
+          :duplicate-product-ids="duplicateProductIds"
           @copy-sku="copySku"
           @edit="openEditDialog"
           @preview-image="openImagePreview"
@@ -416,6 +511,7 @@ async function copySku(skuCode: string): Promise<void> {
           @update-laser="changeItemLaser"
           @update-pallet="changeItemPallet"
           @add-pallet="goToPalletsToAdd"
+          @show-duplicates="showItemDuplicates"
           @update-status="changeItemStatus"
         />
       </section>
@@ -447,6 +543,14 @@ async function copySku(skuCode: string): Promise<void> {
       v-model:column-order="columnOrder"
       v-model:visible-column-keys="visibleColumnKeys"
       :columns="orderItemsTableColumns"
+    />
+
+    <OrderItemDuplicatesDialog
+      v-model:visible="duplicateDialogVisible"
+      :product="selectedDuplicateItem
+        ? { ...selectedDuplicateItem.product, quantity: selectedDuplicateItem.quantity }
+        : null"
+      :duplicates="selectedItemDuplicates"
     />
 
     <AppImagePreviewDialog

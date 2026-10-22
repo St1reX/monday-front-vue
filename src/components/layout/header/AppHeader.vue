@@ -92,8 +92,6 @@ const enabledNavigationItems = computed(() =>
 const disabledNavigationItems = computed(() =>
   navigationItems.value.filter((navigationItem) => navigationItem.disabled),
 )
-const pageSubtitle = computed(() => route.meta.pageSubtitle ?? 'System zarządzania produkcją')
-const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
 const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
 const userAvatarUrl = computed(() => resolveBackendAssetUrl(authStore.user?.avatar))
 const userInitial = computed(() => getInitial(authStore.user?.username))
@@ -241,14 +239,9 @@ function logoutFromNavigationDrawer(): void {
           <ArrowLeft :size="18" />
         </Button>
 
-        <div class="app-header__brand" aria-hidden="true">
-          <Boxes :size="22" />
-        </div>
-
-        <div class="app-header__title">
-          <strong>{{ pageTitle }}</strong>
-          <span>{{ pageSubtitle }}</span>
-        </div>
+        <RouterLink to="/" class="app-header__logo" aria-label="Strona główna">
+          <img src="/assets/global/reperaturki_logotype.png" alt="Reperaturki" />
+        </RouterLink>
 
         <Button
           class="app-header__control app-header__menu-control"
@@ -574,41 +567,18 @@ function logoutFromNavigationDrawer(): void {
   line-height: 14px;
 }
 
-.app-header__brand {
-  width: 42px;
+.app-header__logo {
   height: 42px;
-  display: inline-grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
   flex: 0 0 auto;
-  border-radius: var(--app-radius);
-  background: var(--app-primary);
-  color: var(--color-white);
-  box-shadow: 0 14px 30px rgba(18, 31, 104, 0.22);
 }
 
-.app-header__title {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.app-header__title strong {
-  overflow: hidden;
-  color: var(--app-text);
-  font-size: 1rem;
-  font-weight: 900;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.app-header__title span {
-  overflow: hidden;
-  color: var(--app-text-muted);
-  font-size: 0.78rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.app-header__logo img {
+  width: 144px;
+  max-height: 42px;
+  display: block;
+  object-fit: contain;
 }
 
 .app-header__nav {
@@ -976,8 +946,6 @@ function logoutFromNavigationDrawer(): void {
     grid-template-columns: 1fr;
   }
 
-  .app-header__brand,
-  .app-header__title,
   .app-header__actions {
     display: none;
   }
