@@ -1,7 +1,7 @@
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, type InjectionKey } from 'vue'
 
 import { permissionsApiClient } from '@/api/permissions/PermissionsApiClient'
-import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
+import { accessLevelLabels, accessLevels, type AccessLevel } from '@/constants/accessLevels'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
@@ -44,11 +44,10 @@ export function useAdminPermissions() {
     moduleLevels: {} as Record<number, AccessLevel>,
   })
 
-  const levelOptions = [
-    { label: 'Odczyt', value: accessLevels.read },
-    { label: 'Edycja', value: accessLevels.write },
-    { label: 'Zarządzanie', value: accessLevels.manage },
-  ]
+  const levelOptions = Object.values(accessLevels).map((value) => ({
+    label: accessLevelLabels[value],
+    value,
+  }))
   const filteredUsers = computed(() => filterByName(users.value, userSearch.value, (user) => user.username))
   const filteredRoles = computed(() => filterByName(roles.value, roleSearch.value, (role) => role.name))
   const usersWithAllDepartments = computed(() => users.value.filter((user) => user.departmentAccesses.length === options.value.departments.length).length)
@@ -257,6 +256,10 @@ export function useAdminPermissions() {
     toggleModule, userDialogVisible, userForm, userSearch,
   }
 }
+
+export type AdminPermissions = ReturnType<typeof useAdminPermissions>
+
+export const adminPermissionsKey: InjectionKey<AdminPermissions> = Symbol('adminPermissions')
 
 function filterByName<T>(items: T[], search: string, getName: (item: T) => string): T[] {
   const phrase = search.trim().toLocaleLowerCase('pl-PL')

@@ -7,8 +7,7 @@ import AppStatistics from '@/components/layout/AppStatistics.vue'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import PermissionRolesTab from './PermissionRolesTab.vue'
 import PermissionUsersTab from './PermissionUsersTab.vue'
-import { adminPermissionsKey } from './composables/adminPermissions.context'
-import { useAdminPermissions } from './composables/useAdminPermissions'
+import { adminPermissionsKey, useAdminPermissions } from './composables/useAdminPermissions'
 
 const permissionsState = useAdminPermissions()
 provide(adminPermissionsKey, permissionsState)
@@ -43,5 +42,36 @@ const statisticItems = computed(() => [
 </template>
 
 <style>
-.permissions-admin { display: grid; gap: 20px; padding: 28px; background: #f6f8fb; }.permissions-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, .38fr); overflow: hidden; border: 1px solid #e4e9f2; border-radius: 10px; background: #fff; }.permissions-list { min-width: 0; border-right: 1px solid #e8ecf3; }.permissions-list__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-bottom: 1px solid #e8ecf3; }.permissions-list__heading p, .permissions-details p { margin: 0 0 4px; color: var(--app-primary); font-size: .75rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }.permissions-list__heading h2, .permissions-details h2 { margin: 0; color: #29374d; font-size: 1.05rem; }.permissions-list__heading label { display: flex; align-items: center; gap: 8px; width: min(300px, 100%); padding: 0 10px; border: 1px solid #dde4ee; border-radius: 7px; color: #8491a5; }.permissions-list__heading .p-inputtext { width: 100%; border: 0; box-shadow: none; }.permissions-details { display: grid; align-content: start; gap: 20px; padding: 20px; }.permissions-details section { display: grid; gap: 9px; }.permissions-details h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; color: #43516a; font-size: .82rem; }.permissions-details footer, .permission-form footer { display: flex; justify-content: flex-end; gap: 8px; }.permissions-tags { display: flex; flex-wrap: wrap; gap: 6px; }.permissions-tags > span, .role-description { color: #77859a; font-size: .84rem; }.role-description { margin-top: 12px !important; text-transform: none !important; letter-spacing: normal !important; }.permissions-empty { min-height: 220px; display: grid; place-items: center; color: #8290a4; }.permission-form { display: grid; gap: 20px; }.permission-form label { display: grid; gap: 7px; }.permission-form label > span { color: #475569; font-size: .82rem; font-weight: 700; }.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }.form-section { display: grid; gap: 8px; }.form-section h3 { margin: 0; color: #334155; font-size: .92rem; }.access-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(150px, auto); align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; border-bottom: 1px solid #edf0f5; }.access-row:last-child { border-bottom: 0; } @media (max-width: 900px) { .permissions-workspace { grid-template-columns: 1fr; }.permissions-list { border-right: 0; border-bottom: 1px solid #e8ecf3; }.form-grid { grid-template-columns: 1fr; } }
+.permissions-admin { display: grid; gap: 20px; padding: 28px; background: #f6f8fb; }
+.permissions-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, .38fr); overflow: hidden; border: 1px solid #e4e9f2; border-radius: 10px; background: #fff; }
+.permissions-list { min-width: 0; border-right: 1px solid #e8ecf3; }
+.permissions-list__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-bottom: 1px solid #e8ecf3; }
+.permissions-list__heading p, .permissions-details__header > p { margin: 0 0 4px; color: var(--app-primary); font-size: .75rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.permissions-list__heading h2, .permissions-details h2 { margin: 0; color: #29374d; font-size: 1.05rem; }
+.permissions-list__heading label { display: flex; align-items: center; gap: 8px; width: min(300px, 100%); padding: 0 10px; border: 1px solid #dde4ee; border-radius: 7px; color: #8491a5; }
+.permissions-list__heading .p-inputtext { width: 100%; border: 0; box-shadow: none; }
+.permissions-details { display: grid; align-content: start; gap: 14px; padding: 14px; background: linear-gradient(180deg, #f8faff 0%, #fff 44%); }
+.permissions-details__header, .permissions-details__section { display: grid; gap: 10px; padding: 14px; border: 1px solid #e4e9f2; border-radius: 9px; background: rgba(255, 255, 255, .82); }
+.permissions-details__header .p-tag { justify-self: start; }
+.permissions-details__slug { color: #768399; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; }
+.permissions-details h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; color: #43516a; font-size: .82rem; }
+.permissions-details__actions, .permission-form footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.permissions-details__actions { padding: 2px 2px 0; }
+.permissions-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.permissions-details .permission-module-tag.p-tag { border: 1px solid #e4e9f2; background: #f7f9fc; color: #5d6b80; font-size: .75rem; font-weight: 650; }
+.permissions-details .permission-module-tag--more.p-tag { border-color: #d8e0ec; background: #eef3f9; color: #40536f; }
+.permissions-tags > span, .role-description { color: #77859a; font-size: .84rem; }
+.role-description { margin: 2px 0 0 !important; line-height: 1.45; text-transform: none !important; letter-spacing: normal !important; }
+.permissions-context-menu__item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 11px; color: #475569; font-size: .82rem; text-decoration: none; }
+.permissions-context-menu__item.is-danger { color: #c2413a; }
+.permissions-empty { min-height: 220px; display: grid; place-items: center; color: #8290a4; }
+.permission-form { display: grid; gap: 20px; }
+.permission-form label { display: grid; gap: 7px; }
+.permission-form label > span { color: #475569; font-size: .82rem; font-weight: 700; }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.form-section { display: grid; gap: 8px; }
+.form-section h3 { margin: 0; color: #334155; font-size: .92rem; }
+.access-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(150px, auto); align-items: center; gap: 10px; min-height: 42px; padding: 8px 10px; border-bottom: 1px solid #edf0f5; }
+.access-row:last-child { border-bottom: 0; }
+@media (max-width: 900px) { .permissions-workspace { grid-template-columns: 1fr; }.permissions-list { border-right: 0; border-bottom: 1px solid #e8ecf3; }.form-grid { grid-template-columns: 1fr; } }
 </style>
