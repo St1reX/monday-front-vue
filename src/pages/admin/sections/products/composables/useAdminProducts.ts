@@ -19,6 +19,7 @@ export function useAdminProducts() {
     addDxfFile: data.addDxfFile,
     addManufacturingFile: data.addManufacturingFile,
     deleteDxfFile: data.deleteDxfFile,
+    deleteProductionElementDxfFile: data.deleteProductionElementDxfFile,
     deleteManufacturingFile: data.deleteManufacturingFile,
     deleteProduct: data.deleteProduct,
     deleteProductImage: data.deleteProductImage,
@@ -26,6 +27,7 @@ export function useAdminProducts() {
     loadProducts: data.loadProducts,
     selectProduct: data.selectProduct,
     setProductImage: data.setProductImage,
+    setProductionElementDxfFile: data.setProductionElementDxfFile,
     updateProduct: data.updateProduct,
   })
   const contextMenu = useAdminProductsContextMenu({

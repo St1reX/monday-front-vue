@@ -32,11 +32,13 @@ export class ProductsApiClient extends ApiClient {
   }
 
   addProduct(payload: ProductCreatePayload): Promise<Product> {
-    return this.postMultipart<Product>('/products', payload, {
+    const { productionElementDxfFiles: _productionElementDxfFiles, ...productPayload } = payload
+
+    return this.postMultipart<Product>('/products', productPayload, {
       fileFields: {
         dxfFiles: 'dxf',
       },
-      jsonFields: ['containers'],
+      jsonFields: ['containers', 'productionElements'],
     })
   }
 
@@ -82,6 +84,14 @@ export class ProductsApiClient extends ApiClient {
 
   addDxfFile(productId: number, file: File): Promise<ProductFile> {
     return this.postMultipart<ProductFile>(`/products/${productId}/dxf`, { dxf: file })
+  }
+
+  setProductionElementDxfFile(productId: number, elementId: number, file: File): Promise<void> {
+    return this.postMultipart<void>(`/products/${productId}/production-elements/${elementId}/dxf`, { dxf: file })
+  }
+
+  deleteProductionElementDxfFile(productId: number, elementId: number): Promise<{ message: string }> {
+    return this.delete<{ message: string }>(`/products/${productId}/production-elements/${elementId}/dxf`)
   }
 
   deleteDxfFile(productId: number, fileId: number): Promise<{ message: string }> {

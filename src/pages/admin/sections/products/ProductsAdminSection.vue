@@ -57,6 +57,7 @@ const {
   search,
   selectedProduct,
   removeDxfFile,
+  removeProductionElementDxfFile,
   removeManufacturingFile,
   removeProductImage,
   saveProduct,
@@ -363,6 +364,7 @@ function getProductFilesCount(product: {
       :managing-asset="isManagingAsset"
       @save="saveProduct"
       @delete-dxf-file="removeDxfFile"
+      @delete-production-element-dxf-file="removeProductionElementDxfFile"
       @delete-manufacturing-file="removeManufacturingFile"
     />
 

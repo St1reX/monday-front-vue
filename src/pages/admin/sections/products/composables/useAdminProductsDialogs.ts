@@ -18,7 +18,9 @@ type UseAdminProductsDialogsOptions = {
   deleteProductImage: (productId: number) => Promise<Product>
   setProductImage: (productId: number, file: File) => Promise<Product>
   addDxfFile: (productId: number, file: File) => Promise<void>
+  setProductionElementDxfFile: (productId: number, elementId: number, file: File) => Promise<void>
   deleteDxfFile: (productId: number, fileId: number) => Promise<void>
+  deleteProductionElementDxfFile: (productId: number, elementId: number) => Promise<void>
   addManufacturingFile: (productId: number, file: File) => Promise<void>
   deleteManufacturingFile: (productId: number, fileId: number) => Promise<void>
   loadProducts: () => Promise<void>
@@ -33,7 +35,9 @@ export function useAdminProductsDialogs({
   deleteProductImage,
   setProductImage,
   addDxfFile,
+  setProductionElementDxfFile,
   deleteDxfFile,
+  deleteProductionElementDxfFile,
   addManufacturingFile,
   deleteManufacturingFile,
   loadProducts,
@@ -78,7 +82,9 @@ export function useAdminProductsDialogs({
         return
       }
 
-      const savedProduct = await createProduct(payload)
+      const createdProduct = await createProduct(payload)
+      await uploadProductionElementDxfFiles(createdProduct, payload)
+      const savedProduct = await getProduct(createdProduct.id)
       stepperDialogVisible.value = false
       toast.success('Produkt dodany', savedProduct.model)
       await loadProducts()
@@ -163,6 +169,39 @@ export function useAdminProductsDialogs({
     })
   }
 
+  function removeProductionElementDxfFile(elementId: number): void {
+    if (!editedProduct.value || isManagingAsset.value) {
+      return
+    }
+
+    const product = editedProduct.value
+    const element = product.productionElements.find((candidate) => candidate.id === elementId)
+    if (!element?.dxfFilePath) {
+      return
+    }
+
+    confirm.require({
+      header: 'Usunąć DXF elementu?',
+      message: `Czy na pewno chcesz usunąć DXF dla elementu „${element.name}”?`,
+      acceptLabel: 'Usuń',
+      accept: async () => {
+        if (!editedProduct.value || isManagingAsset.value) {
+          return
+        }
+
+        isManagingAsset.value = true
+
+        try {
+          await deleteProductionElementDxfFile(product.id, elementId)
+          const refreshedProduct = await refreshEditedProduct(product.id)
+          toast.success('Plik DXF usunięty', element.name)
+        } finally {
+          isManagingAsset.value = false
+        }
+      },
+    })
+  }
+
   function removeManufacturingFile(fileId: number): void {
     if (!editedProduct.value || isManagingAsset.value) {
       return
@@ -201,6 +240,7 @@ export function useAdminProductsDialogs({
       image: _image,
       dxfFiles: _dxfFiles,
       manufacturingFiles: _manufacturingFiles,
+      productionElementDxfFiles: _productionElementDxfFiles,
       ...productPayload
     } = payload
 
@@ -219,6 +259,25 @@ export function useAdminProductsDialogs({
     for (const file of payload.manufacturingFiles ?? []) {
       await addManufacturingFile(productId, file)
     }
+
+    const product = await getProduct(productId)
+    await uploadProductionElementDxfFiles(product, payload)
+  }
+
+  async function uploadProductionElementDxfFiles(product: Product, payload: ProductStepperSubmitPayload): Promise<void> {
+    for (const upload of payload.productionElementDxfFiles ?? []) {
+      const element = product.productionElements.find(
+        (candidate) => normalizeElementName(candidate.name) === normalizeElementName(upload.name),
+      )
+
+      if (element) {
+        await setProductionElementDxfFile(product.id, element.id, upload.file)
+      }
+    }
+  }
+
+  function normalizeElementName(name: string): string {
+    return name.trim().toLocaleLowerCase('pl')
   }
 
   async function refreshEditedProduct(productId: number): Promise<Product> {
@@ -239,6 +298,7 @@ export function useAdminProductsDialogs({
     openCreateDialog,
     openEditDialog,
     removeDxfFile,
+    removeProductionElementDxfFile,
     removeManufacturingFile,
     removeProductImage,
     saveProduct,

@@ -37,6 +37,10 @@ function getDxfUrl(item: LaserQueueItem): string | undefined {
   return resolveBackendAssetUrl(item.product.dxfFiles[0]?.filePath)
 }
 
+function getProductionElementDxfUrl(filePath: string | null): string | undefined {
+  return resolveBackendAssetUrl(filePath)
+}
+
 function getDepartmentBadgeLabel(item: LaserQueueItem): string {
   return getInitial(item.department.shortcut || item.department.name)
 }
@@ -182,6 +186,26 @@ function hasItemImage(item: LaserQueueItem): boolean {
               </template>
             </Button>
           </div>
+
+          <section v-if="item.product.productionElements.length" class="laser-item__production-elements">
+            <strong>Elementy zależne do wycięcia</strong>
+            <div class="laser-item__production-elements-list">
+              <div v-for="element in item.product.productionElements" :key="element.id">
+                <span>{{ element.name }}</span>
+                <b>{{ element.quantityPerProduct }} szt. / produkt</b>
+                <a
+                  v-if="getProductionElementDxfUrl(element.dxfFilePath)"
+                  :href="getProductionElementDxfUrl(element.dxfFilePath)"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FileCode2 :size="14" />
+                  {{ element.dxfOriginalName || 'Otwórz DXF' }}
+                </a>
+                <em v-else>Brak DXF</em>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </article>
@@ -445,6 +469,56 @@ function hasItemImage(item: LaserQueueItem): boolean {
   line-height: 1;
 }
 
+.laser-item__production-elements {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(126, 131, 153, 0.17);
+  border-radius: 8px;
+  background: rgba(248, 250, 252, 0.88);
+}
+
+.laser-item__production-elements > strong {
+  color: var(--app-text);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.laser-item__production-elements-list {
+  display: grid;
+  gap: 6px;
+}
+
+.laser-item__production-elements-list > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(120px, auto);
+  align-items: center;
+  gap: 12px;
+  color: var(--app-text);
+  font-size: 0.82rem;
+}
+
+.laser-item__production-elements-list b,
+.laser-item__production-elements-list em {
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 750;
+}
+
+.laser-item__production-elements-list a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: var(--app-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1280px) {
   .laser-item {
     grid-template-columns: 64px minmax(240px, 1fr) minmax(96px, 0.32fr) minmax(
@@ -474,6 +548,19 @@ function hasItemImage(item: LaserQueueItem): boolean {
 
   .laser-item__meta {
     grid-column: 1 / -1;
+  }
+
+  .laser-item__production-elements {
+    grid-column: 1 / -1;
+  }
+
+  .laser-item__production-elements-list > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .laser-item__production-elements-list a {
+    justify-content: flex-start;
   }
 
   .laser-order__header {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { Archive, Box, Boxes, FileArchive, Image, PackageCheck, Ruler, Trash2, UserRound } from '@lucide/vue'
+import { Archive, Box, Boxes, FileArchive, Image, PackageCheck, Plus, Ruler, Trash2, UserRound } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import FileUpload, {
@@ -20,7 +20,10 @@ import Textarea from 'primevue/textarea'
 import AppImage from '@/components/common/AppImage.vue'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Container, Product, ProductAssignee, ProductFile } from '@/types/products/responses/products.response.types'
-import type { ProductContainerRequest } from '@/types/products/requests/products.request.types'
+import type {
+  ProductContainerRequest,
+  ProductProductionElementRequest,
+} from '@/types/products/requests/products.request.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
 type ProductCreateForm = {
@@ -47,6 +50,13 @@ type ProductCreateSubmitPayload = Omit<ProductCreateForm, 'departmentId'> & {
   image: File | null
   dxfFiles: File[]
   manufacturingFiles: File[]
+  productionElements: ProductProductionElementRequest[]
+  productionElementDxfFiles: Array<{ name: string; file: File }>
+}
+
+type ProductionElementForm = ProductProductionElementRequest & {
+  dxfFile: File | null
+  dxfOriginalName: string | null
 }
 
 const props = defineProps<{
@@ -64,6 +74,7 @@ const emit = defineEmits<{
   'update:visible': [value: boolean]
   save: [payload: ProductCreateSubmitPayload]
   deleteDxfFile: [fileId: number]
+  deleteProductionElementDxfFile: [elementId: number]
   deleteManufacturingFile: [fileId: number]
 }>()
 
@@ -75,6 +86,7 @@ const imageFile = ref<File | null>(null)
 const imagePreviewObjectUrl = ref<string | null>(null)
 const dxfFiles = ref<File[]>([])
 const manufacturingFiles = ref<File[]>([])
+const productionElements = ref<ProductionElementForm[]>([])
 const containerQuantities = reactive<Record<number, number | null>>({})
 
 const form = reactive<ProductCreateForm>({
@@ -114,6 +126,11 @@ const assigneeOptions = computed(() => [
 const canContinueFromBasics = computed(
   () => Boolean(form.departmentId) && form.skuCode.trim().length > 0 && form.model.trim().length > 0,
 )
+const canSaveProduct = computed(
+  () => canContinueFromBasics.value && productionElements.value.every(
+    (element) => element.name.trim().length > 0 && element.quantityPerProduct > 0,
+  ),
+)
 
 watch(
   () => props.visible,
@@ -146,6 +163,15 @@ function fillForm(product: Product | null): void {
   imageFile.value = null
   dxfFiles.value = []
   manufacturingFiles.value = []
+  productionElements.value = (product?.productionElements ?? []).map((element) => ({
+    id: element.id,
+    name: element.name,
+    warehousePosition: element.warehousePosition,
+    currentStock: element.currentStock,
+    quantityPerProduct: element.quantityPerProduct,
+    dxfFile: null,
+    dxfOriginalName: element.dxfOriginalName,
+  }))
   Object.keys(containerQuantities).forEach((containerId) => delete containerQuantities[Number(containerId)])
   props.containers.forEach((container) => {
     containerQuantities[container.id] = product?.containers.find(
@@ -220,6 +246,30 @@ function removeManufacturingFile(event: FileUploadRemoveEvent): void {
   manufacturingFiles.value = event.files
 }
 
+function addProductionElement(): void {
+  productionElements.value.push({
+    name: '',
+    warehousePosition: null,
+    currentStock: null,
+    quantityPerProduct: 1,
+    dxfFile: null,
+    dxfOriginalName: null,
+  })
+}
+
+function removeProductionElement(index: number): void {
+  productionElements.value.splice(index, 1)
+}
+
+function selectProductionElementDxfFile(event: Event, index: number): void {
+  const input = event.target as HTMLInputElement
+  const element = productionElements.value[index]
+
+  if (!element) return
+
+  element.dxfFile = input.files?.[0] ?? null
+}
+
 function clearFileUploads(): void {
   imageUpload.value?.clear()
   dxfUpload.value?.clear()
@@ -257,6 +307,16 @@ function saveProduct(): void {
     image: imageFile.value,
     dxfFiles: dxfFiles.value,
     manufacturingFiles: manufacturingFiles.value,
+    productionElements: productionElements.value.map((element) => ({
+      id: element.id,
+      name: element.name,
+      warehousePosition: element.warehousePosition,
+      currentStock: element.currentStock,
+      quantityPerProduct: element.quantityPerProduct,
+    })),
+    productionElementDxfFiles: productionElements.value.flatMap((element) => (
+      element.dxfFile ? [{ name: element.name, file: element.dxfFile }] : []
+    )),
     containers: props.containers.flatMap((container) => {
       const quantity = containerQuantities[container.id]
 
@@ -272,7 +332,7 @@ function saveProduct(): void {
     modal
     class="product-stepper-dialog"
     :header="dialogHeader"
-    :style="{ width: 'min(1180px, calc(100vw - 32px))' }"
+    :style="{ width: '100vw', height: '100vh', maxHeight: '100vh', borderRadius: '0' }"
     @update:visible="emit('update:visible', $event)"
   >
     <Stepper v-model:value="activeStep" linear class="product-stepper">
@@ -290,14 +350,18 @@ function saveProduct(): void {
           Jednostki
         </Step>
         <Step :value="4" :disabled="!canContinueFromBasics">
+          <Boxes :size="15" />
+          Elementy
+        </Step>
+        <Step :value="5" :disabled="!canContinueFromBasics">
           <Image :size="15" />
           Zdjęcie
         </Step>
-        <Step :value="5" :disabled="!canContinueFromBasics">
+        <Step :value="6" :disabled="!canContinueFromBasics">
           <FileArchive :size="15" />
           Pliki
         </Step>
-        <Step :value="6" :disabled="!canContinueFromBasics">
+        <Step :value="7" :disabled="!canContinueFromBasics">
           <PackageCheck :size="15" />
           Podsumowanie
         </Step>
@@ -466,6 +530,90 @@ function saveProduct(): void {
         <StepPanel v-slot="{ activateCallback }" :value="4">
           <div class="step-panel">
             <div class="step-heading">
+              <Boxes :size="18" />
+              <div>
+                <h3>Elementy produkcyjne</h3>
+                <p>Dodaj części, które trzeba przygotować do wyprodukowania jednej sztuki produktu.</p>
+              </div>
+            </div>
+
+            <div v-if="productionElements.length" class="production-elements-list">
+              <section
+                v-for="(element, index) in productionElements"
+                :key="element.id ?? `new-${index}`"
+                class="production-element-card"
+              >
+                <div class="production-element-card__header">
+                  <strong>Element {{ index + 1 }}</strong>
+                  <Button
+                    type="button"
+                    label="Usuń"
+                    severity="danger"
+                    text
+                    size="small"
+                    @click="removeProductionElement(index)"
+                  >
+                    <template #icon><Trash2 :size="15" /></template>
+                  </Button>
+                </div>
+
+                <div class="product-form-grid product-form-grid--four">
+                  <label class="product-form-grid__wide">
+                    <span>Nazwa</span>
+                    <InputText v-model="element.name" placeholder="np. Płaskownik" />
+                  </label>
+                  <label>
+                    <span>Potrzeba na 1 produkt</span>
+                    <InputNumber v-model="element.quantityPerProduct" :min="1" :use-grouping="false" />
+                  </label>
+                  <label>
+                    <span>Pozycja magazynowa</span>
+                    <InputText v-model="element.warehousePosition" placeholder="np. A-12" />
+                  </label>
+                  <label>
+                    <span>Dostępna ilość</span>
+                    <InputNumber v-model="element.currentStock" :min="0" :use-grouping="false" />
+                  </label>
+                  <label class="product-form-grid__wide">
+                    <span>DXF</span>
+                    <input class="production-element-file" type="file" accept=".dxf" @change="selectProductionElementDxfFile($event, index)" />
+                    <small v-if="element.dxfFile">Do zapisu: {{ element.dxfFile.name }}</small>
+                    <span v-else-if="element.dxfOriginalName" class="production-element-file__stored">
+                      <small>Obecny plik: {{ element.dxfOriginalName }}</small>
+                      <Button
+                        v-if="element.id"
+                        type="button"
+                        label="Usuń DXF"
+                        severity="danger"
+                        text
+                        size="small"
+                        :disabled="managingAsset"
+                        @click="emit('deleteProductionElementDxfFile', element.id)"
+                      >
+                        <template #icon><Trash2 :size="14" /></template>
+                      </Button>
+                    </span>
+                    <small v-else>Opcjonalny plik DXF elementu.</small>
+                  </label>
+                </div>
+              </section>
+            </div>
+            <p v-else class="empty-containers">Brak elementów produkcyjnych.</p>
+
+            <div class="step-actions">
+              <Button type="button" label="Dodaj element" severity="secondary" outlined @click="addProductionElement">
+                <template #icon><Plus :size="15" /></template>
+              </Button>
+              <span class="step-actions__spacer" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(3)" />
+              <Button type="button" label="Dalej" @click="activateCallback(5)" />
+            </div>
+          </div>
+        </StepPanel>
+
+        <StepPanel v-slot="{ activateCallback }" :value="5">
+          <div class="step-panel">
+            <div class="step-heading">
               <Image :size="18" />
               <div>
                 <h3>Zdjęcie produktu</h3>
@@ -506,13 +654,13 @@ function saveProduct(): void {
             </section>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(3)" />
-              <Button type="button" label="Dalej" @click="activateCallback(5)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(4)" />
+              <Button type="button" label="Dalej" @click="activateCallback(6)" />
             </div>
           </div>
         </StepPanel>
 
-        <StepPanel v-slot="{ activateCallback }" :value="5">
+        <StepPanel v-slot="{ activateCallback }" :value="6">
           <div class="step-panel">
             <div class="step-heading">
               <FileArchive :size="18" />
@@ -763,13 +911,13 @@ function saveProduct(): void {
             </div>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(4)" />
-              <Button type="button" label="Dalej" @click="activateCallback(6)" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(5)" />
+              <Button type="button" label="Dalej" @click="activateCallback(7)" />
             </div>
           </div>
         </StepPanel>
 
-        <StepPanel v-slot="{ activateCallback }" :value="6">
+        <StepPanel v-slot="{ activateCallback }" :value="7">
           <div class="step-panel">
             <div class="step-heading">
               <UserRound :size="18" />
@@ -809,8 +957,14 @@ function saveProduct(): void {
             </figure>
 
             <div class="step-actions">
-              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(5)" />
-              <Button type="button" :label="submitLabel" :loading="saving" @click="saveProduct" />
+              <Button type="button" label="Wstecz" severity="secondary" outlined @click="activateCallback(6)" />
+              <Button
+                type="button"
+                :label="submitLabel"
+                :loading="saving"
+                :disabled="!canSaveProduct"
+                @click="saveProduct"
+              />
             </div>
           </div>
         </StepPanel>
@@ -821,6 +975,11 @@ function saveProduct(): void {
 </template>
 
 <style scoped>
+.product-stepper-dialog :deep(.p-dialog-content) {
+  height: calc(100vh - 68px);
+  overflow: auto;
+}
+
 .product-stepper {
   min-width: 0;
   max-width: 100%;
@@ -901,6 +1060,51 @@ function saveProduct(): void {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.production-elements-list {
+  display: grid;
+  gap: 14px;
+}
+
+.production-element-card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #e4e9f2;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.production-element-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #172033;
+}
+
+.production-element-file {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #cfd8e6;
+  border-radius: 6px;
+  background: var(--color-white);
+  color: #43516a;
+}
+
+.production-element-file + small {
+  color: #69778d;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.production-element-file__stored {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .container-list {
@@ -1312,6 +1516,10 @@ function saveProduct(): void {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.step-actions__spacer {
+  flex: 1;
 }
 
 @media (max-width: 860px) {

@@ -23,6 +23,13 @@ export type LaserQueueProduct = {
     originalName: string | null
     createdAt: string
   }>
+  productionElements: Array<{
+    id: number
+    name: string
+    quantityPerProduct: number
+    dxfFilePath: string | null
+    dxfOriginalName: string | null
+  }>
 }
 
 export type LaserQueueItem = {

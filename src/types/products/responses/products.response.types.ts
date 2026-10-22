@@ -26,6 +26,16 @@ export type ProductContainer = {
   quantity: number
 }
 
+export type ProductProductionElement = {
+  id: number
+  name: string
+  warehousePosition: string | null
+  currentStock: number | null
+  quantityPerProduct: number
+  dxfFilePath: string | null
+  dxfOriginalName: string | null
+}
+
 export type Product = {
   id: number
   departmentId: number
@@ -59,6 +69,7 @@ export type Product = {
   dxfFiles: ProductFile[]
   manufacturingFiles: ProductFile[]
   containers: ProductContainer[]
+  productionElements: ProductProductionElement[]
   createdAt: string
   updatedAt: string
 }

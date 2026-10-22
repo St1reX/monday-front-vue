@@ -3,6 +3,14 @@ export type ProductContainerRequest = {
   quantity: number
 }
 
+export type ProductProductionElementRequest = {
+  id?: number
+  name: string
+  warehousePosition?: string | null
+  currentStock?: number | null
+  quantityPerProduct: number
+}
+
 export type ContainerRequest = {
   name: string
 }
@@ -26,6 +34,7 @@ export type ProductCreateRequest = {
   weightKg?: number | null
   assignedToId?: number | null
   containers?: ProductContainerRequest[]
+  productionElements?: ProductProductionElementRequest[]
 }
 
 export type ProductPatchRequest = Partial<ProductCreateRequest>
@@ -42,4 +51,5 @@ export type ProductCreatePayload = ProductCreateRequest & {
   image?: File | null
   dxfFiles?: File[]
   manufacturingFiles?: File[]
+  productionElementDxfFiles?: Array<{ name: string; file: File }>
 }
