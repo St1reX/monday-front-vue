@@ -24,7 +24,13 @@ import Drawer from 'primevue/drawer'
 import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
-import { accessRequirements } from '@/constants/accessRequirements'
+import {
+  lasersAccess,
+  materialsAccess,
+  ordersAccess,
+  shortagesAccess,
+  warehouseAccess,
+} from '@/constants/access'
 import type { DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
@@ -67,12 +73,12 @@ const unreadNotificationsCount = computed(() => notifications.value.length)
 
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu', access: accessRequirements.ordersMenu },
-  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages', access: accessRequirements.shortages },
-  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy', access: accessRequirements.materials },
-  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum', access: accessRequirements.warehouseArchive },
-  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser', access: accessRequirements.laser },
-  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia', access: accessRequirements.warehouse },
+  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu', access: ordersAccess.menu },
+  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages', access: shortagesAccess.page },
+  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy', access: materialsAccess.page },
+  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum', access: warehouseAccess.archive },
+  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser', access: lasersAccess.page },
+  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia', access: warehouseAccess.page },
 ])
 
 const activeNavigationKey = computed(() => route.meta.navigationKey)
@@ -84,16 +90,14 @@ const activeDepartmentSlug = computed<DepartmentSlug | undefined>(() => {
     ? currentDepartmentSlug
     : accessibleDepartments[0]?.departmentSlug
 })
-const enabledNavigationItems = computed(() =>
-  navigationItems.value.filter(
-    (navigationItem) =>
-      (navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
+const navigationItemsWithAccess = computed(() =>
+  navigationItems.value.map((navigationItem) => ({
+    ...navigationItem,
+    isAvailable:
+      Boolean(navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
       (!navigationItem.access || canAccess(navigationItem.access)) &&
       !navigationItem.disabled,
-  ),
-)
-const disabledNavigationItems = computed(() =>
-  navigationItems.value.filter((navigationItem) => navigationItem.disabled),
+  })),
 )
 const pageSubtitle = computed(() => route.meta.pageSubtitle ?? 'System zarządzania produkcją')
 const pageTitle = computed(() => route.meta.pageTitle ?? 'Monday')
@@ -198,6 +202,10 @@ function getNavigationRoute(item: NavigationItem): RouteLocationRaw {
   }
 }
 
+function getUnavailableNavigationTitle(item: NavigationItem): string {
+  return item.disabled ? 'Widok w przygotowaniu' : 'Brak dostępu'
+}
+
 function startTour(): void {
   tour.start()
 }
@@ -266,30 +274,28 @@ function logoutFromNavigationDrawer(): void {
       </div>
 
       <nav class="app-header__nav" aria-label="Główna nawigacja">
-        <RouterLink
-          v-for="item in enabledNavigationItems"
-          :key="item.key"
-          class="app-header__nav-item"
-          :class="{ 'is-active': activeNavigationKey === item.key }"
-          :to="getNavigationRoute(item)"
-          :title="item.label"
-        >
-          <component :is="item.icon" :size="16" />
-          <span>{{ item.label }}</span>
-        </RouterLink>
-
-        <button
-          v-for="item in disabledNavigationItems"
-          :key="item.key"
-          class="app-header__nav-item is-disabled"
-          :class="{ 'is-active': activeNavigationKey === item.key }"
-          type="button"
-          disabled
-          title="Widok w przygotowaniu"
-        >
-          <component :is="item.icon" :size="16" />
-          <span>{{ item.label }}</span>
-        </button>
+        <template v-for="item in navigationItemsWithAccess" :key="item.key">
+          <RouterLink
+            v-if="item.isAvailable"
+            class="app-header__nav-item"
+            :class="{ 'is-active': activeNavigationKey === item.key }"
+            :to="getNavigationRoute(item)"
+            :title="item.label"
+          >
+            <component :is="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+          <button
+            v-else
+            class="app-header__nav-item is-disabled"
+            type="button"
+            disabled
+            :title="getUnavailableNavigationTitle(item)"
+          >
+            <component :is="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </button>
+        </template>
       </nav>
 
       <div class="app-header__actions">
@@ -377,28 +383,28 @@ function logoutFromNavigationDrawer(): void {
       </template>
 
       <nav class="app-navigation-drawer__nav" aria-label="Główna nawigacja">
-        <RouterLink
-          v-for="item in enabledNavigationItems"
-          :key="item.key"
-          class="app-navigation-drawer__item"
-          :class="{ 'is-active': activeNavigationKey === item.key }"
-          :to="getNavigationRoute(item)"
-          @click="closeNavigationDrawer"
-        >
-          <component :is="item.icon" :size="19" />
-          <span>{{ item.label }}</span>
-        </RouterLink>
-
-        <button
-          v-for="item in disabledNavigationItems"
-          :key="item.key"
-          class="app-navigation-drawer__item is-disabled"
-          type="button"
-          disabled
-        >
-          <component :is="item.icon" :size="19" />
-          <span>{{ item.label }}</span>
-        </button>
+        <template v-for="item in navigationItemsWithAccess" :key="item.key">
+          <RouterLink
+            v-if="item.isAvailable"
+            class="app-navigation-drawer__item"
+            :class="{ 'is-active': activeNavigationKey === item.key }"
+            :to="getNavigationRoute(item)"
+            @click="closeNavigationDrawer"
+          >
+            <component :is="item.icon" :size="19" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+          <button
+            v-else
+            class="app-navigation-drawer__item is-disabled"
+            type="button"
+            disabled
+            :title="getUnavailableNavigationTitle(item)"
+          >
+            <component :is="item.icon" :size="19" />
+            <span>{{ item.label }}</span>
+          </button>
+        </template>
       </nav>
 
       <section class="app-navigation-drawer__section" aria-label="Opcje konta">

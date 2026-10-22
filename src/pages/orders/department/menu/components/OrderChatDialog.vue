@@ -13,8 +13,8 @@ import { chatApiClient } from '@/api/chat/ChatApiClient'
 import AppImage from '@/components/common/AppImage.vue'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { ordersAccess } from '@/constants/access'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/responses/chat.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
@@ -40,6 +40,7 @@ const emit = defineEmits<{
 }>()
 
 const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 const toast = useAppToast()
 const appConfirm = useAppConfirm()
 const messages = ref<ChatOrderMessage[]>([])
@@ -54,9 +55,7 @@ const typingUsers = ref<ChatOrderTypingUser[]>([])
 let typingRequestTimer: ReturnType<typeof window.setTimeout> | undefined
 const { user } = storeToRefs(authStore)
 
-const canManageChat = computed(() =>
-  authStore.hasModuleAccess(modules.orderChat, accessLevels.manage),
-)
+const canManageChat = computed(() => canAccess(ordersAccess.manageChat))
 const canSendMessage = computed(() => Boolean(draft.value.trim()) && !isSending.value)
 const messageMenuItems = computed(() => [
   {

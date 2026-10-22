@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue'
 
-import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { shortagesAccess } from '@/constants/access'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
@@ -12,6 +12,7 @@ type UseShortagesAccessOptions = {
 
 export function useShortagesAccess({ departments, departmentSlug }: UseShortagesAccessOptions) {
   const authStore = useAuthStore()
+  const { canAccess } = useRequireAccess()
 
   const accessibleDepartments = computed(() =>
     departments.value.filter((department) =>
@@ -27,9 +28,9 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
     departments.value.some((department) => department.slug === departmentSlug.value),
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
-  const canEditShortages = computed(() => hasModuleAccess(modules.shortages, accessLevels.write))
+  const canEditShortages = computed(() => canAccess(shortagesAccess.edit))
   const canEditProductAssignments = computed(() =>
-    hasModuleAccess(modules.products, accessLevels.write) &&
+    canAccess(shortagesAccess.editProductAssignments) &&
     canAccessDepartment(departmentSlug.value),
   )
 
@@ -38,13 +39,6 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
   ): boolean {
     if (!departmentSlugValue || !authStore.user) return false
     return authStore.hasDepartmentAccess(departmentSlugValue)
-  }
-
-  function hasModuleAccess(
-    moduleSlug: (typeof modules)[keyof typeof modules],
-    level: AccessLevel,
-  ): boolean {
-    return authStore.hasModuleAccess(moduleSlug, level)
   }
 
   return {

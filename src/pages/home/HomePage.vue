@@ -19,7 +19,17 @@ import {
 } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
-import { accessRequirements } from '@/constants/accessRequirements'
+import {
+  administrationAccess,
+  announcementsAccess,
+  dashboardAccess,
+  lasersAccess,
+  materialsAccess,
+  ordersAccess,
+  projectsAccess,
+  shortagesAccess,
+  warehouseAccess,
+} from '@/constants/access'
 import { departments, type DepartmentSlug } from '@/constants/departments'
 import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
@@ -52,6 +62,7 @@ const productionTiles: HomeTile[] = [
     isSpaRoute: true,
     departmentSlug: departments.progi,
     departmentShortcut: 'P',
+    access: dashboardAccess.department,
   },
   {
     key: 'blotniki',
@@ -63,6 +74,7 @@ const productionTiles: HomeTile[] = [
     isSpaRoute: true,
     departmentSlug: departments.blotniki,
     departmentShortcut: 'B',
+    access: dashboardAccess.department,
   },
   {
     key: 'ss',
@@ -74,6 +86,7 @@ const productionTiles: HomeTile[] = [
     isSpaRoute: true,
     departmentSlug: departments.ss,
     departmentShortcut: 'S',
+    access: dashboardAccess.department,
   },
   {
     key: 'opaski',
@@ -85,6 +98,7 @@ const productionTiles: HomeTile[] = [
     isSpaRoute: true,
     departmentSlug: departments.opaski,
     departmentShortcut: 'O',
+    access: dashboardAccess.department,
   },
 ]
 
@@ -97,7 +111,7 @@ const systemTiles: HomeTile[] = [
     icon: BellRing,
     href: '/ogloszenia',
     isSpaRoute: true,
-    access: accessRequirements.announcements,
+    access: announcementsAccess.page,
   },
   {
     key: 'warehouse',
@@ -106,7 +120,7 @@ const systemTiles: HomeTile[] = [
     accent: 'steel',
     icon: PackageOpen,
     href: '/magazyn/zamowienia',
-    access: accessRequirements.warehouse,
+    access: warehouseAccess.page,
     isSpaRoute: true,
   },
   {
@@ -116,7 +130,7 @@ const systemTiles: HomeTile[] = [
     accent: 'blue',
     icon: Zap,
     href: '/laser',
-    access: accessRequirements.laser,
+    access: lasersAccess.page,
     isSpaRoute: true,
   },
   {
@@ -126,7 +140,7 @@ const systemTiles: HomeTile[] = [
     accent: 'steel',
     icon: Layers3,
     href: '/materialy',
-    access: accessRequirements.materials,
+    access: materialsAccess.page,
     isSpaRoute: true,
   },
   {
@@ -137,7 +151,7 @@ const systemTiles: HomeTile[] = [
     icon: FolderKanban,
     href: '/projekty',
     isSpaRoute: true,
-    access: accessRequirements.projects,
+    access: projectsAccess.page,
   },
   {
     key: 'admin',
@@ -147,7 +161,7 @@ const systemTiles: HomeTile[] = [
     icon: ShieldCheck,
     href: '/admin',
     isSpaRoute: true,
-    access: accessRequirements.admin,
+    access: administrationAccess.page,
   },
 ]
 
@@ -173,8 +187,9 @@ function canOpenTile(tile: HomeTile): boolean {
   }
 
   if (tile.departmentSlug) {
-    return authStore.hasDepartmentAccess(tile.departmentSlug) &&
-      (canAccess(accessRequirements.ordersMenu) || canAccess(accessRequirements.shortages))
+    return Boolean(tile.access) &&
+      authStore.hasDepartmentAccess(tile.departmentSlug) &&
+      canAccess(tile.access)
   }
 
   if (!tile.access) {
@@ -189,11 +204,11 @@ function getTileHref(tile: HomeTile): string {
     return tile.href
   }
 
-  if (canAccess(accessRequirements.ordersMenu)) {
+  if (canAccess(ordersAccess.menu)) {
     return tile.href
   }
 
-  if (canAccess(accessRequirements.shortages)) {
+  if (canAccess(shortagesAccess.page)) {
     return `/dzialy/${tile.departmentSlug}/braki`
   }
 

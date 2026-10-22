@@ -3,9 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Terminal, X } from '@lucide/vue'
 
-import { useAuthStore } from '@/stores/auth.store'
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { administrationAccess } from '@/constants/access'
 
 type FunPanelTab = 'terminal' | 'draw' | 'secret'
 
@@ -15,7 +14,7 @@ type TerminalLine = {
 }
 
 const router = useRouter()
-const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 const isVisible = ref(false)
 const activeTab = ref<FunPanelTab>('terminal')
 const command = ref('')
@@ -25,9 +24,7 @@ const terminalLines = ref<TerminalLine[]>([
   { text: 'Wpisz help, aby zobaczyć komendy.', type: 'response' },
 ])
 const drawResult = ref('')
-const canOpenGames = computed(() =>
-  authStore.hasModuleAccess(modules.administration, accessLevels.manage),
-)
+const canOpenGames = computed(() => canAccess(administrationAccess.page))
 
 const drawOptions = [
   'Kawa dla całego zespołu ☕',

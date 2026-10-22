@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue'
 
-import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { ordersAccess } from '@/constants/access'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
@@ -12,6 +12,7 @@ type UseOrdersMenuAccessOptions = {
 
 export function useOrdersMenuAccess({ departments, departmentSlug }: UseOrdersMenuAccessOptions) {
   const authStore = useAuthStore()
+  const { canAccess } = useRequireAccess()
 
   const accessibleDepartments = computed(() =>
     departments.value.filter((department) =>
@@ -27,27 +28,20 @@ export function useOrdersMenuAccess({ departments, departmentSlug }: UseOrdersMe
     departments.value.some((department) => department.slug === departmentSlug.value),
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
-  const canEditOrders = computed(() => hasModuleAccess(modules.orders, accessLevels.write))
+  const canEditOrders = computed(() => canAccess(ordersAccess.edit))
   const canDeleteOrders = computed(
     () =>
       Boolean(currentDepartment.value) &&
-      hasModuleAccess(modules.orders, accessLevels.manage) &&
+      canAccess(ordersAccess.manage) &&
       canAccessDepartment(currentDepartment.value!.slug),
   )
-  const canUseChat = computed(() => authStore.hasModuleAccess(modules.orderChat, accessLevels.read))
+  const canUseChat = computed(() => canAccess(ordersAccess.chat))
 
   function canAccessDepartment(
     departmentSlugValue: string | null | undefined,
   ): boolean {
     if (!departmentSlugValue || !authStore.user) return false
     return authStore.hasDepartmentAccess(departmentSlugValue)
-  }
-
-  function hasModuleAccess(
-    moduleSlug: (typeof modules)[keyof typeof modules],
-    level: AccessLevel,
-  ): boolean {
-    return authStore.hasModuleAccess(moduleSlug, level)
   }
 
   return {

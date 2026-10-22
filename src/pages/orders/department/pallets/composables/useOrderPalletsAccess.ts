@@ -1,7 +1,8 @@
 import { computed, type Ref } from 'vue'
 
 import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { ordersAccess } from '@/constants/access'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { useAuthStore } from '@/stores/auth.store'
 import type { Order, Pallet } from '@/types/orders/responses/orders.response.types'
@@ -14,10 +15,14 @@ export function useOrderPalletsAccess({
   workspacePallet: Ref<Pallet | null>
 }) {
   const authStore = useAuthStore()
+  const { canAccess } = useRequireAccess()
   function hasOrderAndDepartmentAccess(level: AccessLevel): boolean {
     if (!authStore.user || !order.value) return false
 
-    const hasModuleAccess = authStore.hasModuleAccess(modules.orders, level)
+    const requirement = level === accessLevels.manage
+      ? ordersAccess.manage
+      : ordersAccess.edit
+    const hasModuleAccess = canAccess(requirement)
     const hasDepartmentAccess = authStore.hasDepartmentAccess(order.value.department.slug)
 
     return hasModuleAccess && hasDepartmentAccess

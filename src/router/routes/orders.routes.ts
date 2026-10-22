@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessRequirements } from '@/constants/accessRequirements'
+import { ordersAccess, shortagesAccess, warehouseAccess } from '@/constants/access'
 
 export const ordersRoutes: RouteRecordRaw[] = [
   {
@@ -22,7 +22,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Bieżące zamówienia, kompletacja i postęp działów',
       navigationKey: 'warehouse',
       requiresAuth: true,
-      access: accessRequirements.warehouse,
+      access: warehouseAccess.page,
     },
   },
   {
@@ -35,7 +35,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Pozycje, kompletacja i status realizacji',
       navigationKey: 'warehouse',
       requiresAuth: true,
-      access: accessRequirements.warehouse,
+      access: warehouseAccess.page,
     },
   },
   {
@@ -48,7 +48,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Pakowanie oraz przypisanie pozycji',
       navigationKey: 'warehouse',
       requiresAuth: true,
-      access: accessRequirements.warehouse,
+      access: warehouseAccess.page,
     },
   },
   {
@@ -62,7 +62,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'orders',
       tourId: 'ordersMenu',
       requiresAuth: true,
-      access: accessRequirements.ordersMenu,
+      access: ordersAccess.menu,
     },
   },
   {
@@ -76,7 +76,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'orders',
       tourId: 'orderDetails',
       requiresAuth: true,
-      access: accessRequirements.departmentOrderDetails,
+      access: ordersAccess.details,
     },
   },
   {
@@ -90,7 +90,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'orders',
       tourId: 'orderPallets',
       requiresAuth: true,
-      access: accessRequirements.departmentOrderPallets,
+      access: ordersAccess.pallets,
     },
   },
   {
@@ -104,7 +104,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'shortages',
       tourId: 'shortages',
       requiresAuth: true,
-      access: accessRequirements.shortages,
+      access: shortagesAccess.page,
     },
   },
   {
@@ -117,7 +117,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Archiwum zamówień magazynowych',
       navigationKey: 'archive',
       requiresAuth: true,
-      access: accessRequirements.warehouseArchive,
+      access: warehouseAccess.archive,
     },
   },
   {

@@ -5,8 +5,8 @@ import { projectsApiClient } from '@/api/projects/ProjectsApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { projectsAccess } from '@/constants/access'
 import { projectStatusFilterAll } from '@/constants/projects/projects.const'
 import { useAuthStore } from '@/stores/auth.store'
 import {
@@ -25,6 +25,7 @@ import type { ProjectFormValues } from '@/types/projects/views/projects.view.typ
 
 export function useProjectsPage() {
   const authStore = useAuthStore()
+  const { canAccess } = useRequireAccess()
   const toast = useAppToast()
   const appConfirm = useAppConfirm()
   const pageLoader = useLoadSpinner()
@@ -43,12 +44,8 @@ export function useProjectsPage() {
   const isSavingProject = ref(false)
   const isSavingComment = ref(false)
 
-  const canWriteProjects = computed(() =>
-    authStore.hasModuleAccess(modules.projects, accessLevels.write),
-  )
-  const canManageProjects = computed(() =>
-    authStore.hasModuleAccess(modules.projects, accessLevels.manage),
-  )
+  const canWriteProjects = computed(() => canAccess(projectsAccess.write))
+  const canManageProjects = computed(() => canAccess(projectsAccess.manage))
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
   const isProjectLoadingVisible = computed(() => projectLoader.isVisible.value)
   const openProjectsCount = computed(() => projects.value.filter((project) => !project.status.isTerminal).length)

@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessRequirements } from '@/constants/accessRequirements'
+import { projectsAccess } from '@/constants/access'
 
 export const projectsRoutes: RouteRecordRaw[] = [
   {
@@ -13,7 +13,7 @@ export const projectsRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Zadania, wdrożenia i ustalenia zespołu',
       navigationKey: 'projects',
       requiresAuth: true,
-      access: accessRequirements.projects,
+      access: projectsAccess.page,
     },
   },
 ]

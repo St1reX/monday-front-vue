@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessRequirements } from '@/constants/accessRequirements'
+import { announcementsAccess } from '@/constants/access'
 
 export const announcementsRoutes: RouteRecordRaw[] = [
   {
@@ -13,7 +13,7 @@ export const announcementsRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Tablica komunikatów systemowych',
       navigationKey: 'announcements',
       requiresAuth: true,
-      access: accessRequirements.announcements,
+      access: announcementsAccess.page,
     },
   },
 ]

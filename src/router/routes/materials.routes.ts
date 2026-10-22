@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessRequirements } from '@/constants/accessRequirements'
+import { materialsAccess } from '@/constants/access'
 
 export const materialsRoutes: RouteRecordRaw[] = [
   {
@@ -13,7 +13,7 @@ export const materialsRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Rejestr materiałów dla laserów',
       navigationKey: 'materials',
       requiresAuth: true,
-      access: accessRequirements.materials,
+      access: materialsAccess.page,
     },
   },
 ]
