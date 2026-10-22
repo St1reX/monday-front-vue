@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ImageOff } from '@lucide/vue'
+import ProgressSpinner from 'primevue/progressspinner'
 
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
@@ -39,6 +40,7 @@ const sourcePath = computed(() => {
 })
 
 const imageUrl = computed(() => (failed.value ? undefined : resolveBackendAssetUrl(sourcePath.value)))
+const isLoading = ref(false)
 
 watch(sourcePath, () => {
   failed.value = false
@@ -46,13 +48,36 @@ watch(sourcePath, () => {
 
 function handleError(): void {
   failed.value = true
+  isLoading.value = false
   emit('error', sourcePath.value)
 }
+
+watch(
+  imageUrl,
+  (url) => {
+    if (!url) {
+      isLoading.value = false
+      return
+    }
+
+    isLoading.value = true
+
+    const image = new Image()
+    image.onload = () => {
+      if (imageUrl.value === url) isLoading.value = false
+    }
+    image.onerror = () => {
+      if (imageUrl.value === url) handleError()
+    }
+    image.src = url
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <img
-    v-if="imageUrl"
+    v-if="imageUrl && !isLoading"
     v-bind="$attrs"
     :src="imageUrl"
     :alt="alt"
@@ -64,10 +89,11 @@ function handleError(): void {
     v-bind="$attrs"
     class="app-image__placeholder"
     :class="{ 'app-image__placeholder--text': fallbackText?.trim() }"
-    role="img"
-    :aria-label="alt"
+    :role="isLoading ? 'status' : 'img'"
+    :aria-label="isLoading ? `Ładowanie obrazu: ${alt}` : alt"
   >
-    <slot name="fallback">
+    <ProgressSpinner v-if="isLoading" class="app-image__spinner" :stroke-width="4" />
+    <slot v-else name="fallback">
       <span v-if="fallbackText?.trim()" aria-hidden="true">{{ fallbackText.trim() }}</span>
       <ImageOff v-else :size="18" aria-hidden="true" />
     </slot>
@@ -75,6 +101,11 @@ function handleError(): void {
 </template>
 
 <style scoped>
+.app-image__spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .app-image__placeholder {
   display: grid;
   place-items: center;
