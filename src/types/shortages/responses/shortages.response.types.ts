@@ -1,6 +1,8 @@
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 
+export type PrintJobSkippedReason = 'missing_catalog_product'
+
 export type Shortage = {
   id: number
   departmentId: number
@@ -53,4 +55,5 @@ export type Shortage = {
   finishedAt: string | null
   archivedAt: string | null
   updatedAt: string
+  printJobSkippedReason: PrintJobSkippedReason | null
 }

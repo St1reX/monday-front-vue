@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Archive,
+  CopyPlus,
   FileWarning,
   FilterX,
   ImagePlus,
@@ -37,6 +38,7 @@ const authStore = useAuthStore()
 const tableColumnsDialogVisible = ref(false)
 const shortagesTableColumns: TableColumnDefinition[] = [
   { key: 'product', label: 'Produkt', locked: true },
+  { key: 'image', label: 'Zdjęcie' },
   { key: 'quantity', label: 'Ilość' },
   { key: 'status', label: 'Status' },
   { key: 'assignee', label: 'Osoba odpowiedzialna' },
@@ -276,19 +278,25 @@ async function copySku(skuCode: string): Promise<void> {
     <Dialog
       v-model:visible="duplicateVisible"
       modal
+      :closable="false"
+      :dismissable-mask="false"
       :draggable="false"
       :style="{ width: 'min(460px, calc(100vw - 24px))' }"
     >
       <template #header>
-        <strong>Podobny brak już istnieje</strong>
+        <strong>Dodać brak ponownie?</strong>
       </template>
 
       <div class="shortages-page__duplicate">
-        <p>Backend zablokował dodanie, bo ten SKU był zgłaszany niedawno.</p>
+        <span class="shortages-page__duplicate-icon"><CopyPlus :size="22" /></span>
         <div>
+          <strong>Ten produkt był już niedawno zgłoszony.</strong>
+          <p>Dodanie go ponownie utworzy osobny brak.</p>
+        </div>
+        <footer>
           <Button
             type="button"
-            label="Anuluj"
+            label="Wróć"
             severity="secondary"
             outlined
             @click="duplicateVisible = false"
@@ -299,7 +307,7 @@ async function copySku(skuCode: string): Promise<void> {
             :loading="isSaving"
             @click="confirmDuplicate"
           />
-        </div>
+        </footer>
       </div>
     </Dialog>
 
@@ -349,13 +357,6 @@ async function copySku(skuCode: string): Promise<void> {
 .shortages-page {
   display: grid;
   gap: 18px;
-}
-
-.shortages-page__duplicate div {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .shortages-page__archive-confirm {
@@ -425,18 +426,43 @@ async function copySku(skuCode: string): Promise<void> {
 
 .shortages-page__duplicate {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
+  align-items: start;
+}
+
+.shortages-page__duplicate-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-primary) 10%, transparent);
+  color: var(--app-primary);
+}
+
+.shortages-page__duplicate strong {
+  display: block;
+  color: var(--app-text);
+  font-size: 0.94rem;
+  font-weight: 900;
 }
 
 .shortages-page__duplicate p {
-  margin: 0;
+  margin: 5px 0 0;
   color: var(--app-text-muted);
   font-weight: 700;
   line-height: 1.55;
 }
 
-.shortages-page__duplicate div {
+.shortages-page__duplicate footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
 }
 
 

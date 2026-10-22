@@ -288,6 +288,10 @@ function selectImage(event: Event): void {
   gap: 14px;
 }
 
+.shortage-form > :deep(.p-message:first-child) {
+  margin-top: 1px;
+}
+
 .shortage-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

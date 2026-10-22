@@ -155,25 +155,6 @@ function isShortageLocked(shortage: Shortage): boolean {
           class="shortages-table__product"
           :data-tour="shortage.id === props.shortages[0]?.id ? 'shortages-first-row' : undefined"
         >
-          <button
-            class="shortages-table__thumb"
-            type="button"
-            :disabled="!hasShortageImage(shortage)"
-            :title="hasShortageImage(shortage) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
-            @click="emit('openImage', {
-              imagePath: shortage.imagePath || shortage.product?.imagePath,
-              thumbnailPath: shortage.product?.thumbnailPath,
-              title: getShortageName(shortage),
-            })"
-          >
-            <AppImage
-              :source="shortage.imagePath"
-              :thumbnail-path="shortage.product?.thumbnailPath"
-              :image-path="shortage.product?.imagePath"
-              :alt="getShortageName(shortage)"
-              @error="markImageAsFailed"
-            />
-          </button>
           <div>
             <strong>{{ getShortageName(shortage) }}</strong>
             <div class="shortages-table__product-meta">
@@ -193,6 +174,30 @@ function isShortageLocked(shortage: Shortage): boolean {
             </div>
           </div>
         </div>
+      </template>
+    </Column>
+
+    <Column v-else-if="column.key === 'image'" header="Zdjęcie" style="width: 85px; min-width: 85px">
+      <template #body="{ data: shortage }">
+        <button
+          class="shortages-table__thumb"
+          type="button"
+          :disabled="!hasShortageImage(shortage)"
+          :title="hasShortageImage(shortage) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+          @click="emit('openImage', {
+            imagePath: shortage.imagePath || shortage.product?.imagePath,
+            thumbnailPath: shortage.product?.thumbnailPath,
+            title: getShortageName(shortage),
+          })"
+        >
+          <AppImage
+            :source="shortage.imagePath"
+            :thumbnail-path="shortage.product?.thumbnailPath"
+            :image-path="shortage.product?.imagePath"
+            :alt="getShortageName(shortage)"
+            @error="markImageAsFailed"
+          />
+        </button>
       </template>
     </Column>
 
@@ -381,11 +386,7 @@ function isShortageLocked(shortage: Shortage): boolean {
 }
 
 .shortages-table__product {
-  min-width: 269px;
-  display: grid;
-  grid-template-columns: 65px minmax(0, 1fr);
-  align-items: center;
-  gap: 11px;
+  min-width: 220px;
 }
 
 .shortages-table__product div {

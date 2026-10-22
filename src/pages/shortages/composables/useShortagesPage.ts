@@ -250,6 +250,12 @@ export function useShortagesPage() {
         showShortageUpdated(savedShortage)
       } else {
         toast.success('Brak został dodany', getShortageLabel(savedShortage))
+        if (savedShortage.printJobSkippedReason === 'missing_catalog_product') {
+          toast.warning(
+            'Etykieta nie została wydrukowana',
+            'Brak nie ma produktu z katalogu, którego wymaga automatyczny druk w tym dziale.',
+          )
+        }
       }
     } catch (error) {
       if (!form.id && error instanceof ApiError && error.status === 409) {
@@ -281,6 +287,12 @@ export function useShortagesPage() {
       duplicateVisible.value = false
       pendingDuplicateInput.value = null
       toast.success('Dodano mimo duplikatu', getShortageLabel(savedShortage))
+      if (savedShortage.printJobSkippedReason === 'missing_catalog_product') {
+        toast.warning(
+          'Etykieta nie została wydrukowana',
+          'Brak nie ma produktu z katalogu, którego wymaga automatyczny druk w tym dziale.',
+        )
+      }
     } catch (error) {
       formError.value = error instanceof ApiError ? error.message : 'Nie udało się dodać braku.'
     } finally {
