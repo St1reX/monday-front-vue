@@ -7,6 +7,8 @@ import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type {
   PermissionAccessOptions,
+  PermissionRole,
+  PermissionRoleInput,
   PermissionUser,
   PermissionUserInput,
 } from '@/types/globals/types/permissions.types'
@@ -15,19 +17,30 @@ export function useAdminPermissions() {
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const users = ref<PermissionUser[]>([])
-  const options = ref<PermissionAccessOptions>({ departments: [], modules: [] })
-  const search = ref('')
+  const roles = ref<PermissionRole[]>([])
+  const options = ref<PermissionAccessOptions>({ departments: [], modules: [], roles: [] })
+  const userSearch = ref('')
+  const roleSearch = ref('')
   const isLoading = ref(true)
   const isSaving = ref(false)
-  const dialogVisible = ref(false)
+  const userDialogVisible = ref(false)
+  const roleDialogVisible = ref(false)
   const passwordDialogVisible = ref(false)
   const editedUser = ref<PermissionUser | null>(null)
+  const editedRole = ref<PermissionRole | null>(null)
   const selectedUser = ref<PermissionUser | null>(null)
+  const selectedRole = ref<PermissionRole | null>(null)
   const password = ref('')
-  const form = reactive({
+  const userForm = reactive({
     username: '',
     password: '',
-    departmentLevels: {} as Record<number, AccessLevel>,
+    roleId: null as number | null,
+    departmentIds: new Set<number>(),
+  })
+  const roleForm = reactive({
+    slug: '',
+    name: '',
+    description: '',
     moduleLevels: {} as Record<number, AccessLevel>,
   })
 
@@ -48,8 +61,8 @@ export function useAdminPermissions() {
       ).length,
   )
   const animatedUsersCount = useAnimatedNumber(computed(() => users.value.length))
+  const animatedRolesCount = useAnimatedNumber(computed(() => roles.value.length))
   const animatedFullDepartmentsCount = useAnimatedNumber(usersWithAllDepartments)
-  const animatedModuleAccessesCount = useAnimatedNumber(assignedModuleAccesses)
 
   onMounted(() => {
     void loadData()
@@ -58,81 +71,131 @@ export function useAdminPermissions() {
   async function loadData(): Promise<void> {
     isLoading.value = true
     try {
-      const [loadedOptions, loadedUsers] = await Promise.all([
+      const [loadedOptions, loadedUsers, loadedRoles] = await Promise.all([
         permissionsApiClient.getAccessOptions(),
         permissionsApiClient.getUsers(),
+        permissionsApiClient.getRoles(),
       ])
       options.value = loadedOptions
       users.value = loadedUsers
+      roles.value = loadedRoles
       selectedUser.value = loadedUsers[0] ?? null
+      selectedRole.value = loadedRoles[0] ?? null
     } finally {
       isLoading.value = false
     }
   }
 
-  function openCreateDialog(): void {
+  function openCreateUserDialog(): void {
     editedUser.value = null
-    resetForm()
-    dialogVisible.value = true
+    resetUserForm()
+    userDialogVisible.value = true
   }
 
-  function openEditDialog(user: PermissionUser): void {
+  function openEditUserDialog(user: PermissionUser): void {
     editedUser.value = user
-    resetForm()
-    form.username = user.username
-    user.departmentAccesses.forEach((access) => {
-      form.departmentLevels[access.id] = access.accessLevel
+    resetUserForm()
+    userForm.username = user.username
+    userForm.roleId = user.role?.id ?? null
+    userForm.departmentIds = new Set(user.departmentAccesses.map((access) => access.id))
+    userDialogVisible.value = true
+  }
+
+  function openCreateRoleDialog(): void {
+    editedRole.value = null
+    resetRoleForm()
+    roleDialogVisible.value = true
+  }
+
+  function openEditRoleDialog(role: PermissionRole): void {
+    editedRole.value = role
+    resetRoleForm()
+    roleForm.slug = role.slug
+    roleForm.name = role.name
+    roleForm.description = role.description ?? ''
+    role.moduleAccesses.forEach((access) => {
+      roleForm.moduleLevels[access.id] = access.accessLevel
     })
-    user.moduleAccesses.forEach((access) => {
-      form.moduleLevels[access.id] = access.accessLevel
-    })
-    dialogVisible.value = true
+    roleDialogVisible.value = true
   }
 
-  function resetForm(): void {
-    form.username = ''
-    form.password = ''
-    form.departmentLevels = {}
-    form.moduleLevels = {}
+  function resetUserForm(): void {
+    userForm.username = ''
+    userForm.password = ''
+    userForm.roleId = options.value.roles[0]?.id ?? null
+    userForm.departmentIds = new Set()
   }
 
-  function toggleAccess(target: Record<number, AccessLevel>, id: number, enabled: boolean): void {
-    if (enabled) target[id] = accessLevels.read
-    else delete target[id]
+  function resetRoleForm(): void {
+    roleForm.slug = ''
+    roleForm.name = ''
+    roleForm.description = ''
+    roleForm.moduleLevels = {}
   }
 
-  function createAccessInput(): PermissionUserInput {
-    return {
-      username: form.username.trim(),
-      departmentAccesses: Object.entries(form.departmentLevels).map(
-        ([departmentId, accessLevel]) => ({ departmentId: Number(departmentId), accessLevel }),
-      ),
-      moduleAccesses: Object.entries(form.moduleLevels).map(([moduleId, accessLevel]) => ({
-        moduleId: Number(moduleId),
-        accessLevel,
-      })),
-    }
+  function toggleDepartment(departmentId: number, enabled: boolean): void {
+    if (enabled) userForm.departmentIds.add(departmentId)
+    else userForm.departmentIds.delete(departmentId)
+    userForm.departmentIds = new Set(userForm.departmentIds)
+  }
+
+  function toggleModule(moduleId: number, enabled: boolean): void {
+    if (enabled) roleForm.moduleLevels[moduleId] = accessLevels.read
+    else delete roleForm.moduleLevels[moduleId]
   }
 
   async function saveUser(): Promise<void> {
-    if (!form.username.trim() || (!editedUser.value && form.password.length < 4)) {
-      toast.warning('Uzupełnij nazwę użytkownika i hasło (minimum 4 znaki).')
+    if (!userForm.username.trim() || !userForm.roleId || (!editedUser.value && userForm.password.length < 4)) {
+      toast.warning('Uzupełnij nazwę użytkownika, rolę i hasło (minimum 4 znaki).')
       return
     }
+
     isSaving.value = true
     try {
-      const input = createAccessInput()
+      const input: PermissionUserInput = {
+        username: userForm.username.trim(),
+        roleId: userForm.roleId,
+        departmentAccesses: [...userForm.departmentIds].map((departmentId) => ({ departmentId })),
+      }
       const isEditing = Boolean(editedUser.value)
       const user = editedUser.value
         ? await permissionsApiClient.updateUser(editedUser.value.id, input)
-        : await permissionsApiClient.createUser({ ...input, password: form.password })
-      const index = users.value.findIndex((item) => item.id === user.id)
-      if (index === -1) users.value.push(user)
-      else users.value.splice(index, 1, user)
-      users.value.sort((left, right) => left.username.localeCompare(right.username, 'pl'))
+        : await permissionsApiClient.createUser({ ...input, password: userForm.password })
+      replaceUser(user)
       selectedUser.value = user
-      dialogVisible.value = false
-      toast.success(isEditing ? 'Uprawnienia zostały zapisane.' : 'Użytkownik został utworzony.')
+      userDialogVisible.value = false
+      toast.success(isEditing ? 'Użytkownik został zapisany.' : 'Użytkownik został utworzony.')
+    } finally {
+      isSaving.value = false
+    }
+  }
+
+  async function saveRole(): Promise<void> {
+    if (!roleForm.slug.trim() || !roleForm.name.trim()) {
+      toast.warning('Uzupełnij slug i nazwę roli.')
+      return
+    }
+
+    isSaving.value = true
+    try {
+      const input: PermissionRoleInput = {
+        slug: roleForm.slug.trim(),
+        name: roleForm.name.trim(),
+        description: roleForm.description.trim() || null,
+        moduleAccesses: Object.entries(roleForm.moduleLevels).map(([moduleId, accessLevel]) => ({
+          moduleId: Number(moduleId),
+          accessLevel,
+        })),
+      }
+      const isEditing = Boolean(editedRole.value)
+      const role = editedRole.value
+        ? await permissionsApiClient.updateRole(editedRole.value.id, input)
+        : await permissionsApiClient.createRole(input)
+      replaceRole(role)
+      selectedRole.value = role
+      options.value.roles = roles.value.map(({ id, slug, name }) => ({ id, slug, name }))
+      roleDialogVisible.value = false
+      toast.success(isEditing ? 'Rola została zapisana.' : 'Rola została utworzona.')
     } finally {
       isSaving.value = false
     }
@@ -149,6 +212,7 @@ export function useAdminPermissions() {
       toast.warning('Hasło musi mieć co najmniej 4 znaki.')
       return
     }
+
     isSaving.value = true
     try {
       await permissionsApiClient.updatePassword(editedUser.value.id, password.value)
@@ -159,10 +223,10 @@ export function useAdminPermissions() {
     }
   }
 
-  function confirmDelete(user: PermissionUser): void {
+  function confirmDeleteUser(user: PermissionUser): void {
     confirm.require({
       header: 'Usunąć użytkownika?',
-      message: `Konto „${user.username}” wraz z przypisanymi uprawnieniami zostanie usunięte.`,
+      message: `Konto „${user.username}” zostanie usunięte.`,
       acceptLabel: 'Usuń',
       accept: async () => {
         await permissionsApiClient.deleteUser(user.id)
@@ -173,8 +237,33 @@ export function useAdminPermissions() {
     })
   }
 
-  function selectUser(user: PermissionUser): void {
-    selectedUser.value = user
+  function confirmDeleteRole(role: PermissionRole): void {
+    confirm.require({
+      header: 'Usunąć rolę?',
+      message: `Rola „${role.name}” zostanie usunięta. Roli przypisanej do użytkowników nie można usunąć.`,
+      acceptLabel: 'Usuń',
+      accept: async () => {
+        await permissionsApiClient.deleteRole(role.id)
+        roles.value = roles.value.filter((item) => item.id !== role.id)
+        options.value.roles = options.value.roles.filter((item) => item.id !== role.id)
+        if (selectedRole.value?.id === role.id) selectedRole.value = roles.value[0] ?? null
+        toast.success('Rola została usunięta.')
+      },
+    })
+  }
+
+  function replaceUser(user: PermissionUser): void {
+    const index = users.value.findIndex((item) => item.id === user.id)
+    if (index === -1) users.value.push(user)
+    else users.value.splice(index, 1, user)
+    users.value.sort((left, right) => left.username.localeCompare(right.username, 'pl'))
+  }
+
+  function replaceRole(role: PermissionRole): void {
+    const index = roles.value.findIndex((item) => item.id === role.id)
+    if (index === -1) roles.value.push(role)
+    else roles.value.splice(index, 1, role)
+    roles.value.sort((left, right) => left.name.localeCompare(right.name, 'pl'))
   }
 
   return {
@@ -220,6 +309,7 @@ export const adminPermissionsKey: InjectionKey<AdminPermissions> = Symbol('admin
 
 function filterByName<T>(items: T[], search: string, getName: (item: T) => string): T[] {
   const phrase = search.trim().toLocaleLowerCase('pl-PL')
+
   return phrase
     ? items.filter((item) => getName(item).toLocaleLowerCase('pl-PL').includes(phrase))
     : items

@@ -127,7 +127,11 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
               <strong>{{ roll.number }}</strong>
             </td>
             <td>
-              <small>Twardość: {{ roll.hardness }}</small>
+              <Tag
+                :value="`${roll.hardness} HW`"
+                class="hardness-badge"
+                :style="getHardnessBadgeStyle(roll.hardness)"
+              />
             </td>
             <td>{{ roll.width }} × {{ roll.thickness }} mm</td>
             <td>

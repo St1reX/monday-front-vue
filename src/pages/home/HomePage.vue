@@ -135,6 +135,16 @@ const systemTiles: HomeTile[] = [
     isSpaRoute: true,
   },
   {
+    key: 'archive',
+    title: 'Archiwum',
+    description: 'Archiwalne zamówienia magazynowe i braki.',
+    accent: 'steel',
+    icon: Archive,
+    href: '/archiwum',
+    access: warehouseAccess.archive,
+    isSpaRoute: true,
+  },
+  {
     key: 'laser',
     title: 'Laser',
     description: 'Agregacja zamówień oraz kolejka laserów.',
@@ -197,19 +207,17 @@ function canOpenTile(tile: HomeTile): boolean {
     return false
   }
 
-  if (tile.departmentSlug) {
-    return (
-      Boolean(tile.access) &&
-      authStore.hasDepartmentAccess(tile.departmentSlug) &&
-      canAccess(tile.access)
-    )
-  }
+  const { access } = tile
 
-  if (!tile.access) {
+  if (!access) {
     return false
   }
 
-  return canAccess(tile.access)
+  if (tile.departmentSlug) {
+    return authStore.hasDepartmentAccess(tile.departmentSlug) && canAccess(access)
+  }
+
+  return canAccess(access)
 }
 
 function getTileHref(tile: HomeTile): string {

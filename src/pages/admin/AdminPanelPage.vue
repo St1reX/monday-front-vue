@@ -198,6 +198,7 @@ const navigationGroups: AdminNavigationGroup[] = [
         ],
       },
       { label: 'Ustawienia działów', icon: Settings2, section: 'departments' },
+      { label: 'Statusy', icon: Palette, section: 'statuses' },
       {
         label: 'Uprawnienia',
         icon: ShieldCheck,
