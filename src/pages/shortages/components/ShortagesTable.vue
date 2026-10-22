@@ -14,6 +14,7 @@ import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
+import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -31,6 +32,7 @@ const props = defineProps<{
   highlightedShortageId: number | null
   lockedShortageIds?: ReadonlySet<number>
   uploadingDxfShortageId: number | null
+  columns: TableColumnDefinition[]
 }>()
 
 const emit = defineEmits<{
@@ -53,6 +55,7 @@ const assigneeOptions = computed(() => [
   { label: 'Bez opiekuna', value: null },
   ...(props.assignees ?? []).map((assignee) => ({ label: assignee.username, value: assignee.id })),
 ])
+const tableRenderKey = computed(() => props.columns.map((column) => column.key).join('-'))
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 
 function getShortageName(shortage: Shortage): string {
@@ -125,6 +128,7 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 <template>
   <DataTable
+    :key="tableRenderKey"
     class="shortages-table"
     :value="shortages"
     data-key="id"
@@ -144,7 +148,8 @@ function isShortageLocked(shortage: Shortage): boolean {
       </div>
     </template>
 
-    <Column header="Produkt">
+    <template v-for="column in columns" :key="column.key">
+    <Column v-if="column.key === 'product'" header="Produkt">
       <template #body="{ data: shortage }">
         <div
           class="shortages-table__product"
@@ -191,13 +196,13 @@ function isShortageLocked(shortage: Shortage): boolean {
       </template>
     </Column>
 
-    <Column header="Ilość">
+    <Column v-else-if="column.key === 'quantity'" header="Ilość">
       <template #body="{ data: shortage }">
         <strong class="shortages-table__quantity">{{ shortage.quantity }}</strong>
       </template>
     </Column>
 
-    <Column header="Status">
+    <Column v-else-if="column.key === 'status'" header="Status">
       <template #body="{ data: shortage }">
         <Select
           v-if="canEditShortages"
@@ -214,7 +219,7 @@ function isShortageLocked(shortage: Shortage): boolean {
       </template>
     </Column>
 
-    <Column header="Osoba odpowiedzialna">
+    <Column v-else-if="column.key === 'assignee'" header="Osoba odpowiedzialna">
       <template #body="{ data: shortage }">
         <Select
           v-if="shortage.product && canEditAssignments"
@@ -231,7 +236,7 @@ function isShortageLocked(shortage: Shortage): boolean {
       </template>
     </Column>
 
-    <Column header="Laser">
+    <Column v-else-if="column.key === 'laser'" header="Laser">
       <template #body="{ data: shortage }">
         <Tag
           :value="shortage.laser?.name || 'Bez lasera'"
@@ -241,7 +246,7 @@ function isShortageLocked(shortage: Shortage): boolean {
       </template>
     </Column>
 
-    <Column header="DXF">
+    <Column v-else-if="column.key === 'dxf'" header="DXF">
       <template #body="{ data: shortage }">
         <a
           v-if="getFirstDxfUrl(shortage)"
@@ -258,13 +263,13 @@ function isShortageLocked(shortage: Shortage): boolean {
       </template>
     </Column>
 
-    <Column header="Uwagi" style="width: 240px; min-width: 240px; max-width: 240px">
+    <Column v-else-if="column.key === 'notes'" header="Uwagi" style="width: 240px; min-width: 240px; max-width: 240px">
       <template #body="{ data: shortage }">
         <span class="shortages-table__notes">{{ shortage.reason || '-' }}</span>
       </template>
     </Column>
 
-    <Column header="Akcje">
+    <Column v-else-if="column.key === 'actions'" header="Akcje">
       <template #body="{ data: shortage }">
         <div class="shortages-table__actions" data-tour="shortages-actions">
           <Button
@@ -310,6 +315,7 @@ function isShortageLocked(shortage: Shortage): boolean {
         </div>
       </template>
     </Column>
+    </template>
   </DataTable>
 </template>
 
@@ -319,20 +325,25 @@ function isShortageLocked(shortage: Shortage): boolean {
 }
 
 .shortages-table :deep(.p-datatable-header-cell) {
-  padding: 13px 14px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--app-border);
   background: var(--color-neutral-50);
   color: var(--app-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 950;
-  text-align: left;
   text-transform: uppercase;
 }
 
 .shortages-table :deep(.p-datatable-tbody > tr > td) {
-  padding: 14px;
+  height: 54px;
+  padding: 5px 10px;
   border-bottom: 1px solid var(--color-neutral-100);
+  background: transparent;
   vertical-align: middle;
+}
+
+.shortages-table :deep(.p-datatable-tbody > tr:hover > td) {
+  background-color: transparent;
 }
 
 .shortages-table :deep(.shortages-table__highlighted-row > td) {
@@ -346,7 +357,7 @@ function isShortageLocked(shortage: Shortage): boolean {
 }
 
 .shortages-table :deep(.p-rowgroup-header td) {
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: var(--color-white);
 }
 
@@ -354,8 +365,8 @@ function isShortageLocked(shortage: Shortage): boolean {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 38px;
-  padding: 9px 12px;
+  min-height: 34px;
+  padding: 7px 10px;
   border-left: 4px solid currentColor;
   border-radius: 8px;
   font-size: 0.8rem;
@@ -493,7 +504,7 @@ function isShortageLocked(shortage: Shortage): boolean {
 .shortages-table__quantity {
   display: block;
   color: var(--app-primary);
-  font-size: 1.35rem;
+  font-size: 0.92rem;
   font-weight: 950;
   line-height: 1;
 }

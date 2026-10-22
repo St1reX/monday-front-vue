@@ -17,24 +17,23 @@ import {
 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
-import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
-import Tag from 'primevue/tag'
 
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import BlockingActionDialog from '@/components/common/BlockingActionDialog.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import TableColumnSettingsDialog from '@/components/common/TableColumnSettingsDialog.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
-import { useOrderItemsTableColumns } from './composables/useOrderItemsTableColumns'
+import { useTableColumns, type TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
@@ -54,8 +53,25 @@ const {
   openImagePreview,
 } = useImagePreview()
 const authStore = useAuthStore()
-const { orderItemsTableColumns, visibleTableColumns } = useOrderItemsTableColumns(
-  computed(() => authStore.user?.id),
+const orderItemsTableColumns: TableColumnDefinition[] = [
+  { key: 'product', label: 'Nazwa', locked: true },
+  { key: 'dimensions', label: 'Wymiar' },
+  { key: 'image', label: 'Zdjęcie' },
+  { key: 'quantity', label: 'Ilość' },
+  { key: 'status', label: 'Status' },
+  { key: 'laser', label: 'Laser' },
+  { key: 'assignee', label: 'Osoba' },
+  { key: 'pallet', label: 'Paleta' },
+  { key: 'notes', label: 'Uwagi' },
+  { key: 'actions', label: 'Akcje', locked: true },
+]
+const {
+  columnOrder,
+  orderedColumns,
+  visibleColumnKeys,
+} = useTableColumns(
+  computed(() => `monday:table-columns:v1:order-items:${authStore.user?.id ?? 'anonymous'}`),
+  orderItemsTableColumns,
 )
 const toast = useAppToast()
 const { printOrderItems } = useOrderItemsPrint()
@@ -400,7 +416,7 @@ async function copySku(skuCode: string): Promise<void> {
           :pallet-options="palletAssignmentOptions"
           :status-options="statusOptions"
           :user-options="userOptions"
-          :visible-columns="visibleTableColumns"
+          :columns="orderedColumns"
           @copy-sku="copySku"
           @edit="openEditDialog"
           @preview-image="openImagePreview"
@@ -434,32 +450,12 @@ async function copySku(skuCode: string): Promise<void> {
       @item-updated="updateCuttingPalletItem"
     />
 
-    <Dialog
+    <TableColumnSettingsDialog
       v-model:visible="tableColumnsDialogVisible"
-      modal
-      header="Widok tabeli"
-      :draggable="false"
-      :style="{ width: 'min(440px, calc(100vw - 24px))' }"
-    >
-      <div class="order-details-page__table-columns-dialog">
-        <p>Wybierz kolumny widoczne w tabeli. Ustawienie zapisuje się tylko dla Twojego konta.</p>
-        <label
-          v-for="column in orderItemsTableColumns"
-          :key="column.key"
-          class="order-details-page__table-column-option"
-          :class="{ 'is-locked': column.locked }"
-        >
-          <Checkbox
-            v-model="visibleTableColumns"
-            :input-id="`order-items-table-column-${column.key}`"
-            :value="column.key"
-            :disabled="column.locked"
-          />
-          <span>{{ column.label }}</span>
-          <Tag v-if="column.locked" value="Wymagana" severity="secondary" rounded />
-        </label>
-      </div>
-    </Dialog>
+      v-model:column-order="columnOrder"
+      v-model:visible-column-keys="visibleColumnKeys"
+      :columns="orderItemsTableColumns"
+    />
 
     <AppImagePreviewDialog
       v-model:visible="imagePreviewVisible"
@@ -732,42 +728,6 @@ async function copySku(skuCode: string): Promise<void> {
   min-width: 0;
   overflow-x: auto;
 }
-
-.order-details-page__table-columns-dialog {
-  display: grid;
-  gap: 8px;
-}
-
-.order-details-page__table-columns-dialog > p {
-  margin: 0 0 6px;
-  color: var(--app-text-muted);
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-.order-details-page__table-column-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  color: var(--app-text);
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.order-details-page__table-column-option.is-locked {
-  cursor: not-allowed;
-  color: var(--app-text-muted);
-}
-
-.order-details-page__table-column-option :deep(.p-tag) {
-  margin-left: auto;
-  font-size: 0.68rem;
-}
-
 
 .order-details-page__table-head {
   display: flex;

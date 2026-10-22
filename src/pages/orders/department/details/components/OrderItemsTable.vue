@@ -9,6 +9,7 @@ import Tag from 'primevue/tag'
 
 import AppImage from '@/components/common/AppImage.vue'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
+import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
 import {
@@ -30,7 +31,7 @@ const props = defineProps<{
   palletOptions: Array<Option<PalletOptionValue>>
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
-  visibleColumns: string[]
+  columns: TableColumnDefinition[]
 }>()
 
 const emit = defineEmits<{
@@ -49,8 +50,10 @@ const virtualScrollerOptions = {
   itemSize: rowHeightPx,
   numToleratedItems: 12,
 }
-const tableRenderKey = computed(() => props.items.map((item) => item.id).join('-'))
-const visibleColumns = computed(() => new Set(props.visibleColumns))
+const tableRenderKey = computed(() => [
+  props.items.map((item) => item.id).join('-'),
+  props.columns.map((column) => column.key).join('-'),
+].join(':'))
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 const tableColumnWidths: Record<string, number> = {
   product: 320,
@@ -65,12 +68,8 @@ const tableColumnWidths: Record<string, number> = {
   actions: 76,
 }
 const tableMinimumWidth = computed(() =>
-  props.visibleColumns.reduce((width, column) => width + (tableColumnWidths[column] ?? 0), 0),
+  props.columns.reduce((width, column) => width + (tableColumnWidths[column.key] ?? 0), 0),
 )
-
-function isColumnVisible(column: string): boolean {
-  return visibleColumns.value.has(column)
-}
 
 function getRowStyle(item: OrderItem): Record<string, string> {
   if (props.lockedItemIds?.has(item.id)) {
@@ -134,7 +133,8 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
     :table-style="{ minWidth: `${tableMinimumWidth}px` }"
     :virtual-scroller-options="virtualScrollerOptions"
   >
-    <Column header="Nazwa" style="width: 50%; min-width: 320px">
+    <template v-for="column in columns" :key="column.key">
+    <Column v-if="column.key === 'product'" header="Nazwa" style="width: 50%; min-width: 320px">
       <template #body="{ data: item }">
         <div class="order-items-table__product">
           <strong>{{ item.product.model }}</strong>
@@ -150,13 +150,13 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('dimensions')" header="Wymiar" style="width: 150px; min-width: 150px">
+    <Column v-else-if="column.key === 'dimensions'" header="Wymiar" style="width: 150px; min-width: 150px">
       <template #body="{ data: item }">
         <span class="order-items-table__dimensions">{{ item.product.manualDimensions || '-' }}</span>
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('image')" header="Zdjęcie" style="width: 96px; min-width: 96px">
+    <Column v-else-if="column.key === 'image'" header="Zdjęcie" style="width: 96px; min-width: 96px">
       <template #body="{ data: item }">
         <button
           type="button"
@@ -181,13 +181,13 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('quantity')" header="Ilość">
+    <Column v-else-if="column.key === 'quantity'" field="quantity" header="Ilość" sortable>
       <template #body="{ data: item }">
         <strong class="order-items-table__quantity">{{ item.quantity }}</strong>
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('status')" header="Status">
+    <Column v-else-if="column.key === 'status'" header="Status">
       <template #body="{ data: item }">
         <Select
           :model-value="item.status?.code"
@@ -209,7 +209,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('laser')" header="Laser">
+    <Column v-else-if="column.key === 'laser'" header="Laser">
       <template #body="{ data: item }">
         <Select
           :model-value="item.laserId"
@@ -223,7 +223,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('assignee')" header="Osoba">
+    <Column v-else-if="column.key === 'assignee'" header="Osoba">
       <template #body="{ data: item }">
         <Select
           :model-value="item.assignedToId ?? item.product.assignedToId"
@@ -237,7 +237,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('pallet')" header="Paleta">
+    <Column v-else-if="column.key === 'pallet'" header="Paleta">
       <template #body="{ data: item }">
         <Select
           :model-value="item.palletId"
@@ -251,13 +251,13 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       </template>
     </Column>
 
-    <Column v-if="isColumnVisible('notes')" header="Uwagi" style="width: 108px; min-width: 108px; max-width: 108px">
+    <Column v-else-if="column.key === 'notes'" header="Uwagi" style="width: 108px; min-width: 108px; max-width: 108px">
       <template #body="{ data: item }">
         <span class="order-items-table__notes">{{ item.notes || '-' }}</span>
       </template>
     </Column>
 
-    <Column header="Akcje">
+    <Column v-else-if="column.key === 'actions'" header="Akcje">
       <template #body="{ data: item }">
         <div
           class="order-items-table__actions"
@@ -269,6 +269,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
         </div>
       </template>
     </Column>
+    </template>
 
     <template #empty>
       <div class="order-items-table__empty">

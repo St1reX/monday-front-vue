@@ -8,8 +8,10 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Settings2,
   Scissors,
 } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -21,13 +23,36 @@ import ShortageFormDialog from './components/ShortageFormDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
+import TableColumnSettingsDialog from '@/components/common/TableColumnSettingsDialog.vue'
 import DepartmentPicker from '@/components/layout/DepartmentPicker.vue'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { useTableColumns, type TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
+import { useAuthStore } from '@/stores/auth.store'
 
 const toast = useAppToast()
+const authStore = useAuthStore()
+const tableColumnsDialogVisible = ref(false)
+const shortagesTableColumns: TableColumnDefinition[] = [
+  { key: 'product', label: 'Produkt', locked: true },
+  { key: 'quantity', label: 'Ilość' },
+  { key: 'status', label: 'Status' },
+  { key: 'assignee', label: 'Osoba odpowiedzialna' },
+  { key: 'laser', label: 'Laser' },
+  { key: 'dxf', label: 'DXF' },
+  { key: 'notes', label: 'Uwagi' },
+  { key: 'actions', label: 'Akcje', locked: true },
+]
+const {
+  columnOrder,
+  orderedColumns,
+  visibleColumnKeys,
+} = useTableColumns(
+  computed(() => `monday:table-columns:v1:shortages:${authStore.user?.id ?? 'anonymous'}`),
+  shortagesTableColumns,
+)
 
 const {
   accessibleDepartments,
@@ -96,6 +121,16 @@ async function copySku(skuCode: string): Promise<void> {
       :icon="PackageSearch"
     >
       <template #actions>
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          title="Ustaw kolumny"
+          aria-label="Ustaw kolumny"
+          @click="tableColumnsDialogVisible = true"
+        >
+          <Settings2 :size="18" />
+        </Button>
         <Button
           type="button"
           severity="secondary"
@@ -205,6 +240,7 @@ async function copySku(skuCode: string): Promise<void> {
           :highlighted-shortage-id="highlightedShortageId"
           :locked-shortage-ids="lockedShortageIds"
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
+          :columns="orderedColumns"
           @archive="archiveShortage"
           @copy-sku="copySku"
           @edit="openEditDialog"
@@ -215,6 +251,13 @@ async function copySku(skuCode: string): Promise<void> {
         />
       </section>
     </template>
+
+    <TableColumnSettingsDialog
+      v-model:visible="tableColumnsDialogVisible"
+      v-model:column-order="columnOrder"
+      v-model:visible-column-keys="visibleColumnKeys"
+      :columns="shortagesTableColumns"
+    />
 
     <ShortageFormDialog
       v-model:visible="formVisible"
