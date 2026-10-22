@@ -19,7 +19,6 @@ export function useAdminProducts() {
     addDxfFile: data.addDxfFile,
     addManufacturingFile: data.addManufacturingFile,
     deleteDxfFile: data.deleteDxfFile,
-    deleteProductionElementDxfFile: data.deleteProductionElementDxfFile,
     deleteManufacturingFile: data.deleteManufacturingFile,
     deleteProduct: data.deleteProduct,
     deleteProductImage: data.deleteProductImage,

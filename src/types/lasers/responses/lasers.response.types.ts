@@ -28,7 +28,6 @@ export type LaserQueueProduct = {
     name: string
     quantityPerProduct: number
     dxfFilePath: string | null
-    dxfOriginalName: string | null
   }>
 }
 

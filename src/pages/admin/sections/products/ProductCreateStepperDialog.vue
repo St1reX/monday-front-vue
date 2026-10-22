@@ -56,7 +56,6 @@ type ProductCreateSubmitPayload = Omit<ProductCreateForm, 'departmentId'> & {
 
 type ProductionElementForm = ProductProductionElementRequest & {
   dxfFile: File | null
-  dxfOriginalName: string | null
 }
 
 const props = defineProps<{
@@ -74,7 +73,6 @@ const emit = defineEmits<{
   'update:visible': [value: boolean]
   save: [payload: ProductCreateSubmitPayload]
   deleteDxfFile: [fileId: number]
-  deleteProductionElementDxfFile: [elementId: number]
   deleteManufacturingFile: [fileId: number]
 }>()
 
@@ -170,7 +168,6 @@ function fillForm(product: Product | null): void {
     currentStock: element.currentStock,
     quantityPerProduct: element.quantityPerProduct,
     dxfFile: null,
-    dxfOriginalName: element.dxfOriginalName,
   }))
   Object.keys(containerQuantities).forEach((containerId) => delete containerQuantities[Number(containerId)])
   props.containers.forEach((container) => {
@@ -253,7 +250,6 @@ function addProductionElement(): void {
     currentStock: null,
     quantityPerProduct: 1,
     dxfFile: null,
-    dxfOriginalName: null,
   })
 }
 
@@ -261,13 +257,12 @@ function removeProductionElement(index: number): void {
   productionElements.value.splice(index, 1)
 }
 
-function selectProductionElementDxfFile(event: Event, index: number): void {
-  const input = event.target as HTMLInputElement
+function selectProductionElementDxfFile(event: FileUploadSelectEvent, index: number): void {
   const element = productionElements.value[index]
 
   if (!element) return
 
-  element.dxfFile = input.files?.[0] ?? null
+  element.dxfFile = event.files[0] ?? null
 }
 
 function clearFileUploads(): void {
@@ -576,24 +571,28 @@ function saveProduct(): void {
                   </label>
                   <label class="product-form-grid__wide">
                     <span>DXF</span>
-                    <input class="production-element-file" type="file" accept=".dxf" @change="selectProductionElementDxfFile($event, index)" />
-                    <small v-if="element.dxfFile">Do zapisu: {{ element.dxfFile.name }}</small>
-                    <span v-else-if="element.dxfOriginalName" class="production-element-file__stored">
-                      <small>Obecny plik: {{ element.dxfOriginalName }}</small>
-                      <Button
-                        v-if="element.id"
-                        type="button"
-                        label="Usuń DXF"
-                        severity="danger"
-                        text
-                        size="small"
-                        :disabled="managingAsset"
-                        @click="emit('deleteProductionElementDxfFile', element.id)"
-                      >
-                        <template #icon><Trash2 :size="14" /></template>
-                      </Button>
-                    </span>
-                    <small v-else>Opcjonalny plik DXF elementu.</small>
+                    <FileUpload
+                      class="production-element-file"
+                      custom-upload
+                      accept=".dxf"
+                      :file-limit="1"
+                      :show-upload-button="false"
+                      :show-cancel-button="false"
+                      @select="selectProductionElementDxfFile($event, index)"
+                      @remove="element.dxfFile = null"
+                      @clear="element.dxfFile = null"
+                    >
+                      <template #header="{ chooseCallback }">
+                        <div class="file-picker">
+                          <Button type="button" label="Wybierz DXF" severity="secondary" outlined :disabled="managingAsset" @click="chooseCallback" />
+                          <span :title="element.dxfFile?.name || element.dxfFilePath || ''">
+                            {{ element.dxfFile?.name || element.dxfFilePath?.split('/').pop() || 'Nie wybrano pliku' }}
+                          </span>
+                        </div>
+                      </template>
+                      <template #empty />
+                    </FileUpload>
+                    <small v-if="!element.dxfFile && !element.dxfFilePath">Opcjonalny plik DXF elementu.</small>
                   </label>
                 </div>
               </section>
@@ -990,6 +989,15 @@ function saveProduct(): void {
 
 .product-stepper :deep(.p-steplist) {
   gap: 10px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e4e9f2;
+}
+
+.product-stepper :deep(.p-steppanels) {
+  padding: 20px;
+  border: 1px solid #e4e9f2;
+  border-radius: 10px;
+  background: #fff;
 }
 
 .product-stepper :deep(.p-step-header) {
@@ -998,7 +1006,9 @@ function saveProduct(): void {
 
 .step-panel {
   min-width: 0;
-  display: grid;
+  min-height: calc(100vh - 230px);
+  display: flex;
+  flex-direction: column;
   gap: 22px;
 }
 
@@ -1085,26 +1095,13 @@ function saveProduct(): void {
 }
 
 .production-element-file {
-  width: 100%;
   min-width: 0;
-  padding: 9px;
-  border: 1px solid #cfd8e6;
-  border-radius: 6px;
-  background: var(--color-white);
-  color: #43516a;
 }
 
 .production-element-file + small {
   color: #69778d;
   font-size: 0.76rem;
   font-weight: 600;
-}
-
-.production-element-file__stored {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .container-list {
@@ -1513,9 +1510,17 @@ function saveProduct(): void {
 }
 
 .step-actions {
+  position: sticky;
+  bottom: -20px;
+  z-index: 2;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  margin: auto -20px -20px;
+  padding: 14px 20px;
+  border-top: 1px solid #e4e9f2;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -8px 18px rgba(23, 32, 51, 0.05);
 }
 
 .step-actions__spacer {

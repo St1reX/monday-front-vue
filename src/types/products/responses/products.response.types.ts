@@ -33,7 +33,6 @@ export type ProductProductionElement = {
   currentStock: number | null
   quantityPerProduct: number
   dxfFilePath: string | null
-  dxfOriginalName: string | null
 }
 
 export type Product = {

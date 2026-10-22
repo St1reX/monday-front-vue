@@ -200,7 +200,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
                   rel="noreferrer"
                 >
                   <FileCode2 :size="14" />
-                  {{ element.dxfOriginalName || 'Otwórz DXF' }}
+                  Otwórz DXF
                 </a>
                 <em v-else>Brak DXF</em>
               </div>

@@ -20,7 +20,6 @@ type UseAdminProductsDialogsOptions = {
   addDxfFile: (productId: number, file: File) => Promise<void>
   setProductionElementDxfFile: (productId: number, elementId: number, file: File) => Promise<void>
   deleteDxfFile: (productId: number, fileId: number) => Promise<void>
-  deleteProductionElementDxfFile: (productId: number, elementId: number) => Promise<void>
   addManufacturingFile: (productId: number, file: File) => Promise<void>
   deleteManufacturingFile: (productId: number, fileId: number) => Promise<void>
   loadProducts: () => Promise<void>
@@ -37,7 +36,6 @@ export function useAdminProductsDialogs({
   addDxfFile,
   setProductionElementDxfFile,
   deleteDxfFile,
-  deleteProductionElementDxfFile,
   addManufacturingFile,
   deleteManufacturingFile,
   loadProducts,
@@ -169,39 +167,6 @@ export function useAdminProductsDialogs({
     })
   }
 
-  function removeProductionElementDxfFile(elementId: number): void {
-    if (!editedProduct.value || isManagingAsset.value) {
-      return
-    }
-
-    const product = editedProduct.value
-    const element = product.productionElements.find((candidate) => candidate.id === elementId)
-    if (!element?.dxfFilePath) {
-      return
-    }
-
-    confirm.require({
-      header: 'Usunąć DXF elementu?',
-      message: `Czy na pewno chcesz usunąć DXF dla elementu „${element.name}”?`,
-      acceptLabel: 'Usuń',
-      accept: async () => {
-        if (!editedProduct.value || isManagingAsset.value) {
-          return
-        }
-
-        isManagingAsset.value = true
-
-        try {
-          await deleteProductionElementDxfFile(product.id, elementId)
-          const refreshedProduct = await refreshEditedProduct(product.id)
-          toast.success('Plik DXF usunięty', element.name)
-        } finally {
-          isManagingAsset.value = false
-        }
-      },
-    })
-  }
-
   function removeManufacturingFile(fileId: number): void {
     if (!editedProduct.value || isManagingAsset.value) {
       return
@@ -298,7 +263,6 @@ export function useAdminProductsDialogs({
     openCreateDialog,
     openEditDialog,
     removeDxfFile,
-    removeProductionElementDxfFile,
     removeManufacturingFile,
     removeProductImage,
     saveProduct,

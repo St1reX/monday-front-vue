@@ -90,10 +90,6 @@ export class ProductsApiClient extends ApiClient {
     return this.postMultipart<void>(`/products/${productId}/production-elements/${elementId}/dxf`, { dxf: file })
   }
 
-  deleteProductionElementDxfFile(productId: number, elementId: number): Promise<{ message: string }> {
-    return this.delete<{ message: string }>(`/products/${productId}/production-elements/${elementId}/dxf`)
-  }
-
   deleteDxfFile(productId: number, fileId: number): Promise<{ message: string }> {
     return this.delete<{ message: string }>(`/products/${productId}/dxf/${fileId}`)
   }

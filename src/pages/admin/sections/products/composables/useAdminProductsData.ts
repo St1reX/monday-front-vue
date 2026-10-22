@@ -106,10 +106,6 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
     await productsApiClient.setProductionElementDxfFile(productId, elementId, file)
   }
 
-  async function deleteProductionElementDxfFile(productId: number, elementId: number): Promise<void> {
-    await productsApiClient.deleteProductionElementDxfFile(productId, elementId)
-  }
-
   async function deleteDxfFile(productId: number, fileId: number): Promise<void> {
     await productsApiClient.deleteDxfFile(productId, fileId)
   }
@@ -170,7 +166,6 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
     createProduct,
     deleteProduct,
     deleteDxfFile,
-    deleteProductionElementDxfFile,
     deleteManufacturingFile,
     deleteProductImage,
     departments,
