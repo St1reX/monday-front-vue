@@ -21,16 +21,9 @@ export type AppUserAccess = {
   modules: ModuleAccess[]
 }
 
-export type AppUserRole = {
-  id: number
-  slug: string
-  name: string
-}
-
 export type AppUser = {
   id: number
   username: string
   avatar: string | null
-  role: AppUserRole | null
   access: AppUserAccess
 }

@@ -2,8 +2,6 @@ import { ApiClient } from '@/api/ApiClient'
 import type {
   CreatePermissionUserInput,
   PermissionAccessOptions,
-  PermissionRole,
-  PermissionRoleInput,
   PermissionUser,
   PermissionUserInput,
 } from '@/types/globals/types/permissions.types'
@@ -15,22 +13,6 @@ export class PermissionsApiClient extends ApiClient {
 
   getUsers(): Promise<PermissionUser[]> {
     return this.get<PermissionUser[]>('/permissions/users')
-  }
-
-  getRoles(): Promise<PermissionRole[]> {
-    return this.get<PermissionRole[]>('/permissions/roles')
-  }
-
-  createRole(input: PermissionRoleInput): Promise<PermissionRole> {
-    return this.post<PermissionRole, PermissionRoleInput>('/permissions/roles', input)
-  }
-
-  updateRole(id: number, input: Partial<PermissionRoleInput>): Promise<PermissionRole> {
-    return this.patch<PermissionRole, Partial<PermissionRoleInput>>(`/permissions/roles/${id}`, input)
-  }
-
-  deleteRole(id: number): Promise<{ message: string }> {
-    return this.delete<{ message: string }>(`/permissions/roles/${id}`)
   }
 
   createUser(input: CreatePermissionUserInput): Promise<PermissionUser> {
