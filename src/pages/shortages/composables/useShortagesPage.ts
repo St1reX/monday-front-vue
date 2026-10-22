@@ -81,7 +81,6 @@ export function useShortagesPage() {
   const productsById = computed(() => new Map(products.value.map((product) => [product.id, product])))
   const {
     accessibleDepartments,
-    canEditProductAssignments,
     canEditShortages,
     canUseDepartment,
     currentDepartment,
@@ -216,7 +215,7 @@ export function useShortagesPage() {
       source: shortage.source,
       laserId: shortage.laserId,
       status: shortage.status.code,
-      assignedToId: shortage.product?.assignedToId ?? null,
+      assignedToId: shortage.assignedTo?.id ?? shortage.product?.assignedToId ?? null,
       imageFile: null,
     })
     formError.value = null
@@ -243,7 +242,6 @@ export function useShortagesPage() {
         savedShortage = await shortagesApiClient.uploadShortageImage(savedShortage.id, form.imageFile)
       }
 
-      savedShortage = await saveProductAssignment(savedShortage)
       upsertShortage(savedShortage)
       formVisible.value = false
       pendingDuplicateInput.value = null
@@ -306,14 +304,16 @@ export function useShortagesPage() {
     }
   }
 
-  async function changeProductAssignment(shortage: Shortage, assignedToId: number | null): Promise<void> {
-    if (!shortage.productId || shortage.product?.assignedToId === assignedToId) return
+  async function changeShortageAssignment(shortage: Shortage, assignedToId: number | null): Promise<void> {
+    if (!shortage.productId || getShortageAssigneeId(shortage) === assignedToId) return
 
     try {
-      const assignment = await productsApiClient.setProductAssignment(shortage.productId, assignedToId)
-      updateProductAssignment(shortage.productId, assignment.assignedTo)
-      upsertShortage(withUpdatedProductAssignment(shortage, assignment.assignedTo))
-      showShortageFieldChanged('Osoba odpowiedzialna', shortage)
+      const updatedShortage = await shortagesApiClient.patchShortage(shortage.id, {
+        assignedToId,
+        expectedUpdatedAt: shortage.updatedAt,
+      })
+      upsertShortage(updatedShortage)
+      showShortageFieldChanged('Osoba odpowiedzialna', updatedShortage)
     } catch (error) {
       handleShortageUpdateError(error, shortage.id)
     }
@@ -380,6 +380,10 @@ export function useShortagesPage() {
       imagePath: null,
       source: form.source,
       laserId: form.laserId,
+      assignedToId:
+        product && form.assignedToId !== product.assignedToId
+          ? form.assignedToId
+          : null,
       ...(form.status ? { status: form.status } : {}),
       allowDuplicate,
     }
@@ -394,38 +398,8 @@ export function useShortagesPage() {
     return { ...patchInput, expectedUpdatedAt }
   }
 
-  async function saveProductAssignment(shortage: Shortage): Promise<Shortage> {
-    if (!form.productId || form.assignedToId === shortage.product?.assignedToId) return shortage
-
-    const assignment = await productsApiClient.setProductAssignment(form.productId, form.assignedToId)
-    updateProductAssignment(form.productId, assignment.assignedTo)
-    return withUpdatedProductAssignment(shortage, assignment.assignedTo)
-  }
-
-  function updateProductAssignment(productId: number, assignedTo: ProductAssignee | null): void {
-    const productIndex = products.value.findIndex((product) => product.id === productId)
-    if (productIndex < 0) return
-    const product = products.value[productIndex]
-    if (!product) return
-
-    products.value[productIndex] = {
-      ...product,
-      assignedToId: assignedTo?.id ?? null,
-      assignedTo,
-    }
-  }
-
-  function withUpdatedProductAssignment(shortage: Shortage, assignedTo: ProductAssignee | null): Shortage {
-    return {
-      ...shortage,
-      product: shortage.product
-        ? {
-            ...shortage.product,
-            assignedToId: assignedTo?.id ?? null,
-            assignedTo,
-          }
-        : null,
-    }
+  function getShortageAssigneeId(shortage: Shortage): number | null {
+    return shortage.assignedTo?.id ?? shortage.product?.assignedToId ?? null
   }
 
   function upsertShortage(shortage: Shortage): void {
@@ -496,8 +470,7 @@ export function useShortagesPage() {
     assignees,
     archiveShortage,
     canEditShortages,
-    canEditProductAssignments,
-    changeProductAssignment,
+    changeShortageAssignment,
     canUseDepartment,
     changeStatus,
     confirmArchiveShortage,

@@ -27,7 +27,7 @@ const props = defineProps<{
   productsById: Map<number, Product>
   assignees: ProductAssignee[]
   canEditShortages: boolean
-  canEditProductAssignments: boolean
+  canEditAssignments: boolean
   highlightedShortageId: number | null
   lockedShortageIds?: ReadonlySet<number>
   uploadingDxfShortageId: number | null
@@ -61,6 +61,14 @@ function getShortageName(shortage: Shortage): string {
 
 function getShortageSku(shortage: Shortage): string | null {
   return shortage.product?.skuCode || shortage.skuCode || null
+}
+
+function getShortageAssigneeId(shortage: Shortage): number | null {
+  return shortage.assignedTo?.id ?? shortage.product?.assignedToId ?? null
+}
+
+function getShortageAssigneeName(shortage: Shortage): string | null {
+  return shortage.assignedTo?.username ?? shortage.product?.assignedTo?.username ?? null
 }
 
 function getShortageDimension(shortage: Shortage): string | null {
@@ -209,8 +217,8 @@ function isShortageLocked(shortage: Shortage): boolean {
     <Column header="Osoba odpowiedzialna">
       <template #body="{ data: shortage }">
         <Select
-          v-if="shortage.product && canEditProductAssignments"
-          :model-value="shortage.product.assignedToId"
+          v-if="shortage.product && canEditAssignments"
+          :model-value="getShortageAssigneeId(shortage)"
           :options="assigneeOptions"
           option-label="label"
           option-value="value"
@@ -219,7 +227,7 @@ function isShortageLocked(shortage: Shortage): boolean {
           :disabled="isShortageLocked(shortage)"
           @update:model-value="emit('assignment', shortage, $event)"
         />
-        <span v-else class="shortages-table__muted">{{ shortage.product?.assignedTo?.username || '-' }}</span>
+        <span v-else class="shortages-table__muted">{{ getShortageAssigneeName(shortage) || '-' }}</span>
       </template>
     </Column>
 

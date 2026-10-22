@@ -28,7 +28,7 @@ const props = defineProps<{
   form: ShortageFormState
   products: Product[]
   assignees: ProductAssignee[]
-  canEditProductAssignments: boolean
+  canEditAssignments: boolean
   statuses: StatusResponse[]
   lasers: Laser[]
   departments: DepartmentResponse[]
@@ -237,7 +237,7 @@ function selectImage(event: Event): void {
             option-label="label"
             option-value="value"
             placeholder="Bez opiekuna"
-            :disabled="!hasCatalogProduct || !canEditProductAssignments"
+            :disabled="!hasCatalogProduct || !canEditAssignments"
           />
         </label>
 

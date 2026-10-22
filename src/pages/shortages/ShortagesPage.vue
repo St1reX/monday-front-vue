@@ -35,10 +35,9 @@ const {
   archiveConfirmVisible,
   archiveShortage,
   assignees,
-  canEditProductAssignments,
   canEditShortages,
   canUseDepartment,
-  changeProductAssignment,
+  changeShortageAssignment,
   changeStatus,
   clearFilters,
   confirmArchiveShortage,
@@ -202,7 +201,7 @@ async function copySku(skuCode: string): Promise<void> {
           :products-by-id="productsById"
           :assignees="assignees"
           :can-edit-shortages="canEditShortages"
-          :can-edit-product-assignments="canEditProductAssignments"
+          :can-edit-assignments="canEditShortages"
           :highlighted-shortage-id="highlightedShortageId"
           :locked-shortage-ids="lockedShortageIds"
           :uploading-dxf-shortage-id="uploadingDxfShortageId"
@@ -211,7 +210,7 @@ async function copySku(skuCode: string): Promise<void> {
           @edit="openEditDialog"
           @open-image="openImagePreview"
           @status="changeStatus"
-          @assignment="changeProductAssignment"
+          @assignment="changeShortageAssignment"
           @upload-dxf="uploadProductDxf"
         />
       </section>
@@ -222,7 +221,7 @@ async function copySku(skuCode: string): Promise<void> {
       :form="form"
       :products="products"
       :assignees="assignees"
-      :can-edit-product-assignments="canEditProductAssignments"
+      :can-edit-assignments="canEditShortages"
       :statuses="statuses"
       :lasers="lasers"
       :departments="accessibleDepartments"

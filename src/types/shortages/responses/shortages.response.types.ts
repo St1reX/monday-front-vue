@@ -41,6 +41,12 @@ export type Shortage = {
   createdBy: number | null
   creatorName: string | null
   finishedByName: string | null
+  assignedToId: number | null
+  assignedTo: {
+    id: number
+    username: string
+    avatar: string | null
+  } | null
   status: StatusResponse
   isArchived: boolean
   cutAt: string | null
