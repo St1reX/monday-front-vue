@@ -284,6 +284,10 @@ function getProductFilesCount(product: {
               <dt>Opiekun</dt>
               <dd>{{ selectedProduct.assignedTo?.username || '-' }}</dd>
             </div>
+            <div>
+              <dt>Elementy produkcyjne</dt>
+              <dd>{{ selectedProduct.productionElements.length }}</dd>
+            </div>
           </dl>
 
           <section class="product-details__section">
@@ -299,7 +303,18 @@ function getProductFilesCount(product: {
             >
               <CheckCircle2 v-if="selectedProduct.manufacturingFiles.length > 0" :size="15" />
               <XCircle v-else :size="15" />
-              <span>Produkcja: {{ selectedProduct.manufacturingFiles.length }}</span>
+              <span>Instrukcje wytwarzania: {{ selectedProduct.manufacturingFiles.length }}</span>
+            </div>
+            <div
+              class="asset-row"
+              :class="{ 'is-missing': selectedProduct.productionElements.length === 0 || selectedProduct.productionElements.some((element) => !element.dxfFilePath) }"
+            >
+              <CheckCircle2
+                v-if="selectedProduct.productionElements.length > 0 && selectedProduct.productionElements.every((element) => element.dxfFilePath)"
+                :size="15"
+              />
+              <XCircle v-else :size="15" />
+              <span>DXF elementów: {{ selectedProduct.productionElements.filter((element) => element.dxfFilePath).length }}</span>
             </div>
           </section>
 

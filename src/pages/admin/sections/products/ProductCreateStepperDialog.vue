@@ -56,6 +56,7 @@ type ProductCreateSubmitPayload = Omit<ProductCreateForm, 'departmentId'> & {
 
 type ProductionElementForm = ProductProductionElementRequest & {
   dxfFile: File | null
+  dxfFilePath: string | null
 }
 
 const props = defineProps<{
@@ -168,6 +169,7 @@ function fillForm(product: Product | null): void {
     currentStock: element.currentStock,
     quantityPerProduct: element.quantityPerProduct,
     dxfFile: null,
+    dxfFilePath: element.dxfFilePath,
   }))
   Object.keys(containerQuantities).forEach((containerId) => delete containerQuantities[Number(containerId)])
   props.containers.forEach((container) => {
@@ -250,6 +252,7 @@ function addProductionElement(): void {
     currentStock: null,
     quantityPerProduct: 1,
     dxfFile: null,
+    dxfFilePath: null,
   })
 }
 
@@ -740,7 +743,7 @@ function saveProduct(): void {
               </section>
 
               <section class="file-box">
-                <h4>Pliki produkcyjne</h4>
+                <h4>Instrukcje wytwarzania</h4>
                 <FileUpload
                   ref="manufacturingUpload"
                   class="product-file-upload"
@@ -860,7 +863,7 @@ function saveProduct(): void {
               </section>
 
               <section class="file-box">
-                <h4>Pliki produkcyjne</h4>
+                <h4>Instrukcje wytwarzania</h4>
                 <FileUpload
                   ref="manufacturingUpload"
                   class="product-file-upload"
