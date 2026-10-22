@@ -49,7 +49,7 @@ import type { CuttingPalletItemUpdate, OrderItem } from '@/types/orders/response
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
-const isDownloadingDxfArchive = ref(false)
+const isDownloadingProductFilesArchive = ref(false)
 const tableColumnsDialogVisible = ref(false)
 const duplicateDialogVisible = ref(false)
 const isLoadingDuplicates = ref(false)
@@ -242,20 +242,20 @@ function showItemDuplicates(item: OrderItem): void {
   duplicateDialogVisible.value = true
 }
 
-async function downloadDxfArchive(): Promise<void> {
-  if (!order.value || isDownloadingDxfArchive.value) return
+async function downloadProductFilesArchive(): Promise<void> {
+  if (!order.value || isDownloadingProductFilesArchive.value) return
 
-  isDownloadingDxfArchive.value = true
+  isDownloadingProductFilesArchive.value = true
   try {
-    const archive = await ordersApiClient.downloadOrderDxfArchive(order.value.id)
+    const archive = await ordersApiClient.downloadOrderProductFilesArchive(order.value.id)
     if (!archive) {
-      toast.warning('Brak plików DXF', 'Żadna pozycja tego zamówienia nie ma dostępnego pliku DXF.')
+      toast.warning('Brak plików produktów', 'Żadna pozycja tego zamówienia nie ma dostępnych plików produktu.')
       return
     }
 
     saveDownloadedFile(archive)
   } finally {
-    isDownloadingDxfArchive.value = false
+    isDownloadingProductFilesArchive.value = false
   }
 }
 
@@ -444,11 +444,11 @@ async function copySku(skuCode: string): Promise<void> {
           <button
             type="button"
             class="order-details-page__action-card"
-            :disabled="isDownloadingDxfArchive"
-            @click="downloadDxfArchive"
+            :disabled="isDownloadingProductFilesArchive"
+            @click="downloadProductFilesArchive"
           >
             <Download :size="18" />
-            <strong>{{ isDownloadingDxfArchive ? 'Przygotowuję DXF...' : 'Pobierz wszystkie DXF' }}</strong>
+            <strong>{{ isDownloadingProductFilesArchive ? 'Przygotowuję pliki...' : 'Pobierz wszystkie pliki produktów' }}</strong>
           </button>
           <button type="button" class="order-details-page__action-card" @click="printFilteredItems">
             <Printer :size="18" />

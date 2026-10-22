@@ -128,8 +128,8 @@ export class OrdersApiClient extends ApiClient {
     return this.get<CuttingPallet[]>(`/orders/${orderId}/cutting-pallets`)
   }
 
-  downloadOrderDxfArchive(orderId: number): Promise<DownloadedFile | null> {
-    return this.downloadOrNull(`/orders/${orderId}/dxf/download`, `zamowienie-${orderId}.zip`)
+  downloadOrderProductFilesArchive(orderId: number): Promise<DownloadedFile | null> {
+    return this.downloadOrNull(`/orders/${orderId}/files/download`, `zamowienie-${orderId}.zip`)
   }
 
   createCuttingPallet(orderId: number, input: CuttingPalletInput): Promise<CuttingPallet> {

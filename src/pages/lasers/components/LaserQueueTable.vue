@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { CalendarClock, Clock3, Copy, FileCode2, FileUp } from '@lucide/vue'
+import { CalendarClock, Clock3, Copy, Download, FileCode2, FileUp } from '@lucide/vue'
+import { ref } from 'vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { productsApiClient } from '@/api/products/ProductsApiClient'
+import { saveDownloadedFile } from '@/api/files/download'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
 import moment from '@/utils/formatDate'
@@ -28,13 +32,40 @@ const emit = defineEmits<{
   openOrder: [item: LaserQueueItem]
 }>()
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
+const toast = useAppToast()
+const downloadingProductId = ref<number | null>(null)
 
 function getItemKey(item: LaserQueueItem): string {
   return `${item.source}:${item.id}`
 }
 
-function getDxfUrl(item: LaserQueueItem): string | undefined {
-  return resolveBackendAssetUrl(item.product.dxfFiles[0]?.filePath)
+function hasProductFiles(item: LaserQueueItem): boolean {
+  const { product } = item
+  if (!product.id) return false
+
+  return Boolean(
+    product.dxfFiles.length
+    || product.manufacturingFiles.length
+    || product.productionElements.some((element) => element.dxfFilePath),
+  )
+}
+
+async function downloadProductFiles(item: LaserQueueItem): Promise<void> {
+  const productId = item.product.id
+  if (!productId || downloadingProductId.value !== null) return
+
+  downloadingProductId.value = productId
+  try {
+    const archive = await productsApiClient.downloadFilesArchive(productId)
+    if (!archive) {
+      toast.warning('Brak plików produktu', 'Produkt nie ma dostępnych plików do pobrania.')
+      return
+    }
+
+    saveDownloadedFile(archive)
+  } finally {
+    downloadingProductId.value = null
+  }
 }
 
 function getProductionElementDxfUrl(filePath: string | null): string | undefined {
@@ -162,16 +193,18 @@ function hasItemImage(item: LaserQueueItem): boolean {
 
           <div class="laser-item__meta laser-item__meta--dxf">
             <span>DXF</span>
-            <a
-              v-if="getDxfUrl(item)"
+            <Button
+              v-if="hasProductFiles(item)"
+              type="button"
+              text
               class="laser-item__file"
-              :href="getDxfUrl(item)"
-              target="_blank"
-              rel="noreferrer"
+              :loading="downloadingProductId === item.product.id"
+              title="Pobierz pliki produktu"
+              @click="downloadProductFiles(item)"
             >
-              <FileCode2 :size="15" />
-              Otwórz
-            </a>
+              <template #icon><Download :size="15" /></template>
+              Pobierz pliki
+            </Button>
             <Button
               v-else
               type="button"

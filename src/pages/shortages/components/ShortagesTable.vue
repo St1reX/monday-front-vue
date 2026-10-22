@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   Archive,
   Download,
@@ -13,13 +13,15 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
+import { productsApiClient } from '@/api/products/ProductsApiClient'
+import { saveDownloadedFile } from '@/api/files/download'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
+import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { getStatusStyle } from '@/utils/statusUtils'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import AppImage from '@/components/common/AppImage.vue'
 
 const props = defineProps<{
@@ -57,6 +59,8 @@ const assigneeOptions = computed(() => [
 ])
 const tableRenderKey = computed(() => props.columns.map((column) => column.key).join('-'))
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
+const toast = useAppToast()
+const downloadingProductId = ref<number | null>(null)
 
 function getShortageName(shortage: Shortage): string {
   return shortage.product?.model || shortage.productName || 'Brak ręczny'
@@ -90,12 +94,34 @@ function hasShortageImage(shortage: Shortage): boolean {
   return isImageAvailable(getImagePath(shortage))
 }
 
-function getDxfCount(shortage: Shortage): number {
-  return getProduct(shortage)?.dxfFiles.length ?? 0
+function hasProductFiles(shortage: Shortage): boolean {
+  const product = getProduct(shortage)
+
+  return Boolean(
+    product && (
+      product.dxfFiles.length
+      || product.manufacturingFiles.length
+      || product.productionElements.some((element) => element.dxfFilePath)
+    ),
+  )
 }
 
-function getFirstDxfUrl(shortage: Shortage): string | undefined {
-  return resolveBackendAssetUrl(getProduct(shortage)?.dxfFiles[0]?.filePath)
+async function downloadProductFiles(shortage: Shortage): Promise<void> {
+  const product = getProduct(shortage)
+  if (!product || downloadingProductId.value !== null) return
+
+  downloadingProductId.value = product.id
+  try {
+    const archive = await productsApiClient.downloadFilesArchive(product.id)
+    if (!archive) {
+      toast.warning('Brak plików produktu', 'Produkt nie ma dostępnych plików do pobrania.')
+      return
+    }
+
+    saveDownloadedFile(archive)
+  } finally {
+    downloadingProductId.value = null
+  }
 }
 
 function getStatusGroupCount(statusCode: string): number {
@@ -253,17 +279,19 @@ function isShortageLocked(shortage: Shortage): boolean {
 
     <Column v-else-if="column.key === 'dxf'" header="DXF">
       <template #body="{ data: shortage }">
-        <a
-          v-if="getFirstDxfUrl(shortage)"
+        <Button
+          v-if="hasProductFiles(shortage)"
+          type="button"
+          text
+          rounded
           class="shortages-table__dxf"
-          :href="getFirstDxfUrl(shortage)"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Pobierz DXF"
+          :loading="downloadingProductId === getProduct(shortage)?.id"
+          title="Pobierz pliki produktu"
+          aria-label="Pobierz pliki produktu"
+          @click="downloadProductFiles(shortage)"
         >
-          <Download :size="17" />
-          <span v-if="getDxfCount(shortage) > 1">{{ getDxfCount(shortage) }}</span>
-        </a>
+          <template #icon><Download :size="17" /></template>
+        </Button>
         <Tag v-else value="Brak" severity="secondary" />
       </template>
     </Column>
@@ -295,9 +323,9 @@ function isShortageLocked(shortage: Shortage): boolean {
             type="button"
             text
             rounded
-            :title="getDxfCount(shortage) > 0 ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
-            :aria-label="getDxfCount(shortage) > 0 ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
-            :disabled="isShortageLocked(shortage) || !shortage.productId || getDxfCount(shortage) > 0"
+            :title="getProduct(shortage)?.dxfFiles.length ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
+            :aria-label="getProduct(shortage)?.dxfFiles.length ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
+            :disabled="isShortageLocked(shortage) || !shortage.productId || Boolean(getProduct(shortage)?.dxfFiles.length)"
             :loading="uploadingDxfShortageId === shortage.id"
             @click="emit('uploadDxf', shortage)"
           >
@@ -533,21 +561,6 @@ function isShortageLocked(shortage: Shortage): boolean {
   border-radius: 8px;
   background: var(--color-primary-50);
   color: var(--app-primary);
-}
-
-.shortages-table__dxf span {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 18px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--app-danger);
-  color: var(--color-white);
-  font-size: 0.64rem;
-  font-weight: 950;
 }
 
 .shortages-table__actions {

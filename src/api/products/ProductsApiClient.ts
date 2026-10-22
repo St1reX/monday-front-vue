@@ -1,4 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
+import type { DownloadedFile } from '@/api/files/download'
 import type {
   ProductCreatePayload,
   ProductPatchRequest,
@@ -80,6 +81,10 @@ export class ProductsApiClient extends ApiClient {
 
   getDxfFiles(productId: number): Promise<ProductFile[]> {
     return this.get<ProductFile[]>(`/products/${productId}/dxf`)
+  }
+
+  downloadFilesArchive(productId: number): Promise<DownloadedFile | null> {
+    return this.downloadOrNull(`/products/${productId}/files/download`, `produkt-${productId}.zip`)
   }
 
   addDxfFile(productId: number, file: File): Promise<ProductFile> {
