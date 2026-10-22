@@ -38,14 +38,22 @@ import OrderItemDuplicatesDialog, {
 import CuttingPalletsDialog from './components/CuttingPalletsDialog.vue'
 import { useOrderDetailsPage } from './composables/useOrderDetailsPage'
 import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
-import { useTableColumns, type TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
+import {
+  useTableColumns,
+  type TableColumnDefinition,
+} from '@/composables/ui/tables/useTableColumns'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useImagePreview } from '@/composables/media/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
-import type { CuttingPalletItemUpdate, OrderItem } from '@/types/orders/responses/orders.response.types'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { ordersAccess } from '@/constants/access'
+import type {
+  CuttingPalletItemUpdate,
+  OrderItem,
+} from '@/types/orders/responses/orders.response.types'
 
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
@@ -55,13 +63,10 @@ const duplicateDialogVisible = ref(false)
 const isLoadingDuplicates = ref(false)
 const duplicateItemsByProductId = ref(new Map<number, OrderItemDuplicate[]>())
 const selectedDuplicateItem = ref<OrderItem | null>(null)
-const {
-  imagePreviewTitle,
-  imagePreviewUrl,
-  imagePreviewVisible,
-  openImagePreview,
-} = useImagePreview()
+const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } =
+  useImagePreview()
 const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 const orderItemsTableColumns: TableColumnDefinition[] = [
   { key: 'product', label: 'Nazwa', locked: true },
   { key: 'dimensions', label: 'Wymiar' },
@@ -74,11 +79,7 @@ const orderItemsTableColumns: TableColumnDefinition[] = [
   { key: 'notes', label: 'Uwagi' },
   { key: 'actions', label: 'Akcje', locked: true },
 ]
-const {
-  columnOrder,
-  orderedColumns,
-  visibleColumnKeys,
-} = useTableColumns(
+const { columnOrder, orderedColumns, visibleColumnKeys } = useTableColumns(
   computed(() => `monday:table-columns:v1:order-items:${authStore.user?.id ?? 'anonymous'}`),
   orderItemsTableColumns,
 )
@@ -132,7 +133,9 @@ const requiredPace = computed(() => {
   if (Number.isNaN(end.getTime())) return 'Brak dat'
 
   const today = new Date()
-  const todayStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+  const todayStart = new Date(
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
+  )
   const daysLeft = Math.ceil((end.getTime() - todayStart.getTime()) / 86_400_000) + 1
 
   if (daysLeft <= 0) return 'Brak czasu'
@@ -147,8 +150,10 @@ const requiredPace = computed(() => {
   return `${((totalQuantity - finishedQuantity + finishedTodayQuantity) / daysLeft).toFixed(2)} szt./dzień`
 })
 
-const canUsePallets = computed(() =>
-  !order.value?.sourceWarehouseOrderType || warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType),
+const canUsePallets = computed(
+  () =>
+    !order.value?.sourceWarehouseOrderType ||
+    warehouseOrderUsesPallets(order.value.sourceWarehouseOrderType),
 )
 const orderStatistics = computed(() => [
   { icon: ClipboardList, label: 'Pozycje', value: summary.value.totalItems },
@@ -160,8 +165,14 @@ const orderStatistics = computed(() => [
 const duplicateProductIds = computed(() => new Set(duplicateItemsByProductId.value.keys()))
 const selectedItemDuplicates = computed(() =>
   selectedDuplicateItem.value
-    ? duplicateItemsByProductId.value.get(selectedDuplicateItem.value.productId) ?? []
+    ? (duplicateItemsByProductId.value.get(selectedDuplicateItem.value.productId) ?? [])
     : [],
+)
+const canEditOrder = computed(
+  () =>
+    Boolean(order.value) &&
+    canAccess(ordersAccess.edit) &&
+    authStore.hasDepartmentAccess(order.value!.department.slug),
 )
 function updateCuttingPalletItem(updatedItem: CuttingPalletItemUpdate): void {
   items.value = items.value.map((item) =>
@@ -181,9 +192,13 @@ async function markDuplicateProducts(): Promise<void> {
       type: 'standard',
       isArchived: false,
     })
-    const otherOrders = departmentOrders.filter((departmentOrder) => departmentOrder.id !== order.value?.id)
+    const otherOrders = departmentOrders.filter(
+      (departmentOrder) => departmentOrder.id !== order.value?.id,
+    )
     const otherItemsByOrder: Record<number, OrderItem[]> = otherOrders.length
-      ? await ordersApiClient.getItemsBatch(otherOrders.map((departmentOrder) => departmentOrder.id))
+      ? await ordersApiClient.getItemsBatch(
+          otherOrders.map((departmentOrder) => departmentOrder.id),
+        )
       : {}
     const duplicatesBySku = new Map<string, OrderItemDuplicate[]>()
     const duplicatesByProductId = new Map<number, OrderItemDuplicate[]>()
@@ -249,7 +264,10 @@ async function downloadProductFilesArchive(): Promise<void> {
   try {
     const archive = await ordersApiClient.downloadOrderProductFilesArchive(order.value.id)
     if (!archive) {
-      toast.warning('Brak plików produktów', 'Żadna pozycja tego zamówienia nie ma dostępnych plików produktu.')
+      toast.warning(
+        'Brak plików produktów',
+        'Żadna pozycja tego zamówienia nie ma dostępnych plików produktu.',
+      )
       return
     }
 
@@ -265,7 +283,8 @@ function printFilteredItems(): void {
     return
   }
 
-  if (printOrderItems({ order: order.value, items: filteredItems.value, pallets: pallets.value })) return
+  if (printOrderItems({ order: order.value, items: filteredItems.value, pallets: pallets.value }))
+    return
 
   toast.warning('Nie udało się otworzyć wydruku', 'Zezwól przeglądarce na otwieranie nowych kart.')
 }
@@ -300,6 +319,7 @@ async function copySku(skuCode: string): Promise<void> {
           <RefreshCw :size="18" />
         </Button>
         <Button
+          v-if="canEditOrder"
           type="button"
           label="Zgłoś gotowość"
           :disabled="!canSendToWarehouse"
@@ -437,7 +457,11 @@ async function copySku(skuCode: string): Promise<void> {
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
-          <button type="button" class="order-details-page__action-card" @click="cuttingPalletsVisible = true">
+          <button
+            type="button"
+            class="order-details-page__action-card"
+            @click="cuttingPalletsVisible = true"
+          >
             <Scissors :size="18" />
             <strong>Palety cięcia</strong>
           </button>
@@ -448,7 +472,11 @@ async function copySku(skuCode: string): Promise<void> {
             @click="downloadProductFilesArchive"
           >
             <Download :size="18" />
-            <strong>{{ isDownloadingProductFilesArchive ? 'Przygotowuję pliki...' : 'Pobierz wszystkie pliki produktów' }}</strong>
+            <strong>{{
+              isDownloadingProductFilesArchive
+                ? 'Przygotowuję pliki...'
+                : 'Pobierz wszystkie pliki produktów'
+            }}</strong>
           </button>
           <button type="button" class="order-details-page__action-card" @click="printFilteredItems">
             <Printer :size="18" />
@@ -464,7 +492,9 @@ async function copySku(skuCode: string): Promise<void> {
             @click="markDuplicateProducts"
           >
             <CopyCheck :size="18" />
-            <strong>{{ isLoadingDuplicates ? 'Sprawdzam duplikaty...' : 'Oznacz duplikaty' }}</strong>
+            <strong>{{
+              isLoadingDuplicates ? 'Sprawdzam duplikaty...' : 'Oznacz duplikaty'
+            }}</strong>
           </button>
           <button
             type="button"
@@ -495,6 +525,7 @@ async function copySku(skuCode: string): Promise<void> {
         </div>
 
         <OrderItemsTable
+          :can-edit="canEditOrder"
           :disabled="isOrderLocked"
           :items="filteredItems"
           :locked-item-ids="lockedItemIds"
@@ -519,7 +550,7 @@ async function copySku(skuCode: string): Promise<void> {
 
     <OrderItemFormDialog
       v-model:visible="dialogVisible"
-      :can-save="canSaveForm && !isOrderLocked"
+      :can-save="canEditOrder && canSaveForm && !isOrderLocked"
       :error="formError"
       :form="form"
       :is-saving="isSaving"
@@ -533,7 +564,7 @@ async function copySku(skuCode: string): Promise<void> {
 
     <CuttingPalletsDialog
       v-model:visible="cuttingPalletsVisible"
-      :disabled="isOrderLocked"
+      :disabled="isOrderLocked || !canEditOrder"
       :order="order"
       @item-updated="updateCuttingPalletItem"
     />
@@ -547,9 +578,11 @@ async function copySku(skuCode: string): Promise<void> {
 
     <OrderItemDuplicatesDialog
       v-model:visible="duplicateDialogVisible"
-      :product="selectedDuplicateItem
-        ? { ...selectedDuplicateItem.product, quantity: selectedDuplicateItem.quantity }
-        : null"
+      :product="
+        selectedDuplicateItem
+          ? { ...selectedDuplicateItem.product, quantity: selectedDuplicateItem.quantity }
+          : null
+      "
       :duplicates="selectedItemDuplicates"
     />
 
@@ -565,15 +598,19 @@ async function copySku(skuCode: string): Promise<void> {
       eyebrow="Uwaga: to zgłosi zamówienie na magazyn"
       title="Zamówienie zostanie przekazane do magazynu"
       confirm-label="Zgłoś do magazynu"
-      :confirmation-label="order?.sourceWarehouseOrderNoPallets
-        ? 'Potwierdzam, że wszystkie pozycje są skończone.'
-        : 'Potwierdzam, że wszystkie pozycje są skończone, przypisane do palet, a palety są zgłoszone do odbioru.'"
+      :confirmation-label="
+        order?.sourceWarehouseOrderNoPallets
+          ? 'Potwierdzam, że wszystkie pozycje są skończone.'
+          : 'Potwierdzam, że wszystkie pozycje są skończone, przypisane do palet, a palety są zgłoszone do odbioru.'
+      "
       :warnings="[
         'Po zatwierdzeniu zamówienie przejdzie w status wysłany na magazyn.',
         'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma terminalnego statusu.',
         ...(order?.sourceWarehouseOrderNoPallets
           ? ['Brakujące przypisania zostaną automatycznie uzupełnione pierwszą paletą działu.']
-          : ['Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.']),
+          : [
+              'Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.',
+            ]),
       ]"
       :errors="readyForWarehouseErrors"
       :is-loading="isSaving"
@@ -593,8 +630,8 @@ async function copySku(skuCode: string): Promise<void> {
           <span>Tryb podglądu</span>
           <h2>Zamówienie jest nieedytowalne</h2>
           <p>
-            Zostało już zgłoszone na magazyn albo jest archiwalne. Nadal możesz sprawdzić jego
-            dane, ale nie możesz zmieniać pozycji, palet ani parametrów.
+            Zostało już zgłoszone na magazyn albo jest archiwalne. Nadal możesz sprawdzić jego dane,
+            ale nie możesz zmieniać pozycji, palet ani parametrów.
           </p>
         </div>
         <div class="order-details-page__locked-actions">
@@ -651,7 +688,6 @@ async function copySku(skuCode: string): Promise<void> {
   color: var(--app-text);
   font-weight: 900;
 }
-
 
 .order-details-page__workbench {
   display: grid;
@@ -904,7 +940,6 @@ async function copySku(skuCode: string): Promise<void> {
   .order-details-page__filters {
     grid-template-columns: 1fr 1fr;
   }
-
 }
 
 @media (max-width: 520px) {

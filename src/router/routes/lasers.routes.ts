@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { lasersAccess } from '@/constants/access'
 
 export const lasersRoutes: RouteRecordRaw[] = [
   {
@@ -15,11 +14,7 @@ export const lasersRoutes: RouteRecordRaw[] = [
       navigationKey: 'laser',
       tourId: 'laser',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.laser]: accessLevels.read,
-        },
-      },
+      access: lasersAccess.page,
     },
   },
 ]

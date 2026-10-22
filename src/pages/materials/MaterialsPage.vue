@@ -7,6 +7,8 @@ import { materialInventoryApiClient } from '@/api/material-inventory/MaterialInv
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { materialsAccess } from '@/constants/access'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import { formatWeight } from '@/utils/numberUtils'
@@ -23,6 +25,7 @@ import { printMaterialRollLabel } from './utils/materialRollLabel'
 const confirm = useAppConfirm()
 const toast = useAppToast()
 const route = useRoute()
+const { canAccess } = useRequireAccess()
 const rolls = ref<MaterialRoll[]>([])
 const lasers = ref<Laser[]>([])
 const search = ref('')
@@ -38,6 +41,8 @@ const editedRoll = ref<MaterialRoll | null>(null)
 const rollToInstall = ref<MaterialRoll | null>(null)
 const rollForAction = ref<MaterialRoll | null>(null)
 const hasHandledScannedRoll = ref(false)
+const canWriteMaterials = computed(() => canAccess(materialsAccess.write))
+const canManageMaterials = computed(() => canAccess(materialsAccess.manage))
 
 const availableRolls = computed(() => rolls.value.filter((roll) => roll.machine === null))
 const installedRolls = computed(() => rolls.value.filter((roll) => roll.machine !== null))
@@ -62,10 +67,14 @@ async function loadData(): Promise<void> {
   } finally { isLoading.value = false }
 }
 
-function openCreateDialog(): void { editedRoll.value = null; formDialogVisible.value = true }
+function openCreateDialog(): void {
+  if (!canWriteMaterials.value) return
+  editedRoll.value = null
+  formDialogVisible.value = true
+}
 function openActionsDialog(roll: MaterialRoll): void { rollForAction.value = roll; actionDialogVisible.value = true }
-function openActionEdit(): void { if (rollForAction.value) { editedRoll.value = rollForAction.value; formDialogVisible.value = true } }
-function openActionInstall(): void { if (rollForAction.value) { rollToInstall.value = rollForAction.value; installDialogVisible.value = true } }
+function openActionEdit(): void { if (canWriteMaterials.value && rollForAction.value) { editedRoll.value = rollForAction.value; formDialogVisible.value = true } }
+function openActionInstall(): void { if (canWriteMaterials.value && rollForAction.value) { rollToInstall.value = rollForAction.value; installDialogVisible.value = true } }
 function printRollLabel(): void { if (rollForAction.value) printMaterialRollLabel(rollForAction.value) }
 
 function openScannedRollInstall(): void {
@@ -75,14 +84,14 @@ function openScannedRollInstall(): void {
   const roll = rolls.value.find((item) => item.id === rollId)
   hasHandledScannedRoll.value = true
 
-  if (roll && roll.machine === null) {
+  if (canWriteMaterials.value && roll && roll.machine === null) {
     rollToInstall.value = roll
     installDialogVisible.value = true
   }
 }
 
 async function saveRoll(payload: MaterialRollCreatePayload, document: File | null): Promise<void> {
-  if (isSaving.value) return
+  if (!canWriteMaterials.value || isSaving.value) return
   isSaving.value = true
   try {
     let savedRoll = editedRoll.value ? await materialInventoryApiClient.updateRoll(editedRoll.value.id, payload) : await materialInventoryApiClient.createRoll(payload)
@@ -96,7 +105,7 @@ async function saveRoll(payload: MaterialRollCreatePayload, document: File | nul
 }
 
 async function installRoll(payload: MaterialRollInstallPayload): Promise<void> {
-  if (!rollToInstall.value || isSaving.value) return
+  if (!canWriteMaterials.value || !rollToInstall.value || isSaving.value) return
   isSaving.value = true
   try {
     await materialInventoryApiClient.installRoll(rollToInstall.value.id, payload)
@@ -107,20 +116,21 @@ async function installRoll(payload: MaterialRollInstallPayload): Promise<void> {
 }
 
 async function archiveRoll(): Promise<void> {
-  if (!rollForAction.value) return
+  if (!canWriteMaterials.value || !rollForAction.value) return
   await materialInventoryApiClient.archiveRoll(rollForAction.value.id)
   await loadData()
   toast.success('Zarchiwizowano wałek')
 }
 
 async function unarchiveRoll(): Promise<void> {
-  if (!rollForAction.value) return
+  if (!canWriteMaterials.value || !rollForAction.value) return
   await materialInventoryApiClient.unarchiveRoll(rollForAction.value.id)
   await loadData()
   toast.success('Przywrócono wałek do rejestru')
 }
 
 function confirmDeleteRoll(roll: MaterialRoll): void {
+  if (!canManageMaterials.value) return
   confirm.require({ header: 'Usunąć wałek?', message: `Wałek „${roll.number}” zostanie trwale usunięty.`, acceptLabel: 'Usuń', accept: async () => {
     await materialInventoryApiClient.deleteRoll(roll.id)
     rolls.value = rolls.value.filter((item) => item.id !== roll.id)
@@ -129,6 +139,7 @@ function confirmDeleteRoll(roll: MaterialRoll): void {
 }
 
 function confirmDeleteDocument(roll: MaterialRoll): void {
+  if (!canWriteMaterials.value) return
   confirm.require({ header: 'Usunąć dokument?', message: `Dokument „${roll.documentOriginalName}” zostanie trwale usunięty.`, acceptLabel: 'Usuń', accept: async () => {
     const updatedRoll = await materialInventoryApiClient.deleteDocument(roll.id)
     const index = rolls.value.findIndex((item) => item.id === updatedRoll.id)
@@ -146,16 +157,16 @@ function confirmDeleteDocument(roll: MaterialRoll): void {
         <div class="materials-page__header-actions">
           <Button type="button" :label="archiveMode ? 'Przejdź do rejestru' : 'Pokaż archiwum'" severity="secondary" outlined @click="archiveMode = !archiveMode" />
           <Button type="button" label="Odśwież" severity="secondary" outlined :loading="isLoading" @click="loadData" />
-          <Button v-if="!archiveMode" type="button" label="Dodaj wałek" @click="openCreateDialog"><template #icon><Plus :size="16" /></template></Button>
+          <Button v-if="!archiveMode && canWriteMaterials" type="button" label="Dodaj wałek" @click="openCreateDialog"><template #icon><Plus :size="16" /></template></Button>
         </div>
       </template>
     </AppPageHeader>
     <AppStatistics v-if="!archiveMode" :items="statistics" />
-    <InstalledRollsPanel v-if="!archiveMode" :rolls="installedRolls" @action="openActionsDialog" />
-    <MaterialRollsTable class="materials-page__rolls-table" :class="{ 'materials-page__rolls-table--archive': archiveMode }" v-model:search="search" v-model:selected-laser-id="selectedLaserId" v-model:selected-thickness-range="selectedThicknessRange" :rolls="displayedRolls" :lasers="lasers" :is-loading="isLoading" :archive-mode="archiveMode" @action="openActionsDialog" @delete-document="confirmDeleteDocument" />
+    <InstalledRollsPanel v-if="!archiveMode" :rolls="installedRolls" :can-write="canWriteMaterials" @action="openActionsDialog" />
+    <MaterialRollsTable class="materials-page__rolls-table" :class="{ 'materials-page__rolls-table--archive': archiveMode }" v-model:search="search" v-model:selected-laser-id="selectedLaserId" v-model:selected-thickness-range="selectedThicknessRange" :rolls="displayedRolls" :lasers="lasers" :is-loading="isLoading" :archive-mode="archiveMode" :can-write="canWriteMaterials" @action="openActionsDialog" @delete-document="confirmDeleteDocument" />
     <MaterialRollFormDialog v-model:visible="formDialogVisible" :roll="editedRoll" :lasers="lasers" :saving="isSaving" @save="saveRoll" />
     <MaterialRollInstallDialog v-model:visible="installDialogVisible" :roll="rollToInstall" :saving="isSaving" @install="installRoll" />
-    <MaterialRollActionsDialog v-model:visible="actionDialogVisible" :roll="rollForAction" :archive-view="archiveMode" @print="printRollLabel" @install="openActionInstall" @edit="openActionEdit" @archive="archiveRoll" @unarchive="unarchiveRoll" @delete="rollForAction && confirmDeleteRoll(rollForAction)" />
+    <MaterialRollActionsDialog v-model:visible="actionDialogVisible" :roll="rollForAction" :archive-view="archiveMode" :can-write="canWriteMaterials" :can-manage="canManageMaterials" @print="printRollLabel" @install="openActionInstall" @edit="openActionEdit" @archive="archiveRoll" @unarchive="unarchiveRoll" @delete="rollForAction && confirmDeleteRoll(rollForAction)" />
   </main>
 </template>
 

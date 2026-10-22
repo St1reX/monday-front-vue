@@ -6,6 +6,12 @@ export const accessLevels = {
 
 export type AccessLevel = (typeof accessLevels)[keyof typeof accessLevels]
 
+export const accessLevelLabels: Record<AccessLevel, string> = {
+  [accessLevels.read]: 'Odczyt',
+  [accessLevels.write]: 'Edycja',
+  [accessLevels.manage]: 'Zarządzanie',
+}
+
 const accessRank: Record<AccessLevel, number> = {
   read: 1,
   write: 2,

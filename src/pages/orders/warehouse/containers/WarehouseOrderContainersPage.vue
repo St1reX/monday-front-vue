@@ -24,6 +24,8 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { warehouseAccess } from '@/constants/access'
 import WarehouseContainerItems from './components/WarehouseContainerItems.vue'
 import { useWarehouseOrderContainersData } from './composables/useWarehouseOrderContainersData'
 import type {
@@ -52,6 +54,8 @@ const departmentOrderId = ref<number | null>(null)
 const itemSearch = ref('')
 const warehousePrintClients = ref<Array<{ id: number; name: string }>>([])
 const selectedPrintClientId = ref<number | null>(null)
+const { canAccess } = useRequireAccess()
+const canWriteWarehouse = computed(() => canAccess(warehouseAccess.write))
 const {
   canManageContainers,
   containerManagementMessage,
@@ -91,7 +95,7 @@ const departmentOrderOptions = computed(() => {
     }))
 })
 const canReprintPackageLabel = computed(() =>
-  isPackages.value
+  canWriteWarehouse.value && isPackages.value
   && order.value?.status.code === warehouseOrderStatusCodes.waitingForTransport
   && Boolean((selected.value as WarehousePackage | null)?.labelPath),
 )

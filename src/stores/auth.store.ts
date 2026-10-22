@@ -2,9 +2,9 @@ import { defineStore } from 'pinia'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
-import { departments, type DepartmentSlug } from '@/constants/departments'
+import { departments } from '@/constants/departments'
 import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
-import type { ModuleSlug } from '@/constants/modules'
+import { modules, type ModuleSlug } from '@/constants/modules'
 import { socketClient } from '@/sockets/SocketClient'
 import type { AppUser } from '@/types/globals/types/appUser.types'
 
@@ -28,13 +28,13 @@ export const useAuthStore = defineStore('auth', {
         return false
       }
 
-      return Object.values(departments).every((departmentSlug) =>
-        state.user?.access.departments.some(
-          (access) =>
-            access.departmentSlug === departmentSlug &&
-            hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
-        ),
+      const canManageAdmin = state.user.access.modules.some(
+        (access) => access.moduleSlug === modules.administration && hasRequiredAccessLevel(access.accessLevel, accessLevels.manage),
       )
+      const hasAllDepartments = Object.values(departments).every((departmentSlug) =>
+        state.user?.access.departments.some((access) => access.departmentSlug === departmentSlug),
+      )
+      return canManageAdmin && hasAllDepartments
     },
   },
 
@@ -77,16 +77,12 @@ export const useAuthStore = defineStore('auth', {
       socketClient.disconnect()
     },
 
-    hasDepartmentAccess(departmentSlug: DepartmentSlug, requiredLevel: AccessLevel): boolean {
+    hasDepartmentAccess(departmentSlug: string): boolean {
       if (!this.user) {
         return false
       }
 
-      return this.user.access.departments.some(
-        (access) =>
-          access.departmentSlug === departmentSlug &&
-          hasRequiredAccessLevel(access.accessLevel, requiredLevel),
-      )
+      return this.user.access.departments.some((access) => access.departmentSlug === departmentSlug)
     },
 
     hasModuleAccess(moduleSlug: ModuleSlug, requiredLevel: AccessLevel): boolean {

@@ -6,7 +6,6 @@ export type DepartmentAccess = {
   departmentId: number
   departmentSlug: DepartmentSlug
   departmentName: string
-  accessLevel: AccessLevel
 }
 
 export type ModuleAccess = {

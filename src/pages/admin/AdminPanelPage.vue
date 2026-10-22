@@ -17,6 +17,7 @@ import {
   Settings2,
   ShieldCheck,
   Ticket,
+  UsersRound,
   Warehouse,
   type LucideIcon,
 } from '@lucide/vue'
@@ -71,7 +72,8 @@ type AdminSection =
   | 'locations'
   | 'locations-map'
   | 'tickets'
-  | 'permissions'
+  | 'permission-users'
+  | 'permission-roles'
   | 'departments'
   | 'statuses'
 
@@ -110,7 +112,11 @@ const activeSection = ref<AdminSection>(
         ? 'print-jobs'
         : route.query.statisticsView === 'performance'
           ? 'performance-statistics'
-          : 'products',
+          : route.query.permissionsView === 'roles'
+            ? 'permission-roles'
+            : route.query.permissionsView === 'users'
+              ? 'permission-users'
+              : 'products',
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
   Produkty: false,
@@ -118,6 +124,7 @@ const expandedNavigationItems = ref<Record<string, boolean>>({
   'Oddziały firmy':
     route.query.locationType !== undefined || route.query.locationsMap !== undefined,
   Statystyki: route.query.statisticsView === 'performance',
+  Uprawnienia: route.query.permissionsView === 'users' || route.query.permissionsView === 'roles',
 })
 
 const navigationGroups: AdminNavigationGroup[] = [
@@ -191,8 +198,14 @@ const navigationGroups: AdminNavigationGroup[] = [
         ],
       },
       { label: 'Ustawienia działów', icon: Settings2, section: 'departments' },
-      { label: 'Statusy', icon: Palette, section: 'statuses' },
-      { label: 'Uprawnienia', icon: ShieldCheck, section: 'permissions' },
+      {
+        label: 'Uprawnienia',
+        icon: ShieldCheck,
+        children: [
+          { label: 'Użytkownicy', icon: UsersRound, section: 'permission-users' },
+          { label: 'Role', icon: ShieldCheck, section: 'permission-roles' },
+        ],
+      },
     ],
   },
 ]
@@ -253,6 +266,7 @@ function selectSection(
         source: undefined,
         locationType: locationKind ?? 'production-site',
         locationsMap: undefined,
+        permissionsView: undefined,
       },
     })
     return
@@ -272,6 +286,35 @@ function selectSection(
         locationType: undefined,
         locationsMap: undefined,
         statisticsView: 'performance',
+        permissionsView: undefined,
+      },
+    })
+    return
+  }
+
+  if (section === 'permission-roles') {
+    void router.replace({
+      query: {
+        ...route.query,
+        source: undefined,
+        locationType: undefined,
+        locationsMap: undefined,
+        statisticsView: undefined,
+        permissionsView: 'roles',
+      },
+    })
+    return
+  }
+
+  if (section === 'permission-users') {
+    void router.replace({
+      query: {
+        ...route.query,
+        source: undefined,
+        locationType: undefined,
+        locationsMap: undefined,
+        statisticsView: undefined,
+        permissionsView: 'users',
       },
     })
     return
@@ -284,6 +327,7 @@ function selectSection(
       locationType: undefined,
       locationsMap: undefined,
       statisticsView: undefined,
+      permissionsView: undefined,
     },
   })
 }
@@ -436,7 +480,10 @@ function openEasterEggContextMenu(event: MouseEvent): void {
       <AdminLocationsSection v-else-if="activeSection === 'locations'" />
       <AdminLocationsMapSection v-else-if="activeSection === 'locations-map'" />
       <AdminTicketsSection v-else-if="activeSection === 'tickets'" />
-      <AdminPermissionsSection v-else-if="activeSection === 'permissions'" />
+      <AdminPermissionsSection
+        v-else-if="activeSection === 'permission-users' || activeSection === 'permission-roles'"
+        :active-tab="activeSection === 'permission-users' ? 'users' : 'roles'"
+      />
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
       <AdminStatusesSection v-else-if="activeSection === 'statuses'" />
     </SidebarMain>

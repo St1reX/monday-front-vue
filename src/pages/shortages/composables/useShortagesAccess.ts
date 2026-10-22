@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue'
 
-import { accessLevels, hasRequiredAccessLevel, type AccessLevel } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { shortagesAccess } from '@/constants/access'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
@@ -12,11 +12,10 @@ type UseShortagesAccessOptions = {
 
 export function useShortagesAccess({ departments, departmentSlug }: UseShortagesAccessOptions) {
   const authStore = useAuthStore()
+  const { canAccess } = useRequireAccess()
 
   const accessibleDepartments = computed(() =>
-    departments.value.filter((department) =>
-      canAccessDepartment(department.slug, accessLevels.read),
-    ),
+    departments.value.filter((department) => canAccessDepartment(department.slug)),
   )
   const currentDepartment = computed(
     () =>
@@ -27,25 +26,16 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
     departments.value.some((department) => department.slug === departmentSlug.value),
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
-  const canEditShortages = computed(() => hasModuleAccess(modules.shortages, accessLevels.write))
+  const canEditShortages = computed(() => canAccess(shortagesAccess.edit))
+  const canEditProductAssignments = computed(
+    () =>
+      canAccess(shortagesAccess.editProductAssignments) &&
+      canAccessDepartment(departmentSlug.value),
+  )
 
-  function canAccessDepartment(
-    departmentSlugValue: string | null | undefined,
-    level: AccessLevel,
-  ): boolean {
+  function canAccessDepartment(departmentSlugValue: string | null | undefined): boolean {
     if (!departmentSlugValue || !authStore.user) return false
-    return authStore.user.access.departments.some(
-      (access) =>
-        access.departmentSlug === departmentSlugValue &&
-        hasRequiredAccessLevel(access.accessLevel, level),
-    )
-  }
-
-  function hasModuleAccess(
-    moduleSlug: (typeof modules)[keyof typeof modules],
-    level: AccessLevel,
-  ): boolean {
-    return authStore.hasModuleAccess(moduleSlug, level)
+    return authStore.hasDepartmentAccess(departmentSlugValue)
   }
 
   return {

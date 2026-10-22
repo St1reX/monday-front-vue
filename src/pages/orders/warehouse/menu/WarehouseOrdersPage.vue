@@ -25,6 +25,8 @@ import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { warehouseAccess } from '@/constants/access'
 import {
   warehouseOrderStatusCodes,
   warehouseOrderTypeLabel,
@@ -71,6 +73,8 @@ const orderTypeOptions = [
 const sortKey = ref<SortKey | null>(null)
 const sortDirection = ref<'asc' | 'desc'>('asc')
 const router = useRouter()
+const { canAccess } = useRequireAccess()
+const canWriteWarehouse = computed(() => canAccess(warehouseAccess.write))
 const { logisticsProgress, orderProgress, progressSegments } = useWarehouseOrderProgress()
 
 const overview = computed(() => {
@@ -161,7 +165,7 @@ function openDepartmentOrder(
       :icon="Boxes"
     >
       <template #actions>
-        <WarehouseOrderImportDialog @created="loadPageData" />
+        <WarehouseOrderImportDialog v-if="canWriteWarehouse" @created="loadPageData" />
         <Button
           type="button"
           severity="secondary"

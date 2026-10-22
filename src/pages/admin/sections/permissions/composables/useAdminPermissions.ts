@@ -1,7 +1,7 @@
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, type InjectionKey } from 'vue'
 
 import { permissionsApiClient } from '@/api/permissions/PermissionsApiClient'
-import { accessLevels, type AccessLevel } from '@/constants/accessLevels'
+import { accessLevelLabels, accessLevels, type AccessLevel } from '@/constants/accessLevels'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
@@ -31,25 +31,21 @@ export function useAdminPermissions() {
     moduleLevels: {} as Record<number, AccessLevel>,
   })
 
-  const levelOptions = [
-    { label: 'Odczyt', value: accessLevels.read },
-    { label: 'Edycja', value: accessLevels.write },
-    { label: 'Zarządzanie', value: accessLevels.manage },
-  ]
-  const filteredUsers = computed(() => {
-    const phrase = search.value.trim().toLocaleLowerCase('pl-PL')
-    if (!phrase) return users.value
-
-    return users.value.filter((user) => user.username.toLocaleLowerCase('pl-PL').includes(phrase))
-  })
+  const levelOptions = Object.values(accessLevels).map((value) => ({
+    label: accessLevelLabels[value],
+    value,
+  }))
+  const filteredUsers = computed(() =>
+    filterByName(users.value, userSearch.value, (user) => user.username),
+  )
+  const filteredRoles = computed(() =>
+    filterByName(roles.value, roleSearch.value, (role) => role.name),
+  )
   const usersWithAllDepartments = computed(
     () =>
       users.value.filter(
         (user) => user.departmentAccesses.length === options.value.departments.length,
       ).length,
-  )
-  const assignedModuleAccesses = computed(() =>
-    users.value.reduce((total, user) => total + user.moduleAccesses.length, 0),
   )
   const animatedUsersCount = useAnimatedNumber(computed(() => users.value.length))
   const animatedFullDepartmentsCount = useAnimatedNumber(usersWithAllDepartments)
@@ -183,28 +179,48 @@ export function useAdminPermissions() {
 
   return {
     animatedFullDepartmentsCount,
-    animatedModuleAccessesCount,
+    animatedRolesCount,
     animatedUsersCount,
-    confirmDelete,
-    dialogVisible,
+    confirmDeleteRole,
+    confirmDeleteUser,
+    editedRole,
     editedUser,
+    filteredRoles,
     filteredUsers,
-    form,
     isLoading,
     isSaving,
     levelOptions,
-    loadData,
-    openCreateDialog,
-    openEditDialog,
+    openCreateRoleDialog,
+    openCreateUserDialog,
+    openEditRoleDialog,
+    openEditUserDialog,
     openPasswordDialog,
     options,
     password,
     passwordDialogVisible,
+    roleDialogVisible,
+    roleForm,
+    roleSearch,
     savePassword,
+    saveRole,
     saveUser,
-    search,
+    selectedRole,
     selectedUser,
-    selectUser,
-    toggleAccess,
+    toggleDepartment,
+    toggleModule,
+    userDialogVisible,
+    userForm,
+    userSearch,
   }
+}
+
+export type AdminPermissions = ReturnType<typeof useAdminPermissions>
+
+export const adminPermissionsKey: InjectionKey<AdminPermissions> = Symbol('adminPermissions')
+
+function filterByName<T>(items: T[], search: string, getName: (item: T) => string): T[] {
+  const phrase = search.trim().toLocaleLowerCase('pl-PL')
+  return phrase
+    ? items.filter((item) => getName(item).toLocaleLowerCase('pl-PL').includes(phrase))
+    : items
 }

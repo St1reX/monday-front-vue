@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { announcementsAccess } from '@/constants/access'
 
 export const announcementsRoutes: RouteRecordRaw[] = [
   {
@@ -14,11 +13,7 @@ export const announcementsRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Tablica komunikatów systemowych',
       navigationKey: 'announcements',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.announcements]: accessLevels.read,
-        },
-      },
+      access: announcementsAccess.page,
     },
   },
 ]

@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { materialsAccess } from '@/constants/access'
 
 export const materialsRoutes: RouteRecordRaw[] = [
   {
@@ -14,11 +13,7 @@ export const materialsRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Rejestr materiałów dla laserów',
       navigationKey: 'materials',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.materialInventory]: accessLevels.read,
-        },
-      },
+      access: materialsAccess.page,
     },
   },
 ]

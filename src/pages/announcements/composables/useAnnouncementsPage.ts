@@ -5,9 +5,9 @@ import { ApiError } from '@/api/errors'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
-import { accessLevels } from '@/constants/accessLevels'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { announcementsAccess } from '@/constants/access'
 import { defaultAnnouncementReactionCounts } from '@/constants/announcements/announcements.const'
-import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import {
   announcementCommentSchema,
@@ -25,6 +25,7 @@ import { getPlainTextFromHtml, sanitizeAnnouncementContent } from '../announceme
 
 export function useAnnouncementsPage() {
   const authStore = useAuthStore()
+  const { canAccess } = useRequireAccess()
   const toast = useAppToast()
   const appConfirm = useAppConfirm()
   const pageLoader = useLoadSpinner()
@@ -50,10 +51,7 @@ export function useAnnouncementsPage() {
     targetUserIds: [],
   })
 
-  const canManageAnnouncements = computed(
-    () =>
-      authStore.hasModuleAccess(modules.announcements, accessLevels.manage),
-  )
+  const canManageAnnouncements = computed(() => canAccess(announcementsAccess.manage))
   const isPageLoadingVisible = computed(() => pageLoader.isVisible.value)
   const isStatsLoadingVisible = computed(() => statsLoader.isVisible.value)
   const unreadCount = computed(

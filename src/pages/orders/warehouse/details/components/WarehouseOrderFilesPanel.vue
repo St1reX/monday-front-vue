@@ -7,7 +7,7 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 
-const props = defineProps<{ orderId: number; isReadOnly: boolean }>()
+const props = defineProps<{ canWrite: boolean; orderId: number; isReadOnly: boolean }>()
 const fileInput = ref<HTMLInputElement | null>(null)
 const isUploading = ref(false)
 const isDownloading = ref(false)
@@ -52,11 +52,11 @@ async function downloadFiles(): Promise<void> {
       type="file"
       multiple
       accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,.ods,.odt,.jpg,.jpeg,.png,.webp,.zip"
-      :disabled="isReadOnly"
+      :disabled="isReadOnly || !canWrite"
       @change="uploadFiles"
     >
     <div class="warehouse-order-files-panel__actions">
-      <Button label="Dodaj pliki" :loading="isUploading" :disabled="isReadOnly" @click="selectFiles"><FileUp :size="17" /></Button>
+      <Button v-if="canWrite" label="Dodaj pliki" :loading="isUploading" :disabled="isReadOnly" @click="selectFiles"><FileUp :size="17" /></Button>
       <Button label="Pobierz wszystkie" severity="secondary" outlined :loading="isDownloading" @click="downloadFiles"><Download :size="17" /></Button>
     </div>
   </div>

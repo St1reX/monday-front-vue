@@ -7,7 +7,6 @@ import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
-import { accessLevels } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
@@ -127,7 +126,7 @@ export function useOrdersMenuPage() {
       const departmentRows = await departmentsApiClient.getDepartments()
 
       const department = departmentRows.find((item) => item.slug === targetDepartmentSlug)
-      if (!department || !canAccessDepartment(department.slug, accessLevels.read)) {
+      if (!department || !canAccessDepartment(department.slug)) {
         if (!isCurrentRequest(requestRevision, targetDepartmentSlug)) return
 
         departments.value = departmentRows

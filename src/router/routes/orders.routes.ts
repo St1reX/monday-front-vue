@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { accessLevels } from '@/constants/accessLevels'
-import { modules } from '@/constants/modules'
+import { ordersAccess, shortagesAccess, warehouseAccess } from '@/constants/access'
 
 export const ordersRoutes: RouteRecordRaw[] = [
   {
@@ -23,11 +22,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Bieżące zamówienia, kompletacja i postęp działów',
       navigationKey: 'warehouse',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.warehouse]: accessLevels.read,
-        },
-      },
+      access: warehouseAccess.page,
     },
   },
   {
@@ -40,11 +35,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Pozycje, kompletacja i status realizacji',
       navigationKey: 'warehouse',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.warehouse]: accessLevels.read,
-        },
-      },
+      access: warehouseAccess.page,
     },
   },
   {
@@ -57,7 +48,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Pakowanie oraz przypisanie pozycji',
       navigationKey: 'warehouse',
       requiresAuth: true,
-      access: { modules: { [modules.warehouse]: accessLevels.read } },
+      access: warehouseAccess.page,
     },
   },
   {
@@ -71,11 +62,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'orders',
       tourId: 'ordersMenu',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.orders]: accessLevels.read,
-        },
-      },
+      access: ordersAccess.menu,
     },
   },
   {
@@ -89,11 +76,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'orders',
       tourId: 'orderDetails',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.orders]: accessLevels.read,
-        },
-      },
+      access: ordersAccess.details,
     },
   },
   {
@@ -107,11 +90,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'orders',
       tourId: 'orderPallets',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.orders]: accessLevels.read,
-        },
-      },
+      access: ordersAccess.pallets,
     },
   },
   {
@@ -125,11 +104,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       navigationKey: 'shortages',
       tourId: 'shortages',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.shortages]: accessLevels.read,
-        },
-      },
+      access: shortagesAccess.page,
     },
   },
   {
@@ -142,11 +117,7 @@ export const ordersRoutes: RouteRecordRaw[] = [
       pageSubtitle: 'Archiwum zamówień magazynowych',
       navigationKey: 'archive',
       requiresAuth: true,
-      access: {
-        modules: {
-          [modules.warehouse]: accessLevels.read,
-        },
-      },
+      access: warehouseAccess.archive,
     },
   },
   {

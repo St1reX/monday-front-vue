@@ -27,6 +27,8 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { warehouseAccess } from '@/constants/access'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemActionsDialog from './components/WarehouseOrderItemActionsDialog.vue'
@@ -52,6 +54,9 @@ const selectedItem = ref<
 >(null)
 const partialQuantity = ref<number | null>(null)
 const router = useRouter()
+const { canAccess } = useRequireAccess()
+const canWriteWarehouse = computed(() => canAccess(warehouseAccess.write))
+const canManageWarehouse = computed(() => canAccess(warehouseAccess.manage))
 const toast = useAppToast()
 const activeTab = ref<'items' | 'files' | 'management'>('items')
 const { isPageLoadingVisible, itemStatuses, loadError, loadPageData, order, setOrder } =
@@ -83,7 +88,7 @@ const logistics = computed(() =>
 const canAddItem = computed(() => {
   const status = order.value?.status.code
   if (!status) return false
-  return !isReadOnly.value && [
+  return canWriteWarehouse.value && !isReadOnly.value && [
     warehouseOrderStatusCodes.new,
     warehouseOrderStatusCodes.readyForCollection,
     warehouseOrderStatusCodes.collecting,
@@ -135,6 +140,7 @@ const partialRemainingQuantity = computed(() => {
 function collectPartially(
   item: import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem,
 ): void {
+  if (!canWriteWarehouse.value) return
   selectedItem.value = item
   partialQuantity.value = 1
   partialCollectionVisible.value = true
@@ -143,7 +149,7 @@ function collectPartially(
 async function addItem(
   input: import('@/types/warehouse/requests/warehouse.request.types').WarehouseOrderItemInput,
 ): Promise<void> {
-  if (!order.value) return
+  if (!canWriteWarehouse.value || !order.value) return
   setOrder(await warehouseApiClient.addItem(order.value.id, input))
   itemFormVisible.value = false
   toast.success('Dodano pozycję', 'Produkt został dodany do zamówienia.')
@@ -175,6 +181,7 @@ async function completeSmallPackageCollection(packageId: number): Promise<void> 
 function openItemActions(
   item: import('@/types/warehouse/responses/warehouse.response.types').WarehouseOrderItem,
 ): void {
+  if (!canWriteWarehouse.value) return
   selectedItem.value = item
   itemActionsVisible.value = true
 }
@@ -236,7 +243,7 @@ function goToPacking(): void {
             </div>
           </div>
           <div class="warehouse-order-details-page__detail-actions">
-            <Button v-if="!order.isInternalOrder" severity="secondary" outlined :disabled="isReadOnly" @click="goToPacking">
+            <Button v-if="canWriteWarehouse && !order.isInternalOrder" severity="secondary" outlined :disabled="isReadOnly" @click="goToPacking">
               <component :is="order.isSmallOrder ? Package : Boxes" :size="18" />
               <span>{{ order.isSmallOrder ? 'Paczki' : 'Palety' }}</span>
             </Button>
@@ -297,7 +304,7 @@ function goToPacking(): void {
                 class="warehouse-order-details-page__status-pill"
               />
             </div>
-            <Button v-if="orderAction" :disabled="isReadOnly" @click="runOrderAction">
+            <Button v-if="canWriteWarehouse && orderAction" :disabled="isReadOnly" @click="runOrderAction">
               <component :is="orderAction.icon" :size="18" />
               <span>{{ orderAction.label }}</span>
             </Button>
@@ -413,6 +420,7 @@ function goToPacking(): void {
           </div>
           <div v-if="filteredItems.length" class="warehouse-order-details-page__table-wrap">
             <WarehouseOrderItemsTable
+              :can-manage-items="canWriteWarehouse"
               :items="filteredItems"
               :is-small-order="order.isSmallOrder"
               :is-read-only="isReadOnly"
@@ -440,7 +448,7 @@ function goToPacking(): void {
               <p>Dokumenty, zestawienia i materiały potrzebne do realizacji.</p>
             </div>
           </header>
-          <WarehouseOrderFilesPanel :order-id="order.id" :is-read-only="isReadOnly" />
+          <WarehouseOrderFilesPanel :can-write="canWriteWarehouse" :order-id="order.id" :is-read-only="isReadOnly" />
         </section>
         <section v-else class="warehouse-order-details-page__tab-content">
           <header class="warehouse-order-details-page__tab-content-header">
@@ -471,7 +479,7 @@ function goToPacking(): void {
               <strong>Strefa niebezpieczna</strong>
               <small>Usunięcie zamówienia jest trwałe i obejmuje jego powiązane dane.</small>
             </div>
-            <Button label="Usuń zamówienie" severity="danger" outlined :disabled="isReadOnly" @click="deleteOrder"
+            <Button v-if="canManageWarehouse" label="Usuń zamówienie" severity="danger" outlined :disabled="isReadOnly" @click="deleteOrder"
               ><Trash2 :size="17"
             /></Button>
           </div>

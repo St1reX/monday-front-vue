@@ -2,6 +2,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { warehouseAccess } from '@/constants/access'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
 
@@ -9,12 +11,13 @@ type Container = WarehousePallet | WarehousePackage
 
 export function useWarehouseOrderContainersData() {
   const route = useRoute()
+  const { canAccess } = useRequireAccess()
   const orderId = computed(() => Number(route.params.id))
   const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
   const isInternalOrder = computed(() => order.value?.isInternalOrder ?? false)
   const isPackages = computed(() => order.value?.isSmallOrder ?? false)
   const canManageContainers = computed(() =>
-    !isInternalOrder.value && [
+    canAccess(warehouseAccess.write) && !isInternalOrder.value && [
       warehouseOrderStatusCodes.collecting,
       warehouseOrderStatusCodes.inProductionShortages,
     ].includes(order.value?.status.code as never),

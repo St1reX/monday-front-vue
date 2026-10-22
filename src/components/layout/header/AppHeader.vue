@@ -24,10 +24,18 @@ import Drawer from 'primevue/drawer'
 import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
-import { accessLevels, hasRequiredAccessLevel } from '@/constants/accessLevels'
+import {
+  lasersAccess,
+  materialsAccess,
+  ordersAccess,
+  shortagesAccess,
+  warehouseAccess,
+} from '@/constants/access'
 import type { DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
+import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { notificationsApiClient } from '@/api/notifications/NotificationsApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useAppTour } from '@/composables/ui/useAppTour'
@@ -45,6 +53,7 @@ type NavigationItem = {
   icon: LucideIcon
   to?: RouteLocationRaw
   departmentRouteName?: 'orders-menu' | 'shortages'
+  access?: AccessRequirement
   disabled?: boolean
 }
 
@@ -52,6 +61,7 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
+const { canAccess } = useRequireAccess()
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
 const notificationsVisible = ref(false)
@@ -63,34 +73,31 @@ const unreadNotificationsCount = computed(() => notifications.value.length)
 
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu' },
-  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages' },
-  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy' },
-  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum' },
-  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser' },
-  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia' },
+  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu', access: ordersAccess.menu },
+  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages', access: shortagesAccess.page },
+  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy', access: materialsAccess.page },
+  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum', access: warehouseAccess.archive },
+  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser', access: lasersAccess.page },
+  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia', access: warehouseAccess.page },
 ])
 
 const activeNavigationKey = computed(() => route.meta.navigationKey)
 const activeDepartmentSlug = computed<DepartmentSlug | undefined>(() => {
   const currentDepartmentSlug = String(route.params.department ?? '') as DepartmentSlug
-  const accessibleDepartments = (authStore.user?.access.departments ?? []).filter(({ accessLevel }) =>
-    hasRequiredAccessLevel(accessLevel, accessLevels.read),
-  )
+  const accessibleDepartments = authStore.user?.access.departments ?? []
 
   return accessibleDepartments.some(({ departmentSlug }) => departmentSlug === currentDepartmentSlug)
     ? currentDepartmentSlug
     : accessibleDepartments[0]?.departmentSlug
 })
-const enabledNavigationItems = computed(() =>
-  navigationItems.value.filter(
-    (navigationItem) =>
-      (navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
+const navigationItemsWithAccess = computed(() =>
+  navigationItems.value.map((navigationItem) => ({
+    ...navigationItem,
+    isAvailable:
+      Boolean(navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
+      (!navigationItem.access || canAccess(navigationItem.access)) &&
       !navigationItem.disabled,
-  ),
-)
-const disabledNavigationItems = computed(() =>
-  navigationItems.value.filter((navigationItem) => navigationItem.disabled),
+  })),
 )
 const showBackButton = computed(() => route.meta.showBack !== false && route.name !== 'home')
 const userAvatarUrl = computed(() => resolveBackendAssetUrl(authStore.user?.avatar))
@@ -193,6 +200,10 @@ function getNavigationRoute(item: NavigationItem): RouteLocationRaw {
   }
 }
 
+function getUnavailableNavigationTitle(item: NavigationItem): string {
+  return item.disabled ? 'Widok w przygotowaniu' : 'Brak dostępu'
+}
+
 function startTour(): void {
   tour.start()
 }
@@ -256,30 +267,28 @@ function logoutFromNavigationDrawer(): void {
       </div>
 
       <nav class="app-header__nav" aria-label="Główna nawigacja">
-        <RouterLink
-          v-for="item in enabledNavigationItems"
-          :key="item.key"
-          class="app-header__nav-item"
-          :class="{ 'is-active': activeNavigationKey === item.key }"
-          :to="getNavigationRoute(item)"
-          :title="item.label"
-        >
-          <component :is="item.icon" :size="16" />
-          <span>{{ item.label }}</span>
-        </RouterLink>
-
-        <button
-          v-for="item in disabledNavigationItems"
-          :key="item.key"
-          class="app-header__nav-item is-disabled"
-          :class="{ 'is-active': activeNavigationKey === item.key }"
-          type="button"
-          disabled
-          title="Widok w przygotowaniu"
-        >
-          <component :is="item.icon" :size="16" />
-          <span>{{ item.label }}</span>
-        </button>
+        <template v-for="item in navigationItemsWithAccess" :key="item.key">
+          <RouterLink
+            v-if="item.isAvailable"
+            class="app-header__nav-item"
+            :class="{ 'is-active': activeNavigationKey === item.key }"
+            :to="getNavigationRoute(item)"
+            :title="item.label"
+          >
+            <component :is="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+          <button
+            v-else
+            class="app-header__nav-item is-disabled"
+            type="button"
+            disabled
+            :title="getUnavailableNavigationTitle(item)"
+          >
+            <component :is="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </button>
+        </template>
       </nav>
 
       <div class="app-header__actions">
@@ -367,28 +376,28 @@ function logoutFromNavigationDrawer(): void {
       </template>
 
       <nav class="app-navigation-drawer__nav" aria-label="Główna nawigacja">
-        <RouterLink
-          v-for="item in enabledNavigationItems"
-          :key="item.key"
-          class="app-navigation-drawer__item"
-          :class="{ 'is-active': activeNavigationKey === item.key }"
-          :to="getNavigationRoute(item)"
-          @click="closeNavigationDrawer"
-        >
-          <component :is="item.icon" :size="19" />
-          <span>{{ item.label }}</span>
-        </RouterLink>
-
-        <button
-          v-for="item in disabledNavigationItems"
-          :key="item.key"
-          class="app-navigation-drawer__item is-disabled"
-          type="button"
-          disabled
-        >
-          <component :is="item.icon" :size="19" />
-          <span>{{ item.label }}</span>
-        </button>
+        <template v-for="item in navigationItemsWithAccess" :key="item.key">
+          <RouterLink
+            v-if="item.isAvailable"
+            class="app-navigation-drawer__item"
+            :class="{ 'is-active': activeNavigationKey === item.key }"
+            :to="getNavigationRoute(item)"
+            @click="closeNavigationDrawer"
+          >
+            <component :is="item.icon" :size="19" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+          <button
+            v-else
+            class="app-navigation-drawer__item is-disabled"
+            type="button"
+            disabled
+            :title="getUnavailableNavigationTitle(item)"
+          >
+            <component :is="item.icon" :size="19" />
+            <span>{{ item.label }}</span>
+          </button>
+        </template>
       </nav>
 
       <section class="app-navigation-drawer__section" aria-label="Opcje konta">
