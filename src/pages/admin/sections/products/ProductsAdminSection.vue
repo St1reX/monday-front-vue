@@ -24,6 +24,7 @@ import Tag from 'primevue/tag'
 import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
+import { formatDate } from '@/utils/formatDate'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useImageAvailability, useImagePreview } from '@/composables/media/useImagePreview'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
@@ -82,14 +83,6 @@ const animatedProductsWithoutPhoto = useAnimatedNumber(productsWithoutPhoto)
 
 function formatNumber(value: number | null | undefined): string {
   return value === null || value === undefined ? '-' : new Intl.NumberFormat('pl-PL').format(value)
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(value))
 }
 
 function getProductFilesCount(product: {

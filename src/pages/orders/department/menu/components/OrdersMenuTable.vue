@@ -12,7 +12,7 @@ import type { Order, OrderItem } from '@/types/orders/responses/orders.response.
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
-import moment from '@/utils/formatDate'
+import moment, { formatLocalizedDate } from '@/utils/formatDate'
 import { getStatusStyle } from '@/utils/statusUtils'
 import { getOrderName } from '../../orderUtils'
 
@@ -136,7 +136,7 @@ function getDeadlineState(order: Order): {
   }
 
   const remainingDays = moment(order.dateTo).startOf('day').diff(moment().startOf('day'), 'days')
-  const date = moment(order.dateTo).format('DD.MM.YYYY')
+  const date = formatLocalizedDate(order.dateTo, 'DD.MM.YYYY')
 
   if (remainingDays < 0) return { date, label: `${Math.abs(remainingDays)} dni po terminie`, severity: 'danger' }
   if (remainingDays === 0) return { date, label: 'Dzisiaj', severity: 'warn' }

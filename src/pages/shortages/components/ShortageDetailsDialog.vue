@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
+import { formatDateTimeWithComma as formatDateTime } from '@/utils/formatDate'
 
 const props = defineProps<{
   visible: boolean
@@ -20,14 +21,6 @@ const sourceLabel = computed(() => {
   return 'Nieokreślone'
 })
 
-function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '-'
-
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? '-'
-    : new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(date)
-}
 </script>
 
 <template>

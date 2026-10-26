@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import moment from '@/utils/formatDate'
+import { formatShortDate as formatDate } from '@/utils/formatDate'
 import { formatWeight } from '@/utils/numberUtils'
 import { Ellipsis, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
@@ -30,10 +30,6 @@ const rollsByMachine = computed(() =>
 
 function getRolls(machine: MaterialRollMachine): MaterialRoll[] {
   return rollsByMachine.value.get(machine) ?? []
-}
-
-function formatDate(value: string): string {
-  return moment(value).format('DD MMM YYYY')
 }
 
 </script>

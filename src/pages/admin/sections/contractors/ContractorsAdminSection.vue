@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import moment from '@/utils/formatDate'
+import { formatDate } from '@/utils/formatDate'
 import {
   AtSign,
   Building2,
@@ -81,10 +81,6 @@ function getAddressLines(contractor: Contractor): string[] {
 
 function getContactValue(value: string | null): string {
   return value || 'Brak'
-}
-
-function formatDate(value: string): string {
-  return moment(value).format('DD.MM.YYYY')
 }
 
 function openMap(): void {

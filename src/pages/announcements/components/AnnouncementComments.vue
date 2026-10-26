@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import moment from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/formatDate'
 import { MessageCircle, Send } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -91,7 +91,7 @@ function submitReply(commentId: number): void {
           <div class="announcement-comments__bubble">
             <div class="announcement-comments__meta">
               <strong>{{ comment.username ?? 'Użytkownik' }}</strong>
-              <span>{{ moment(comment.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
+              <span>{{ formatLocalizedDate(comment.createdAt, 'DD MMM YYYY, HH:mm') }}</span>
             </div>
             <p>{{ comment.comment }}</p>
             <Button
@@ -140,7 +140,7 @@ function submitReply(commentId: number): void {
             <div class="announcement-comments__bubble is-reply">
               <div class="announcement-comments__meta">
                 <strong>{{ reply.username ?? 'Użytkownik' }}</strong>
-                <span>{{ moment(reply.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
+                <span>{{ formatLocalizedDate(reply.createdAt, 'DD MMM YYYY, HH:mm') }}</span>
               </div>
               <p>{{ reply.comment }}</p>
             </div>

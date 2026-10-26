@@ -18,7 +18,7 @@ import { ordersAccess } from '@/constants/access'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/responses/chat.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import moment from '@/utils/formatDate'
+import { formatDateTime } from '@/utils/formatDate'
 import { getInitial } from '@/utils/stringUtils'
 import {
   markOrderChatAsRead,
@@ -208,7 +208,7 @@ async function scrollToBottom(): Promise<void> {
 }
 
 function getMessageTime(message: ChatOrderMessage): string {
-  return moment(message.createdAt).format('DD.MM.YYYY HH:mm')
+  return formatDateTime(message.createdAt)
 }
 </script>
 

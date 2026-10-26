@@ -9,7 +9,7 @@ import Tag from 'primevue/tag'
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
-import moment from '@/utils/formatDate'
+import { formatShortDate as formatDate } from '@/utils/formatDate'
 import { formatWeight } from '@/utils/numberUtils'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 
@@ -55,10 +55,6 @@ const filteredRolls = computed(() => {
       .some((value) => String(value).toLocaleLowerCase('pl-PL').includes(query))
   })
 })
-
-function formatDate(value: string): string {
-  return moment(value).format('DD MMM YYYY')
-}
 
 function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   const normalizedHardness = Math.min(Math.max((hardness - 1) / 14, 0), 1)

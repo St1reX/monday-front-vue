@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import moment from '@/utils/formatDate'
+import {
+  formatDateKey,
+  formatLocalizedDate,
+  getTodayDateKey,
+} from '@/utils/formatDate'
 import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Save, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -274,14 +278,6 @@ function toScheduleEntryInput(values: ScheduleEntryFormValues): ScheduleEntryInp
   }
 }
 
-function getTodayDateKey(): string {
-  return moment().format('YYYY-MM-DD')
-}
-
-function formatDateKey(date: Date): string {
-  return moment(date).format('YYYY-MM-DD')
-}
-
 function minutesToTime(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
@@ -492,7 +488,7 @@ function timeToMinutes(time: string): number {
         <div class="schedule-page__details-heading">
           <span>{{ minutesToTime(selectedEntryDetails.timeMinutes) }}</span>
           <strong>{{ selectedEntryDetails.personName }}</strong>
-          <small>{{ moment(selectedEntryDetails.workDate).format('DD MMM YYYY') }}</small>
+          <small>{{ formatLocalizedDate(selectedEntryDetails.workDate, 'DD MMM YYYY') }}</small>
         </div>
 
         <dl class="schedule-page__details-list">

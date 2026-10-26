@@ -3,7 +3,7 @@ import { History } from '@lucide/vue'
 import Message from 'primevue/message'
 
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
-import moment from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/formatDate'
 import { getProductName } from '../laserUtils'
 
 defineProps<{
@@ -37,7 +37,7 @@ function getItemKey(item: LaserQueueItem): string {
           <strong>{{ getProductName(item) }}</strong>
           <span>{{ item.product.skuCode || '-' }}</span>
         </div>
-        <small>{{ item.cutAt ? moment(item.cutAt).format('DD MMM, HH:mm') : '-' }}</small>
+        <small>{{ item.cutAt ? formatLocalizedDate(item.cutAt, 'DD MMM, HH:mm') : '-' }}</small>
       </div>
     </div>
   </aside>

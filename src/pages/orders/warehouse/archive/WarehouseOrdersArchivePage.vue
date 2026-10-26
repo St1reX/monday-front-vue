@@ -28,6 +28,7 @@ import { warehouseOrderTypeLabel } from '@/constants/warehouse/warehouseWorkflow
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
+import { formatDateTimeWithComma as formatDateTime } from '@/utils/formatDate'
 import { getAcronym } from '@/utils/stringUtils'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
@@ -171,13 +172,6 @@ function endOfDay(date: Date): Date {
 function changePage(event: { first: number; rows: number }): void {
   first.value = event.first
   pageSize.value = event.rows
-}
-function formatDateTime(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? '-'
-    : new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(date)
 }
 </script>
 

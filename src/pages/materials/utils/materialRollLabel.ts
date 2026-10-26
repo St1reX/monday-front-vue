@@ -1,4 +1,5 @@
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
+import { formatDate } from '@/utils/formatDate'
 import { escapeHtml } from '@/utils/stringUtils'
 
 export function printMaterialRollLabel(roll: MaterialRoll): void {
@@ -59,8 +60,4 @@ export function printMaterialRollLabel(roll: MaterialRoll): void {
       </body>
     </html>`)
   printWindow.document.close()
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL').format(new Date(value))
 }

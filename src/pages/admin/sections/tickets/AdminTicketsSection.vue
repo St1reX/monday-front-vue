@@ -23,7 +23,7 @@ import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
 import AppImage from '@/components/common/AppImage.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
-import moment from '@/utils/formatDate'
+import moment, { formatCompactDateTime as formatDate, formatLocalizedDate } from '@/utils/formatDate'
 import { getInitial } from '@/utils/stringUtils'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
 import { useAdminTickets } from './composables/useAdminTickets'
@@ -60,17 +60,13 @@ const displayedAwaitingReplyCount = useAnimatedNumber(awaitingReplyCount)
 const displayedOpenTicketsCount = useAnimatedNumber(openTicketsCount)
 const displayedTerminalTicketsCount = useAnimatedNumber(terminalTicketsCount)
 
-function formatDate(value: string): string {
-  return moment(value).format('D MMM YYYY, HH:mm')
-}
-
 function formatRelativeDate(value: string): string {
   const minutes = moment().diff(moment(value), 'minutes')
   if (minutes < 1) return 'przed chwilą'
   if (minutes < 60) return `${minutes} min temu`
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return `${hours} godz. temu`
-  return moment(value).format('D MMM')
+  return formatLocalizedDate(value, 'D MMM')
 }
 
 function statusStyle(status: TicketStatus): Record<string, string> {

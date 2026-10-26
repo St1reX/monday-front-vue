@@ -9,7 +9,7 @@ import {
   palletStatusCodes,
 } from '@/constants/pallets/pallets.const'
 import type { Pallet } from '@/types/orders/responses/orders.response.types'
-import moment from '@/utils/formatDate'
+import { formatDateTime } from '@/utils/formatDate'
 import { getStatusStyle } from '@/utils/statusUtils'
 
 const props = defineProps<{
@@ -42,10 +42,6 @@ watch(
   },
   { immediate: true },
 )
-
-function formatDate(value: string | null): string {
-  return value ? moment(value).format('DD.MM.YYYY HH:mm') : '-'
-}
 
 function getReadyButtonTitle(pallet: Pallet): string {
   if (pallet.status.code !== palletStatusCodes.inProgress) return 'Paleta jest już ukończona'

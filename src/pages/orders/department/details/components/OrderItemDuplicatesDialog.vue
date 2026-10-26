@@ -4,6 +4,8 @@ import { CopyCheck, SearchX } from '@lucide/vue'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
+import { formatDate } from '@/utils/formatDate'
+
 export type OrderItemDuplicate = {
   orderId: number
   orderName: string
@@ -19,22 +21,11 @@ const props = defineProps<{
   duplicates: OrderItemDuplicate[]
 }>()
 
-const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
 const title = computed(() => props.product?.model || 'Produkt')
 const totalQuantity = computed(() =>
   (props.product?.quantity ?? 0) + props.duplicates.reduce((total, duplicate) => total + duplicate.quantity, 0),
 )
 
-function formatDate(value: string | null): string {
-  if (!value) return 'Brak terminu'
-
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? 'Brak terminu' : dateFormatter.format(date)
-}
 </script>
 
 <template>
@@ -66,7 +57,7 @@ function formatDate(value: string | null): string {
           <strong>{{ duplicate.orderName }}</strong>
           <span>{{ duplicate.company || 'Bez kontrahenta' }}</span>
         </div>
-        <time :datetime="duplicate.dateTo || undefined">{{ formatDate(duplicate.dateTo) }}</time>
+        <time :datetime="duplicate.dateTo || undefined">{{ formatDate(duplicate.dateTo, 'Brak terminu') }}</time>
         <Tag :value="`${duplicate.quantity} szt.`" />
       </article>
 

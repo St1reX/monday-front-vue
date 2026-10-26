@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import moment from '@/utils/formatDate'
+import { formatDateTimeWithComma as formatDate } from '@/utils/formatDate'
 import {
   CheckCircle2,
   Clipboard,
@@ -74,11 +74,6 @@ const animatedPendingCount = useAnimatedNumber(pendingCount)
 const animatedInProgressCount = useAnimatedNumber(inProgressCount)
 const animatedCompletedTodayCount = useAnimatedNumber(completedTodayCount)
 const animatedSourceClientsCount = useAnimatedNumber(computed(() => sourceClients.value.length))
-
-function formatDate(value: string | null): string {
-  if (!value) return '—'
-  return moment(value).format('DD.MM.YYYY, HH:mm')
-}
 
 function getStatusSeverity(job: PrintJob): 'warn' | 'info' | 'success' | 'danger' | undefined {
   const severityByCode = {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import moment from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/formatDate'
 import { MessageCircle, UserRound } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
@@ -49,12 +49,12 @@ const emit = defineEmits<{
         <MessageCircle :size="15" />
         {{ project.comments?.length ?? 0 }}
       </span>
-      <span>{{ moment(project.updatedAt).format('DD MMM YYYY, HH:mm') }}</span>
+      <span>{{ formatLocalizedDate(project.updatedAt, 'DD MMM YYYY, HH:mm') }}</span>
     </span>
 
     <span class="project-card__footer">
       <span class="project-card__updated"
-        >Utworzono {{ moment(project.createdAt).format('DD MMM YYYY, HH:mm') }}</span
+        >Utworzono {{ formatLocalizedDate(project.createdAt, 'DD MMM YYYY, HH:mm') }}</span
       >
       <span class="project-card__assignees">
         <AppImage

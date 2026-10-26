@@ -8,6 +8,7 @@ import InputText from 'primevue/inputtext'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { formatDate } from '@/utils/formatDate'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import type { Container } from '@/types/products/responses/products.response.types'
 
@@ -89,13 +90,6 @@ function confirmDeleteContainer(container: Container): void {
   })
 }
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(value))
-}
 </script>
 
 <template>

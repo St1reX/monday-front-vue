@@ -30,6 +30,7 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { warehouseAccess } from '@/constants/access'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { formatDate, formatDateTimeWithComma as formatDateTime } from '@/utils/formatDate'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemActionsDialog from './components/WarehouseOrderItemActionsDialog.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'
@@ -197,20 +198,6 @@ async function copyPublicLink(): Promise<void> {
 
   await navigator.clipboard.writeText(link)
   toast.success('Link skopiowany', 'Możesz przekazać go kontrahentowi.')
-}
-
-function formatDate(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '-' : new Intl.DateTimeFormat('pl-PL').format(date)
-}
-
-function formatDateTime(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? '-'
-    : new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' }).format(date)
 }
 
 function goToPacking(): void {

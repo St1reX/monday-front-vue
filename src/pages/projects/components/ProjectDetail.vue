@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import moment from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/formatDate'
 import {
   CalendarClock,
   Check,
@@ -172,7 +172,7 @@ function openGallery(commentId: number): void {
         <div>
           <CalendarClock :size="17" />
           <span>Aktualizacja</span>
-          <strong>{{ moment(project.updatedAt).format('DD MMM YYYY, HH:mm') }}</strong>
+          <strong>{{ formatLocalizedDate(project.updatedAt, 'DD MMM YYYY, HH:mm') }}</strong>
         </div>
       </div>
 
@@ -232,7 +232,7 @@ function openGallery(commentId: number): void {
             <div class="project-detail__comment-body">
               <div class="project-detail__comment-meta">
                 <strong>{{ commentRow.username ?? 'Użytkownik' }}</strong>
-                <span>{{ moment(commentRow.createdAt).format('DD MMM YYYY, HH:mm') }}</span>
+                <span>{{ formatLocalizedDate(commentRow.createdAt, 'DD MMM YYYY, HH:mm') }}</span>
                 <Button
                   v-if="canDeleteComment(commentRow)"
                   type="button"

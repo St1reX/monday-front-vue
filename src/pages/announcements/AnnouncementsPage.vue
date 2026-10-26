@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import moment from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/formatDate'
 import { BellRing, Check, CheckCheck, Plus, Users, X } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -236,7 +236,7 @@ const {
                     :severity="item.isRead ? 'success' : 'secondary'"
                   />
                 </td>
-                <td>{{ item.readAt ? moment(item.readAt).format('DD MMM YYYY, HH:mm') : '-' }}</td>
+                <td>{{ item.readAt ? formatLocalizedDate(item.readAt, 'DD MMM YYYY, HH:mm') : '-' }}</td>
               </tr>
             </tbody>
           </table>

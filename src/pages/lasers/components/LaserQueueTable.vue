@@ -13,7 +13,7 @@ import { useImageAvailability, type ImagePreviewInput } from '@/composables/medi
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
-import moment from '@/utils/formatDate'
+import moment, { formatLocalizedDate } from '@/utils/formatDate'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { getInitial } from '@/utils/stringUtils'
 import AppImage from '@/components/common/AppImage.vue'
@@ -136,7 +136,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
             :class="`is-${getDueDateTone(group.dateTo)}`"
           >
             <CalendarClock :size="15" />
-            {{ moment(group.dateTo).format('DD MMM YYYY') }}
+            {{ formatLocalizedDate(group.dateTo, 'DD MMM YYYY') }}
           </span>
         </div>
       </header>

@@ -24,7 +24,7 @@ import Tag from 'primevue/tag'
 
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import AppImage from '@/components/common/AppImage.vue'
-import moment from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/formatDate'
 import { getInitial } from '@/utils/stringUtils'
 import AnnouncementEditor from '@/pages/announcements/components/AnnouncementEditor.vue'
 import { sanitizeAnnouncementContent } from '@/pages/announcements/announcementUtils'
@@ -151,7 +151,7 @@ const engagement = computed(() =>
             @click="selectAnnouncement(announcement)"
           >
             <span class="announcement-item__date">{{
-              moment(announcement.createdAt).format('DD MMM')
+              formatLocalizedDate(announcement.createdAt, 'DD MMM')
             }}</span>
             <span class="announcement-item__content"
               ><strong>{{ announcement.title }}</strong
@@ -171,7 +171,7 @@ const engagement = computed(() =>
         <header class="announcement-reader__header">
           <div>
             <span
-              >{{ moment(selectedAnnouncement.createdAt).format('DD MMMM YYYY, HH:mm') }} ·
+              >{{ formatLocalizedDate(selectedAnnouncement.createdAt, 'DD MMMM YYYY, HH:mm') }} ·
               {{ selectedAnnouncement.creatorName ?? 'System' }}</span
             >
             <h2>{{ selectedAnnouncement.title }}</h2>
@@ -343,7 +343,7 @@ const engagement = computed(() =>
               :value="item.isRead ? 'Przeczytał' : 'Oczekuje'"
               :severity="item.isRead ? 'success' : 'warn'"
             />
-            <span>{{ item.readAt ? moment(item.readAt).format('DD MMM YYYY, HH:mm') : '-' }}</span>
+            <span>{{ item.readAt ? formatLocalizedDate(item.readAt, 'DD MMM YYYY, HH:mm') : '-' }}</span>
           </div>
         </div>
       </section>

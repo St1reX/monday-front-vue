@@ -6,7 +6,7 @@ import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
-import moment from '@/utils/formatDate'
+import moment, { formatLocalizedDate } from '@/utils/formatDate'
 import { getOrderName } from '../../orderUtils'
 
 type OrderForm = {
@@ -70,7 +70,7 @@ export function useOrdersMenuDialogs({
 
     try {
       const savedOrder = await ordersApiClient.patchOrderFromMenu(form.id, {
-        dateTo: form.dateTo ? moment(form.dateTo).format('YYYY-MM-DD') : null,
+        dateTo: form.dateTo ? formatLocalizedDate(form.dateTo, 'YYYY-MM-DD') : null,
         notes: form.notes.trim() || null,
       })
 

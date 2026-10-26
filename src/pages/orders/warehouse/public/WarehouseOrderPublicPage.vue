@@ -7,6 +7,7 @@ import { useRoute } from 'vue-router'
 import { warehousePublicApiClient } from '@/api/warehouse/WarehousePublicApiClient'
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import { formatWeight } from '@/utils/numberUtils'
+import { formatDate } from '@/utils/formatDate'
 import { publicWarehouseItemReadiness, type PublicWarehouseItemReadiness } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { PublicWarehouseOrder } from '@/types/warehouse/responses/warehousePublic.response.types'
 
@@ -46,12 +47,6 @@ async function loadOrder(): Promise<void> {
   }
 }
 
-function formatDate(value: string | null): string {
-  if (!value) return 'Termin nieustalony'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? 'Termin nieustalony' : new Intl.DateTimeFormat('pl-PL').format(date)
-}
-
 function itemReadiness(readiness: PublicWarehouseItemReadiness): string {
   return readiness === publicWarehouseItemReadiness.ready ? 'Gotowe' : 'W realizacji'
 }
@@ -76,7 +71,7 @@ function containerLabel(name: string | null): string {
           <div class="warehouse-public-page__hero-meta">
             <span class="warehouse-public-page__status"><CheckCircle2 :size="16" />{{ order.statusLabel }}</span>
             <span><Package :size="16" />{{ order.company || 'Kontrahent' }}</span>
-            <span><CalendarDays :size="16" />{{ formatDate(order.dateTo) }}</span>
+            <span><CalendarDays :size="16" />{{ formatDate(order.dateTo, 'Termin nieustalony') }}</span>
           </div>
         </div>
         <div class="warehouse-public-page__hero-mark"><PackageCheck :size="46" /></div>

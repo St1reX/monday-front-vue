@@ -5,7 +5,7 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
 import type { Order } from '@/types/orders/responses/orders.response.types'
-import moment from '@/utils/formatDate'
+import { formatDate, formatDateTime } from '@/utils/formatDate'
 import { getStatusStyle } from '@/utils/statusUtils'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -66,14 +66,6 @@ const detailGroups = computed(() => {
 
 function getContractorName(order: Order): string {
   return order.company || order.contractor?.name || 'Bez kontrahenta'
-}
-
-function formatDate(value: string | null): string {
-  return value ? moment(value).format('DD.MM.YYYY') : '-'
-}
-
-function formatDateTime(value: string | null): string {
-  return value ? moment(value).format('DD.MM.YYYY HH:mm') : '-'
 }
 
 </script>

@@ -1,4 +1,4 @@
-import moment from '@/utils/formatDate'
+import { formatDate } from '@/utils/formatDate'
 import { useOrderDetailsData } from './useOrderDetailsData'
 import { useOrderDetailsItems } from './useOrderDetailsItems'
 import { useOrderDetailsSocket } from '../sockets/useOrderDetailsSocket'
@@ -27,10 +27,6 @@ export function useOrderDetailsPage() {
     upsertItem: data.upsertItem,
     handleItemConflict: socketState.handleItemConflict,
   })
-
-  function formatDate(value: string | null): string {
-    return value ? moment(value).format('DD.MM.YYYY') : '-'
-  }
 
   return {
     ...data,

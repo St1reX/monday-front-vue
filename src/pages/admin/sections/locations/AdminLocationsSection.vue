@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import moment from '@/utils/formatDate'
+import { formatDate } from '@/utils/formatDate'
 import {
   Factory,
   MapPin,
@@ -67,9 +67,6 @@ function getCoordinates(location: LocationResponse): string | null {
   return `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`
 }
 
-function formatDate(value: string): string {
-  return moment(value).format('DD.MM.YYYY')
-}
 </script>
 
 <template>
