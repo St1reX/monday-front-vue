@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Archive, Download, FileUp, Pencil } from '@lucide/vue'
+import { Archive, Download, FileUp, Info, Pencil } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -36,6 +36,7 @@ const emit = defineEmits<{
   archive: [shortage: Shortage]
   copySku: [skuCode: string]
   edit: [shortage: Shortage]
+  details: [shortage: Shortage]
   openImage: [preview: ImagePreviewInput]
   status: [shortage: Shortage, status: string]
   assignment: [shortage: Shortage, assignedToId: number | null]
@@ -294,7 +295,7 @@ function isShortageLocked(shortage: Shortage): boolean {
             aria-label="Pobierz pliki produktu"
             @click="downloadProductFiles(shortage)"
           >
-            <template #icon><Download :size="17" /></template>
+            <Download :size="17" />
           </Button>
           <Tag v-else value="Brak" severity="secondary" />
         </template>
@@ -313,6 +314,17 @@ function isShortageLocked(shortage: Shortage): boolean {
       <Column v-else-if="column.key === 'actions'" header="Akcje">
         <template #body="{ data: shortage }">
           <div class="shortages-table__actions" data-tour="shortages-actions">
+            <Button
+              type="button"
+              text
+              rounded
+              title="Informacje o braku"
+              aria-label="Informacje o braku"
+              @click="emit('details', shortage)"
+            >
+              <Info :size="17" />
+            </Button>
+
             <Button
               v-if="canEditShortages"
               type="button"
@@ -580,8 +592,9 @@ function isShortageLocked(shortage: Shortage): boolean {
 .shortages-table__dxf {
   width: 38px;
   height: 38px;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   border: 1px solid rgba(18, 31, 104, 0.18);
   border-radius: 8px;

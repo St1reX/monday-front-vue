@@ -21,6 +21,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 
 import ShortageFormDialog from './components/ShortageFormDialog.vue'
+import ShortageDetailsDialog from './components/ShortageDetailsDialog.vue'
 import ShortagesTable from './components/ShortagesTable.vue'
 import { useShortagesPage } from './composables/useShortagesPage'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
@@ -32,10 +33,13 @@ import AppStatistics from '@/components/layout/AppStatistics.vue'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useTableColumns, type TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import { useAuthStore } from '@/stores/auth.store'
+import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 
 const toast = useAppToast()
 const authStore = useAuthStore()
 const tableColumnsDialogVisible = ref(false)
+const shortageDetailsVisible = ref(false)
+const selectedShortage = ref<Shortage | null>(null)
 const shortagesTableColumns: TableColumnDefinition[] = [
   { key: 'product', label: 'Produkt', locked: true },
   { key: 'image', label: 'Zdjęcie' },
@@ -111,6 +115,11 @@ async function copySku(skuCode: string): Promise<void> {
 
   await navigator.clipboard.writeText(skuCode)
   toast.info('SKU skopiowane', skuCode)
+}
+
+function openShortageDetails(shortage: Shortage): void {
+  selectedShortage.value = shortage
+  shortageDetailsVisible.value = true
 }
 </script>
 
@@ -245,6 +254,7 @@ async function copySku(skuCode: string): Promise<void> {
           :columns="orderedColumns"
           @archive="archiveShortage"
           @copy-sku="copySku"
+          @details="openShortageDetails"
           @edit="openEditDialog"
           @open-image="openImagePreview"
           @status="changeStatus"
@@ -273,6 +283,11 @@ async function copySku(skuCode: string): Promise<void> {
       :error="formError"
       :is-saving="isSaving"
       @save="() => saveShortage()"
+    />
+
+    <ShortageDetailsDialog
+      v-model:visible="shortageDetailsVisible"
+      :shortage="selectedShortage"
     />
 
     <Dialog
