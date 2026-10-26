@@ -492,9 +492,9 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 .statistics-metrics article:nth-child(2) { animation-delay: .06s; }
 .statistics-metrics article:nth-child(3) { animation-delay: .12s; }
 .statistics-metrics article:nth-child(4) { animation-delay: .18s; }
-.statistics-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
-.statistics-metrics__accent .statistics-metrics__icon { background: rgba(255, 255, 255, .16); color: #fff; }
-.statistics-metrics__accent small, .statistics-metrics__accent strong, .statistics-metrics__accent em { color: #fff; }
+.statistics-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.statistics-metrics__accent .statistics-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
+.statistics-metrics__accent small, .statistics-metrics__accent strong, .statistics-metrics__accent em { color: var(--color-white); }
 .statistics-metrics__accent small { color: rgba(255, 255, 255, .74); }
 @keyframes statistics-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

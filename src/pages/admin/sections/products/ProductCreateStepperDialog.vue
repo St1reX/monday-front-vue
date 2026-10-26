@@ -1000,7 +1000,7 @@ function saveProduct(): void {
   padding: 20px;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .product-stepper :deep(.p-step-header) {
@@ -1178,7 +1178,7 @@ function saveProduct(): void {
   padding: 10px;
   border: 1px solid #dce4ef;
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .product-image-upload__control :deep(.p-fileupload-file-info),
@@ -1225,7 +1225,7 @@ function saveProduct(): void {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #64748b;
+  color: var(--app-default-entity-color);
   font-size: 0.82rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -1245,7 +1245,7 @@ function saveProduct(): void {
 }
 
 .product-image-upload__picker > button:not(.p-button):hover {
-  background: #fff1f1;
+  background: var(--color-danger-50);
   color: var(--app-danger);
 }
 
@@ -1295,7 +1295,7 @@ function saveProduct(): void {
   padding: 10px;
   border: 1px solid #dce4ef;
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .product-file-upload :deep(.p-fileupload-file-info),
@@ -1342,7 +1342,7 @@ function saveProduct(): void {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: #64748b;
+  color: var(--app-default-entity-color);
   font-size: 0.82rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -1362,7 +1362,7 @@ function saveProduct(): void {
 }
 
 .file-picker > button:not(.p-button):hover {
-  background: #fff1f1;
+  background: var(--color-danger-50);
   color: var(--app-danger);
 }
 
@@ -1385,7 +1385,7 @@ function saveProduct(): void {
   border: 1px solid #dce4ef;
   border-radius: 6px;
   padding: 6px 6px 6px 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .selected-files span {
@@ -1438,7 +1438,7 @@ function saveProduct(): void {
 }
 
 .selected-files button:hover {
-  background: #fff1f1;
+  background: var(--color-danger-50);
   color: var(--app-danger);
 }
 

@@ -539,7 +539,7 @@ function openDepartmentOrder(
   place-items: center;
   border-radius: 7px;
   border: 1px solid #e5eaf1;
-  background: #fff;
+  background: var(--color-white);
   box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
   color: var(--app-text-muted);
   font-size: 0.78rem;

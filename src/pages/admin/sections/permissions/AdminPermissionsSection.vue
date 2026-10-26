@@ -65,7 +65,7 @@ const statisticItems = computed(() => [
   overflow: hidden;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .permissions-list {
   min-width: 0;
@@ -132,7 +132,7 @@ const statisticItems = computed(() => [
   align-content: start;
   gap: 14px;
   padding: 14px;
-  background: linear-gradient(180deg, #f8faff 0%, #fff 44%);
+  background: linear-gradient(180deg, #f8faff 0%, var(--color-white) 44%);
 }
 .permissions-details__header,
 .permissions-details__section {

@@ -372,7 +372,7 @@ function formatDateTime(value: string | null): string {
   padding: 8px;
   border: 1px solid rgba(126, 131, 153, 0.18);
   border-radius: var(--app-radius);
-  background: linear-gradient(180deg, #f8faff, #fff);
+  background: linear-gradient(180deg, #f8faff, var(--color-white));
   box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
 }
 table {
@@ -401,7 +401,7 @@ tbody tr {
 tbody td {
   border-top: 1px solid #e8edf5;
   border-bottom: 1px solid #e8edf5;
-  background: #fff;
+  background: var(--color-white);
   color: var(--app-text-muted);
   font-weight: 700;
 }
@@ -448,7 +448,7 @@ td strong {
   place-items: center;
   border: 1px solid #e5eaf1;
   border-radius: 7px;
-  background: #fff;
+  background: var(--color-white);
   box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
   color: var(--app-text-muted);
   font-size: 0.78rem;
@@ -484,7 +484,7 @@ td strong {
 }
 .warehouse-orders-archive-page__status,
 .warehouse-orders-archive-page__status :deep(.p-tag-label) {
-  color: #fff !important;
+  color: var(--color-white) !important;
   font-weight: 850;
 }
 .warehouse-orders-archive-page__status {

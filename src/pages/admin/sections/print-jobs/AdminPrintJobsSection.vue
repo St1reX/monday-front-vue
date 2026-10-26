@@ -547,7 +547,7 @@ function closeJobDialog(): void {
   padding: 15px;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .print-jobs-metrics svg {
   grid-row: span 2;
@@ -569,7 +569,7 @@ function closeJobDialog(): void {
 .print-jobs-metrics__accent svg,
 .print-jobs-metrics__accent span,
 .print-jobs-metrics__accent strong {
-  color: #fff;
+  color: var(--color-white);
 }
 .print-jobs-metrics__accent span {
   color: rgba(255, 255, 255, 0.7);
@@ -584,7 +584,7 @@ function closeJobDialog(): void {
   min-width: 0;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .print-clients-panel {
   padding: 16px;
@@ -843,7 +843,7 @@ function closeJobDialog(): void {
   padding: 10px;
   border: 1px solid #dce4ef;
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-white);
 }
 .print-job-upload :deep(.p-fileupload-file-info),
 .print-job-upload :deep(.p-fileupload-file-name),
@@ -862,7 +862,7 @@ function closeJobDialog(): void {
 .print-job-upload__picker span {
   min-width: 0;
   overflow: hidden;
-  color: #64748b;
+  color: var(--app-default-entity-color);
   font-size: 0.8rem;
   font-weight: 650;
   text-overflow: ellipsis;

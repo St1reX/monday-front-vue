@@ -67,7 +67,7 @@ function parseStatisticValue(value: Statistic['value'] | undefined): {
   padding: 0.85rem 0.95rem;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-white);
   box-shadow: 0 4px 12px rgb(15 23 42 / 3%);
 }
 .app-statistics article > span {

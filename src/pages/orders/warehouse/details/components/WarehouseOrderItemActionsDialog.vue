@@ -207,7 +207,7 @@ function addErrorItemToPallet(): void {
   padding: 0.85rem;
   border: 1px solid #dce4ee;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f8fbff, #fff);
+  background: linear-gradient(135deg, #f8fbff, var(--color-white));
 }
 .warehouse-order-item-actions-dialog__icon {
   display: flex;
@@ -233,7 +233,7 @@ function addErrorItemToPallet(): void {
 .warehouse-order-item-actions-dialog__summary span { margin-top: 0.12rem; color: #607086; font-size: 0.81rem; font-weight: 700; }
 .warehouse-order-item-actions-dialog__summary small { margin-top: 0.24rem; color: #8492a5; font-size: 0.72rem; font-weight: 750; }
 .warehouse-order-item-actions-dialog__status,
-.warehouse-order-item-actions-dialog__status :deep(.p-tag-label) { color: #fff !important; font-weight: 800; white-space: nowrap; }
+.warehouse-order-item-actions-dialog__status :deep(.p-tag-label) { color: var(--color-white) !important; font-weight: 800; white-space: nowrap; }
 .warehouse-order-item-actions-dialog__section,
 .warehouse-order-item-actions-dialog__action-list { display: grid; gap: 0.75rem; }
 .warehouse-order-item-actions-dialog__action-list { gap: 0.55rem; }

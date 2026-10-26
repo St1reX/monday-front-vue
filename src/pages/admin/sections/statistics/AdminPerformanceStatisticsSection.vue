@@ -194,9 +194,9 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 .performance-metrics article:nth-child(2) { animation-delay: .06s; }
 .performance-metrics article:nth-child(3) { animation-delay: .12s; }
 .performance-metrics article:nth-child(4) { animation-delay: .18s; }
-.performance-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
-.performance-metrics__accent .performance-metrics__icon { background: rgba(255, 255, 255, .16); color: #fff; }
-.performance-metrics__accent small, .performance-metrics__accent strong { color: #fff; }
+.performance-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.performance-metrics__accent .performance-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
+.performance-metrics__accent small, .performance-metrics__accent strong { color: var(--color-white); }
 .performance-metrics__accent small { color: rgba(255, 255, 255, .74); }
 @keyframes performance-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

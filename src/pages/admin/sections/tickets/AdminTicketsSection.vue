@@ -376,7 +376,7 @@ onMounted(() => {
   align-items: center;
   border: 1px solid #e8edf3;
   border-radius: 11px;
-  background: #fff;
+  background: var(--color-white);
 }
 .tickets-metrics svg {
   color: #6b778c;
@@ -391,12 +391,12 @@ onMounted(() => {
 }
 .tickets-metrics__accent {
   border-color: #dfe4ff !important;
-  background: linear-gradient(135deg, #121f68, #3546a9) !important;
+  background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important;
 }
 .tickets-metrics__accent svg,
 .tickets-metrics__accent strong,
 .tickets-metrics__accent span {
-  color: #fff;
+  color: var(--color-white);
 }
 .tickets-metrics__accent span {
   color: rgba(255, 255, 255, 0.74);
@@ -405,7 +405,7 @@ onMounted(() => {
   border: 1px solid #e8edf3;
   border-radius: 12px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-white);
 }
 .tickets-workspace__toolbar {
   justify-content: space-between;
@@ -487,7 +487,7 @@ onMounted(() => {
   padding: 15px;
   border: 1px solid #e7ecf2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
   color: inherit;
   text-align: left;
   cursor: pointer;

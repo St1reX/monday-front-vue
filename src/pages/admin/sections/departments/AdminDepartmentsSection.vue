@@ -377,7 +377,7 @@ function setColor(value: string): void {
   padding: 15px;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .departments-admin__metrics article > svg {
   width: 39px;
@@ -407,11 +407,11 @@ function setColor(value: string): void {
 }
 .departments-admin__metrics .is-accent > svg {
   background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--color-white);
 }
 .departments-admin__metrics .is-accent small,
 .departments-admin__metrics .is-accent strong {
-  color: #fff;
+  color: var(--color-white);
 }
 .departments-workspace {
   display: grid;
@@ -419,7 +419,7 @@ function setColor(value: string): void {
   overflow: hidden;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .department-list {
   border-right: 1px solid #e8ecf3;

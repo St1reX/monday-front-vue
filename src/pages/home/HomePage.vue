@@ -483,8 +483,8 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 }
 
 .home-page__tile.is-department .home-page__tile-icon {
-  background: color-mix(in srgb, var(--department-color, #64748b) 14%, white);
-  color: var(--department-color, #64748b);
+  background: color-mix(in srgb, var(--department-color, var(--app-default-entity-color)) 14%, white);
+  color: var(--department-color, var(--app-default-entity-color));
 }
 
 .home-page__tile-copy {

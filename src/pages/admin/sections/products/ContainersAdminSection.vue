@@ -177,7 +177,7 @@ function formatDate(value: string): string {
 <style scoped>
 .containers-admin { min-height: 100vh; display: grid; align-content: start; gap: 20px; padding: 28px; background: #f6f8fb; }
 .containers-admin__actions, .container-actions, .container-form__actions { display: flex; align-items: center; gap: 10px; }
-.containers-table-card { overflow: hidden; border: 1px solid #e4e9f2; border-radius: 8px; background: #fff; }
+.containers-table-card { overflow: hidden; border: 1px solid #e4e9f2; border-radius: 8px; background: var(--color-white); }
 .containers-table-wrap { overflow: auto; }
 .containers-table { width: 100%; min-width: 640px; border-collapse: collapse; }
 .containers-table th { padding: 12px 16px; color: #75849a; font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }

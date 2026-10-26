@@ -34,7 +34,7 @@ defineProps<{
   padding: 24px;
   border: 1px solid #dfe7f0;
   border-radius: 14px;
-  background: linear-gradient(120deg, #fff 0%, #f7faff 100%);
+  background: linear-gradient(120deg, var(--color-white) 0%, #f7faff 100%);
   box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
 }
 .app-page-header__title {

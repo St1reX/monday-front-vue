@@ -189,7 +189,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   overflow: hidden;
   border: 1px solid #e4e9f2;
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-white);
 }
 .rolls-panel__toolbar {
   display: flex;

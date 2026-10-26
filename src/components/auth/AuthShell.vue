@@ -112,7 +112,7 @@ function updateGradientPosition(event: MouseEvent): void {
   min-height: 100vh;
   isolation: isolate;
   overflow: hidden;
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .auth-visual__image,

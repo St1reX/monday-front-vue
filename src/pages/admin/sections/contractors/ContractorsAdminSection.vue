@@ -372,7 +372,7 @@ function openMap(): void {
   border: 1px solid #e4e9f2;
   border-radius: 8px;
   padding: 16px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .contractors-metrics svg {
@@ -402,7 +402,7 @@ function openMap(): void {
   min-width: 0;
   border: 1px solid #e4e9f2;
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .contractors-list-panel {
@@ -455,7 +455,7 @@ function openMap(): void {
   border: 1px solid #e4e9f2;
   border-radius: 8px;
   padding: 14px;
-  background: #fff;
+  background: var(--color-white);
   cursor: pointer;
   transition:
     border-color 0.16s ease,
@@ -748,8 +748,8 @@ function openMap(): void {
 .contractors-metrics article:nth-child(2) { animation-delay: .06s; }
 .contractors-metrics article:nth-child(3) { animation-delay: .12s; }
 .contractors-metrics article:nth-child(4) { animation-delay: .18s; }
-.contractors-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
-.contractors-metrics__accent svg, .contractors-metrics__accent span, .contractors-metrics__accent strong { color: #fff; }
+.contractors-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.contractors-metrics__accent svg, .contractors-metrics__accent span, .contractors-metrics__accent strong { color: var(--color-white); }
 .contractors-metrics__accent span { color: rgba(255, 255, 255, .74); }
 @keyframes contractors-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

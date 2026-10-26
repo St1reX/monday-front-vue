@@ -653,7 +653,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 }
 
 .admin-sidebar__logout:hover {
-  background: #fff1f1;
+  background: var(--color-danger-50);
   color: var(--app-danger);
   opacity: 1;
 }

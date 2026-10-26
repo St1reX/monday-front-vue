@@ -119,7 +119,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   border: 1px solid #dce4ee;
   border-radius: 8px;
   padding: 0 10px;
-  background: #fff;
+  background: var(--color-white);
   color: var(--app-text-muted);
 }
 .warehouse-container-items__filterbar :deep(.p-inputtext) {

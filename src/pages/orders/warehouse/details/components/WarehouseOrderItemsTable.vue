@@ -183,7 +183,7 @@ small {
 }
 .warehouse-item-status,
 .warehouse-item-status :deep(.p-tag-label) {
-  color: #fff !important;
+  color: var(--color-white) !important;
   font-weight: 800;
 }
 .row-actions {
@@ -205,7 +205,7 @@ small {
   border: 1px solid transparent;
   border-radius: 6px;
   padding: 0.42rem 0.58rem;
-  background: #fff;
+  background: var(--color-white);
   color: var(--app-text-color, #172033);
   font: inherit;
   font-size: 0.78rem;
@@ -230,7 +230,7 @@ small {
   place-items: center;
   border: 1px solid var(--app-border-color, #cbd5e1);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-white);
   color: var(--app-text-color, #172033);
   cursor: pointer;
 }

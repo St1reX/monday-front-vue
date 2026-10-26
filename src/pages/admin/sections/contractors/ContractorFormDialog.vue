@@ -432,7 +432,7 @@ function submit(): void {
   padding: 10px;
   border: 1px solid #dce4ef;
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .contractor-photo__upload :deep(.p-fileupload-file-info),
@@ -479,7 +479,7 @@ function submit(): void {
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  color: #64748b;
+  color: var(--app-default-entity-color);
   font-size: 0.82rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -499,7 +499,7 @@ function submit(): void {
 }
 
 .contractor-photo__picker > button:not(.p-button):hover {
-  background: #fff1f1;
+  background: var(--color-danger-50);
   color: var(--app-danger);
 }
 

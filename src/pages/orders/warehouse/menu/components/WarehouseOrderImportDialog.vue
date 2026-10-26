@@ -561,7 +561,7 @@ async function createOrder(): Promise<void> {
 .warehouse-import-dialog__validate-button:disabled {
   border-color: #cbd5e1 !important;
   background: #e2e8f0 !important;
-  color: #64748b !important;
+  color: var(--app-default-entity-color) !important;
   cursor: not-allowed;
   opacity: 1 !important;
 }

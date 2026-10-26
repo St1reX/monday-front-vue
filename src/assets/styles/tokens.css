@@ -48,5 +48,6 @@
   --app-primary-hover: var(--color-primary-800);
   --app-danger: var(--color-danger-500);
   --app-danger-strong: var(--color-danger-700);
+  --app-default-entity-color: #64748b;
   --app-radius: 8px;
 }

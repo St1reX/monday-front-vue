@@ -281,7 +281,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
 }
 .monday-fun-panel__tabs button.is-active {
   background: #252d39;
-  color: #fff;
+  color: var(--color-white);
 }
 .monday-fun-panel__terminal {
   padding: 0 12px 12px;
@@ -317,7 +317,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   border-radius: 999px;
   padding: 0 12px;
   background: #151a23;
-  color: #fff;
+  color: var(--color-white);
   font: inherit;
   font-size: 0.82rem;
 }
@@ -359,7 +359,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   padding: 2px 4px;
   border-radius: 3px;
   background: #252d39;
-  color: #fff;
+  color: var(--color-white);
 }
 .monday-fun-panel__empty-state button {
   min-height: 32px;

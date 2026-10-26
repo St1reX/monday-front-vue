@@ -245,7 +245,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   left: 50%;
   width: 16px;
   height: 16px;
-  border: 3px solid #fff;
+  border: 3px solid var(--color-white);
   border-radius: 999px;
   background: var(--app-primary);
   transform: translateX(-50%);
@@ -258,8 +258,8 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   left: 50%;
   width: 8px;
   height: 8px;
-  border-right: 3px solid #fff;
-  border-bottom: 3px solid #fff;
+  border-right: 3px solid var(--color-white);
+  border-bottom: 3px solid var(--color-white);
   background: var(--app-primary);
   content: '';
   transform: translateX(-50%) rotate(45deg);

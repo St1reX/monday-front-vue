@@ -1,4 +1,4 @@
-const defaultDepartmentColor = '#64748b'
+const defaultDepartmentColor = 'var(--app-default-entity-color)'
 
 export function getDepartmentColor(color?: string | null): string {
   return color || defaultDepartmentColor

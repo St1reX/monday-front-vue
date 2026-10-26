@@ -400,12 +400,12 @@ const engagement = computed(() =>
   padding: 16px;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .announcement-overview-card--accent {
-  background: linear-gradient(135deg, #121f68, #3546a9);
+  background: linear-gradient(135deg, var(--color-primary-900), #3546a9);
   border: 0;
-  color: #fff;
+  color: var(--color-white);
 }
 .announcement-overview-card__icon {
   grid-row: span 3;
@@ -423,7 +423,7 @@ const engagement = computed(() =>
 }
 .announcement-overview-card--accent .announcement-overview-card__icon {
   background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--color-white);
 }
 .announcement-overview-card small,
 .announcement-overview-card em {
@@ -440,7 +440,7 @@ const engagement = computed(() =>
   font-size: 1.35rem;
 }
 .announcement-overview-card--accent strong {
-  color: #fff;
+  color: var(--color-white);
 }
 .announcements-workspace {
   min-height: 590px;
@@ -448,7 +448,7 @@ const engagement = computed(() =>
   grid-template-columns: minmax(250px, 0.72fr) minmax(360px, 1.3fr) minmax(245px, 0.72fr);
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
   align-items: stretch;
   overflow: hidden;
 }
@@ -492,7 +492,7 @@ const engagement = computed(() =>
   padding: 14px;
   border: 0;
   border-bottom: 1px solid #eef1f5;
-  background: #fff;
+  background: var(--color-white);
   text-align: left;
   cursor: pointer;
 }
@@ -660,8 +660,8 @@ const engagement = computed(() =>
   margin-top: 24px;
   padding: 16px;
   border-radius: 10px;
-  background: #121f68;
-  color: #fff;
+  background: var(--color-primary-900);
+  color: var(--color-white);
 }
 .announcement-progress div:first-child {
   display: flex;
@@ -681,14 +681,14 @@ const engagement = computed(() =>
   padding: 13px;
   border: 1px solid #e5eaf2;
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-white);
 }
 .announcement-audience {
   margin-top: 16px;
   padding: 13px;
   border: 1px solid #e5eaf2;
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-white);
 }
 .announcement-history__heading {
   display: flex;

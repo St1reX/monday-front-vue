@@ -172,7 +172,7 @@ const {
   padding: 18px;
   border: 1px solid #e8edf3;
   border-radius: 11px;
-  background: #fff;
+  background: var(--color-white);
 }
 .lasers-metrics svg {
   color: var(--app-primary);
@@ -188,11 +188,11 @@ const {
 }
 .lasers-metrics__accent {
   border-color: #dfe4ff !important;
-  background: linear-gradient(135deg, #121f68, #3546a9) !important;
+  background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important;
 }
 .lasers-metrics__accent svg,
 .lasers-metrics__accent strong {
-  color: #fff;
+  color: var(--color-white);
 }
 .lasers-metrics__accent span {
   color: rgba(255, 255, 255, 0.74);
@@ -201,7 +201,7 @@ const {
   overflow: hidden;
   border: 1px solid #e4e9f2;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .lasers-table-wrap {
   overflow: auto;

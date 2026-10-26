@@ -299,7 +299,7 @@ function formatDate(value: string): string {
   border: 1px solid #e4e9f2;
   border-radius: 8px;
   padding: 15px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .locations-metrics svg {
@@ -329,7 +329,7 @@ function formatDate(value: string): string {
   min-width: 0;
   border: 1px solid #e4e9f2;
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .locations-list-panel {
@@ -376,7 +376,7 @@ function formatDate(value: string): string {
   border: 1px solid #e4e9f2;
   border-radius: 8px;
   padding: 14px;
-  background: #fff;
+  background: var(--color-white);
   cursor: pointer;
   outline: none;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
@@ -620,8 +620,8 @@ function formatDate(value: string): string {
 .locations-metrics article { animation: locations-metric-enter .42s ease-out both; }
 .locations-metrics article:nth-child(2) { animation-delay: .06s; }
 .locations-metrics article:nth-child(3) { animation-delay: .12s; }
-.locations-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, #121f68, #3546a9) !important; }
-.locations-metrics__accent svg, .locations-metrics__accent span, .locations-metrics__accent strong { color: #fff; }
+.locations-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.locations-metrics__accent svg, .locations-metrics__accent span, .locations-metrics__accent strong { color: var(--color-white); }
 .locations-metrics__accent span { color: rgba(255, 255, 255, .74); }
 @keyframes locations-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>
