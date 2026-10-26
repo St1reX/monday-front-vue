@@ -6,6 +6,7 @@ import {
   BellRing,
   Boxes,
   CalendarDays,
+  Factory,
   FolderKanban,
   Layers3,
   PackageOpen,
@@ -149,7 +150,7 @@ const systemTiles: HomeTile[] = [
 
 const userName = computed(() => authStore.user?.username ?? 'Użytkowniku')
 const visibleProductionTiles = computed(() =>
-  productionTiles.map((tile) => ({
+  productionTiles.value.map((tile) => ({
     ...tile,
     isAvailable: canOpenTile(tile),
     href: getTileHref(tile),

@@ -18,12 +18,14 @@ export function useAdminDepartments() {
     departments: [],
     notificationRecipients: [],
     printClients: [],
+    cuttingPalletStatuses: [],
   })
   const form = reactive({
     notificationRecipientUserId: null as number | null,
     defaultPrintClientId: null as number | null,
     overrideShortageQuantityWithMoq: false,
     autoCreatePrintJobForShortage: false,
+    cuttingPalletStatusId: null as number | null,
   })
   const departmentForm = reactive({
     slug: '',
@@ -67,6 +69,7 @@ export function useAdminDepartments() {
       form.defaultPrintClientId = department.defaultPrintClientId
       form.overrideShortageQuantityWithMoq = department.overrideShortageQuantityWithMoq
       form.autoCreatePrintJobForShortage = department.autoCreatePrintJobForShortage
+      form.cuttingPalletStatusId = department.cuttingPalletStatusId
       departmentForm.slug = department.slug
       departmentForm.name = department.name
       departmentForm.shortcut = department.shortcut ?? ''
@@ -107,6 +110,7 @@ export function useAdminDepartments() {
         defaultPrintClientId: form.defaultPrintClientId,
         overrideShortageQuantityWithMoq: form.overrideShortageQuantityWithMoq,
         autoCreatePrintJobForShortage: form.autoCreatePrintJobForShortage,
+        cuttingPalletStatusId: form.cuttingPalletStatusId,
       })
       const index = settings.value.departments.findIndex((item) => item.id === department.id)
       settings.value.departments.splice(index, 1, department)

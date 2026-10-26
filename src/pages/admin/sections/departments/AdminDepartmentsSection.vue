@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { Building2, Check, CircleUserRound, Plus, RefreshCw, Save, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
+import ColorPicker from 'primevue/colorpicker'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
@@ -39,6 +40,11 @@ const animatedUnconfiguredDepartmentsCount = useAnimatedNumber(
   departments.unconfiguredDepartmentsCount,
 )
 const canEnableAutomaticPrintJob = computed(() => form.defaultPrintClientId !== null)
+const cuttingPalletStatuses = computed(() =>
+  settings.value.cuttingPalletStatuses.filter(
+    (status) => status.departmentId === selectedDepartmentId.value,
+  ),
+)
 const missingRequiredSettings = computed(() => {
   const missingSettings: string[] = []
 
@@ -61,6 +67,14 @@ const missingSettingsMessage = computed(() => {
 watch(canEnableAutomaticPrintJob, (canEnable) => {
   if (!canEnable) form.autoCreatePrintJobForShortage = false
 })
+
+function getColorValue(): string {
+  return departmentForm.color.replace('#', '')
+}
+
+function setColor(value: string): void {
+  departmentForm.color = `#${value.replace('#', '')}`
+}
 </script>
 
 <template>
@@ -158,7 +172,16 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
             <label><span>Nazwa</span><InputText v-model="departmentForm.name" fluid /></label>
             <label><span>Slug</span><InputText v-model="departmentForm.slug" fluid /></label>
             <label><span>Skrót</span><InputText v-model="departmentForm.shortcut" fluid /></label>
-            <label><span>Kolor</span><InputText v-model="departmentForm.color" type="color" /></label>
+            <label class="department-color-field">
+              <span>Kolor</span>
+              <ColorPicker
+                class="department-color-picker"
+                :model-value="getColorValue()"
+                format="hex"
+                :pt="{ preview: { 'aria-label': 'Zmień kolor działu' } }"
+                @update:model-value="setColor"
+              />
+            </label>
           </div>
           <div class="setting-row">
             <div>
@@ -213,6 +236,32 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
                 placeholder="Wybierz drukarkę"
                 fluid
             /></label>
+          </div>
+        </section>
+
+        <section v-if="!isCreatingDepartment" class="settings-group">
+          <div class="settings-group__heading">
+            <Settings2 :size="18" />
+            <div>
+              <h3>Palety cięcia</h3>
+              <span>Status zostanie ustawiony po dodaniu pozycji do palety cięcia.</span>
+            </div>
+          </div>
+          <div class="settings-fields">
+            <label>
+              <span>Status docelowy</span>
+              <Select
+                v-model="form.cuttingPalletStatusId"
+                :options="cuttingPalletStatuses"
+                option-label="label"
+                option-value="id"
+                placeholder="Wybierz status"
+                show-clear
+                fluid
+              >
+                <template #option="{ option }">{{ option.label }} ({{ option.code }})</template>
+              </Select>
+            </label>
           </div>
         </section>
 
@@ -513,6 +562,18 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
   display: grid;
   gap: 7px;
 }
+.department-color-field {
+  min-width: 0;
+}
+.department-color-picker {
+  width: 100%;
+}
+.department-color-picker :deep(.p-colorpicker-preview) {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #dbe3ec;
+  border-radius: 6px;
+}
 .settings-fields label > span {
   color: #475569;
   font-size: 0.82rem;
@@ -538,6 +599,7 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
 .department-settings__footer {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   padding-top: 4px;
 }
 @media (max-width: 900px) {

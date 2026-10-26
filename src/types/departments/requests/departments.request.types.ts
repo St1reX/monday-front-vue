@@ -3,6 +3,7 @@ export type UpdateDepartmentSettingsInput = {
   defaultPrintClientId: number | null
   overrideShortageQuantityWithMoq: boolean
   autoCreatePrintJobForShortage: boolean
+  cuttingPalletStatusId: number | null
 }
 
 export type DepartmentInput = {

@@ -1,4 +1,4 @@
-import { getDepartmentColor } from '@/utils/departmentColor'
+import { getDepartmentColor as resolveDepartmentColor } from '@/utils/departmentColor'
 import type {
   WarehouseDepartmentProgress,
   WarehouseOrder,
@@ -53,7 +53,7 @@ export function useWarehouseOrderProgress() {
         ready: department.completedQuantity,
         total: department.totalQuantity,
         percent: percent(department.completedQuantity, department.totalQuantity),
-        color: department.isReadyForWarehouse ? '#0d8751' : getDepartmentColor(department),
+        color: department.isReadyForWarehouse ? '#0d8751' : getProgressDepartmentColor(department),
         isComplete: department.isReadyForWarehouse,
         needsReadyApproval:
           department.totalQuantity > 0 &&
@@ -75,8 +75,8 @@ export function useWarehouseOrderProgress() {
     ].filter((item) => item.total || item.ready)
   }
 
-  function getDepartmentColor(department: WarehouseDepartmentProgress): string {
-    return getDepartmentColor(department.department.color)
+  function getProgressDepartmentColor(department: WarehouseDepartmentProgress): string {
+    return resolveDepartmentColor(department.department.color)
   }
 
   return { logisticsProgress, orderProgress, progressSegments }
