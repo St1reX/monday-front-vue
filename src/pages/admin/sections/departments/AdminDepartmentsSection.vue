@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { Building2, Check, CircleUserRound, RefreshCw, Save, Settings2 } from '@lucide/vue'
+import { Building2, Check, CircleUserRound, Plus, RefreshCw, Save, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import ToggleSwitch from 'primevue/toggleswitch'
@@ -13,13 +14,21 @@ import { useAdminDepartments } from './composables/useAdminDepartments'
 const departments = useAdminDepartments()
 const {
   canSave,
+  canSaveDepartment,
+  cancelCreatingDepartment,
+  departmentForm,
   form,
+  isCreatingDepartment,
+  isDepartmentSaving,
   isLoading,
   isSaving,
   loadSettings,
   saveSettings,
+  saveDepartment,
   selectedDepartment,
   selectedDepartmentId,
+  selectDepartment,
+  startCreatingDepartment,
   settings,
 } = departments
 const animatedDepartmentsCount = useAnimatedNumber(
@@ -52,24 +61,25 @@ const missingSettingsMessage = computed(() => {
 watch(canEnableAutomaticPrintJob, (canEnable) => {
   if (!canEnable) form.autoCreatePrintJobForShortage = false
 })
-
-function selectDepartment(id: number): void {
-  selectedDepartmentId.value = id
-}
 </script>
 
 <template>
   <main class="departments-admin">
-    <AdminSectionHeader eyebrow="System" title="Ustawienia działów" description="Skonfiguruj odbiorcę ogłoszeń systemowych, drukarkę oraz domyślne zachowanie zgłoszeń braków.">
-      <template #actions><Button
-        label="Odśwież"
-        severity="secondary"
-        outlined
-        :loading="isLoading"
-        @click="loadSettings"
-      >
-        <template #icon><RefreshCw :size="16" /></template>
-      </Button></template>
+    <AdminSectionHeader eyebrow="System" title="Działy" description="Twórz i edytuj działy oraz konfiguruj ich ogłoszenia, druk i obsługę braków.">
+      <template #actions><div class="departments-admin__actions">
+        <Button label="Dodaj dział" @click="startCreatingDepartment">
+          <template #icon><Plus :size="16" /></template>
+        </Button>
+        <Button
+          label="Odśwież"
+          severity="secondary"
+          outlined
+          :loading="isLoading"
+          @click="loadSettings()"
+        >
+          <template #icon><RefreshCw :size="16" /></template>
+        </Button>
+      </div></template>
 
       <template #metrics><section class="departments-admin__metrics" aria-label="Podsumowanie działów">
       <article>
@@ -122,20 +132,58 @@ function selectDepartment(id: number): void {
         </template>
       </aside>
 
-      <section v-if="selectedDepartment" class="department-settings">
+      <section v-if="selectedDepartment || isCreatingDepartment" class="department-settings">
         <header class="department-settings__heading">
           <div>
-            <p>Wybrany dział</p>
-            <h2>{{ selectedDepartment.name }}</h2>
+            <p>{{ isCreatingDepartment ? 'Nowy dział' : 'Wybrany dział' }}</p>
+            <h2>{{ isCreatingDepartment ? 'Dodaj dział' : selectedDepartment?.name }}</h2>
           </div>
           <span
+            v-if="!isCreatingDepartment"
             class="department-settings__active"
-            :class="{ 'is-inactive': !selectedDepartment.active }"
-            >{{ selectedDepartment.active ? 'Aktywny' : 'Nieaktywny' }}</span
+            :class="{ 'is-inactive': !selectedDepartment?.active }"
+            >{{ selectedDepartment?.active ? 'Aktywny' : 'Nieaktywny' }}</span
           >
         </header>
 
         <section class="settings-group">
+          <div class="settings-group__heading">
+            <Building2 :size="18" />
+            <div>
+              <h3>Dane działu</h3>
+              <span>Slug jest technicznym identyfikatorem używanym w adresach i integracjach.</span>
+            </div>
+          </div>
+          <div class="settings-fields settings-fields--department">
+            <label><span>Nazwa</span><InputText v-model="departmentForm.name" fluid /></label>
+            <label><span>Slug</span><InputText v-model="departmentForm.slug" fluid /></label>
+            <label><span>Skrót</span><InputText v-model="departmentForm.shortcut" fluid /></label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Aktywny dział</strong>
+              <span>Nieaktywne działy nie są dostępne w bieżącej pracy operacyjnej.</span>
+            </div>
+            <ToggleSwitch v-model="departmentForm.active" />
+          </div>
+          <footer class="department-settings__footer">
+            <Button
+              v-if="isCreatingDepartment"
+              label="Anuluj"
+              severity="secondary"
+              outlined
+              @click="cancelCreatingDepartment"
+            />
+            <Button
+              :label="isCreatingDepartment ? 'Utwórz dział' : 'Zapisz dane działu'"
+              :disabled="!canSaveDepartment"
+              :loading="isDepartmentSaving"
+              @click="saveDepartment"
+            ><template #icon><Save :size="16" /></template></Button>
+          </footer>
+        </section>
+
+        <section v-if="!isCreatingDepartment" class="settings-group">
           <div class="settings-group__heading">
             <CircleUserRound :size="18" />
             <div>
@@ -167,7 +215,7 @@ function selectDepartment(id: number): void {
           </div>
         </section>
 
-        <section class="settings-group">
+        <section v-if="!isCreatingDepartment" class="settings-group">
           <div class="settings-group__heading">
             <Settings2 :size="18" />
             <div>
@@ -202,7 +250,7 @@ function selectDepartment(id: number): void {
           </Message>
         </section>
 
-        <footer class="department-settings__footer">
+        <footer v-if="!isCreatingDepartment" class="department-settings__footer">
           <Button
             label="Zapisz ustawienia"
             :disabled="!canSave"
@@ -239,6 +287,11 @@ function selectDepartment(id: number): void {
 .departments-admin__header {
   justify-content: space-between;
   align-items: flex-end;
+}
+.departments-admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .departments-admin__header p,
 .department-settings__heading p {
@@ -452,6 +505,12 @@ function selectDepartment(id: number): void {
   display: grid;
   gap: 18px;
 }
+.settings-fields--department {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settings-fields--department label:last-child {
+  grid-column: 1 / -1;
+}
 .settings-fields label {
   display: grid;
   gap: 7px;
@@ -503,6 +562,9 @@ function selectDepartment(id: number): void {
     align-items: stretch;
     flex-direction: column;
   }
+  .departments-admin__actions {
+    justify-content: flex-end;
+  }
   .departments-admin__metrics {
     grid-template-columns: 1fr;
   }
@@ -511,6 +573,12 @@ function selectDepartment(id: number): void {
   }
   .settings-group {
     padding: 18px;
+  }
+  .settings-fields--department {
+    grid-template-columns: 1fr;
+  }
+  .settings-fields--department label:last-child {
+    grid-column: auto;
   }
   .department-settings__heading {
     gap: 14px;

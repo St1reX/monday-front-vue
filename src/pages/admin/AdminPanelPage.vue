@@ -197,7 +197,7 @@ const navigationGroups: AdminNavigationGroup[] = [
           { label: 'Wydajność', icon: Gauge, section: 'performance-statistics' },
         ],
       },
-      { label: 'Ustawienia działów', icon: Settings2, section: 'departments' },
+      { label: 'Działy', icon: Settings2, section: 'departments' },
       { label: 'Statusy', icon: Palette, section: 'statuses' },
       {
         label: 'Uprawnienia',

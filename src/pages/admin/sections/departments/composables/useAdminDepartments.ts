@@ -11,6 +11,8 @@ export function useAdminDepartments() {
   const toast = useAppToast()
   const isLoading = ref(true)
   const isSaving = ref(false)
+  const isDepartmentSaving = ref(false)
+  const isCreatingDepartment = ref(false)
   const selectedDepartmentId = ref<number | null>(null)
   const settings = ref<DepartmentSettingsOptions>({
     departments: [],
@@ -22,6 +24,12 @@ export function useAdminDepartments() {
     defaultPrintClientId: null as number | null,
     overrideShortageQuantityWithMoq: false,
     autoCreatePrintJobForShortage: false,
+  })
+  const departmentForm = reactive({
+    slug: '',
+    name: '',
+    shortcut: '',
+    active: true,
   })
 
   const selectedDepartment = computed<DepartmentSettings | null>(
@@ -45,16 +53,23 @@ export function useAdminDepartments() {
       form.notificationRecipientUserId !== null &&
       form.defaultPrintClientId !== null,
   )
+  const canSaveDepartment = computed(
+    () => departmentForm.slug.trim().length > 0 && departmentForm.name.trim().length > 0,
+  )
 
   watch(
     selectedDepartment,
     (department) => {
-      if (!department) return
+      if (!department || isCreatingDepartment.value) return
 
       form.notificationRecipientUserId = department.notificationRecipientUserId
       form.defaultPrintClientId = department.defaultPrintClientId
       form.overrideShortageQuantityWithMoq = department.overrideShortageQuantityWithMoq
       form.autoCreatePrintJobForShortage = department.autoCreatePrintJobForShortage
+      departmentForm.slug = department.slug
+      departmentForm.name = department.name
+      departmentForm.shortcut = department.shortcut ?? ''
+      departmentForm.active = department.active
     },
     { immediate: true },
   )
@@ -63,11 +78,15 @@ export function useAdminDepartments() {
     void loadSettings()
   })
 
-  async function loadSettings(): Promise<void> {
+  async function loadSettings(selectedId = selectedDepartmentId.value): Promise<void> {
     isLoading.value = true
     try {
       settings.value = await departmentsApiClient.getSettings()
-      selectedDepartmentId.value = settings.value.departments[0]?.id ?? null
+      selectedDepartmentId.value = settings.value.departments.some(
+        (department) => department.id === selectedId,
+      )
+        ? selectedId
+        : settings.value.departments[0]?.id ?? null
     } finally {
       isLoading.value = false
     }
@@ -95,14 +114,72 @@ export function useAdminDepartments() {
     }
   }
 
+  function selectDepartment(id: number): void {
+    isCreatingDepartment.value = false
+    selectedDepartmentId.value = id
+  }
+
+  function startCreatingDepartment(): void {
+    isCreatingDepartment.value = true
+    selectedDepartmentId.value = null
+    departmentForm.slug = ''
+    departmentForm.name = ''
+    departmentForm.shortcut = ''
+    departmentForm.active = true
+  }
+
+  function cancelCreatingDepartment(): void {
+    isCreatingDepartment.value = false
+    selectedDepartmentId.value = settings.value.departments[0]?.id ?? null
+  }
+
+  async function saveDepartment(): Promise<void> {
+    if (!canSaveDepartment.value) {
+      toast.warning('Uzupełnij nazwę i slug działu.')
+      return
+    }
+
+    isDepartmentSaving.value = true
+    try {
+      const isNewDepartment = isCreatingDepartment.value
+      const input = {
+        slug: departmentForm.slug.trim().toLowerCase(),
+        name: departmentForm.name.trim(),
+        shortcut: departmentForm.shortcut.trim() || null,
+        active: departmentForm.active,
+      }
+      const department = isNewDepartment
+        ? await departmentsApiClient.createDepartment(input)
+        : selectedDepartment.value
+          ? await departmentsApiClient.updateDepartment(selectedDepartment.value.id, input)
+          : null
+
+      if (!department) return
+
+      isCreatingDepartment.value = false
+      await loadSettings(department.id)
+      toast.success(isNewDepartment ? 'Dział został utworzony.' : 'Dane działu zostały zapisane.')
+    } finally {
+      isDepartmentSaving.value = false
+    }
+  }
+
   return {
     activeDepartmentsCount,
+    cancelCreatingDepartment,
     canSave,
+    canSaveDepartment,
+    departmentForm,
     form,
+    isCreatingDepartment,
+    isDepartmentSaving,
     isLoading,
     isSaving,
     loadSettings,
     saveSettings,
+    saveDepartment,
+    selectDepartment,
+    startCreatingDepartment,
     selectedDepartment,
     selectedDepartmentId,
     settings,

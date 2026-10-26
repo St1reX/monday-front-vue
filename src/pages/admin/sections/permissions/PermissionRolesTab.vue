@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, proxyRefs, ref } from 'vue'
-import { Pencil, Search, Trash2 } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
@@ -8,7 +8,6 @@ import ContextMenu from 'primevue/contextmenu'
 import DataTable from 'primevue/datatable'
 import type { DataTableRowContextMenuEvent } from 'primevue/datatable'
 import Dialog from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
 import type { MenuItem } from 'primevue/menuitem'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
@@ -59,8 +58,8 @@ function openContextMenu(event: DataTableRowContextMenuEvent): void {
 <template>
   <section class="permissions-workspace">
     <div class="permissions-list">
-      <div class="permissions-list__heading"><div><p>Konfiguracja dostępu</p><h2>Role</h2></div><label><Search :size="16" /><InputText v-model="permissions.roleSearch" placeholder="Szukaj roli" /></label></div>
-      <DataTable v-model:selection="permissions.selectedRole" :value="permissions.filteredRoles" :loading="permissions.isLoading" data-key="id" selection-mode="single" responsive-layout="scroll" @row-contextmenu="openContextMenu">
+      <div class="permissions-list__heading"><div><p>Konfiguracja dostępu</p><h2>Role</h2></div></div>
+      <DataTable v-model:selection="permissions.selectedRole" :value="permissions.roles" :loading="permissions.isLoading" data-key="id" selection-mode="single" responsive-layout="scroll" @row-contextmenu="openContextMenu">
         <Column field="name" header="Rola" /><Column field="slug" header="Slug" /><Column header="Moduły"><template #body="{ data }"><Tag :value="`${data.moduleAccesses.length} modułów`" severity="secondary" /></template></Column>
         <template #empty><div class="permissions-empty">Nie znaleziono ról.</div></template>
       </DataTable>

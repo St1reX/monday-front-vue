@@ -1,5 +1,8 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { UpdateDepartmentSettingsInput } from '@/types/departments/requests/departments.request.types'
+import type {
+  DepartmentInput,
+  UpdateDepartmentSettingsInput,
+} from '@/types/departments/requests/departments.request.types'
 import type {
   DepartmentResponse,
   DepartmentSettings,
@@ -17,9 +20,17 @@ export class DepartmentsApiClient extends ApiClient {
     return this.get<DepartmentSettingsOptions>('/departments/admin-settings')
   }
 
+  createDepartment(input: DepartmentInput): Promise<DepartmentResponse> {
+    return this.post<DepartmentResponse, DepartmentInput>('/departments', input)
+  }
+
+  updateDepartment(id: number, input: DepartmentInput): Promise<DepartmentSettings> {
+    return this.patch<DepartmentSettings, DepartmentInput>(`/departments/${id}`, input)
+  }
+
   updateSettings(id: number, input: UpdateDepartmentSettingsInput): Promise<DepartmentSettings> {
     return this.patch<DepartmentSettings, UpdateDepartmentSettingsInput>(
-      `/departments/${id}/settings`,
+      `/departments/${id}`,
       input,
     )
   }

@@ -21,7 +21,6 @@ export function useAdminPermissions() {
   const options = ref<PermissionAccessOptions>({ departments: [], modules: [], roles: [] })
   const userSearch = ref('')
   const userDepartmentFilter = ref<number[]>([])
-  const roleSearch = ref('')
   const isLoading = ref(true)
   const isSaving = ref(false)
   const userDialogVisible = ref(false)
@@ -61,9 +60,6 @@ export function useAdminPermissions() {
       return matchesSearch && matchesDepartment
     })
   })
-  const filteredRoles = computed(() =>
-    filterByName(roles.value, roleSearch.value, (role) => role.name),
-  )
   const usersWithAllDepartments = computed(
     () =>
       users.value.filter(
@@ -284,7 +280,6 @@ export function useAdminPermissions() {
     confirmDeleteUser,
     editedRole,
     editedUser,
-    filteredRoles,
     filteredUsers,
     isLoading,
     isSaving,
@@ -299,7 +294,7 @@ export function useAdminPermissions() {
     passwordDialogVisible,
     roleDialogVisible,
     roleForm,
-    roleSearch,
+    roles,
     savePassword,
     saveRole,
     saveUser,
@@ -317,11 +312,3 @@ export function useAdminPermissions() {
 export type AdminPermissions = ReturnType<typeof useAdminPermissions>
 
 export const adminPermissionsKey: InjectionKey<AdminPermissions> = Symbol('adminPermissions')
-
-function filterByName<T>(items: T[], search: string, getName: (item: T) => string): T[] {
-  const phrase = search.trim().toLocaleLowerCase('pl-PL')
-
-  return phrase
-    ? items.filter((item) => getName(item).toLocaleLowerCase('pl-PL').includes(phrase))
-    : items
-}
