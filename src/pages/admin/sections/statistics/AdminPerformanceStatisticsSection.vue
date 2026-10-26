@@ -7,10 +7,7 @@ import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
-import {
-  statisticsDepartments,
-  useAdminDailyPerformanceStatistics,
-} from './composables/useAdminDailyPerformanceStatistics'
+import { useAdminDailyPerformanceStatistics } from './composables/useAdminDailyPerformanceStatistics'
 import { useAdminDailyPerformanceCharts } from './composables/useAdminDailyPerformanceCharts'
 
 const {
@@ -22,6 +19,7 @@ const {
   loadFailed,
   loadStatistics,
   statistics,
+  statisticsDepartments,
 } = useAdminDailyPerformanceStatistics()
 
 const { completedComparisonChart, cutComparisonChart, productionRateChart, workerCompletionChart } =

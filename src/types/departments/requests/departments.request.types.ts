@@ -9,5 +9,6 @@ export type DepartmentInput = {
   slug: string
   name: string
   shortcut: string | null
+  color: string | null
   active: boolean
 }

@@ -1,10 +1,9 @@
 import type { AccessLevel } from '@/constants/accessLevels'
-import type { DepartmentSlug } from '@/constants/departments'
 import type { ModuleSlug } from '@/constants/modules'
 
 export type DepartmentAccess = {
   departmentId: number
-  departmentSlug: DepartmentSlug
+  departmentSlug: string
   departmentName: string
 }
 

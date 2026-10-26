@@ -1,9 +1,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { adminStatisticsApiClient } from '@/api/admin/AdminStatisticsApiClient'
+import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import type { DailyPerformanceStatistics } from '@/types/admin/responses/adminStatistics.response.types'
-
-import { statisticsDepartments } from './useAdminStatistics'
 
 const emptyStatistics: DailyPerformanceStatistics = {
   wholesale: {
@@ -22,11 +21,10 @@ const emptyStatistics: DailyPerformanceStatistics = {
   productionRate: null,
 }
 
-export { statisticsDepartments }
-
 export function useAdminDailyPerformanceStatistics() {
   const statistics = ref<DailyPerformanceStatistics>(emptyStatistics)
   const department = ref('all')
+  const statisticsDepartments = ref([{ label: 'Wszystkie działy', value: 'all' }])
   const dateRange = ref<[Date | null, Date | null]>([new Date(), new Date()])
   const isLoading = ref(true)
   const loadFailed = ref(false)
@@ -57,7 +55,16 @@ export function useAdminDailyPerformanceStatistics() {
     }
   }
 
+  async function loadStatisticsDepartments(): Promise<void> {
+    const departments = await departmentsApiClient.getDepartments(true)
+    statisticsDepartments.value = [
+      { label: 'Wszystkie działy', value: 'all' },
+      ...departments.map((department) => ({ label: department.name, value: department.slug })),
+    ]
+  }
+
   onMounted(() => {
+    void loadStatisticsDepartments()
     void loadStatistics()
   })
 
@@ -74,6 +81,7 @@ export function useAdminDailyPerformanceStatistics() {
     loadFailed,
     loadStatistics,
     statistics,
+    statisticsDepartments,
   }
 }
 

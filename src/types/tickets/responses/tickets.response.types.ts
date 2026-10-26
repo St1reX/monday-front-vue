@@ -12,6 +12,7 @@ export type TicketDepartment = {
   slug: string
   name: string
   shortcut: string | null
+  color: string | null
 }
 
 export type Ticket = {

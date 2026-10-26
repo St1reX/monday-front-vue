@@ -23,7 +23,7 @@ import Tag from 'primevue/tag'
 
 import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
-import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useImageAvailability, useImagePreview } from '@/composables/media/useImagePreview'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
@@ -190,7 +190,7 @@ function getProductFilesCount(product: {
             <template #body="{ data }">
               <Tag
                 :value="data.department.name"
-                :style="getDepartmentBadgeStyle(data.department.slug)"
+                :style="getDepartmentBadgeStyle(data.department.color)"
               />
             </template>
           </Column>
@@ -242,7 +242,7 @@ function getProductFilesCount(product: {
           <div class="product-details__title">
             <Tag
               :value="selectedProduct.department.name"
-              :style="getDepartmentBadgeStyle(selectedProduct.department.slug)"
+              :style="getDepartmentBadgeStyle(selectedProduct.department.color)"
             />
             <h2>{{ selectedProduct.model }}</h2>
             <p>{{ selectedProduct.skuCode }}</p>

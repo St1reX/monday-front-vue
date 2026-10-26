@@ -47,6 +47,7 @@ export type LaserQueueItem = {
     slug: string
     name: string
     shortcut: string | null
+    color: string | null
   }
   quantity: number
   laserId: number | null

@@ -3,6 +3,7 @@ export type DepartmentResponse = {
   slug: string
   name: string
   shortcut: string | null
+  color: string | null
   active: boolean
   createdAt: string
   updatedAt: string
@@ -23,6 +24,7 @@ export type DepartmentSettings = {
   slug: string
   name: string
   shortcut: string | null
+  color: string | null
   active: boolean
   notificationRecipientUserId: number | null
   notificationRecipient: DepartmentNotificationRecipient | null

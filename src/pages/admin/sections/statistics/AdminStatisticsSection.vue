@@ -18,7 +18,7 @@ import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
-import { statisticsDepartments, useAdminStatistics } from './composables/useAdminStatistics'
+import { useAdminStatistics } from './composables/useAdminStatistics'
 import { useAdminStatisticsCharts } from './composables/useAdminStatisticsCharts'
 
 const {
@@ -33,6 +33,7 @@ const {
   ordersMonthlyChange,
   productionMonthlyChange,
   statistics,
+  statisticsDepartments,
   topCompanies,
   topProducts,
 } = useAdminStatistics()

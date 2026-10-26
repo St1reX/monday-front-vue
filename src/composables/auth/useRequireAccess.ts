@@ -2,7 +2,6 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import { appConfig } from '@/config/app.config'
 import type { AccessLevel } from '@/constants/accessLevels'
-import type { DepartmentSlug } from '@/constants/departments'
 import type { ModuleSlug } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import type { RouteMiddlewareResult } from './useRequireAuth'
@@ -11,7 +10,7 @@ export type AccessRequirementMode = 'all' | 'any'
 
 export type AccessRequirement = {
   modules?: Partial<Record<ModuleSlug, AccessLevel>>
-  departments?: Partial<Record<DepartmentSlug, true>>
+  departments?: Record<string, true>
   mode?: AccessRequirementMode
   fallback?: RouteLocationRaw
 }
@@ -57,7 +56,7 @@ export function useRequireAccess() {
         authStore.hasModuleAccess(moduleSlug as ModuleSlug, accessLevel as AccessLevel),
       ),
       ...Object.keys(requirement.departments ?? {}).map((departmentSlug) =>
-        authStore.hasDepartmentAccess(departmentSlug as DepartmentSlug),
+        authStore.hasDepartmentAccess(departmentSlug),
       ),
     ]
 

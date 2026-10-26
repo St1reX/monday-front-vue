@@ -14,7 +14,7 @@ import Password from 'primevue/password'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
 import type { PermissionDepartment, PermissionUser } from '@/types/globals/types/permissions.types'
 import { adminPermissionsKey } from './composables/useAdminPermissions'
 
@@ -68,7 +68,7 @@ const contextMenuItems = computed<MenuItem[]>(() => [
 ])
 
 function departmentBadgeStyle(name: string): Record<string, string> {
-  return getDepartmentBadgeStyle(permissions.options.departments.find((department) => department.name === name)?.slug)
+  return getDepartmentBadgeStyle(permissions.options.departments.find((department) => department.name === name)?.color)
 }
 
 function openContextMenu(event: DataTableRowContextMenuEvent): void {

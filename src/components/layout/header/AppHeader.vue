@@ -31,7 +31,6 @@ import {
   shortagesAccess,
   warehouseAccess,
 } from '@/constants/access'
-import type { DepartmentSlug } from '@/constants/departments'
 import type { AppNavigationKey } from '@/router/routeMeta.types'
 import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
@@ -82,8 +81,8 @@ const navigationItems = computed<NavigationItem[]>(() => [
 ])
 
 const activeNavigationKey = computed(() => route.meta.navigationKey)
-const activeDepartmentSlug = computed<DepartmentSlug | undefined>(() => {
-  const currentDepartmentSlug = String(route.params.department ?? '') as DepartmentSlug
+const activeDepartmentSlug = computed<string | undefined>(() => {
+  const currentDepartmentSlug = String(route.params.department ?? '')
   const accessibleDepartments = authStore.user?.access.departments ?? []
 
   return accessibleDepartments.some(({ departmentSlug }) => departmentSlug === currentDepartmentSlug)

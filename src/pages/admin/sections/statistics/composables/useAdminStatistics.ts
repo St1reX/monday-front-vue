@@ -1,6 +1,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { adminStatisticsApiClient } from '@/api/admin/AdminStatisticsApiClient'
+import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import type {
   AdminStatistics,
   CurrentProductionStatistics,
@@ -18,20 +19,13 @@ const emptyStatistics: AdminStatistics = {
   trendData: [],
 }
 
-export const statisticsDepartments = [
-  { label: 'Wszystkie działy', value: 'all' },
-  { label: 'Progi', value: 'progi' },
-  { label: 'Opaski', value: 'opaski' },
-  { label: 'Błotniki', value: 'blotniki' },
-  { label: 'SS', value: 'ss' },
-]
-
 export function useAdminStatistics() {
   const statistics = ref<AdminStatistics>(emptyStatistics)
   const currentProduction = ref<CurrentProductionStatistics | null>(null)
   const isLoading = ref(true)
   const loadFailed = ref(false)
   const department = ref('all')
+  const statisticsDepartments = ref([{ label: 'Wszystkie działy', value: 'all' }])
   const dateRange = ref<[Date | null, Date | null] | null>(null)
 
   const latestMonths = computed(() => statistics.value.monthlyData.slice(-12))
@@ -77,7 +71,16 @@ export function useAdminStatistics() {
     }
   }
 
+  async function loadStatisticsDepartments(): Promise<void> {
+    const departments = await departmentsApiClient.getDepartments(true)
+    statisticsDepartments.value = [
+      { label: 'Wszystkie działy', value: 'all' },
+      ...departments.map((department) => ({ label: department.name, value: department.slug })),
+    ]
+  }
+
   onMounted(() => {
+    void loadStatisticsDepartments()
     void loadStatistics()
   })
 
@@ -97,6 +100,7 @@ export function useAdminStatistics() {
     ordersMonthlyChange,
     productionMonthlyChange,
     statistics,
+    statisticsDepartments,
     topCompanies,
     topProducts,
   }

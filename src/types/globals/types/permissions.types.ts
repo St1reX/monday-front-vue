@@ -15,6 +15,7 @@ export type PermissionDepartment = {
   id: number
   slug: string
   name: string
+  color: string | null
 }
 
 export type PermissionDepartmentAccess = {

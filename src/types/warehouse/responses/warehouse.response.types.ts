@@ -8,6 +8,7 @@ export type WarehouseDepartmentProgress = {
     id: number
     slug: string
     name: string
+    color: string | null
   }
   status: StatusResponse | null
   isReadyForWarehouse: boolean

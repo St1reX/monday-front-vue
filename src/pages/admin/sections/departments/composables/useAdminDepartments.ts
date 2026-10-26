@@ -29,6 +29,7 @@ export function useAdminDepartments() {
     slug: '',
     name: '',
     shortcut: '',
+    color: '#64748b',
     active: true,
   })
 
@@ -69,6 +70,7 @@ export function useAdminDepartments() {
       departmentForm.slug = department.slug
       departmentForm.name = department.name
       departmentForm.shortcut = department.shortcut ?? ''
+      departmentForm.color = department.color ?? '#64748b'
       departmentForm.active = department.active
     },
     { immediate: true },
@@ -125,6 +127,7 @@ export function useAdminDepartments() {
     departmentForm.slug = ''
     departmentForm.name = ''
     departmentForm.shortcut = ''
+    departmentForm.color = '#64748b'
     departmentForm.active = true
   }
 
@@ -146,6 +149,7 @@ export function useAdminDepartments() {
         slug: departmentForm.slug.trim().toLowerCase(),
         name: departmentForm.name.trim(),
         shortcut: departmentForm.shortcut.trim() || null,
+        color: departmentForm.color || null,
         active: departmentForm.active,
       }
       const department = isNewDepartment

@@ -1,15 +1,8 @@
-import { departmentBadgeColors, type DepartmentSlug } from '@/constants/departments'
+import { getDepartmentColor } from '@/utils/departmentColor'
 import type {
   WarehouseDepartmentProgress,
   WarehouseOrder,
 } from '@/types/warehouse/responses/warehouse.response.types'
-
-const departmentOrder: Record<string, number> = {
-  ss: 0,
-  blotniki: 1,
-  progi: 2,
-  opaski: 3,
-}
 
 export function useWarehouseOrderProgress() {
   function percent(ready: number, total: number): number {
@@ -46,11 +39,8 @@ export function useWarehouseOrderProgress() {
   }
 
   function progressSegments(order: WarehouseOrder) {
-    const departments = [...order.departmentProgress].sort(
-      (left, right) =>
-        (departmentOrder[left.department.slug] ?? Number.MAX_SAFE_INTEGER) -
-          (departmentOrder[right.department.slug] ?? Number.MAX_SAFE_INTEGER) ||
-        left.department.name.localeCompare(right.department.name, 'pl'),
+    const departments = [...order.departmentProgress].sort((left, right) =>
+      left.department.name.localeCompare(right.department.name, 'pl'),
     )
     const warehouse = warehouseSegmentProgress(order)
 
@@ -86,7 +76,7 @@ export function useWarehouseOrderProgress() {
   }
 
   function getDepartmentColor(department: WarehouseDepartmentProgress): string {
-    return departmentBadgeColors[department.department.slug as DepartmentSlug]?.color ?? '#64748b'
+    return getDepartmentColor(department.department.color)
   }
 
   return { logisticsProgress, orderProgress, progressSegments }

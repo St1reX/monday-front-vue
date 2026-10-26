@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   Archive,
   BellRing,
   Boxes,
   CalendarDays,
-  CarFront,
   FolderKanban,
-  Gauge,
-  Hammer,
   Layers3,
   PackageOpen,
   RadioTower,
   ShieldCheck,
   Sparkles,
-  Wrench,
   Zap,
   type LucideIcon,
 } from '@lucide/vue'
@@ -32,77 +28,42 @@ import {
   shortagesAccess,
   warehouseAccess,
 } from '@/constants/access'
-import { departments, type DepartmentSlug } from '@/constants/departments'
+import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import type { AccessRequirement } from '@/composables/auth/useRequireAccess'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useAuthStore } from '@/stores/auth.store'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
 type HomeTile = {
   key: string
   title: string
   description: string
-  accent: 'blue' | 'red' | 'steel'
+  accent?: 'blue' | 'red' | 'steel'
   icon: LucideIcon
   href: string
   isSpaRoute?: boolean
-  departmentSlug?: DepartmentSlug
-  departmentShortcut?: string
+  departmentSlug?: string
+  color?: string | null
   access?: AccessRequirement
 }
 
 const authStore = useAuthStore()
 const { canAccess } = useRequireAccess()
 
-const productionTiles: HomeTile[] = [
-  {
-    key: 'progi',
-    title: 'Progi',
-    description: 'Zamówienia i braki działu progów.',
-    accent: 'blue',
-    icon: CarFront,
-    href: '/dzialy/progi/zamowienia',
+const departments = ref<DepartmentResponse[]>([])
+const productionTiles = computed<HomeTile[]>(() =>
+  departments.value.map((department) => ({
+    key: department.slug,
+    title: department.name,
+    description: `Zamówienia i braki działu ${department.name}.`,
+    icon: Factory,
+    href: `/dzialy/${department.slug}/zamowienia`,
     isSpaRoute: true,
-    departmentSlug: departments.progi,
-    departmentShortcut: 'P',
+    departmentSlug: department.slug,
+    color: department.color,
     access: dashboardAccess.department,
-  },
-  {
-    key: 'blotniki',
-    title: 'Błotniki',
-    description: 'Produkcja, hurt i niedobory błotników.',
-    accent: 'steel',
-    icon: Wrench,
-    href: '/dzialy/blotniki/zamowienia',
-    isSpaRoute: true,
-    departmentSlug: departments.blotniki,
-    departmentShortcut: 'B',
-    access: dashboardAccess.department,
-  },
-  {
-    key: 'ss',
-    title: 'SS',
-    description: 'Widok zamówień i braków działu SS.',
-    accent: 'red',
-    icon: Gauge,
-    href: '/dzialy/ss/zamowienia',
-    isSpaRoute: true,
-    departmentSlug: departments.ss,
-    departmentShortcut: 'S',
-    access: dashboardAccess.department,
-  },
-  {
-    key: 'opaski',
-    title: 'Opaski',
-    description: 'Obsługa zamówień oraz braków opasek.',
-    accent: 'blue',
-    icon: Hammer,
-    href: '/dzialy/opaski/zamowienia',
-    isSpaRoute: true,
-    departmentSlug: departments.opaski,
-    departmentShortcut: 'O',
-    access: dashboardAccess.department,
-  },
-]
+  })),
+)
 
 const systemTiles: HomeTile[] = [
   {
@@ -202,6 +163,18 @@ const visibleSystemTiles = computed(() =>
   })),
 )
 
+onMounted(() => {
+  void loadDepartments()
+})
+
+async function loadDepartments(): Promise<void> {
+  try {
+    departments.value = await departmentsApiClient.getDepartments(true)
+  } catch {
+    departments.value = []
+  }
+}
+
 function canOpenTile(tile: HomeTile): boolean {
   if (!authStore.user) {
     return false
@@ -283,7 +256,8 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
           :key="tile.key"
           v-bind="getTileNavigationProps(tile)"
           class="home-page__tile"
-          :class="[`is-${tile.accent}`, { 'is-disabled': !tile.isAvailable }]"
+          :class="[tile.accent ? `is-${tile.accent}` : 'is-department', { 'is-disabled': !tile.isAvailable }]"
+          :style="tile.color ? { '--department-color': tile.color } : undefined"
           :aria-disabled="!tile.isAvailable"
         >
           <span class="home-page__tile-icon">
@@ -505,6 +479,11 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 .home-page__tile.is-steel .home-page__tile-icon {
   background: var(--color-neutral-100);
   color: var(--app-text-soft);
+}
+
+.home-page__tile.is-department .home-page__tile-icon {
+  background: color-mix(in srgb, var(--department-color, #64748b) 14%, white);
+  color: var(--department-color, #64748b);
 }
 
 .home-page__tile-copy {

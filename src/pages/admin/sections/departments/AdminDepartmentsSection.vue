@@ -158,6 +158,7 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
             <label><span>Nazwa</span><InputText v-model="departmentForm.name" fluid /></label>
             <label><span>Slug</span><InputText v-model="departmentForm.slug" fluid /></label>
             <label><span>Skrót</span><InputText v-model="departmentForm.shortcut" fluid /></label>
+            <label><span>Kolor</span><InputText v-model="departmentForm.color" type="color" /></label>
           </div>
           <div class="setting-row">
             <div>
@@ -508,9 +509,6 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
 .settings-fields--department {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.settings-fields--department label:last-child {
-  grid-column: 1 / -1;
-}
 .settings-fields label {
   display: grid;
   gap: 7px;
@@ -576,9 +574,6 @@ watch(canEnableAutomaticPrintJob, (canEnable) => {
   }
   .settings-fields--department {
     grid-template-columns: 1fr;
-  }
-  .settings-fields--department label:last-child {
-    grid-column: auto;
   }
   .department-settings__heading {
     gap: 14px;

@@ -6,7 +6,7 @@ import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
-import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
@@ -174,7 +174,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
             <Tag
               class="laser-item__department-tag"
               :value="getDepartmentBadgeLabel(item)"
-              :style="getDepartmentBadgeStyle(item.department.slug)"
+              :style="getDepartmentBadgeStyle(item.department.color)"
             />
           </div>
 

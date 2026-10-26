@@ -1,0 +1,15 @@
+const defaultDepartmentColor = '#64748b'
+
+export function getDepartmentColor(color?: string | null): string {
+  return color || defaultDepartmentColor
+}
+
+export function getDepartmentBadgeStyle(color?: string | null): Record<string, string> {
+  const departmentColor = getDepartmentColor(color)
+
+  return {
+    backgroundColor: `color-mix(in srgb, ${departmentColor} 12%, white)`,
+    borderColor: `color-mix(in srgb, ${departmentColor} 35%, white)`,
+    color: departmentColor,
+  }
+}

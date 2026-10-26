@@ -59,6 +59,7 @@ export type Product = {
     slug: string
     name: string
     shortcut: string | null
+    color: string | null
   }
   assignedTo: ProductAssignee | null
   stats: {

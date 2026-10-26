@@ -19,7 +19,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 
-import { getDepartmentBadgeStyle } from '@/constants/departments'
+import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
 import AppImage from '@/components/common/AppImage.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
@@ -78,7 +78,7 @@ function statusStyle(status: TicketStatus): Record<string, string> {
 }
 
 function departmentBadgeStyle(ticket: Ticket): Record<string, string> {
-  return getDepartmentBadgeStyle(ticket.department?.slug)
+  return getDepartmentBadgeStyle(ticket.department?.color)
 }
 
 function openTicket(ticket: Ticket): void {
