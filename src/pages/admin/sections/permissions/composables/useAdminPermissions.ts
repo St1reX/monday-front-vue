@@ -20,6 +20,7 @@ export function useAdminPermissions() {
   const roles = ref<PermissionRole[]>([])
   const options = ref<PermissionAccessOptions>({ departments: [], modules: [], roles: [] })
   const userSearch = ref('')
+  const userDepartmentFilter = ref<number[]>([])
   const roleSearch = ref('')
   const isLoading = ref(true)
   const isSaving = ref(false)
@@ -48,9 +49,18 @@ export function useAdminPermissions() {
     label: accessLevelLabels[value],
     value,
   }))
-  const filteredUsers = computed(() =>
-    filterByName(users.value, userSearch.value, (user) => user.username),
-  )
+  const filteredUsers = computed(() => {
+    const phrase = userSearch.value.trim().toLocaleLowerCase('pl-PL')
+
+    return users.value.filter((user) => {
+      const matchesSearch = !phrase || [user.username, user.role?.name ?? '']
+        .some((value) => value.toLocaleLowerCase('pl-PL').includes(phrase))
+      const matchesDepartment = userDepartmentFilter.value.length === 0 || user.departmentAccesses
+        .some((access) => userDepartmentFilter.value.includes(access.id))
+
+      return matchesSearch && matchesDepartment
+    })
+  })
   const filteredRoles = computed(() =>
     filterByName(roles.value, roleSearch.value, (role) => role.name),
   )
@@ -298,6 +308,7 @@ export function useAdminPermissions() {
     toggleDepartment,
     toggleModule,
     userDialogVisible,
+    userDepartmentFilter,
     userForm,
     userSearch,
   }

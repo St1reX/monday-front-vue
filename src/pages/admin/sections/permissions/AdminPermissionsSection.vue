@@ -94,20 +94,38 @@ const statisticItems = computed(() => [
   color: #29374d;
   font-size: 1.05rem;
 }
-.permissions-list__heading label {
+.permissions-list__filters {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(300px, 100%);
+  width: min(580px, 100%);
+}
+.permissions-list__filters > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
   padding: 0 10px;
   border: 1px solid #dde4ee;
   border-radius: 7px;
   color: #8491a5;
 }
-.permissions-list__heading .p-inputtext {
+.permissions-list__filters .p-inputtext {
   width: 100%;
   border: 0;
   box-shadow: none;
+}
+.permissions-list__filters .p-select {
+  width: min(230px, 42vw);
+}
+.permissions-department-filter__header {
+  padding: 8px 12px;
+}
+.permissions-department-filter__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .permissions-details {
   display: grid;
@@ -245,6 +263,13 @@ const statisticItems = computed(() => [
   .permissions-list {
     border-right: 0;
     border-bottom: 1px solid #e8ecf3;
+  }
+  .permissions-list__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .permissions-list__filters {
+    width: 100%;
   }
   .form-grid {
     grid-template-columns: 1fr;

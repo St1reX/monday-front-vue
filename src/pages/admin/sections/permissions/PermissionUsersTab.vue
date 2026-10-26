@@ -15,7 +15,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { getDepartmentBadgeStyle } from '@/constants/departments'
-import type { PermissionUser } from '@/types/globals/types/permissions.types'
+import type { PermissionDepartment, PermissionUser } from '@/types/globals/types/permissions.types'
 import { adminPermissionsKey } from './composables/useAdminPermissions'
 
 const permissionsState = inject(adminPermissionsKey)
@@ -23,6 +23,28 @@ if (!permissionsState) throw new Error('Brak stanu uprawnień.')
 const permissions = proxyRefs(permissionsState)
 const contextMenu = ref<InstanceType<typeof ContextMenu> | null>(null)
 const contextMenuUser = ref<PermissionUser | null>(null)
+
+const allDepartmentsSelected = computed(
+  () =>
+    permissions.options.departments.length > 0 &&
+    permissions.userDepartmentFilter.length === permissions.options.departments.length,
+)
+const departmentsSelectionIndeterminate = computed(
+  () => permissions.userDepartmentFilter.length > 0 && !allDepartmentsSelected.value,
+)
+const departmentFilterLabel = computed(() => {
+  if (permissions.userDepartmentFilter.length === 0) return ''
+
+  const firstDepartmentId = permissions.userDepartmentFilter[0]
+  const firstDepartment = permissions.options.departments.find(
+    (department) => department.id === firstDepartmentId,
+  )
+  const firstDepartmentName = firstDepartment?.name ?? String(firstDepartmentId)
+
+  return permissions.userDepartmentFilter.length > 1
+    ? `${firstDepartmentName} (+${permissions.userDepartmentFilter.length - 1})`
+    : firstDepartmentName
+})
 
 const contextMenuItems = computed<MenuItem[]>(() => [
   {
@@ -55,12 +77,65 @@ function openContextMenu(event: DataTableRowContextMenuEvent): void {
   contextMenuUser.value = user
   contextMenu.value?.show(event.originalEvent)
 }
+
+function isDepartmentSelected(department: PermissionDepartment): boolean {
+  return permissions.userDepartmentFilter.includes(department.id)
+}
+
+function toggleAllDepartments(selected: boolean): void {
+  permissions.userDepartmentFilter = selected
+    ? permissions.options.departments.map((department) => department.id)
+    : []
+}
 </script>
 
 <template>
   <section class="permissions-workspace">
     <div class="permissions-list">
-      <div class="permissions-list__heading"><div><p>Kontrola dostępu</p><h2>Użytkownicy</h2></div><label><Search :size="16" /><InputText v-model="permissions.userSearch" placeholder="Szukaj użytkownika" /></label></div>
+      <div class="permissions-list__heading">
+        <div><p>Kontrola dostępu</p><h2>Użytkownicy</h2></div>
+        <div class="permissions-list__filters">
+          <label>
+            <Search :size="16" />
+            <InputText v-model="permissions.userSearch" placeholder="Szukaj użytkownika lub roli" />
+          </label>
+          <Select
+            v-model="permissions.userDepartmentFilter"
+            :options="permissions.options.departments"
+            option-label="name"
+            option-value="id"
+            placeholder="Wszystkie działy"
+            multiple
+            show-clear
+          >
+            <template #header>
+              <div class="permissions-department-filter__header">
+                <Checkbox
+                  :model-value="allDepartmentsSelected"
+                  binary
+                  :indeterminate="departmentsSelectionIndeterminate"
+                  label="Wybierz wszystkie"
+                  @update:model-value="toggleAllDepartments"
+                />
+              </div>
+            </template>
+            <template #value="slotProps">
+              <span>{{ departmentFilterLabel || slotProps.placeholder }}</span>
+            </template>
+            <template #option="slotProps">
+              <div class="permissions-department-filter__option">
+                <Checkbox
+                  :model-value="isDepartmentSelected(slotProps.option)"
+                  binary
+                  :tabindex="-1"
+                  readonly
+                />
+                <span>{{ slotProps.option.name }}</span>
+              </div>
+            </template>
+          </Select>
+        </div>
+      </div>
       <DataTable v-model:selection="permissions.selectedUser" :value="permissions.filteredUsers" :loading="permissions.isLoading" data-key="id" selection-mode="single" responsive-layout="scroll" @row-contextmenu="openContextMenu">
         <Column field="username" header="Użytkownik" />
         <Column header="Rola"><template #body="{ data }"><Tag :value="data.role?.name ?? 'Brak roli'" :severity="data.role ? 'secondary' : 'danger'" /></template></Column>
