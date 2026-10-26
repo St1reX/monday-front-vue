@@ -98,7 +98,7 @@ function isPalletOwner(pallet: Pallet): boolean {
           <div>
             <span class="order-pallets-workspace__eyebrow">{{ selectedPallet.type || 'Paleta' }}</span>
             <h2>{{ selectedPallet.name }}</h2>
-            <p>Ukończona: {{ formatDate(selectedPallet.finishedAt) }}</p>
+            <p>Ukończona: {{ formatDateTime(selectedPallet.finishedAt) }}</p>
             <span class="order-pallets-workspace__owner">
               <UserRound :size="14" />
               Właściciel: {{ selectedPallet.ownerUser?.username || 'Brak właściciela' }}
