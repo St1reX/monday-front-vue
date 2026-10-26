@@ -66,6 +66,7 @@ export function useShortagesPage() {
   const formVisible = ref(false)
   const formError = ref<string | null>(null)
   const duplicateVisible = ref(false)
+  const manualShortageBlockedVisible = ref(false)
   const archiveConfirmVisible = ref(false)
   const shortageToArchive = ref<Shortage | null>(null)
   const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } = useImagePreview()
@@ -223,6 +224,11 @@ export function useShortagesPage() {
   }
 
   async function saveShortage(allowDuplicate = false): Promise<void> {
+    if (isManualShortageBlockedByPrinting()) {
+      manualShortageBlockedVisible.value = true
+      return
+    }
+
     formError.value = null
     isSaving.value = true
 
@@ -250,14 +256,13 @@ export function useShortagesPage() {
         showShortageUpdated(savedShortage)
       } else {
         toast.success('Brak został dodany', getShortageLabel(savedShortage))
-        if (savedShortage.printJobSkippedReason === 'missing_catalog_product') {
-          toast.warning(
-            'Etykieta nie została wydrukowana',
-            'Brak nie ma produktu z katalogu, którego wymaga automatyczny druk w tym dziale.',
-          )
-        }
       }
     } catch (error) {
+      if (isManualShortageBlockedByPrintingError(error)) {
+        manualShortageBlockedVisible.value = true
+        return
+      }
+
       if (!form.id && error instanceof ApiError && error.status === 409) {
         pendingDuplicateInput.value = buildShortageInput(true)
         duplicateVisible.value = true
@@ -287,13 +292,13 @@ export function useShortagesPage() {
       duplicateVisible.value = false
       pendingDuplicateInput.value = null
       toast.success('Dodano mimo duplikatu', getShortageLabel(savedShortage))
-      if (savedShortage.printJobSkippedReason === 'missing_catalog_product') {
-        toast.warning(
-          'Etykieta nie została wydrukowana',
-          'Brak nie ma produktu z katalogu, którego wymaga automatyczny druk w tym dziale.',
-        )
-      }
     } catch (error) {
+      if (isManualShortageBlockedByPrintingError(error)) {
+        duplicateVisible.value = false
+        manualShortageBlockedVisible.value = true
+        return
+      }
+
       formError.value = error instanceof ApiError ? error.message : 'Nie udało się dodać braku.'
     } finally {
       isSaving.value = false
@@ -410,6 +415,25 @@ export function useShortagesPage() {
     return { ...patchInput, expectedUpdatedAt }
   }
 
+  function isManualShortageBlockedByPrinting(): boolean {
+    if (form.id || form.productId) return false
+
+    const selectedDepartmentSlug = form.departmentSlug || currentDepartment.value?.slug || departmentSlug.value
+    return departments.value.some(
+      (department) =>
+        department.slug === selectedDepartmentSlug && department.autoCreatePrintJobForShortage,
+    )
+  }
+
+  function isManualShortageBlockedByPrintingError(error: unknown): boolean {
+    if (!(error instanceof ApiError)) return false
+
+    const details = error.details?.details
+    return typeof details === 'object'
+      && details !== null
+      && (details as Record<string, unknown>).reason === 'manual_shortage_printing_enabled'
+  }
+
   function getShortageAssigneeId(shortage: Shortage): number | null {
     return shortage.assignedTo?.id ?? shortage.product?.assignedToId ?? null
   }
@@ -504,6 +528,7 @@ export function useShortagesPage() {
     lasers,
     loadPageData,
     lockedShortageIds,
+    manualShortageBlockedVisible,
     openCreateDialog,
     openEditDialog,
     openImagePreview,

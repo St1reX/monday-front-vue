@@ -91,6 +91,7 @@ const {
   lasers,
   loadPageData,
   lockedShortageIds,
+  manualShortageBlockedVisible,
   manualCount,
   openCreateDialog,
   openEditDialog,
@@ -291,6 +292,32 @@ function openShortageDetails(shortage: Shortage): void {
     />
 
     <Dialog
+      v-model:visible="manualShortageBlockedVisible"
+      modal
+      :closable="false"
+      :close-on-escape="false"
+      :dismissable-mask="false"
+      :draggable="false"
+      :style="{ width: 'min(460px, calc(100vw - 24px))' }"
+    >
+      <template #header>
+        <strong>Nie można dodać ręcznego braku</strong>
+      </template>
+
+      <div class="shortages-page__manual-shortage-blocked">
+        <Message severity="warn">
+          W tym dziale jest włączone automatyczne drukowanie etykiet.
+        </Message>
+        <p>
+          Ręczny brak nie ma produktu z katalogu potrzebnego do wydruku. Poproś administratora o zmianę konfiguracji działu albo wybierz produkt z katalogu.
+        </p>
+        <footer>
+          <Button type="button" label="Wróć do formularza" @click="manualShortageBlockedVisible = false" />
+        </footer>
+      </div>
+    </Dialog>
+
+    <Dialog
       v-model:visible="duplicateVisible"
       modal
       :closable="false"
@@ -444,6 +471,28 @@ function openShortageDetails(shortage: Shortage): void {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
   align-items: start;
+}
+
+.shortages-page__manual-shortage-blocked {
+  display: grid;
+  gap: 12px;
+}
+
+.shortages-page__manual-shortage-blocked :deep(.p-message) {
+  margin: 1px 0 0;
+}
+
+.shortages-page__manual-shortage-blocked p {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.shortages-page__manual-shortage-blocked footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
 }
 
 .shortages-page__duplicate-icon {

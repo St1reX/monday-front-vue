@@ -5,6 +5,7 @@ export type DepartmentResponse = {
   shortcut: string | null
   color: string | null
   active: boolean
+  autoCreatePrintJobForShortage: boolean
   createdAt: string
   updatedAt: string
 }
