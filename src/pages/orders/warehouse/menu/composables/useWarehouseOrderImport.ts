@@ -54,7 +54,6 @@ export function useWarehouseOrderImport() {
   const contractorDialogVisible = ref(false)
   const courierOptions = ref<ContractorCourierOption[]>([])
   const manualItems = ref<ManualItem[]>([])
-  const isMapperVisible = ref(false)
 
   const currentSheet = computed(() => sheets.value[selectedSheetIndex.value] ?? null)
   const fileName = computed(() => file.value?.name ?? 'Nie wybrano pliku XLSX.')
@@ -140,7 +139,6 @@ export function useWarehouseOrderImport() {
     validation.value = null
     fileReadError.value = null
     manualItems.value = []
-    isMapperVisible.value = false
   }
 
   async function selectFile(nextFile: File | null): Promise<void> {
@@ -187,7 +185,6 @@ export function useWarehouseOrderImport() {
     validation.value = null
     mapping.value = createEmptyMapping()
     applyAutoMapping()
-    isMapperVisible.value = mapping.value.skuColumn < 0 || mapping.value.quantityColumn < 0
   }
 
   function setFirstRowIsHeader(value: boolean): void {
@@ -247,7 +244,6 @@ export function useWarehouseOrderImport() {
     try {
       const importFile = await buildImportFile()
       validation.value = await warehouseApiClient.validateImport(importFile, buildRequest())
-      isMapperVisible.value = !validation.value.valid || validation.value.newProducts.length > 0
     } finally {
       isValidating.value = false
     }
@@ -348,7 +344,6 @@ export function useWarehouseOrderImport() {
     isCreating,
     isLoading,
     isValidating,
-    isMapperVisible,
     isInternalOrder,
     isManualOrder,
     isSmallOrder,

@@ -2,6 +2,7 @@
 import { computed, reactive, watch } from 'vue'
 import { Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
+import ColorPicker from 'primevue/colorpicker'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 const form = reactive<LaserInput>({
   name: '',
   description: null,
+  color: '#64748b',
   active: true,
   sortOrder: 0,
 })
@@ -40,6 +42,7 @@ watch(
 
     form.name = props.laser?.name ?? ''
     form.description = props.laser?.description ?? null
+    form.color = props.laser?.color ?? '#64748b'
     form.active = props.laser?.active ?? true
     form.sortOrder = props.laser?.sortOrder ?? 0
   },
@@ -51,9 +54,18 @@ function submit(): void {
   emit('save', {
     name: form.name.trim(),
     description: form.description?.trim() || null,
+    color: form.color,
     active: form.active,
     sortOrder: form.sortOrder,
   })
+}
+
+function getColorValue(): string {
+  return form.color?.replace('#', '') ?? '64748b'
+}
+
+function setColor(value: string): void {
+  form.color = `#${value.replace('#', '')}`
 }
 </script>
 
@@ -88,6 +100,15 @@ function submit(): void {
             placeholder="Opcjonalna informacja o maszynie"
           />
         </label>
+        <div class="laser-form__color">
+          <span>Kolor</span>
+          <ColorPicker
+            :model-value="getColorValue()"
+            format="hex"
+            :pt="{ preview: { 'aria-label': 'Zmień kolor lasera' } }"
+            @update:model-value="setColor"
+          />
+        </div>
         <label>
           <span>Kolejność wyświetlania</span>
           <InputNumber v-model="form.sortOrder" :min="0" :use-grouping="false" />
@@ -154,6 +175,20 @@ function submit(): void {
 .laser-form :deep(.p-textarea),
 .laser-form :deep(.p-inputnumber) {
   width: 100%;
+}
+.laser-form :deep(.p-colorpicker-preview) {
+  width: 42px;
+  height: 34px;
+  border: 1px solid #dbe3ec;
+  border-radius: 6px;
+}
+.laser-form__color {
+  width: max-content;
+  display: grid;
+  gap: 7px;
+  color: #43516a;
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 .laser-form__active {
   display: flex;

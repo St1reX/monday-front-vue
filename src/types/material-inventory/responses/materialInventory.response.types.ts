@@ -17,5 +17,6 @@ export type MaterialRoll = {
   archivedAt: string | null
   laserId: number
   laserName: string
+  laserColor: string | null
 }
 import type { MaterialRollMachine } from '@/constants/material-inventory/materialInventory.const'

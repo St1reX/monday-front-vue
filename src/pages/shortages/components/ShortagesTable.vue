@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import {
-  Archive,
-  Download,
-  FileUp,
-  Pencil,
-} from '@lucide/vue'
+import { Archive, Download, FileUp, Pencil } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -83,11 +78,13 @@ function getShortageDimension(shortage: Shortage): string | null {
 }
 
 function getProduct(shortage: Shortage): Product | null {
-  return shortage.productId ? props.productsById.get(shortage.productId) ?? null : null
+  return shortage.productId ? (props.productsById.get(shortage.productId) ?? null) : null
 }
 
 function getImagePath(shortage: Shortage): string | null {
-  return shortage.imagePath || shortage.product?.thumbnailPath || shortage.product?.imagePath || null
+  return (
+    shortage.imagePath || shortage.product?.thumbnailPath || shortage.product?.imagePath || null
+  )
 }
 
 function hasShortageImage(shortage: Shortage): boolean {
@@ -98,11 +95,10 @@ function hasProductFiles(shortage: Shortage): boolean {
   const product = getProduct(shortage)
 
   return Boolean(
-    product && (
-      product.dxfFiles.length
-      || product.manufacturingFiles.length
-      || product.productionElements.some((element) => element.dxfFilePath)
-    ),
+    product &&
+    (product.dxfFiles.length ||
+      product.manufacturingFiles.length ||
+      product.productionElements.some((element) => element.dxfFilePath)),
   )
 }
 
@@ -175,179 +171,203 @@ function isShortageLocked(shortage: Shortage): boolean {
     </template>
 
     <template v-for="column in columns" :key="column.key">
-    <Column v-if="column.key === 'product'" header="Produkt">
-      <template #body="{ data: shortage }">
-        <div
-          class="shortages-table__product"
-          :data-tour="shortage.id === props.shortages[0]?.id ? 'shortages-first-row' : undefined"
-        >
-          <div>
-            <strong>{{ getShortageName(shortage) }}</strong>
-            <div class="shortages-table__product-meta">
-              <button
-                v-if="getShortageSku(shortage)"
-                type="button"
-                class="shortages-table__sku"
-                title="Kliknij, aby skopiować SKU"
-                @click="emit('copySku', getShortageSku(shortage) || '')"
-              >
-                {{ getShortageSku(shortage) }}
-              </button>
-              <span v-else>Bez SKU</span>
-              <span v-if="getShortageDimension(shortage)" class="shortages-table__dimensions">
-                • {{ getShortageDimension(shortage) }}
-              </span>
+      <Column v-if="column.key === 'product'" header="Produkt">
+        <template #body="{ data: shortage }">
+          <div
+            class="shortages-table__product"
+            :data-tour="shortage.id === props.shortages[0]?.id ? 'shortages-first-row' : undefined"
+          >
+            <div>
+              <strong>{{ getShortageName(shortage) }}</strong>
+              <div class="shortages-table__product-meta">
+                <button
+                  v-if="getShortageSku(shortage)"
+                  type="button"
+                  class="shortages-table__sku"
+                  title="Kliknij, aby skopiować SKU"
+                  @click="emit('copySku', getShortageSku(shortage) || '')"
+                >
+                  {{ getShortageSku(shortage) }}
+                </button>
+                <span v-else>Bez SKU</span>
+                <span v-if="getShortageDimension(shortage)" class="shortages-table__dimensions">
+                  • {{ getShortageDimension(shortage) }}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      </template>
-    </Column>
+        </template>
+      </Column>
 
-    <Column v-else-if="column.key === 'image'" header="Zdjęcie" style="width: 85px; min-width: 85px">
-      <template #body="{ data: shortage }">
-        <button
-          class="shortages-table__thumb"
-          type="button"
-          :disabled="!hasShortageImage(shortage)"
-          :title="hasShortageImage(shortage) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
-          @click="emit('openImage', {
-            imagePath: shortage.imagePath || shortage.product?.imagePath,
-            thumbnailPath: shortage.product?.thumbnailPath,
-            title: getShortageName(shortage),
-          })"
-        >
-          <AppImage
-            :source="shortage.imagePath"
-            :thumbnail-path="shortage.product?.thumbnailPath"
-            :image-path="shortage.product?.imagePath"
-            :alt="getShortageName(shortage)"
-            @error="markImageAsFailed"
+      <Column
+        v-else-if="column.key === 'image'"
+        header="Zdjęcie"
+        style="width: 85px; min-width: 85px"
+      >
+        <template #body="{ data: shortage }">
+          <button
+            class="shortages-table__thumb"
+            type="button"
+            :disabled="!hasShortageImage(shortage)"
+            :title="hasShortageImage(shortage) ? 'Otwórz zdjęcie' : 'Brak zdjęcia'"
+            @click="
+              emit('openImage', {
+                imagePath: shortage.imagePath || shortage.product?.imagePath,
+                thumbnailPath: shortage.product?.thumbnailPath,
+                title: getShortageName(shortage),
+              })
+            "
+          >
+            <AppImage
+              :source="shortage.imagePath"
+              :thumbnail-path="shortage.product?.thumbnailPath"
+              :image-path="shortage.product?.imagePath"
+              :alt="getShortageName(shortage)"
+              @error="markImageAsFailed"
+            />
+          </button>
+        </template>
+      </Column>
+
+      <Column v-else-if="column.key === 'quantity'" header="Ilość">
+        <template #body="{ data: shortage }">
+          <strong class="shortages-table__quantity">{{ shortage.quantity }}</strong>
+        </template>
+      </Column>
+
+      <Column v-else-if="column.key === 'status'" header="Status">
+        <template #body="{ data: shortage }">
+          <Select
+            v-if="canEditShortages"
+            data-tour="shortages-status"
+            :model-value="shortage.status.code"
+            :options="statusOptions"
+            option-label="label"
+            option-value="value"
+            class="shortages-table__status-select"
+            :disabled="isShortageLocked(shortage)"
+            @update:model-value="emit('status', shortage, $event)"
           />
-        </button>
-      </template>
-    </Column>
+          <Tag v-else :value="shortage.status.label" :style="getStatusStyle(shortage.status)" />
+        </template>
+      </Column>
 
-    <Column v-else-if="column.key === 'quantity'" header="Ilość">
-      <template #body="{ data: shortage }">
-        <strong class="shortages-table__quantity">{{ shortage.quantity }}</strong>
-      </template>
-    </Column>
-
-    <Column v-else-if="column.key === 'status'" header="Status">
-      <template #body="{ data: shortage }">
-        <Select
-          v-if="canEditShortages"
-          data-tour="shortages-status"
-          :model-value="shortage.status.code"
-          :options="statusOptions"
-          option-label="label"
-          option-value="value"
-          class="shortages-table__status-select"
-          :disabled="isShortageLocked(shortage)"
-          @update:model-value="emit('status', shortage, $event)"
-        />
-        <Tag v-else :value="shortage.status.label" :style="getStatusStyle(shortage.status)" />
-      </template>
-    </Column>
-
-    <Column v-else-if="column.key === 'assignee'" header="Osoba odpowiedzialna">
-      <template #body="{ data: shortage }">
-        <Select
-          v-if="shortage.product && canEditAssignments"
-          :model-value="getShortageAssigneeId(shortage)"
-          :options="assigneeOptions"
-          option-label="label"
-          option-value="value"
-          placeholder="Bez opiekuna"
-          class="shortages-table__assignee-select"
-          :disabled="isShortageLocked(shortage)"
-          @update:model-value="emit('assignment', shortage, $event)"
-        />
-        <span v-else class="shortages-table__muted">{{ getShortageAssigneeName(shortage) || '-' }}</span>
-      </template>
-    </Column>
-
-    <Column v-else-if="column.key === 'laser'" header="Laser">
-      <template #body="{ data: shortage }">
-        <Tag
-          :value="shortage.laser?.name || 'Bez lasera'"
-          class="shortages-table__laser-badge"
-          :style="getLaserBadgeStyle(shortage.laser?.name)"
-        />
-      </template>
-    </Column>
-
-    <Column v-else-if="column.key === 'dxf'" header="DXF">
-      <template #body="{ data: shortage }">
-        <Button
-          v-if="hasProductFiles(shortage)"
-          type="button"
-          text
-          rounded
-          class="shortages-table__dxf"
-          :loading="downloadingProductId === getProduct(shortage)?.id"
-          title="Pobierz pliki produktu"
-          aria-label="Pobierz pliki produktu"
-          @click="downloadProductFiles(shortage)"
-        >
-          <template #icon><Download :size="17" /></template>
-        </Button>
-        <Tag v-else value="Brak" severity="secondary" />
-      </template>
-    </Column>
-
-    <Column v-else-if="column.key === 'notes'" header="Uwagi" style="width: 240px; min-width: 240px; max-width: 240px">
-      <template #body="{ data: shortage }">
-        <span class="shortages-table__notes">{{ shortage.reason || '-' }}</span>
-      </template>
-    </Column>
-
-    <Column v-else-if="column.key === 'actions'" header="Akcje">
-      <template #body="{ data: shortage }">
-        <div class="shortages-table__actions" data-tour="shortages-actions">
-          <Button
-            v-if="canEditShortages"
-            type="button"
-            text
-            rounded
-            title="Edytuj"
-            aria-label="Edytuj"
+      <Column v-else-if="column.key === 'assignee'" header="Osoba odpowiedzialna">
+        <template #body="{ data: shortage }">
+          <Select
+            v-if="shortage.product && canEditAssignments"
+            :model-value="getShortageAssigneeId(shortage)"
+            :options="assigneeOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="Bez opiekuna"
+            class="shortages-table__assignee-select"
             :disabled="isShortageLocked(shortage)"
-            @click="emit('edit', shortage)"
-          >
-            <Pencil :size="17" />
-          </Button>
+            @update:model-value="emit('assignment', shortage, $event)"
+          />
+          <span v-else class="shortages-table__muted">{{
+            getShortageAssigneeName(shortage) || '-'
+          }}</span>
+        </template>
+      </Column>
 
+      <Column v-else-if="column.key === 'laser'" header="Laser">
+        <template #body="{ data: shortage }">
+          <Tag
+            :value="shortage.laser?.name || 'Bez lasera'"
+            class="shortages-table__laser-badge"
+            :style="getLaserBadgeStyle(shortage.laser?.color)"
+          />
+        </template>
+      </Column>
+
+      <Column v-else-if="column.key === 'dxf'" header="DXF">
+        <template #body="{ data: shortage }">
           <Button
-            v-if="canEditShortages"
+            v-if="hasProductFiles(shortage)"
             type="button"
             text
             rounded
-            :title="getProduct(shortage)?.dxfFiles.length ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
-            :aria-label="getProduct(shortage)?.dxfFiles.length ? 'Produkt ma już DXF' : 'Wgraj DXF do produktu'"
-            :disabled="isShortageLocked(shortage) || !shortage.productId || Boolean(getProduct(shortage)?.dxfFiles.length)"
-            :loading="uploadingDxfShortageId === shortage.id"
-            @click="emit('uploadDxf', shortage)"
+            class="shortages-table__dxf"
+            :loading="downloadingProductId === getProduct(shortage)?.id"
+            title="Pobierz pliki produktu"
+            aria-label="Pobierz pliki produktu"
+            @click="downloadProductFiles(shortage)"
           >
-            <FileUp :size="17" />
+            <template #icon><Download :size="17" /></template>
           </Button>
+          <Tag v-else value="Brak" severity="secondary" />
+        </template>
+      </Column>
 
-          <Button
-            v-if="canEditShortages"
-            type="button"
-            text
-            rounded
-            severity="danger"
-            title="Archiwizuj"
-            aria-label="Archiwizuj"
-            :disabled="isShortageLocked(shortage)"
-            @click="emit('archive', shortage)"
-          >
-            <Archive :size="17" />
-          </Button>
-        </div>
-      </template>
-    </Column>
+      <Column
+        v-else-if="column.key === 'notes'"
+        header="Uwagi"
+        style="width: 240px; min-width: 240px; max-width: 240px"
+      >
+        <template #body="{ data: shortage }">
+          <span class="shortages-table__notes">{{ shortage.reason || '-' }}</span>
+        </template>
+      </Column>
+
+      <Column v-else-if="column.key === 'actions'" header="Akcje">
+        <template #body="{ data: shortage }">
+          <div class="shortages-table__actions" data-tour="shortages-actions">
+            <Button
+              v-if="canEditShortages"
+              type="button"
+              text
+              rounded
+              title="Edytuj"
+              aria-label="Edytuj"
+              :disabled="isShortageLocked(shortage)"
+              @click="emit('edit', shortage)"
+            >
+              <Pencil :size="17" />
+            </Button>
+
+            <Button
+              v-if="canEditShortages"
+              type="button"
+              text
+              rounded
+              :title="
+                getProduct(shortage)?.dxfFiles.length
+                  ? 'Produkt ma już DXF'
+                  : 'Wgraj DXF do produktu'
+              "
+              :aria-label="
+                getProduct(shortage)?.dxfFiles.length
+                  ? 'Produkt ma już DXF'
+                  : 'Wgraj DXF do produktu'
+              "
+              :disabled="
+                isShortageLocked(shortage) ||
+                !shortage.productId ||
+                Boolean(getProduct(shortage)?.dxfFiles.length)
+              "
+              :loading="uploadingDxfShortageId === shortage.id"
+              @click="emit('uploadDxf', shortage)"
+            >
+              <FileUp :size="17" />
+            </Button>
+
+            <Button
+              v-if="canEditShortages"
+              type="button"
+              text
+              rounded
+              severity="danger"
+              title="Archiwizuj"
+              aria-label="Archiwizuj"
+              :disabled="isShortageLocked(shortage)"
+              @click="emit('archive', shortage)"
+            >
+              <Archive :size="17" />
+            </Button>
+          </div>
+        </template>
+      </Column>
     </template>
   </DataTable>
 </template>
@@ -384,9 +404,15 @@ function isShortageLocked(shortage: Shortage): boolean {
 }
 
 @keyframes shortages-table-highlight {
-  0% { background: rgba(88, 96, 215, .28); }
-  55% { background: rgba(88, 96, 215, .16); }
-  100% { background: transparent; }
+  0% {
+    background: rgba(88, 96, 215, 0.28);
+  }
+  55% {
+    background: rgba(88, 96, 215, 0.16);
+  }
+  100% {
+    background: transparent;
+  }
 }
 
 .shortages-table :deep(.p-rowgroup-header td) {

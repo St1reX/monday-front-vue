@@ -31,6 +31,7 @@ export type Shortage = {
   laser: {
     id: number
     name: string
+    color: string | null
   } | null
   productName: string | null
   skuCode: string | null

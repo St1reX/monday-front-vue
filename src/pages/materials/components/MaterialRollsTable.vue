@@ -141,7 +141,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
               <Tag
                 :value="roll.laserName"
                 class="laser-badge"
-                :style="getLaserBadgeStyle(roll.laserName)"
+                :style="getLaserBadgeStyle(roll.laserColor)"
               />
             </td>
             <td>

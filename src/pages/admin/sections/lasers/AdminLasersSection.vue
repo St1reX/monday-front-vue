@@ -75,6 +75,7 @@ const {
             <tr>
               <th>Laser</th>
               <th>Opis</th>
+              <th>Kolor</th>
               <th>Status</th>
               <th>Kolejność</th>
               <th class="lasers-table__actions">Akcje</th>
@@ -88,6 +89,13 @@ const {
                 </div>
               </td>
               <td class="lasers-table__description">{{ laser.description || '—' }}</td>
+              <td>
+                <span
+                  class="laser-color-dot"
+                  :style="{ '--laser-color': laser.color ?? '#94a3b8' }"
+                  :title="laser.color ?? 'Kolor domyślny'"
+                />
+              </td>
               <td>
                 <Tag
                   :value="laser.active ? 'Aktywny' : 'Wyłączony'"
@@ -233,6 +241,14 @@ const {
   border-radius: 8px;
   background: #edf2ff;
   color: var(--app-primary);
+}
+.laser-color-dot {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--laser-color);
+  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.16);
 }
 .lasers-table__description {
   max-width: 420px;

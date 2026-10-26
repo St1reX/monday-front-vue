@@ -136,69 +136,77 @@ async function createOrder(): Promise<void> {
             {{ importer.fileReadError.value }}
           </Message>
           <template v-if="importer.currentSheet.value">
-            <div
-              v-if="importer.isMapperVisible.value"
-              class="warehouse-import-dialog__mapping-controls"
-            >
-              <p class="warehouse-import-dialog__mapping-intro">
-                Sprawdź mapowanie kolumn. Jest wymagane, gdy plik nie ma rozpoznanych nagłówków albo
-                zawiera nowe produkty.
-              </p>
-              <label
-                ><span>Arkusz</span
-                ><Select
-                  :model-value="importer.selectedSheetIndex.value"
-                  :options="importer.sheetOptions.value"
-                  option-label="label"
-                  option-value="value"
-                  @update:model-value="importer.selectSheet"
-              /></label>
-              <label class="warehouse-import-dialog__checkbox"
-                ><Checkbox
-                  :model-value="importer.firstRowIsHeader.value"
-                  binary
-                  @update:model-value="importer.setFirstRowIsHeader"
-                />
-                Pierwszy wiersz to nagłówek</label
-              >
-              <label
-                ><span>SKU / BOM / kod</span
-                ><Select
-                  v-model="importer.mapping.value.skuColumn"
-                  :options="importer.columnOptions.value"
-                  option-label="label"
-                  option-value="value"
-                  @change="importer.clearValidation"
-              /></label>
-              <label
-                ><span>Ilość</span
-                ><Select
-                  v-model="importer.mapping.value.quantityColumn"
-                  :options="importer.columnOptions.value"
-                  option-label="label"
-                  option-value="value"
-                  @change="importer.clearValidation"
-              /></label>
-              <label
-                ><span>Dział dla nowych produktów</span
-                ><Select
-                  v-model="importer.mapping.value.departmentColumn"
-                  :options="importer.columnOptions.value"
-                  option-label="label"
-                  option-value="value"
-                  show-clear
-                  @change="importer.clearValidation"
-              /></label>
-              <label
-                ><span>Nazwa / model dla nowych produktów</span
-                ><Select
-                  v-model="importer.mapping.value.modelColumn"
-                  :options="importer.columnOptions.value"
-                  option-label="label"
-                  option-value="value"
-                  show-clear
-                  @change="importer.clearValidation"
-              /></label>
+            <div class="warehouse-import-dialog__mapping-controls">
+              <div class="warehouse-import-dialog__mapping-header">
+                <div>
+                  <strong>Mapowanie kolumn</strong>
+                  <p>Rozpoznane pola są ustawiane automatycznie. Możesz je zmienić przed sprawdzeniem pliku.</p>
+                </div>
+                <label class="warehouse-import-dialog__checkbox">
+                  <Checkbox
+                    :model-value="importer.firstRowIsHeader.value"
+                    binary
+                    @update:model-value="importer.setFirstRowIsHeader"
+                  />
+                  Pierwszy wiersz to nagłówek
+                </label>
+              </div>
+              <div class="warehouse-import-dialog__mapping-source">
+                <label>
+                  <span>Arkusz z pozycjami</span>
+                  <Select
+                    :model-value="importer.selectedSheetIndex.value"
+                    :options="importer.sheetOptions.value"
+                    option-label="label"
+                    option-value="value"
+                    @update:model-value="importer.selectSheet"
+                  />
+                </label>
+              </div>
+              <div class="warehouse-import-dialog__mapping-fields">
+                <label>
+                  <span>SKU / BOM / kod</span>
+                  <Select
+                    v-model="importer.mapping.value.skuColumn"
+                    :options="importer.columnOptions.value"
+                    option-label="label"
+                    option-value="value"
+                    @change="importer.clearValidation"
+                  />
+                </label>
+                <label>
+                  <span>Ilość</span>
+                  <Select
+                    v-model="importer.mapping.value.quantityColumn"
+                    :options="importer.columnOptions.value"
+                    option-label="label"
+                    option-value="value"
+                    @change="importer.clearValidation"
+                  />
+                </label>
+                <label>
+                  <span>Dział dla nowych produktów</span>
+                  <Select
+                    v-model="importer.mapping.value.departmentColumn"
+                    :options="importer.columnOptions.value"
+                    option-label="label"
+                    option-value="value"
+                    show-clear
+                    @change="importer.clearValidation"
+                  />
+                </label>
+                <label>
+                  <span>Nazwa / model dla nowych produktów</span>
+                  <Select
+                    v-model="importer.mapping.value.modelColumn"
+                    :options="importer.columnOptions.value"
+                    option-label="label"
+                    option-value="value"
+                    show-clear
+                    @change="importer.clearValidation"
+                  />
+                </label>
+              </div>
             </div>
             <div class="warehouse-import-dialog__preview">
               <FileSpreadsheet :size="18" /> <strong>Podgląd pierwszych wierszy</strong>
@@ -352,18 +360,52 @@ async function createOrder(): Promise<void> {
   font-size: 1.02rem;
   font-weight: 900;
 }
-.warehouse-import-dialog__grid,
-.warehouse-import-dialog__mapping-controls {
+.warehouse-import-dialog__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-.warehouse-import-dialog__mapping-intro {
-  grid-column: 1 / -1;
+.warehouse-import-dialog__mapping-controls {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 16%, var(--app-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-primary) 4%, var(--color-white));
+}
+.warehouse-import-dialog__mapping-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.warehouse-import-dialog__mapping-header > div {
+  display: grid;
+  gap: 3px;
+}
+.warehouse-import-dialog__mapping-header strong {
+  color: var(--app-text);
+  font-size: 0.92rem;
+  font-weight: 850;
+}
+.warehouse-import-dialog__mapping-header p {
   margin: 0;
   color: var(--app-text-muted);
   font-size: 0.82rem;
   font-weight: 650;
+}
+.warehouse-import-dialog__mapping-source {
+  display: grid;
+  grid-template-columns: minmax(220px, 360px);
+  align-items: end;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--app-primary) 13%, var(--app-border));
+}
+.warehouse-import-dialog__mapping-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 .warehouse-import-dialog__section-heading {
   display: flex;
@@ -429,11 +471,10 @@ async function createOrder(): Promise<void> {
   font-size: 0.78rem;
 }
 .warehouse-import-dialog__checkbox {
-  align-self: end;
   display: flex !important;
-  min-height: 38px;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 .warehouse-import-dialog__preview {
   overflow: auto;
@@ -531,8 +572,17 @@ async function createOrder(): Promise<void> {
 }
 @media (max-width: 760px) {
   .warehouse-import-dialog__grid,
-  .warehouse-import-dialog__mapping-controls {
+  .warehouse-import-dialog__mapping-fields {
     grid-template-columns: 1fr;
+  }
+  .warehouse-import-dialog__mapping-header,
+  .warehouse-import-dialog__mapping-source {
+    align-items: stretch;
+    flex-direction: column;
+    grid-template-columns: 1fr;
+  }
+  .warehouse-import-dialog__checkbox {
+    white-space: normal;
   }
   .warehouse-import-dialog__actions {
     flex-wrap: wrap;
