@@ -5,6 +5,8 @@ import Button from 'primevue/button'
 import Select from 'primevue/select'
 import type { SelectMethods } from 'primevue/select'
 
+import { getInitial } from '@/utils/stringUtils'
+
 type Department = {
   id: number
   slug: string
@@ -27,10 +29,6 @@ const departmentSelect = ref<SelectMethods | null>(null)
 const selectedDepartment = computed(() =>
   props.departments.find((department) => department.slug === props.selectedSlug),
 )
-
-function getInitial(value: string): string {
-  return value.trim().slice(0, 1).toUpperCase()
-}
 
 function selectDepartment(slug: string | null | undefined): void {
   if (slug) emit('select', slug)

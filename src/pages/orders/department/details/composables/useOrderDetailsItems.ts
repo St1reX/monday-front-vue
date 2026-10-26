@@ -5,6 +5,7 @@ import { ApiError } from '@/api/errors'
 import type { ReadyForWarehouseErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { normalizeSearchText } from '@/utils/stringUtils'
 import { useAuthStore } from '@/stores/auth.store'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
@@ -163,16 +164,16 @@ export function useOrderDetailsItems({
   ])
 
   const filteredItems = computed(() => {
-    const query = normalize(filters.search)
+    const query = normalizeSearchText(filters.search)
 
     return items.value
       .filter((item) => {
         const matchesSearch =
           !query ||
-          normalize(item.product.skuCode).includes(query) ||
-          normalize(item.product.model).includes(query) ||
-          normalize(item.notes).includes(query) ||
-          normalize(item.product.manualDimensions).includes(query)
+          normalizeSearchText(item.product.skuCode).includes(query) ||
+          normalizeSearchText(item.product.model).includes(query) ||
+          normalizeSearchText(item.notes).includes(query) ||
+          normalizeSearchText(item.product.manualDimensions).includes(query)
         const matchesStatus = !filters.status || item.status?.code === filters.status
         const matchesLaser = filters.laserId === null || item.laserId === filters.laserId
         const matchesPallet = filters.palletId === null || item.palletId === filters.palletId
@@ -450,12 +451,6 @@ export function useOrderDetailsItems({
 
   function isItemFinished(item: OrderItem): boolean {
     return Boolean(item.finishedAt || item.status?.isTerminal)
-  }
-
-  function normalize(value: unknown): string {
-    return String(value ?? '')
-      .trim()
-      .toLowerCase()
   }
 
   onScopeDispose(() => {
