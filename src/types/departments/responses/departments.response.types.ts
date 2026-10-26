@@ -8,7 +8,7 @@ export type DepartmentResponse = {
   updatedAt: string
 }
 
-export type DepartmentSupervisor = {
+export type DepartmentNotificationRecipient = {
   id: number
   username: string
 }
@@ -24,8 +24,8 @@ export type DepartmentSettings = {
   name: string
   shortcut: string | null
   active: boolean
-  supervisorUserId: number | null
-  supervisor: DepartmentSupervisor | null
+  notificationRecipientUserId: number | null
+  notificationRecipient: DepartmentNotificationRecipient | null
   defaultPrintClientId: number | null
   defaultPrintClient: DepartmentPrintClient | null
   overrideShortageQuantityWithMoq: boolean
@@ -35,6 +35,6 @@ export type DepartmentSettings = {
 
 export type DepartmentSettingsOptions = {
   departments: DepartmentSettings[]
-  supervisors: DepartmentSupervisor[]
+  notificationRecipients: DepartmentNotificationRecipient[]
   printClients: DepartmentPrintClient[]
 }

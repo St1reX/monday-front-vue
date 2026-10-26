@@ -33,7 +33,7 @@ const canEnableAutomaticPrintJob = computed(() => form.defaultPrintClientId !== 
 const missingRequiredSettings = computed(() => {
   const missingSettings: string[] = []
 
-  if (form.supervisorUserId === null) missingSettings.push('opiekuna działu')
+  if (form.notificationRecipientUserId === null) missingSettings.push('odbiorcę ogłoszeń systemowych')
   if (form.defaultPrintClientId === null) missingSettings.push('domyślną drukarkę')
 
   return missingSettings
@@ -60,7 +60,7 @@ function selectDepartment(id: number): void {
 
 <template>
   <main class="departments-admin">
-    <AdminSectionHeader eyebrow="System" title="Ustawienia działów" description="Skonfiguruj opiekuna, drukarkę oraz domyślne zachowanie zgłoszeń braków.">
+    <AdminSectionHeader eyebrow="System" title="Ustawienia działów" description="Skonfiguruj odbiorcę ogłoszeń systemowych, drukarkę oraz domyślne zachowanie zgłoszeń braków.">
       <template #actions><Button
         label="Odśwież"
         severity="secondary"
@@ -114,7 +114,7 @@ function selectDepartment(id: number): void {
               ><strong>{{ department.name }}</strong></span
             >
             <span
-              v-if="!department.supervisorUserId || !department.defaultPrintClientId"
+              v-if="!department.notificationRecipientUserId || !department.defaultPrintClientId"
               class="department-list__status"
               >Wymaga konfiguracji</span
             >
@@ -139,19 +139,19 @@ function selectDepartment(id: number): void {
           <div class="settings-group__heading">
             <CircleUserRound :size="18" />
             <div>
-              <h3>Odpowiedzialność i druk</h3>
+              <h3>Ogłoszenia systemowe i druk</h3>
               <span>Te wartości są wymagane przed zapisaniem ustawień.</span>
             </div>
           </div>
           <div class="settings-fields">
             <label
-              ><span>Opiekun działu</span
+              ><span>Odbiorca ogłoszeń systemowych</span
               ><Select
-                v-model="form.supervisorUserId"
-                :options="settings.supervisors"
+                v-model="form.notificationRecipientUserId"
+                :options="settings.notificationRecipients"
                 option-label="username"
                 option-value="id"
-                placeholder="Wybierz opiekuna"
+                placeholder="Wybierz odbiorcę"
                 fluid
             /></label>
             <label

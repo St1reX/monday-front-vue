@@ -14,11 +14,11 @@ export function useAdminDepartments() {
   const selectedDepartmentId = ref<number | null>(null)
   const settings = ref<DepartmentSettingsOptions>({
     departments: [],
-    supervisors: [],
+    notificationRecipients: [],
     printClients: [],
   })
   const form = reactive({
-    supervisorUserId: null as number | null,
+    notificationRecipientUserId: null as number | null,
     defaultPrintClientId: null as number | null,
     overrideShortageQuantityWithMoq: false,
     autoCreatePrintJobForShortage: false,
@@ -36,13 +36,13 @@ export function useAdminDepartments() {
   const unconfiguredDepartmentsCount = computed(
     () =>
       settings.value.departments.filter(
-        (department) => !department.supervisorUserId || !department.defaultPrintClientId,
+        (department) => !department.notificationRecipientUserId || !department.defaultPrintClientId,
       ).length,
   )
   const canSave = computed(
     () =>
       selectedDepartment.value !== null &&
-      form.supervisorUserId !== null &&
+      form.notificationRecipientUserId !== null &&
       form.defaultPrintClientId !== null,
   )
 
@@ -51,7 +51,7 @@ export function useAdminDepartments() {
     (department) => {
       if (!department) return
 
-      form.supervisorUserId = department.supervisorUserId
+      form.notificationRecipientUserId = department.notificationRecipientUserId
       form.defaultPrintClientId = department.defaultPrintClientId
       form.overrideShortageQuantityWithMoq = department.overrideShortageQuantityWithMoq
       form.autoCreatePrintJobForShortage = department.autoCreatePrintJobForShortage
@@ -75,14 +75,14 @@ export function useAdminDepartments() {
 
   async function saveSettings(): Promise<void> {
     if (!selectedDepartment.value || !canSave.value) {
-      toast.warning('Wybierz opiekuna oraz domyślną drukarkę działu.')
+      toast.warning('Wybierz odbiorcę ogłoszeń systemowych oraz domyślną drukarkę działu.')
       return
     }
 
     isSaving.value = true
     try {
       const department = await departmentsApiClient.updateSettings(selectedDepartment.value.id, {
-        supervisorUserId: form.supervisorUserId,
+        notificationRecipientUserId: form.notificationRecipientUserId,
         defaultPrintClientId: form.defaultPrintClientId,
         overrideShortageQuantityWithMoq: form.overrideShortageQuantityWithMoq,
         autoCreatePrintJobForShortage: form.autoCreatePrintJobForShortage,

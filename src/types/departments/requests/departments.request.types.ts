@@ -1,5 +1,5 @@
 export type UpdateDepartmentSettingsInput = {
-  supervisorUserId: number | null
+  notificationRecipientUserId: number | null
   defaultPrintClientId: number | null
   overrideShortageQuantityWithMoq: boolean
   autoCreatePrintJobForShortage: boolean
