@@ -19,6 +19,7 @@ import {
   Ticket,
   UsersRound,
   Warehouse,
+  Zap,
   type LucideIcon,
 } from '@lucide/vue'
 import ContextMenu from 'primevue/contextmenu'
@@ -58,6 +59,7 @@ import AdminLocationsSection from './sections/locations/AdminLocationsSection.vu
 import AdminLocationsMapSection from './sections/locations/maps/AdminLocationsMapSection.vue'
 import AdminDepartmentsSection from './sections/departments/AdminDepartmentsSection.vue'
 import AdminStatusesSection from './sections/statuses/AdminStatusesSection.vue'
+import AdminLasersSection from './sections/lasers/AdminLasersSection.vue'
 import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
 
@@ -76,6 +78,7 @@ type AdminSection =
   | 'permission-roles'
   | 'departments'
   | 'statuses'
+  | 'lasers'
 
 type AdminNavigationItem = {
   label: string
@@ -164,6 +167,7 @@ const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'Operacje',
     items: [
+      { label: 'Lasery', icon: Zap, section: 'lasers' },
       {
         label: 'Kolejka druku',
         icon: Printer,
@@ -487,6 +491,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
       />
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
       <AdminStatusesSection v-else-if="activeSection === 'statuses'" />
+      <AdminLasersSection v-else-if="activeSection === 'lasers'" />
     </SidebarMain>
 
     <ContextMenu ref="easterEggContextMenu" :model="easterEggContextMenuItems" />

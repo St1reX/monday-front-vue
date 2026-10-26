@@ -1,0 +1,187 @@
+<script setup lang="ts">
+import { computed, reactive, watch } from 'vue'
+import { Settings2 } from '@lucide/vue'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import InputNumber from 'primevue/inputnumber'
+import InputText from 'primevue/inputtext'
+import Textarea from 'primevue/textarea'
+import ToggleSwitch from 'primevue/toggleswitch'
+
+import type { LaserInput } from '@/types/lasers/requests/lasers.request.types'
+import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+
+const props = defineProps<{
+  visible: boolean
+  laser: Laser | null
+  saving: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:visible': [value: boolean]
+  save: [input: LaserInput]
+}>()
+
+const form = reactive<LaserInput>({
+  name: '',
+  description: null,
+  active: true,
+  sortOrder: 0,
+})
+
+const dialogTitle = computed(() => (props.laser ? `Edytuj: ${props.laser.name}` : 'Nowy laser'))
+const submitLabel = computed(() => (props.laser ? 'Zapisz zmiany' : 'Dodaj laser'))
+const canSave = computed(() => form.name.trim().length > 0 && !props.saving)
+
+watch(
+  () => [props.visible, props.laser?.id],
+  ([visible]) => {
+    if (!visible) return
+
+    form.name = props.laser?.name ?? ''
+    form.description = props.laser?.description ?? null
+    form.active = props.laser?.active ?? true
+    form.sortOrder = props.laser?.sortOrder ?? 0
+  },
+)
+
+function submit(): void {
+  if (!canSave.value) return
+
+  emit('save', {
+    name: form.name.trim(),
+    description: form.description?.trim() || null,
+    active: form.active,
+    sortOrder: form.sortOrder,
+  })
+}
+</script>
+
+<template>
+  <Dialog
+    :visible="visible"
+    modal
+    :header="dialogTitle"
+    :style="{ width: 'min(580px, calc(100vw - 32px))' }"
+    @update:visible="emit('update:visible', $event)"
+  >
+    <form class="laser-form" @submit.prevent="submit">
+      <section class="laser-form__section">
+        <div class="laser-form__heading">
+          <Settings2 :size="18" />
+          <div>
+            <h3>Dane lasera</h3>
+            <p>Nazwa jest widoczna podczas przypisywania pozycji i materiałów.</p>
+          </div>
+        </div>
+
+        <label>
+          <span>Nazwa</span>
+          <InputText v-model="form.name" autofocus placeholder="np. Laser Kamionka" />
+        </label>
+        <label>
+          <span>Opis</span>
+          <Textarea
+            v-model="form.description"
+            rows="3"
+            auto-resize
+            placeholder="Opcjonalna informacja o maszynie"
+          />
+        </label>
+        <label>
+          <span>Kolejność wyświetlania</span>
+          <InputNumber v-model="form.sortOrder" :min="0" :use-grouping="false" />
+        </label>
+      </section>
+
+      <section class="laser-form__active">
+        <div>
+          <strong>Aktywny laser</strong>
+          <span>Aktywne lasery można przypisywać do pozycji i materiałów.</span>
+        </div>
+        <ToggleSwitch v-model="form.active" />
+      </section>
+
+      <footer class="laser-form__actions">
+        <Button
+          type="button"
+          label="Anuluj"
+          severity="secondary"
+          outlined
+          @click="emit('update:visible', false)"
+        />
+        <Button type="submit" :label="submitLabel" :disabled="!canSave" :loading="saving" />
+      </footer>
+    </form>
+  </Dialog>
+</template>
+
+<style scoped>
+.laser-form,
+.laser-form__section {
+  display: grid;
+  gap: 18px;
+}
+.laser-form__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.laser-form__heading svg {
+  margin-top: 3px;
+  color: var(--app-primary);
+}
+.laser-form__heading h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 1rem;
+}
+.laser-form__heading p,
+.laser-form__active span {
+  margin: 4px 0 0;
+  color: #69778d;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.laser-form label {
+  display: grid;
+  gap: 7px;
+  color: #43516a;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.laser-form :deep(.p-inputtext),
+.laser-form :deep(.p-textarea),
+.laser-form :deep(.p-inputnumber) {
+  width: 100%;
+}
+.laser-form__active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #e5eaf1;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fafbfd;
+}
+.laser-form__active div {
+  min-width: 0;
+}
+.laser-form__active strong,
+.laser-form__active span {
+  display: block;
+}
+.laser-form__active strong {
+  color: #34435a;
+  font-size: 0.9rem;
+}
+.laser-form__active :deep(.p-toggleswitch) {
+  flex: 0 0 auto;
+}
+.laser-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+</style>
