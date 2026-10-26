@@ -26,17 +26,27 @@ const contextMenuRole = ref<PermissionRole | null>(null)
 const contextMenuItems = computed<MenuItem[]>(() => [
   {
     label: 'Edytuj rolę',
+    disabled: isAdministratorRole(contextMenuRole.value),
     command: () => {
-      if (contextMenuRole.value) permissions.openEditRoleDialog(contextMenuRole.value)
+      if (contextMenuRole.value && !isAdministratorRole(contextMenuRole.value)) {
+        permissions.openEditRoleDialog(contextMenuRole.value)
+      }
     },
   },
   {
     label: 'Usuń rolę',
+    disabled: isAdministratorRole(contextMenuRole.value),
     command: () => {
-      if (contextMenuRole.value) permissions.confirmDeleteRole(contextMenuRole.value)
+      if (contextMenuRole.value && !isAdministratorRole(contextMenuRole.value)) {
+        permissions.confirmDeleteRole(contextMenuRole.value)
+      }
     },
   },
 ])
+
+function isAdministratorRole(role: PermissionRole | null): boolean {
+  return role?.slug === 'administrator'
+}
 
 function openContextMenu(event: DataTableRowContextMenuEvent): void {
   const role = event.data as PermissionRole
@@ -71,7 +81,7 @@ function openContextMenu(event: DataTableRowContextMenuEvent): void {
             <span v-if="!permissions.selectedRole.moduleAccesses.length">Brak przypisanych modułów</span>
           </div>
         </section>
-        <footer class="permissions-details__actions"><Button label="Edytuj" severity="secondary" outlined @click="permissions.openEditRoleDialog(permissions.selectedRole)"><template #icon><Pencil :size="15" /></template></Button><Button severity="danger" outlined aria-label="Usuń rolę" @click="permissions.confirmDeleteRole(permissions.selectedRole)"><template #icon><Trash2 :size="15" /></template></Button></footer>
+        <footer class="permissions-details__actions"><Button label="Edytuj" severity="secondary" outlined :disabled="isAdministratorRole(permissions.selectedRole)" @click="permissions.openEditRoleDialog(permissions.selectedRole)"><template #icon><Pencil :size="15" /></template></Button><Button severity="danger" outlined aria-label="Usuń rolę" :disabled="isAdministratorRole(permissions.selectedRole)" @click="permissions.confirmDeleteRole(permissions.selectedRole)"><template #icon><Trash2 :size="15" /></template></Button></footer>
       </template>
       <div v-else class="permissions-empty">Wybierz rolę z tabeli.</div>
     </aside>
@@ -79,7 +89,7 @@ function openContextMenu(event: DataTableRowContextMenuEvent): void {
 
   <ContextMenu ref="contextMenu" :model="contextMenuItems" class="permissions-context-menu">
     <template #item="{ item, props }">
-      <a v-bind="props.action" class="permissions-context-menu__item" :class="{ 'is-danger': item.label === 'Usuń rolę' }">
+      <a v-bind="props.action" class="permissions-context-menu__item" :class="{ 'is-danger': item.label === 'Usuń rolę', 'is-disabled': item.disabled }">
         <Pencil v-if="item.label === 'Edytuj rolę'" :size="15" />
         <Trash2 v-else :size="15" />
         <span>{{ item.label }}</span>
