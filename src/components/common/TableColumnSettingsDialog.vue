@@ -3,21 +3,28 @@ import { computed, ref, watch } from 'vue'
 import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
 import OrderList from 'primevue/orderlist'
+import Slider from 'primevue/slider'
 import Tag from 'primevue/tag'
 
-import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
+import type {
+  TableColumnDefinition,
+  TableHeightSettings,
+} from '@/composables/ui/tables/useTableColumns'
 
 const props = defineProps<{
   visible: boolean
   columns: readonly TableColumnDefinition[]
   columnOrder: string[]
   visibleColumnKeys: string[]
+  tableHeight?: number
+  tableHeightSettings?: TableHeightSettings
 }>()
 
 const emit = defineEmits<{
   'update:visible': [visible: boolean]
   'update:columnOrder': [columnOrder: string[]]
   'update:visibleColumnKeys': [visibleColumnKeys: string[]]
+  'update:tableHeight': [tableHeight: number]
 }>()
 
 const orderedColumns = ref<TableColumnDefinition[]>([])
@@ -69,6 +76,12 @@ function updateColumnOrder(columns: Array<TableColumnDefinition | undefined>): v
 function updateSelectedColumns(columns: TableColumnDefinition[]): void {
   selectedColumns.value = columns.length ? [columns.at(-1)!] : []
 }
+
+function updateTableHeight(value: number | number[]): void {
+  if (Array.isArray(value)) return
+
+  emit('update:tableHeight', value)
+}
 </script>
 
 <template>
@@ -83,6 +96,24 @@ function updateSelectedColumns(columns: TableColumnDefinition[]): void {
     <div class="table-column-settings-dialog">
       <p>Wybierz widoczne kolumny i ustaw ich kolejność. Ustawienie zapisuje się tylko dla Twojego konta.</p>
 
+      <div
+        v-if="typeof tableHeight === 'number' && tableHeightSettings"
+        class="table-column-settings-dialog__height"
+      >
+        <div>
+          <strong>Wysokość tabeli</strong>
+          <span>{{ tableHeight }} px</span>
+        </div>
+        <Slider
+          :model-value="tableHeight"
+          :min="tableHeightSettings.min"
+          :max="tableHeightSettings.max"
+          :step="tableHeightSettings.step"
+          aria-label="Wysokość tabeli"
+          @update:model-value="updateTableHeight"
+        />
+      </div>
+
       <OrderList
         v-if="visible"
         :key="selectedColumns[0]?.key ?? 'no-selection'"
@@ -95,20 +126,21 @@ function updateSelectedColumns(columns: TableColumnDefinition[]): void {
         @update:selection="updateSelectedColumns"
       >
         <template #option="{ option: column }">
-          <label
+          <div
             class="table-column-settings-dialog__option"
             :class="{ 'is-locked': column.locked }"
-            :for="`table-column-${column.key}`"
           >
-            <Checkbox
-              v-model="selectedColumnKeys"
-              :input-id="`table-column-${column.key}`"
-              :value="column.key"
-              :disabled="column.locked"
-            />
+            <label :for="`table-column-${column.key}`" @click.stop>
+              <Checkbox
+                v-model="selectedColumnKeys"
+                :input-id="`table-column-${column.key}`"
+                :value="column.key"
+                :disabled="column.locked"
+              />
+            </label>
             <span>{{ column.label }}</span>
             <Tag v-if="column.locked" value="Wymagana" severity="secondary" rounded />
-          </label>
+          </div>
         </template>
       </OrderList>
     </div>
@@ -126,6 +158,32 @@ function updateSelectedColumns(columns: TableColumnDefinition[]): void {
   color: var(--app-text-muted);
   font-size: 0.88rem;
   line-height: 1.45;
+}
+
+.table-column-settings-dialog__height {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--color-neutral-50);
+}
+
+.table-column-settings-dialog__height > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.table-column-settings-dialog__height strong {
+  color: var(--app-text);
+  font-size: 0.84rem;
+}
+
+.table-column-settings-dialog__height span {
+  color: var(--app-text-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
 }
 
 .table-column-settings-dialog :deep(.p-orderlist) {

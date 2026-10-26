@@ -33,6 +33,7 @@ const props = defineProps<{
   statusOptions: Array<Option<string | null>>
   userOptions: Array<Option<number | null>>
   columns: TableColumnDefinition[]
+  tableHeight: number
   duplicateProductIds?: ReadonlySet<number>
 }>()
 
@@ -136,7 +137,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
     data-key="id"
     removable-sort
     scrollable
-    scroll-height="calc(100vh - 482px)"
+    :scroll-height="`${tableHeight}px`"
     :row-style="getRowStyle"
     :table-style="{ minWidth: `${tableMinimumWidth}px` }"
     :virtual-scroller-options="virtualScrollerOptions"
@@ -307,7 +308,6 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 
 .order-items-table :deep(.p-datatable-wrapper) {
   min-height: 280px;
-  max-height: calc(100vh - 482px);
   overflow-x: auto;
 }
 

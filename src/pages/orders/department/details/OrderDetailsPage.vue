@@ -41,6 +41,7 @@ import { useOrderItemsPrint } from './composables/useOrderItemsPrint'
 import {
   useTableColumns,
   type TableColumnDefinition,
+  type TableHeightSettings,
 } from '@/composables/ui/tables/useTableColumns'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
@@ -79,9 +80,16 @@ const orderItemsTableColumns: TableColumnDefinition[] = [
   { key: 'notes', label: 'Uwagi' },
   { key: 'actions', label: 'Akcje', locked: true },
 ]
-const { columnOrder, orderedColumns, visibleColumnKeys } = useTableColumns(
+const tableHeightSettings: TableHeightSettings = {
+  min: 300,
+  max: 1000,
+  step: 10,
+  defaultValue: 600,
+}
+const { columnOrder, orderedColumns, visibleColumnKeys, tableHeight } = useTableColumns(
   computed(() => `monday:table-columns:v1:order-items:${authStore.user?.id ?? 'anonymous'}`),
   orderItemsTableColumns,
+  { tableHeight: tableHeightSettings },
 )
 const toast = useAppToast()
 const { printOrderItems } = useOrderItemsPrint()
@@ -534,6 +542,7 @@ async function copySku(skuCode: string): Promise<void> {
           :status-options="statusOptions"
           :user-options="userOptions"
           :columns="orderedColumns"
+          :table-height="tableHeight"
           :duplicate-product-ids="duplicateProductIds"
           @copy-sku="copySku"
           @edit="openEditDialog"
@@ -573,7 +582,9 @@ async function copySku(skuCode: string): Promise<void> {
       v-model:visible="tableColumnsDialogVisible"
       v-model:column-order="columnOrder"
       v-model:visible-column-keys="visibleColumnKeys"
+      v-model:table-height="tableHeight"
       :columns="orderItemsTableColumns"
+      :table-height-settings="tableHeightSettings"
     />
 
     <OrderItemDuplicatesDialog
