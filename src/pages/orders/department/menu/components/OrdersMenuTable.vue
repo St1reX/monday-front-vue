@@ -475,11 +475,11 @@ function isOrderReady(order: Order): boolean {
 
 .orders-table__deadline.is-warn {
   border-left-color: #f59e0b;
-  background: #fffbeb;
+  background: var(--app-warning-bg);
 }
 
 .orders-table__deadline.is-warn span {
-  color: #b45309;
+  color: var(--app-warning);
 }
 
 .orders-table__deadline.is-danger {

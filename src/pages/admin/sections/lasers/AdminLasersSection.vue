@@ -156,7 +156,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   align-content: start;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 .lasers-admin__actions,
 .laser-actions {
@@ -176,8 +176,8 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   grid-template-rows: 1fr 1fr;
   align-items: center;
   padding: 18px;
-  border: 1px solid #e8edf3;
-  border-radius: 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
 }
 .lasers-metrics svg {
@@ -189,12 +189,12 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
 }
 .lasers-metrics strong {
   grid-column: 2;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1.5rem;
 }
 .lasers-metrics__accent {
-  border-color: #dfe4ff !important;
-  background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important;
+  border-color: var(--color-primary-100) !important;
+  background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important;
 }
 .lasers-metrics__accent svg,
 .lasers-metrics__accent strong {
@@ -205,8 +205,8 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
 }
 .lasers-table-card {
   overflow: hidden;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .lasers-table-wrap {
@@ -244,7 +244,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   width: 32px;
   height: 32px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: #edf2ff;
   color: var(--app-primary);
 }

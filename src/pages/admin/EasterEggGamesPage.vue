@@ -335,8 +335,8 @@ onBeforeUnmount(() => currentGame?.destroy())
 .easter-egg-page {
   min-height: 100vh;
   padding: 40px clamp(20px, 5vw, 72px) 64px;
-  background: radial-gradient(circle at 8% 0%, #eef6ff 0, transparent 30rem), #f6f8fb;
-  color: #13213a;
+  background: radial-gradient(circle at 8% 0%, #eef6ff 0, transparent 30rem), var(--app-bg);
+  color: var(--app-text-heading);
 }
 .easter-egg-page__header,
 .game-player__header,
@@ -374,7 +374,7 @@ onBeforeUnmount(() => currentGame?.destroy())
 .easter-egg-page__back,
 .game-player__back {
   border: 1px solid #d9e1ec;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   padding: 10px 14px;
   background: var(--color-white);
   color: #26364f;
@@ -408,7 +408,7 @@ onBeforeUnmount(() => currentGame?.destroy())
 .games-error {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-danger-50);
   color: var(--app-danger);
   font-weight: 600;
@@ -429,7 +429,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   gap: 12px;
   padding: 18px;
   border: 1px solid #e0e6ef;
-  border-radius: 11px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
   color: inherit;
   text-align: left;
@@ -480,7 +480,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   max-width: 1320px !important;
   padding: 24px;
   border: 1px solid #dfe6f0;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
   box-shadow: 0 18px 42px rgba(25, 70, 129, 0.09);
 }
@@ -493,7 +493,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   overflow: auto;
   min-height: 640px;
   padding: 18px;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: #0a101b;
 }
 .game-player__canvas :deep(canvas) {

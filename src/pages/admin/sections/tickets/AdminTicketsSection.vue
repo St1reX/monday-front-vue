@@ -321,8 +321,8 @@ onMounted(() => {
   align-content: start;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
-  color: #13213a;
+  background: var(--app-bg);
+  color: var(--app-text-heading);
 }
 .tickets-admin__header,
 .tickets-workspace__toolbar,
@@ -355,7 +355,7 @@ onMounted(() => {
 }
 .tickets-admin h1 {
   margin: 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.7rem;
   letter-spacing: -0.035em;
 }
@@ -371,8 +371,8 @@ onMounted(() => {
   grid-template-columns: 24px 1fr;
   grid-template-rows: 1fr 1fr;
   align-items: center;
-  border: 1px solid #e8edf3;
-  border-radius: 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
 }
 .tickets-metrics svg {
@@ -387,8 +387,8 @@ onMounted(() => {
   font-size: 1.5rem;
 }
 .tickets-metrics__accent {
-  border-color: #dfe4ff !important;
-  background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important;
+  border-color: var(--color-primary-100) !important;
+  background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important;
 }
 .tickets-metrics__accent svg,
 .tickets-metrics__accent strong,
@@ -399,8 +399,8 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.74);
 }
 .tickets-workspace {
-  border: 1px solid #e8edf3;
-  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
   overflow: hidden;
   background: var(--color-white);
 }
@@ -408,7 +408,7 @@ onMounted(() => {
   justify-content: space-between;
   gap: 20px;
   padding: 20px;
-  border-bottom: 1px solid #e8edf3;
+  border-bottom: 1px solid var(--app-border);
 }
 .tickets-workspace h2 {
   margin: 0 0 4px;
@@ -444,7 +444,7 @@ onMounted(() => {
   gap: 16px;
   padding: 18px;
   overflow-x: auto;
-  background: #f8fafc;
+  background: var(--app-bg);
   min-height: 520px;
 }
 .ticket-column {
@@ -465,7 +465,7 @@ onMounted(() => {
   height: 22px;
   border-radius: 99px;
   color: #657187;
-  background: #e8edf3;
+  background: var(--app-border);
   font-size: 0.73rem;
 }
 .ticket-column__status-dot {
@@ -483,7 +483,7 @@ onMounted(() => {
   width: 100%;
   padding: 15px;
   border: 1px solid #e7ecf2;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
   color: inherit;
   text-align: left;
@@ -510,7 +510,7 @@ onMounted(() => {
 .ticket-card__unanswered {
   padding: 3px 6px;
   border-radius: 4px;
-  background: #e95d55;
+  background: var(--app-danger);
   color: white;
   font-size: 0.65rem;
   font-weight: 700;
@@ -564,7 +564,7 @@ onMounted(() => {
 }
 .ticket-column__empty {
   border: 1px dashed #d9e0e9;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
 }
 .ticket-details__header {
   display: grid;
@@ -602,7 +602,7 @@ onMounted(() => {
   gap: 18px;
   padding: 14px 16px;
   border: 1px solid #e6ebf2;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: #f9fafc;
 }
 .ticket-overview__author,
@@ -675,7 +675,7 @@ onMounted(() => {
 }
 .ticket-message > div {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: #f1f4f8;
 }
 .ticket-message--admin > div {

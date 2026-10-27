@@ -216,7 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   width: min(680px, calc(100vw - 36px));
   overflow: hidden;
   border: 1px solid #1c2432;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: #10151e;
   box-shadow: 0 20px 60px rgba(8, 12, 20, 0.38);
   color: #d9e1ed;
@@ -291,7 +291,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   max-height: 230px;
   overflow: auto;
   padding: 13px 10px;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: #070a0f;
   color: #5af0bd;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

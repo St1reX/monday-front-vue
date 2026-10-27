@@ -530,10 +530,10 @@ function timeToMinutes(time: string): number {
 
 .schedule-page__panel {
   overflow: hidden;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  box-shadow: 0 18px 48px rgba(18, 31, 104, 0.08);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 
 .schedule-page__toolbar {
@@ -559,7 +559,7 @@ function timeToMinutes(time: string): number {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -613,7 +613,7 @@ function timeToMinutes(time: string): number {
   z-index: 2;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.68);
   backdrop-filter: blur(2px);
 }
@@ -665,7 +665,7 @@ function timeToMinutes(time: string): number {
   gap: 7px;
   padding: 18px;
   border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 

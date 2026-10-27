@@ -495,8 +495,8 @@ function logoutFromNavigationDrawer(): void {
   border-bottom: 1px solid rgba(126, 131, 153, 0.2);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(247, 248, 251, 0.72)),
-    radial-gradient(circle at 10% 0%, rgba(18, 31, 104, 0.08), transparent 28rem);
-  box-shadow: 0 12px 34px rgba(18, 31, 104, 0.08);
+    radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--app-primary) 8%, transparent), transparent 28rem);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--app-primary) 8%, transparent);
   backdrop-filter: blur(22px);
 }
 
@@ -611,7 +611,7 @@ function logoutFromNavigationDrawer(): void {
   min-width: 36px;
   padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: var(--app-text-muted);
   cursor: pointer;
@@ -687,7 +687,7 @@ function logoutFromNavigationDrawer(): void {
   width: 28px;
   height: 28px;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   --app-image-fallback-background: transparent;
   --app-image-fallback-color: var(--app-text-soft);
   font-size: 0.78rem;
@@ -726,7 +726,7 @@ function logoutFromNavigationDrawer(): void {
   height: 58px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -759,7 +759,7 @@ function logoutFromNavigationDrawer(): void {
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--app-primary);
   color: var(--color-white);
 }
@@ -794,7 +794,7 @@ function logoutFromNavigationDrawer(): void {
   gap: 12px;
   padding: 0 13px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: transparent;
   color: var(--app-text-soft);
   cursor: pointer;
@@ -821,7 +821,7 @@ function logoutFromNavigationDrawer(): void {
   display: none;
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid rgba(126, 131, 153, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
 }
 
 .app-navigation-drawer__section-title {
@@ -847,7 +847,7 @@ function logoutFromNavigationDrawer(): void {
   width: 100%;
   padding: 0 13px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: transparent;
   color: var(--app-text-soft);
   cursor: pointer;

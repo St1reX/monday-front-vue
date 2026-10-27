@@ -30,6 +30,7 @@ import type { Shortage } from '@/types/shortages/responses/shortages.response.ty
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import { formatDateTimeWithComma as formatDateTime } from '@/utils/date/formatDate'
 import { getAcronym } from '@/utils/formatting/stringUtils'
+import { getStatusColor } from '@/utils/styles/statusUtils'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
@@ -284,7 +285,7 @@ function changePage(event: { first: number; rows: number }): void {
                 <Tag
                   :value="order.status.label"
                   class="warehouse-orders-archive-page__status"
-                  :style="{ backgroundColor: order.status.color || '#607086', color: '#fff' }"
+                  :style="{ backgroundColor: getStatusColor(order.status), color: 'var(--color-white)' }"
                 />
               </td>
               <td class="warehouse-orders-archive-page__date-cell">
@@ -364,10 +365,10 @@ function changePage(event: { first: number; rows: number }): void {
 .warehouse-orders-archive-page__table-wrap {
   overflow: hidden;
   padding: 8px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: linear-gradient(180deg, #f8faff, var(--color-white));
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 table {
   width: 100%;
@@ -393,18 +394,18 @@ tbody tr {
     box-shadow 0.18s ease;
 }
 tbody td {
-  border-top: 1px solid #e8edf5;
-  border-bottom: 1px solid #e8edf5;
+  border-top: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
   background: var(--color-white);
   color: var(--app-text-muted);
   font-weight: 700;
 }
 tbody td:first-child {
-  border-left: 1px solid #e8edf5;
+  border-left: 1px solid var(--app-border);
   border-radius: 10px 0 0 10px;
 }
 tbody td:last-child {
-  border-right: 1px solid #e8edf5;
+  border-right: 1px solid var(--app-border);
   border-radius: 0 10px 10px 0;
 }
 tbody tr:not(.warehouse-orders-archive-page__read-only-row) {
@@ -414,7 +415,7 @@ tbody tr:hover,
 tbody tr:focus {
   transform: translateY(-1px);
   outline: none;
-  box-shadow: 0 8px 18px rgba(18, 31, 104, 0.08);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 tbody tr:hover td,
 tbody tr:focus td {
@@ -441,7 +442,7 @@ td strong {
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid #e5eaf1;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-white);
   box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
   color: var(--app-text-muted);
@@ -504,7 +505,7 @@ td strong {
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary) !important;
 }

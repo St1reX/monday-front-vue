@@ -352,7 +352,7 @@ const engagement = computed(() =>
 .announcements-admin {
   min-height: 100vh;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
   display: grid;
   align-content: start;
   gap: 20px;
@@ -373,7 +373,7 @@ const engagement = computed(() =>
 }
 .announcements-admin__header h1 {
   margin: 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.7rem;
   letter-spacing: -0.035em;
 }
@@ -395,12 +395,12 @@ const engagement = computed(() =>
   column-gap: 11px;
   align-content: center;
   padding: 16px;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .announcement-overview-card--accent {
-  background: linear-gradient(135deg, var(--color-primary-900), #3546a9);
+  background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600));
   border: 0;
   color: var(--color-white);
 }
@@ -410,7 +410,7 @@ const engagement = computed(() =>
   height: 38px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: #edf1ff;
   color: var(--app-primary);
 }
@@ -443,20 +443,20 @@ const engagement = computed(() =>
   min-height: 590px;
   display: grid;
   grid-template-columns: minmax(250px, 0.72fr) minmax(360px, 1.3fr) minmax(245px, 0.72fr);
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
   align-items: stretch;
   overflow: hidden;
 }
 .announcements-stream {
-  border-right: 1px solid #e8ecf3;
+  border-right: 1px solid var(--app-border);
 }
 .announcements-stream__toolbar {
   display: grid;
   gap: 8px;
   padding: 12px;
-  border-bottom: 1px solid #e8ecf3;
+  border-bottom: 1px solid var(--app-border);
 }
 .announcements-stream__toolbar :deep(.p-select) {
   width: 100%;
@@ -530,7 +530,7 @@ const engagement = computed(() =>
   place-items: center;
   align-content: center;
   gap: 10px;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.86rem;
   font-weight: 700;
 }
@@ -577,7 +577,7 @@ const engagement = computed(() =>
   justify-content: space-between;
   gap: 14px;
   padding-bottom: 22px;
-  border-bottom: 1px solid #e8ecf3;
+  border-bottom: 1px solid var(--app-border);
 }
 .announcement-reader__header span {
   color: #7c899e;
@@ -586,7 +586,7 @@ const engagement = computed(() =>
 }
 .announcement-reader h2 {
   margin: 8px 0 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.45rem;
   line-height: 1.22;
 }
@@ -610,7 +610,7 @@ const engagement = computed(() =>
   flex-wrap: wrap;
   gap: 15px;
   padding-top: 16px;
-  border-top: 1px solid #e8ecf3;
+  border-top: 1px solid var(--app-border);
   color: #69788f;
   font-size: 0.8rem;
   font-weight: 750;
@@ -624,7 +624,7 @@ const engagement = computed(() =>
   position: relative;
   min-height: 0;
   padding: 18px;
-  border-left: 1px solid #e8ecf3;
+  border-left: 1px solid var(--app-border);
   background: #fbfcfe;
 }
 .announcement-insights__heading {
@@ -656,7 +656,7 @@ const engagement = computed(() =>
   gap: 12px;
   margin-top: 24px;
   padding: 16px;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-900);
   color: var(--color-white);
 }
@@ -677,14 +677,14 @@ const engagement = computed(() =>
   margin-top: 16px;
   padding: 13px;
   border: 1px solid #e5eaf2;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .announcement-audience {
   margin-top: 16px;
   padding: 13px;
   border: 1px solid #e5eaf2;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .announcement-history__heading {
@@ -802,7 +802,7 @@ const engagement = computed(() =>
   max-height: min(520px, 58vh);
   overflow: auto;
   border: 1px solid #e5eaf2;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
 }
 .announcement-recipients-dialog__table > div {
   display: grid;
@@ -838,7 +838,7 @@ const engagement = computed(() =>
   }
   .announcement-insights {
     grid-column: 1/-1;
-    border-top: 1px solid #e8ecf3;
+    border-top: 1px solid var(--app-border);
     border-left: 0;
   }
   .announcement-insights__loading {
@@ -871,7 +871,7 @@ const engagement = computed(() =>
   .announcements-stream,
   .announcement-insights {
     border: 0;
-    border-bottom: 1px solid #e8ecf3;
+    border-bottom: 1px solid var(--app-border);
   }
   .announcements-list {
     max-height: 300px;

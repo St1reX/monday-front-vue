@@ -175,11 +175,11 @@ function forwardCommentSubmit(
   display: grid;
   gap: 18px;
   padding: 20px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-left: 5px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 
 .announcement-card.is-unread {
@@ -207,7 +207,7 @@ function forwardCommentSubmit(
 .announcement-card__meta span:not(:last-child)::after {
   content: '/';
   margin-left: 8px;
-  opacity: 0.48;
+  opacity: var(--app-opacity-subtle);
 }
 
 .announcement-card h2 {
@@ -310,7 +310,7 @@ function forwardCommentSubmit(
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   color: var(--app-text-muted);
   font-size: 0.82rem;

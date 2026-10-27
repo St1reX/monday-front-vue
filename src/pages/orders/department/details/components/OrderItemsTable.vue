@@ -448,7 +448,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 .order-items-table__image {
   width: 65px;
   height: 45px;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
 }
 
 .order-items-table__image.app-image__placeholder {
@@ -458,7 +458,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 .order-items-table__image-button {
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   cursor: pointer;
 }

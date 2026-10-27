@@ -148,7 +148,7 @@ function submitUpload(): void {
 .laser-dxf-upload__files {
   padding: 12px;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 
@@ -195,7 +195,7 @@ function submitUpload(): void {
   gap: 6px;
   padding: 18px;
   border: 1px dashed rgba(18, 31, 104, 0.32);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(18, 31, 104, 0.04);
   color: var(--app-primary);
   cursor: pointer;

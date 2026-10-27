@@ -288,7 +288,7 @@ const orderTypeOptions = [
 
 .orders-menu-page__table-wrap {
   overflow: hidden;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
   box-shadow: 0 16px 42px rgba(18, 31, 104, 0.07);

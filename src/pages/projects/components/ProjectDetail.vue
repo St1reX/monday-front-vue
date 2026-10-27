@@ -337,10 +337,10 @@ function openGallery(commentId: number): void {
   align-content: start;
   gap: 16px;
   padding: 18px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 
 .project-detail__empty {
@@ -418,7 +418,7 @@ function openGallery(commentId: number): void {
   row-gap: 3px;
   padding: 12px;
   border: 1px solid rgba(126, 131, 153, 0.14);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 
@@ -473,7 +473,7 @@ function openGallery(commentId: number): void {
   gap: 8px;
   padding: 4px 9px 4px 4px;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-soft);
   font-size: 0.82rem;
@@ -485,7 +485,7 @@ function openGallery(commentId: number): void {
   width: 28px;
   height: 28px;
   flex: 0 0 auto;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   object-fit: cover;
 }
 
@@ -504,7 +504,7 @@ function openGallery(commentId: number): void {
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid rgba(126, 131, 153, 0.14);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 
@@ -552,7 +552,7 @@ function openGallery(commentId: number): void {
   max-width: 220px;
   max-height: 160px;
   display: block;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   object-fit: cover;
 }
 
@@ -567,7 +567,7 @@ function openGallery(commentId: number): void {
   width: 72px;
   height: 52px;
   display: block;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   object-fit: cover;
 }
 
@@ -575,7 +575,7 @@ function openGallery(commentId: number): void {
   margin: 0;
   padding: 12px;
   border: 1px dashed rgba(126, 131, 153, 0.24);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   color: var(--app-text-muted);
   font-size: 0.86rem;
   font-weight: 700;
@@ -594,7 +594,7 @@ function openGallery(commentId: number): void {
   gap: 6px;
   padding: 6px;
   border: 1px solid rgba(126, 131, 153, 0.14);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 

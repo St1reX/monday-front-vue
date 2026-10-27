@@ -360,7 +360,7 @@ defineExpose({
 
 .schedule-calendar :deep(.schedule-calendar-event__separator) {
   flex: 0 0 auto;
-  opacity: 0.48;
+  opacity: var(--app-opacity-subtle);
   font-weight: 800;
 }
 

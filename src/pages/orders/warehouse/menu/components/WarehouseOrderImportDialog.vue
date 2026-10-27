@@ -339,7 +339,7 @@ async function createOrder(): Promise<void> {
   margin: 0;
   padding: 13px 15px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 16%, var(--app-border));
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: color-mix(in srgb, var(--app-primary) 5%, var(--color-white));
   color: var(--app-text-soft);
   font-weight: 650;
@@ -350,7 +350,7 @@ async function createOrder(): Promise<void> {
   gap: 14px;
   padding: 18px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
   box-shadow: 0 7px 18px rgba(15, 23, 42, 0.035);
 }
@@ -370,7 +370,7 @@ async function createOrder(): Promise<void> {
   gap: 14px;
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 16%, var(--app-border));
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: color-mix(in srgb, var(--app-primary) 4%, var(--color-white));
 }
 .warehouse-import-dialog__mapping-header {
@@ -455,7 +455,7 @@ async function createOrder(): Promise<void> {
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-muted);
   font-size: 0.84rem;
@@ -481,7 +481,7 @@ async function createOrder(): Promise<void> {
   display: grid;
   gap: 8px;
   padding: 12px;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-soft);
   font-size: 0.8rem;
@@ -494,7 +494,7 @@ async function createOrder(): Promise<void> {
   min-height: 76px;
   padding: 14px;
   border: 1px dashed var(--app-border);
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-muted);
   font-size: 0.84rem;
@@ -560,7 +560,7 @@ async function createOrder(): Promise<void> {
 }
 .warehouse-import-dialog__validate-button:disabled {
   border-color: #cbd5e1 !important;
-  background: #e2e8f0 !important;
+  background: var(--app-border) !important;
   color: var(--app-default-entity-color) !important;
   cursor: not-allowed;
   opacity: 1 !important;

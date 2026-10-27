@@ -39,7 +39,7 @@ const usesAppLayout = computed(() => route.meta.layout === 'app')
   height: 48px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-danger-50);
   color: var(--app-danger);
 }

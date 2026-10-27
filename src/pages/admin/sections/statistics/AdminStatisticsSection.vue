@@ -218,7 +218,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   align-content: start;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 .statistics-page__header {
   display: flex;
@@ -237,7 +237,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 }
 .statistics-page__header h1 {
   margin: 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.7rem;
   letter-spacing: -0.035em;
 }
@@ -281,7 +281,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 .statistics-metrics article,
 .statistics-card {
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: var(--app-surface);
   box-shadow: 0 8px 24px rgba(30, 41, 59, 0.035);
 }
@@ -314,7 +314,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
 }
 .statistics-metrics__icon--primary {
   background: var(--color-primary-50);
@@ -322,15 +322,15 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 }
 .statistics-metrics__icon--blue {
   background: #eef7ff;
-  color: #3285d4;
+  color: var(--app-info);
 }
 .statistics-metrics__icon--green {
   background: #effaf5;
-  color: #2d9a71;
+  color: var(--app-success);
 }
 .statistics-metrics__icon--amber {
   background: #fff7ea;
-  color: #c9821a;
+  color: var(--app-warning);
 }
 .statistics-grid {
   display: grid;
@@ -377,7 +377,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   align-items: center;
   gap: 4px;
   padding: 5px 7px;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #effaf5;
   color: #278764;
   font-size: 0.73rem;
@@ -470,7 +470,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
     font-size: 1.08rem;
   }
 }
-.statistics-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.statistics-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
 .statistics-metrics__accent .statistics-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
 .statistics-metrics__accent small, .statistics-metrics__accent strong, .statistics-metrics__accent em { color: var(--color-white); }
 .statistics-metrics__accent small { color: rgba(255, 255, 255, .74); }

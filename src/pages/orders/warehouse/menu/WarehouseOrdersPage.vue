@@ -34,6 +34,7 @@ import {
 } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 import { getAcronym } from '@/utils/formatting/stringUtils'
+import { getStatusColor } from '@/utils/styles/statusUtils'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
 import { useWarehouseOrdersPage } from './composables/useWarehouseOrdersPage'
@@ -325,7 +326,7 @@ function openDepartmentOrder(
                 </span>
                 <span
                   class="compact-status-pill"
-                  :style="{ backgroundColor: order.status.color || '#607086' }"
+                  :style="{ backgroundColor: getStatusColor(order.status) }"
                   >{{ order.status.label }}</span
                 >
               </td>
@@ -333,7 +334,7 @@ function openDepartmentOrder(
                 <div class="warehouse-progress-line">
                   <AnimatedProgressBar
                     :value="orderProgress(order).percent"
-                    :color="order.status.color || '#607086'"
+                    :color="getStatusColor(order.status)"
                     aria-label="Postęp zamówienia"
                   /><strong>{{ orderProgress(order).percent }}%</strong>
                 </div>
@@ -390,7 +391,7 @@ function openDepartmentOrder(
               </td>
               <td
                 class="warehouse-compact-pallets"
-                :style="{ color: order.status.color || '#607086' }"
+                :style="{ color: getStatusColor(order.status) }"
               >
                 <component :is="order.isSmallOrder ? Package : Boxes" :size="18" /><strong
                   >{{ logisticsProgress(order).ready }} /
@@ -422,7 +423,7 @@ function openDepartmentOrder(
 .warehouse-orders-page__workspace {
   overflow: hidden;
   border: 1px solid #dfe7f0;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
   box-shadow: 0 12px 28px rgb(15 23 42 / 7%);
 }
@@ -481,7 +482,7 @@ function openDepartmentOrder(
   vertical-align: middle;
 }
 .warehouse-compact-table th {
-  background: #f8fafc;
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
@@ -537,7 +538,7 @@ function openDepartmentOrder(
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   border: 1px solid #e5eaf1;
   background: var(--color-white);
   box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
@@ -576,7 +577,7 @@ function openDepartmentOrder(
   border-radius: 999px;
   padding: 0.16rem 0.42rem;
   background: #fff7ed;
-  color: #9a3412;
+  color: var(--app-warning-strong);
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1.2;
@@ -618,7 +619,7 @@ function openDepartmentOrder(
   min-width: 118px;
   max-width: 150px;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 0.55rem 0.72rem;
   color: var(--color-white);
   font-size: 0.82rem;
@@ -685,7 +686,7 @@ function openDepartmentOrder(
   text-align: center;
 }
 .warehouse-progress-department.is-complete {
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   padding-block: 0.22rem;
   background: #ecfdf3;
   box-shadow: inset 0 0 0 1px #bbf7d0;

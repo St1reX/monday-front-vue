@@ -34,7 +34,7 @@ defineProps<{
   animation: admin-section-enter .42s ease-out both;
 }
 .admin-section-header__content p { margin: 0 0 4px; color: var(--app-primary); font-size: .75rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
-.admin-section-header__content h1 { margin: 0; color: #13213a; font-size: 1.7rem; letter-spacing: -.035em; }
+.admin-section-header__content h1 { margin: 0; color: var(--app-text-heading); font-size: 1.7rem; letter-spacing: -.035em; }
 .admin-section-header__content span { display: block; margin-top: 7px; color: var(--app-text-muted); font-size: .9rem; }
 .admin-section-header__actions { display: flex; align-items: center; gap: 10px; }
 @keyframes admin-section-enter {

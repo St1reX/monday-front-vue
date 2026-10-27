@@ -484,7 +484,7 @@ function closeJobDialog(): void {
   align-content: start;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 .print-jobs-admin__header,
 .print-jobs-admin__header-actions,
@@ -520,7 +520,7 @@ function closeJobDialog(): void {
 }
 .print-jobs-admin h1 {
   margin: 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.7rem;
   letter-spacing: -0.035em;
 }
@@ -542,8 +542,8 @@ function closeJobDialog(): void {
   column-gap: 10px;
   align-content: center;
   padding: 15px;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .print-jobs-metrics svg {
@@ -579,8 +579,8 @@ function closeJobDialog(): void {
 .print-clients-panel,
 .print-jobs-list-panel {
   min-width: 0;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .print-clients-panel {
@@ -612,7 +612,7 @@ function closeJobDialog(): void {
   gap: 5px;
   padding: 12px;
   border: 1px solid #e6ebf3;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: #fbfcfe;
   cursor: pointer;
 }
@@ -687,7 +687,7 @@ function closeJobDialog(): void {
 }
 .print-jobs-list-panel__toolbar {
   padding: 16px;
-  border-bottom: 1px solid #e8ecf3;
+  border-bottom: 1px solid var(--app-border);
 }
 .print-jobs-table {
   font-size: 0.84rem;
@@ -705,7 +705,7 @@ function closeJobDialog(): void {
   color: #9aa9bf;
 }
 .print-jobs-table__empty strong {
-  color: #43516a;
+  color: var(--app-text-muted);
   font-size: 0.94rem;
 }
 .print-job-title {
@@ -745,7 +745,7 @@ function closeJobDialog(): void {
   height: 31px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #eef2ff;
   color: var(--app-primary);
 }
@@ -753,7 +753,7 @@ function closeJobDialog(): void {
   background: #dfe6ff;
 }
 .print-job-no-file {
-  opacity: 0.72;
+  opacity: var(--app-opacity-muted);
   font-size: 0.66rem;
   font-weight: 700;
   white-space: nowrap;
@@ -777,7 +777,7 @@ function closeJobDialog(): void {
 }
 .print-jobs-form__heading h3 {
   margin: 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1rem;
 }
 .print-jobs-form__heading p {
@@ -811,8 +811,8 @@ function closeJobDialog(): void {
   justify-content: space-between;
   padding: 12px;
   border: 1px solid #e1e7f0;
-  border-radius: 8px;
-  background: #f8fafc;
+  border-radius: var(--app-radius-md);
+  background: var(--app-bg);
 }
 .print-jobs-form__actions {
   justify-content: end;
@@ -820,9 +820,9 @@ function closeJobDialog(): void {
 }
 .print-job-upload {
   border: 1px dashed #cbd7e7;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 13px;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 .print-job-upload :deep(.p-fileupload-header),
 .print-job-upload :deep(.p-fileupload-content) {
@@ -839,7 +839,7 @@ function closeJobDialog(): void {
   gap: 9px;
   padding: 10px;
   border: 1px solid #dce4ef;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-white);
 }
 .print-job-upload :deep(.p-fileupload-file-info),

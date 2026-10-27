@@ -236,7 +236,7 @@ function getCoordinates(location: LocationResponse): string | null {
   align-content: start;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 
 .locations-admin__header,
@@ -266,7 +266,7 @@ function getCoordinates(location: LocationResponse): string | null {
 
 .locations-admin__header h1 {
   margin: 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.7rem;
   letter-spacing: -0.035em;
 }
@@ -294,8 +294,8 @@ function getCoordinates(location: LocationResponse): string | null {
   display: grid;
   gap: 7px;
   align-content: center;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 15px;
   background: var(--color-white);
 }
@@ -325,8 +325,8 @@ function getCoordinates(location: LocationResponse): string | null {
 .locations-list-panel,
 .location-details {
   min-width: 0;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 
@@ -336,7 +336,7 @@ function getCoordinates(location: LocationResponse): string | null {
 
 .locations-list-panel__toolbar {
   padding: 14px;
-  border-bottom: 1px solid #e4e9f2;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .locations-search {
@@ -350,7 +350,7 @@ function getCoordinates(location: LocationResponse): string | null {
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: #7c8ba1;
+  color: var(--app-text-muted);
 }
 
 .locations-search :deep(.p-inputtext) {
@@ -371,8 +371,8 @@ function getCoordinates(location: LocationResponse): string | null {
   min-width: 0;
   display: grid;
   gap: 16px;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 14px;
   background: var(--color-white);
   cursor: pointer;
@@ -401,7 +401,7 @@ function getCoordinates(location: LocationResponse): string | null {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: #eef0ff;
   color: var(--app-primary);
 }
@@ -425,7 +425,7 @@ function getCoordinates(location: LocationResponse): string | null {
 .location-card__heading h2 {
   margin: 0;
   overflow: hidden;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 0.97rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -480,14 +480,14 @@ function getCoordinates(location: LocationResponse): string | null {
   place-items: center;
   align-content: center;
   gap: 9px;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.83rem;
   font-weight: 650;
   text-align: center;
 }
 
 .locations-state strong {
-  color: #43516a;
+  color: var(--app-text-muted);
   font-size: 0.94rem;
 }
 
@@ -510,7 +510,7 @@ function getCoordinates(location: LocationResponse): string | null {
 
 .location-details__hero h2 {
   margin: 6px 0 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1.1rem;
 }
 
@@ -561,7 +561,7 @@ function getCoordinates(location: LocationResponse): string | null {
 .location-details__meta div {
   min-width: 0;
   border: 1px solid #e4eaf3;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   padding: 9px;
   background: #f9fafc;
 }
@@ -615,7 +615,7 @@ function getCoordinates(location: LocationResponse): string | null {
     grid-template-columns: 1fr;
   }
 }
-.locations-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.locations-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
 .locations-metrics__accent svg, .locations-metrics__accent span, .locations-metrics__accent strong { color: var(--color-white); }
 .locations-metrics__accent span { color: rgba(255, 255, 255, .74); }
 </style>

@@ -329,7 +329,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   align-items: end;
   padding: clamp(26px, 4vw, 44px);
   border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background:
     linear-gradient(
       115deg,
@@ -373,10 +373,10 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
 
 .settings-page__card {
   overflow: hidden;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  box-shadow: 0 18px 48px rgba(18, 31, 104, 0.08);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 
 .settings-page__card-header {
@@ -394,7 +394,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -492,7 +492,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   gap: 5px;
   padding: 14px;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 
@@ -523,7 +523,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   min-height: 48px;
   padding: 9px 10px;
   border: 1px solid rgba(18, 31, 104, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background:
     linear-gradient(135deg, rgba(18, 31, 104, 0.06), rgba(255, 255, 255, 0.92)), var(--color-white);
   box-shadow: 0 10px 22px rgba(18, 31, 104, 0.06);
@@ -534,7 +534,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--app-primary);
   color: var(--color-white);
   box-shadow: 0 10px 18px rgba(18, 31, 104, 0.16);

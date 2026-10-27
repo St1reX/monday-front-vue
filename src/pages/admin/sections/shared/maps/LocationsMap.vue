@@ -201,7 +201,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: #e8edf3;
+  background: var(--app-border);
 }
 
 .locations-map__canvas {
@@ -215,7 +215,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   width: min(320px, calc(100% - 36px));
   transform: translate(-50%, -50%);
   border: 1px solid #dce4ef;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 13px 15px;
   background: rgba(255, 255, 255, 0.94);
   color: #607089;
@@ -271,7 +271,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
 }
 
 :global(.maplibregl-popup-content) {
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 13px 14px;
   box-shadow: 0 10px 30px rgba(31, 45, 61, 0.18);
 }

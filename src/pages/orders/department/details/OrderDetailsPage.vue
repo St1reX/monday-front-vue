@@ -681,7 +681,7 @@ async function copySku(skuCode: string): Promise<void> {
 .order-details-page__table-wrap,
 .order-details-page__workbench,
 .order-details-page__meta {
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
   box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
@@ -743,7 +743,7 @@ async function copySku(skuCode: string): Promise<void> {
   gap: 7px;
   padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: var(--app-text-muted);
   cursor: pointer;
@@ -854,7 +854,7 @@ async function copySku(skuCode: string): Promise<void> {
 
 .order-details-page__action-card:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: var(--app-opacity-disabled);
 }
 
 .order-details-page__action-card.is-success svg {

@@ -183,15 +183,15 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
 <style scoped>
 .rolls-panel {
   overflow: hidden;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .rolls-panel__toolbar {
   display: flex;
   gap: 14px;
   padding: 14px;
-  border-bottom: 1px solid #e4e9f2;
+  border-bottom: 1px solid var(--app-border);
 }
 .rolls-panel__filters {
   display: flex;
@@ -209,7 +209,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: #7c8ba1;
+  color: var(--app-text-muted);
 }
 .rolls-search :deep(.p-inputtext) {
   width: 100%;
@@ -245,7 +245,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   white-space: nowrap;
 }
 .rolls-table td > strong {
-  color: #172033;
+  color: var(--app-text-heading);
 }
 .rolls-table td small {
   display: block;

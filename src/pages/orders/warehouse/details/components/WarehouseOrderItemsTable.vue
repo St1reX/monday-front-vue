@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 
 import type { WarehouseOrderItem } from '@/types/warehouse/responses/warehouse.response.types'
 import { warehouseItemStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { getStatusColor } from '@/utils/styles/statusUtils'
 import { getWarehouseContainerNames } from '../utils/warehouseContainerNames'
 
 const props = defineProps<{
@@ -83,7 +84,7 @@ const emit = defineEmits<{
       <template #body="{ data }">
         <Tag
           :value="data.status.label"
-          :style="{ backgroundColor: data.status.color || '#607086' }"
+          :style="{ backgroundColor: getStatusColor(data.status) }"
           class="warehouse-item-status"
         />
         <small v-if="data.errorReason" class="warehouse-item-error">{{ data.errorReason }}</small>
@@ -152,7 +153,7 @@ const emit = defineEmits<{
 }
 .warehouse-order-items-table :deep(.p-paginator) {
   gap: 0.3rem;
-  border-top: 1px solid var(--app-border-color, #e2e8f0);
+  border-top: 1px solid var(--app-border-color, var(--app-border));
   padding: 0.75rem;
 }
 
@@ -191,9 +192,9 @@ small {
   grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px;
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid var(--app-border-color, #e2e8f0);
-  border-radius: 8px;
-  background: #f8fafc;
+  border: 1px solid var(--app-border-color, var(--app-border));
+  border-radius: var(--app-radius-md);
+  background: var(--app-bg);
   text-align: left;
 }
 .item-action {
@@ -203,10 +204,10 @@ small {
   justify-content: center;
   gap: 0.35rem;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   padding: 0.42rem 0.58rem;
   background: var(--color-white);
-  color: var(--app-text-color, #172033);
+  color: var(--app-text-color, var(--app-text-heading));
   font: inherit;
   font-size: 0.78rem;
   font-weight: 800;
@@ -220,7 +221,7 @@ small {
 }
 .item-action:disabled {
   cursor: default;
-  background: #e2e8f0;
+  background: var(--app-border);
   color: #94a3b8;
 }
 .item-menu-button {
@@ -229,9 +230,9 @@ small {
   height: 38px;
   place-items: center;
   border: 1px solid var(--app-border-color, #cbd5e1);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  color: var(--app-text-color, #172033);
+  color: var(--app-text-color, var(--app-text-heading));
   cursor: pointer;
 }
 </style>

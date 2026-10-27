@@ -33,7 +33,7 @@ defineProps<{
   gap: 1rem;
   padding: 24px;
   border: 1px solid #dfe7f0;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: linear-gradient(120deg, var(--color-white) 0%, #f7faff 100%);
   box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
 }
@@ -50,7 +50,7 @@ defineProps<{
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: var(--app-primary);
   color: var(--color-white);
   box-shadow: 0 8px 16px color-mix(in srgb, var(--app-primary) 26%, transparent);

@@ -176,7 +176,7 @@ function submitReply(commentId: number): void {
   gap: 12px;
   padding: 14px;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: linear-gradient(180deg, var(--color-neutral-50), rgba(255, 255, 255, 0.78));
 }
 
@@ -230,7 +230,7 @@ function submitReply(commentId: number): void {
 .announcement-comments__avatar {
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: var(--app-primary);
   color: var(--color-white);
   font-size: 0.76rem;
@@ -241,7 +241,7 @@ function submitReply(commentId: number): void {
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid rgba(126, 131, 153, 0.14);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 
@@ -288,7 +288,7 @@ function submitReply(commentId: number): void {
   margin: 0;
   padding: 12px;
   border: 1px dashed rgba(126, 131, 153, 0.24);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   color: var(--app-text-muted);
   font-size: 0.86rem;
   font-weight: 700;

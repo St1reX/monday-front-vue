@@ -21,6 +21,7 @@ import type {
   WarehouseOrderItem,
   WarehousePallet,
 } from '@/types/warehouse/responses/warehouse.response.types'
+import { getStatusColor } from '@/utils/styles/statusUtils'
 
 const visible = defineModel<boolean>('visible', { required: true })
 
@@ -147,7 +148,7 @@ function addErrorItemToPallet(): void {
         </div>
         <Tag
           :value="item.status.label"
-          :style="{ backgroundColor: item.status.color || '#607086' }"
+          :style="{ backgroundColor: getStatusColor(item.status) }"
           class="warehouse-order-item-actions-dialog__status"
         />
       </header>
@@ -206,7 +207,7 @@ function addErrorItemToPallet(): void {
   align-items: center;
   padding: 0.85rem;
   border: 1px solid #dce4ee;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: linear-gradient(135deg, #f8fbff, var(--color-white));
 }
 .warehouse-order-item-actions-dialog__icon {
@@ -215,7 +216,7 @@ function addErrorItemToPallet(): void {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-100);
   color: var(--app-primary);
   line-height: 0;
@@ -230,7 +231,7 @@ function addErrorItemToPallet(): void {
   white-space: nowrap;
 }
 .warehouse-order-item-actions-dialog__summary strong { color: #0b2742; font-size: 0.95rem; }
-.warehouse-order-item-actions-dialog__summary span { margin-top: 0.12rem; color: #607086; font-size: 0.81rem; font-weight: 700; }
+.warehouse-order-item-actions-dialog__summary span { margin-top: 0.12rem; color: var(--app-text-muted); font-size: 0.81rem; font-weight: 700; }
 .warehouse-order-item-actions-dialog__summary small { margin-top: 0.24rem; color: #8492a5; font-size: 0.72rem; font-weight: 750; }
 .warehouse-order-item-actions-dialog__status,
 .warehouse-order-item-actions-dialog__status :deep(.p-tag-label) { color: var(--color-white) !important; font-weight: 800; white-space: nowrap; }
@@ -245,7 +246,7 @@ function addErrorItemToPallet(): void {
   gap: 1rem;
   align-items: center;
   border: 1px solid #fecaca;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 0.85rem;
   background: #fff8f8;
 }

@@ -32,6 +32,7 @@ import { warehouseAccess } from '@/constants/access'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
 import { formatDate, formatDateTimeWithComma as formatDateTime } from '@/utils/date/formatDate'
+import { getStatusColor } from '@/utils/styles/statusUtils'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemActionsDialog from './components/WarehouseOrderItemActionsDialog.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'
@@ -288,7 +289,7 @@ function goToPacking(): void {
               <p>Aktualny status</p>
               <Tag
                 :value="order.status.label"
-                :style="{ backgroundColor: order.status.color || '#607086', color: '#fff' }"
+                :style="{ backgroundColor: getStatusColor(order.status), color: 'var(--color-white)' }"
                 class="warehouse-order-details-page__status-pill"
               />
             </div>
@@ -639,8 +640,8 @@ function goToPacking(): void {
 <style scoped>
 .warehouse-order-details-page {
   --warehouse-detail-border: #dce4ee;
-  --warehouse-detail-border-soft: #e8edf5;
-  --warehouse-detail-muted: #607086;
+  --warehouse-detail-border-soft: var(--app-border);
+  --warehouse-detail-muted: var(--app-text-muted);
   --warehouse-detail-text: #0b2742;
   display: grid;
   gap: 1.15rem;
@@ -656,7 +657,7 @@ function goToPacking(): void {
   min-width: 0;
   overflow: hidden;
   border: 1px solid #dfe7f0;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
   box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
 }
@@ -742,7 +743,7 @@ function goToPacking(): void {
   border: 1px solid var(--warehouse-detail-border-soft);
   border-radius: 999px;
   padding: 0.35rem 0.55rem;
-  background: #f7f9fc;
+  background: var(--app-bg);
   color: var(--warehouse-detail-muted);
   font-size: 0.78rem;
   font-weight: 700;
@@ -753,7 +754,7 @@ function goToPacking(): void {
 .warehouse-order-details-page__meta-badge.is-mode {
   border-color: #fed7aa;
   background: #fff7ed;
-  color: #9a3412;
+  color: var(--app-warning-strong);
 }
 .warehouse-order-details-page__no-pallets {
   display: grid;
@@ -763,17 +764,17 @@ function goToPacking(): void {
   margin-bottom: 1rem;
   border: 1px solid #fecaca;
   border-left: 5px solid #ef4444;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 0.95rem;
   background: #fff7f7;
-  color: #7f1d1d;
+  color: var(--app-danger-strong);
 }
 .warehouse-order-details-page__no-pallets > span {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: #fee2e2;
   color: #b91c1c;
 }
@@ -795,7 +796,7 @@ function goToPacking(): void {
   align-items: center;
   margin-bottom: 1rem;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 0.9rem 1rem;
   background: linear-gradient(180deg, var(--color-white), #f7faff);
 }
@@ -824,9 +825,9 @@ function goToPacking(): void {
   align-items: center;
   margin-bottom: 1rem;
   border: 1px solid #fde68a;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 0.85rem;
-  background: #fffbeb;
+  background: var(--app-warning-bg);
   color: #92400e;
 }
 .warehouse-order-details-page__deadline.is-ok {
@@ -841,7 +842,7 @@ function goToPacking(): void {
 }
 .warehouse-order-details-page__deadline.is-muted {
   border-color: var(--warehouse-detail-border-soft);
-  background: #f7f9fc;
+  background: var(--app-bg);
   color: var(--warehouse-detail-muted);
 }
 .warehouse-order-details-page__deadline > span {
@@ -850,7 +851,7 @@ function goToPacking(): void {
   width: 52px;
   height: 52px;
   border: 1px solid currentColor;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgb(255 255 255 / 68%);
 }
 .warehouse-order-details-page__deadline small {
@@ -881,9 +882,9 @@ function goToPacking(): void {
   gap: 0.75rem;
   align-items: center;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 0.85rem;
-  background: #f7f9fc;
+  background: var(--app-bg);
 }
 .warehouse-order-details-page__stats-grid article > span {
   display: grid;
@@ -891,7 +892,7 @@ function goToPacking(): void {
   width: 52px;
   height: 52px;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
   color: var(--warehouse-detail-text);
 }
@@ -937,7 +938,7 @@ function goToPacking(): void {
     border-color 0.15s ease;
 }
 .warehouse-order-details-page__tab:hover {
-  background: #f7f9fc;
+  background: var(--app-bg);
   color: var(--warehouse-detail-text);
 }
 .warehouse-order-details-page__tab.is-active {
@@ -998,7 +999,7 @@ function goToPacking(): void {
   height: 38px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -1029,7 +1030,7 @@ function goToPacking(): void {
   gap: 1rem;
   margin-top: 0.5rem;
   border: 1px solid #fecaca;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 1rem;
   background: #fff7f7;
 }
@@ -1053,9 +1054,9 @@ function goToPacking(): void {
   align-items: center;
   margin: 1.15rem 1.25rem 1rem;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 0.75rem;
-  background: #f7f9fc;
+  background: var(--app-bg);
 }
 .warehouse-order-details-page__filters > label {
   display: flex;
@@ -1063,7 +1064,7 @@ function goToPacking(): void {
   gap: 0.5rem;
   min-width: 0;
   border: 1px solid var(--warehouse-detail-border);
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   padding: 0 0.7rem;
   background: var(--color-white);
 }
@@ -1085,7 +1086,7 @@ function goToPacking(): void {
   overflow: auto;
   margin: 0 1.25rem 1.25rem;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
 }
 .warehouse-order-details-page__empty-state {
   display: grid;
@@ -1094,7 +1095,7 @@ function goToPacking(): void {
   min-height: 220px;
   margin: 0 1.25rem 1.25rem;
   border: 1px dashed var(--warehouse-detail-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   padding: 2rem 1rem;
   color: var(--warehouse-detail-muted);
   text-align: center;
@@ -1129,7 +1130,7 @@ function goToPacking(): void {
   align-items: center;
   padding: 0.8rem;
   border: 1px solid var(--color-primary-200);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -1165,7 +1166,7 @@ function goToPacking(): void {
   width: 100%;
   padding: 0.75rem;
   border: 1px solid var(--warehouse-detail-border);
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
   color: var(--warehouse-detail-text);
   text-align: left;
@@ -1203,7 +1204,7 @@ function goToPacking(): void {
   width: 38px;
   height: 38px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-100);
   color: var(--app-primary);
 }
@@ -1211,7 +1212,7 @@ function goToPacking(): void {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #e2e8f0;
+  background: var(--app-border);
   color: transparent;
   font-size: 0.8rem;
   font-weight: 900;
@@ -1232,9 +1233,9 @@ function goToPacking(): void {
   align-items: center;
   justify-content: space-between;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 0.75rem;
-  background: #f7f9fc;
+  background: var(--app-bg);
   color: var(--warehouse-detail-muted);
   font-weight: 700;
 }
@@ -1254,7 +1255,7 @@ function goToPacking(): void {
   width: 100%;
   min-height: 44px;
   border: 2px solid var(--app-primary);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 0.55rem 0.7rem;
   background: var(--color-white);
   color: var(--warehouse-detail-text);

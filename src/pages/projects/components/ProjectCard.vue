@@ -80,9 +80,9 @@ const emit = defineEmits<{
   display: grid;
   gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-left: 4px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
   color: var(--app-text);
   cursor: pointer;
@@ -191,7 +191,7 @@ const emit = defineEmits<{
   flex: 0 0 auto;
   margin-left: -5px;
   border: 2px solid var(--color-white);
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   object-fit: cover;
 }
 

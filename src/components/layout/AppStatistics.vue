@@ -65,8 +65,8 @@ function parseStatisticValue(value: Statistic['value'] | undefined): {
   gap: 0.75rem;
   align-items: center;
   padding: 0.85rem 0.95rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
   box-shadow: 0 4px 12px rgb(15 23 42 / 3%);
   animation: app-statistics-enter .42s ease-out both;
@@ -79,7 +79,7 @@ function parseStatisticValue(value: Statistic['value'] | undefined): {
   height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }

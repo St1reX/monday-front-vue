@@ -320,7 +320,7 @@ watch(visible, (isVisible) => {
   gap: 16px;
   min-height: 270px;
   padding: 18px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-neutral-50);
 }

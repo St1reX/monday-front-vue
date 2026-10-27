@@ -136,7 +136,7 @@ function confirmAction(): void {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }

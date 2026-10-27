@@ -63,12 +63,12 @@ const contentStyle = computed(() => ({
   height: auto !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .app-image-preview-dialog__content :deep(.app-image__placeholder) {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 </style>

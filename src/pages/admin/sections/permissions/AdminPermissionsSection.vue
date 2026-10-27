@@ -57,19 +57,19 @@ const statisticItems = computed(() => [
   display: grid;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 .permissions-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(310px, 0.38fr);
   overflow: hidden;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 .permissions-list {
   min-width: 0;
-  border-right: 1px solid #e8ecf3;
+  border-right: 1px solid var(--app-border);
 }
 .permissions-list__heading {
   display: flex;
@@ -77,7 +77,7 @@ const statisticItems = computed(() => [
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border-bottom: 1px solid #e8ecf3;
+  border-bottom: 1px solid var(--app-border);
 }
 .permissions-list__heading p,
 .permissions-details__header > p {
@@ -108,7 +108,7 @@ const statisticItems = computed(() => [
   flex: 1;
   padding: 0 10px;
   border: 1px solid #dde4ee;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   color: #8491a5;
 }
 .permissions-list__filters .p-inputtext {
@@ -139,8 +139,8 @@ const statisticItems = computed(() => [
   display: grid;
   gap: 10px;
   padding: 14px;
-  border: 1px solid #e4e9f2;
-  border-radius: 9px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.82);
 }
 .permissions-details__header .p-tag {
@@ -157,7 +157,7 @@ const statisticItems = computed(() => [
   justify-content: space-between;
   gap: 10px;
   margin: 0;
-  color: #43516a;
+  color: var(--app-text-muted);
   font-size: 0.82rem;
 }
 .permissions-details__actions,
@@ -176,8 +176,8 @@ const statisticItems = computed(() => [
   gap: 6px;
 }
 .permissions-details .permission-module-tag.p-tag {
-  border: 1px solid #e4e9f2;
-  background: #f7f9fc;
+  border: 1px solid var(--app-border);
+  background: var(--app-bg);
   color: #5d6b80;
   font-size: 0.75rem;
   font-weight: 650;
@@ -262,7 +262,7 @@ const statisticItems = computed(() => [
   }
   .permissions-list {
     border-right: 0;
-    border-bottom: 1px solid #e8ecf3;
+    border-bottom: 1px solid var(--app-border);
   }
   .permissions-list__heading {
     align-items: flex-start;

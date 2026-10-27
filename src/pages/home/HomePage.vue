@@ -325,7 +325,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   overflow: hidden;
   padding: clamp(28px, 5vw, 54px);
   border: 1px solid rgba(18, 31, 104, 0.12);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background:
     linear-gradient(
       115deg,
@@ -377,7 +377,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   column-gap: 12px;
   padding: 14px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -441,12 +441,12 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   gap: 22px;
   overflow: hidden;
   padding: 20px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
   color: var(--app-text);
   text-decoration: none;
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
   transition:
     transform 0.18s ease,
     border-color 0.18s ease,
@@ -456,7 +456,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 .home-page__tile:hover {
   transform: translateY(-4px);
   border-color: rgba(18, 31, 104, 0.2);
-  box-shadow: 0 24px 58px rgba(18, 31, 104, 0.14);
+  box-shadow: var(--app-shadow-lg);
 }
 
 .home-page__tile-icon {
@@ -464,7 +464,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   height: 54px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
 }
 
 .home-page__tile.is-blue .home-page__tile-icon {
@@ -508,7 +508,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 .home-page__tile-action {
   width: max-content;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
   font-size: 0.78rem;
@@ -517,7 +517,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 
 .home-page__tile.is-disabled {
   pointer-events: none;
-  opacity: 0.48;
+  opacity: var(--app-opacity-subtle);
   filter: grayscale(0.55);
 }
 

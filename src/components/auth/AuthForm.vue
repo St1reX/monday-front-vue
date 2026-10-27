@@ -195,7 +195,7 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
   min-height: 52px;
   margin-top: 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: linear-gradient(
     135deg,
     var(--color-primary-950),

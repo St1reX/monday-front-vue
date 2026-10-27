@@ -128,7 +128,7 @@ const sourceLabel = computed(() => {
   gap: 3px;
   padding: 11px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--app-surface-soft);
 }
 

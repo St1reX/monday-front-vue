@@ -193,7 +193,7 @@ function getHealthSeverity(
   align-items: center;
   padding: 14px;
   border: 1px solid rgba(18, 31, 104, 0.14);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background:
     linear-gradient(135deg, rgba(18, 31, 104, 0.07), rgba(255, 255, 255, 0.86)),
     var(--color-neutral-50);
@@ -204,7 +204,7 @@ function getHealthSeverity(
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -249,7 +249,7 @@ function getHealthSeverity(
   align-items: center;
   padding: 13px;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 

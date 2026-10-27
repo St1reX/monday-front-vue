@@ -251,10 +251,10 @@ function hasItemImage(item: LaserQueueItem): boolean {
   align-content: start;
   gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 
 .laser-section-header,
@@ -290,15 +290,15 @@ function hasItemImage(item: LaserQueueItem): boolean {
   min-height: 180px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.74);
 }
 
 .laser-order {
   overflow: hidden;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 
@@ -354,7 +354,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
 
 .laser-order__date.is-warning {
   background: rgba(245, 158, 11, 0.13);
-  color: #b45309;
+  color: var(--app-warning);
 }
 
 .laser-order__date.is-danger {
@@ -390,7 +390,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   place-items: center;
   overflow: hidden;
   border: 1px solid rgba(126, 131, 153, 0.22);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-muted);
   cursor: pointer;
@@ -471,7 +471,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   max-width: 100%;
   padding: 0 9px;
   border: 1px solid rgba(126, 131, 153, 0.2);
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-neutral-50);
   color: var(--app-text);
   font-size: 0.8rem;
@@ -508,7 +508,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid rgba(126, 131, 153, 0.17);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(248, 250, 252, 0.88);
 }
 

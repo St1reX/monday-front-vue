@@ -523,7 +523,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 0.91rem;
   font-weight: 600;
 }
@@ -558,7 +558,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 
 .admin-sidebar__item:disabled {
   cursor: default;
-  opacity: 0.48;
+  opacity: var(--app-opacity-subtle);
 }
 
 .admin-sidebar__item svg {

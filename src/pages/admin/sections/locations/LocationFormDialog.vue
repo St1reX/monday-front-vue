@@ -249,7 +249,7 @@ function submit(): void {
 
 .location-form__heading h3 {
   margin: 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1rem;
 }
 
@@ -284,7 +284,7 @@ function submit(): void {
   min-width: 0;
   display: grid;
   gap: 7px;
-  color: #43516a;
+  color: var(--app-text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }

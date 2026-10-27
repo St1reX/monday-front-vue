@@ -87,9 +87,9 @@ function selectSource(source: ArchiveSource | null | undefined): void {
   min-height: 68px;
   padding: 12px 14px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
-  box-shadow: 0 8px 20px rgb(15 23 42 / 5%);
+  box-shadow: var(--app-shadow-sm);
 }
 .archive-source-picker__icon {
   width: 36px;
@@ -97,7 +97,7 @@ function selectSource(source: ArchiveSource | null | undefined): void {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }

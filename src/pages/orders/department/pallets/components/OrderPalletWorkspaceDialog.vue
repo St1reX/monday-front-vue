@@ -368,7 +368,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 .order-pallet-workspace__items,
 .order-pallet-workspace__external,
 .order-pallet-workspace__warehouse {
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
   box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
@@ -500,7 +500,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   align-content: start;
   gap: 7px;
   padding: 6px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
 }
@@ -514,7 +514,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   gap: 10px;
   padding: 10px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: transparent;
   color: var(--app-text-muted);
   text-align: left;

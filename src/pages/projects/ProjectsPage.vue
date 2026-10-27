@@ -169,10 +169,10 @@ const {
   align-items: center;
   gap: 14px;
   padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 
 .projects-page__search {
@@ -203,10 +203,10 @@ const {
   align-content: start;
   gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.74);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 
 .projects-page__list-header,
@@ -249,8 +249,8 @@ const {
   min-height: 240px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.74);
 }
 

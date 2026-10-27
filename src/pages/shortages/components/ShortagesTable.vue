@@ -446,7 +446,7 @@ function isShortageLocked(shortage: Shortage): boolean {
   min-height: 34px;
   padding: 7px 10px;
   border-left: 4px solid currentColor;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   font-size: 0.8rem;
   font-weight: 850;
 }
@@ -539,7 +539,7 @@ function isShortageLocked(shortage: Shortage): boolean {
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: var(--app-text-muted);
   cursor: pointer;
@@ -556,7 +556,7 @@ function isShortageLocked(shortage: Shortage): boolean {
   max-width: 65px;
   max-height: 45px;
   display: block;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   object-fit: contain;
 }
 
@@ -604,7 +604,7 @@ function isShortageLocked(shortage: Shortage): boolean {
   justify-content: center;
   position: relative;
   border: 1px solid rgba(18, 31, 104, 0.18);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }

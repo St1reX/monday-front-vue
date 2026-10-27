@@ -357,7 +357,7 @@ function scheduleNextScene(): void {
 .intro-page__panel,
 .intro-page__console {
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.08);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.32);
   backdrop-filter: blur(24px);
@@ -399,7 +399,7 @@ function scheduleNextScene(): void {
   display: grid;
   place-items: center;
   margin-bottom: 26px;
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: linear-gradient(135deg, var(--color-danger-500), rgba(255, 255, 255, 0.18));
   box-shadow: 0 20px 48px rgba(237, 28, 36, 0.24);
 }
@@ -487,7 +487,7 @@ function scheduleNextScene(): void {
   min-height: 58px;
   padding: 12px 14px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.78);
   font-size: 0.9rem;

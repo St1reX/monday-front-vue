@@ -322,7 +322,7 @@ function openMap(): void {
   align-content: start;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 
 .contractors-admin__header {
@@ -343,7 +343,7 @@ function openMap(): void {
 
 .contractors-admin__header h1 {
   margin: 0;
-  color: #13213a;
+  color: var(--app-text-heading);
   font-size: 1.7rem;
   letter-spacing: -0.035em;
 }
@@ -366,8 +366,8 @@ function openMap(): void {
   display: grid;
   gap: 8px;
   align-content: center;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 16px;
   background: var(--color-white);
 }
@@ -397,8 +397,8 @@ function openMap(): void {
 .contractors-list-panel,
 .contractor-details {
   min-width: 0;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 
@@ -412,7 +412,7 @@ function openMap(): void {
 
 .contractors-toolbar {
   padding: 14px;
-  border-bottom: 1px solid #e4e9f2;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .contractors-search {
@@ -426,7 +426,7 @@ function openMap(): void {
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: #7c8ba1;
+  color: var(--app-text-muted);
 }
 
 .contractors-search :deep(.p-inputtext) {
@@ -449,8 +449,8 @@ function openMap(): void {
   min-width: 0;
   display: grid;
   gap: 16px;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 14px;
   background: var(--color-white);
   cursor: pointer;
@@ -486,8 +486,8 @@ function openMap(): void {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
-  background: #f8fafc;
+  border-radius: var(--app-radius-md);
+  background: var(--app-bg);
   color: #516079;
   font-weight: 850;
 }
@@ -528,7 +528,7 @@ function openMap(): void {
 .contractor-card__title h2 {
   margin: 0;
   overflow: hidden;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1rem;
   font-weight: 850;
   text-overflow: ellipsis;
@@ -573,7 +573,7 @@ function openMap(): void {
   place-items: center;
   align-content: center;
   gap: 10px;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-weight: 700;
 }
 
@@ -597,7 +597,7 @@ function openMap(): void {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: #eef3f8;
   color: #516079;
   font-size: 1.3rem;
@@ -639,7 +639,7 @@ function openMap(): void {
 .contractor-details__section {
   min-width: 0;
   border: 1px solid #e6ebf3;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 12px;
   background: #fafbfd;
 }
@@ -654,7 +654,7 @@ function openMap(): void {
   min-width: 0;
   margin: 5px 0 0;
   overflow-wrap: anywhere;
-  color: #172033;
+  color: var(--app-text-heading);
   font-weight: 750;
 }
 
@@ -665,7 +665,7 @@ function openMap(): void {
 
 .contractor-details__section h3 {
   margin: 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 0.92rem;
 }
 
@@ -695,7 +695,7 @@ function openMap(): void {
   place-items: center;
   align-content: center;
   gap: 10px;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
 }
 
 .contractors-context-menu__item {
@@ -741,7 +741,7 @@ function openMap(): void {
     grid-template-columns: 1fr;
   }
 }
-.contractors-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
+.contractors-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
 .contractors-metrics__accent svg, .contractors-metrics__accent span, .contractors-metrics__accent strong { color: var(--color-white); }
 .contractors-metrics__accent span { color: rgba(255, 255, 255, .74); }
 </style>

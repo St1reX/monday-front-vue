@@ -188,7 +188,7 @@ function submit(): void {
   width: 32px;
   height: 32px;
   flex: 0 0 auto;
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   object-fit: cover;
 }
 

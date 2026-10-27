@@ -54,7 +54,7 @@ const editorStyle = computed(() => `height: ${props.height}px`)
 
 .announcement-editor:focus-within {
   border-color: rgba(18, 31, 104, 0.38);
-  box-shadow: 0 0 0 3px rgba(18, 31, 104, 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 
 .announcement-editor :deep(.p-editor-toolbar) {

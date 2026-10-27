@@ -263,9 +263,9 @@ function showSourceOptions(): void {
   min-height: 68px;
   padding: 12px 14px;
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
   background: var(--color-white);
-  box-shadow: 0 8px 20px rgb(15 23 42 / 5%);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .laser-page__selector-icon {
@@ -274,7 +274,7 @@ function showSourceOptions(): void {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -342,8 +342,8 @@ function showSourceOptions(): void {
   min-height: 240px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.74);
 }
 

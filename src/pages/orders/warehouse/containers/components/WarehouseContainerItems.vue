@@ -106,9 +106,9 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   gap: 0.75rem;
   margin: 0 1.1rem 1rem;
   border: 1px solid #e5ebf2;
-  border-radius: 11px;
+  border-radius: var(--app-radius-lg);
   padding: 0.65rem;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 .warehouse-container-items__filterbar label {
   display: flex;
@@ -117,7 +117,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   align-items: center;
   gap: 8px;
   border: 1px solid #dce4ee;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 0 10px;
   background: var(--color-white);
   color: var(--app-text-muted);
@@ -142,8 +142,8 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
 }
 .warehouse-container-items__sections > section {
   overflow: hidden;
-  border: 1px solid #e2e8f0;
-  border-radius: 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
 }
 .warehouse-container-items__sections header {
   display: flex;
@@ -191,7 +191,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   vertical-align: middle;
 }
 .warehouse-container-items__table-wrap th {
-  background: #f8fafc;
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
@@ -206,7 +206,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   margin-top: 0.3rem;
   border-radius: 999px;
   padding: 0.16rem 0.42rem;
-  background: #e2e8f0;
+  background: var(--app-border);
   color: #475569 !important;
   font-size: 0.66rem !important;
   font-weight: 800;

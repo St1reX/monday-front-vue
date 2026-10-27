@@ -260,10 +260,10 @@ const {
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
-  box-shadow: 0 16px 42px rgba(18, 31, 104, 0.08);
+  box-shadow: var(--app-shadow-md);
 }
 
 .announcements-page__toolbar strong,
@@ -302,8 +302,8 @@ const {
   min-height: 240px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(126, 131, 153, 0.18);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.74);
 }
 
@@ -377,7 +377,7 @@ const {
   max-height: 520px;
   overflow: auto;
   border: 1px solid rgba(126, 131, 153, 0.16);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
 }
 
 .announcements-page__stats-table table {

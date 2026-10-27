@@ -96,7 +96,7 @@ const errorContent = computed(() => {
   gap: 40px;
   padding: 44px;
   border: 1px solid rgba(255, 255, 255, 0.58);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.74);
   box-shadow: 0 28px 80px rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(22px);
@@ -139,7 +139,7 @@ const errorContent = computed(() => {
 .error-card__action :deep(.p-button) {
   min-height: 48px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: linear-gradient(
     135deg,
     var(--color-primary-950),

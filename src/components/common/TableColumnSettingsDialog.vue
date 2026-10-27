@@ -165,7 +165,7 @@ function updateTableHeight(value: number | number[]): void {
   gap: 12px;
   padding: 12px;
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
 

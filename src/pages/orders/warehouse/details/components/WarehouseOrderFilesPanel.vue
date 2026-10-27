@@ -66,14 +66,14 @@ async function downloadFiles(): Promise<void> {
 .warehouse-order-files-panel {
   display: grid;
   gap: 1rem;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
   padding: 1rem;
-  background: #f7f9fc;
+  background: var(--app-bg);
 }
 .warehouse-order-files-panel > p {
   margin: 0;
-  color: #607086;
+  color: var(--app-text-muted);
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.45;

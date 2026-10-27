@@ -26,12 +26,12 @@ const { isLoading, points } = useCompanyLocationsMapData()
   grid-template-rows: auto 1fr;
   gap: 20px;
   padding: 28px;
-  background: #f6f8fb;
+  background: var(--app-bg);
 }
 
 .locations-map-page :deep(.locations-map) {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--app-radius-lg);
 }
 
 </style>

@@ -328,7 +328,7 @@ function submit(): void {
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  color: #172033;
+  color: var(--app-text-heading);
 }
 
 .contractor-form__heading svg {
@@ -338,7 +338,7 @@ function submit(): void {
 
 .contractor-form__heading h3 {
   margin: 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1rem;
 }
 
@@ -366,7 +366,7 @@ function submit(): void {
   min-width: 0;
   display: grid;
   gap: 7px;
-  color: #43516a;
+  color: var(--app-text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -391,9 +391,9 @@ function submit(): void {
   align-items: center;
   gap: 14px;
   border: 1px dashed #cdd7e6;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 14px;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 
 .contractor-photo__preview {
@@ -402,7 +402,7 @@ function submit(): void {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: #eaf0f7;
   color: #516079;
   font-weight: 850;
@@ -431,7 +431,7 @@ function submit(): void {
   gap: 10px;
   padding: 10px;
   border: 1px solid #dce4ef;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-white);
 }
 
@@ -448,7 +448,7 @@ function submit(): void {
   width: 42px;
   height: 42px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #eef3f8;
 }
 
@@ -492,7 +492,7 @@ function submit(): void {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: #95a3b8;
   cursor: pointer;

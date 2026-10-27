@@ -993,13 +993,13 @@ function saveProduct(): void {
 .product-stepper :deep(.p-steplist) {
   gap: 10px;
   padding: 0 0 16px;
-  border-bottom: 1px solid #e4e9f2;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .product-stepper :deep(.p-steppanels) {
   padding: 20px;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 
@@ -1019,7 +1019,7 @@ function saveProduct(): void {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  color: #172033;
+  color: var(--app-text-heading);
 }
 
 .step-heading svg {
@@ -1030,7 +1030,7 @@ function saveProduct(): void {
 .step-heading h3,
 .file-box h4 {
   margin: 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-size: 1rem;
 }
 
@@ -1054,7 +1054,7 @@ function saveProduct(): void {
   display: grid;
   gap: 7px;
   min-width: 0;
-  color: #43516a;
+  color: var(--app-text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -1084,9 +1084,9 @@ function saveProduct(): void {
   display: grid;
   gap: 16px;
   padding: 16px;
-  border: 1px solid #e4e9f2;
-  border-radius: 10px;
-  background: #f8fafc;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-bg);
 }
 
 .production-element-card__header {
@@ -1094,7 +1094,7 @@ function saveProduct(): void {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #172033;
+  color: var(--app-text-heading);
 }
 
 .production-element-file {
@@ -1118,10 +1118,10 @@ function saveProduct(): void {
   grid-template-columns: minmax(0, 1fr) 180px;
   align-items: center;
   gap: 14px;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 12px 14px;
-  background: #f8fafc;
+  background: var(--app-bg);
   color: #314057;
   font-size: 0.9rem;
   font-weight: 750;
@@ -1134,7 +1134,7 @@ function saveProduct(): void {
 
 .empty-containers {
   margin: 0;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.88rem;
 }
 
@@ -1145,9 +1145,9 @@ function saveProduct(): void {
   align-items: center;
   gap: 14px;
   border: 1px dashed #cdd7e6;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 14px;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 
 .product-image-upload__control {
@@ -1177,7 +1177,7 @@ function saveProduct(): void {
   gap: 10px;
   padding: 10px;
   border: 1px solid #dce4ef;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-white);
 }
 
@@ -1194,7 +1194,7 @@ function saveProduct(): void {
   width: 42px;
   height: 42px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #eef3f8;
 }
 
@@ -1238,7 +1238,7 @@ function saveProduct(): void {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: #95a3b8;
   cursor: pointer;
@@ -1256,9 +1256,9 @@ function saveProduct(): void {
   flex-direction: column;
   gap: 12px;
   border: 1px dashed #cdd7e6;
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   padding: 16px;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 
 .product-file-upload :deep(.p-fileupload-header),
@@ -1294,7 +1294,7 @@ function saveProduct(): void {
   gap: 10px;
   padding: 10px;
   border: 1px solid #dce4ef;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: var(--color-white);
 }
 
@@ -1311,7 +1311,7 @@ function saveProduct(): void {
   width: 42px;
   height: 42px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #eef3f8;
 }
 
@@ -1355,7 +1355,7 @@ function saveProduct(): void {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: #95a3b8;
   cursor: pointer;
@@ -1383,7 +1383,7 @@ function saveProduct(): void {
   align-items: center;
   gap: 8px;
   border: 1px solid #dce4ef;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   padding: 6px 6px 6px 10px;
   background: var(--color-white);
 }
@@ -1410,7 +1410,7 @@ function saveProduct(): void {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -1431,7 +1431,7 @@ function saveProduct(): void {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: transparent;
   color: #95a3b8;
   cursor: pointer;
@@ -1444,12 +1444,12 @@ function saveProduct(): void {
 
 .selected-files button:disabled {
   cursor: wait;
-  opacity: 0.55;
+  opacity: var(--app-opacity-disabled);
 }
 
 .empty-files {
   margin: 0;
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -1462,21 +1462,21 @@ function saveProduct(): void {
 }
 
 .summary-list div {
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 14px;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 
 .summary-list dt {
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 700;
 }
 
 .summary-list dd {
   margin: 6px 0 0;
-  color: #172033;
+  color: var(--app-text-heading);
   font-weight: 800;
 }
 
@@ -1484,14 +1484,14 @@ function saveProduct(): void {
   display: grid;
   gap: 10px;
   margin: 0;
-  border: 1px solid #e4e9f2;
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
   padding: 14px;
-  background: #f8fafc;
+  background: var(--app-bg);
 }
 
 .summary-image figcaption {
-  color: #7c8ba1;
+  color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 700;
 }
@@ -1501,7 +1501,7 @@ function saveProduct(): void {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #eef3f8;
   color: #8a99ae;
 }
@@ -1521,7 +1521,7 @@ function saveProduct(): void {
   gap: 10px;
   margin: auto -20px -20px;
   padding: 14px 20px;
-  border-top: 1px solid #e4e9f2;
+  border-top: 1px solid var(--app-border);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 -8px 18px rgba(23, 32, 51, 0.05);
 }

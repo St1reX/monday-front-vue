@@ -168,7 +168,7 @@ function updateGradientPosition(event: MouseEvent): void {
   display: inline-grid;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.14);
   font-weight: 800;
   backdrop-filter: blur(16px);
@@ -190,7 +190,7 @@ function updateGradientPosition(event: MouseEvent): void {
   margin-bottom: 18px;
   padding: 8px 11px;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.76);
   font-size: 0.76rem;
@@ -225,7 +225,7 @@ function updateGradientPosition(event: MouseEvent): void {
   min-height: 84px;
   padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(18px);
 }
@@ -251,7 +251,7 @@ function updateGradientPosition(event: MouseEvent): void {
   width: 250px;
   padding: 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: rgba(9, 19, 28, 0.54);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
   backdrop-filter: blur(22px);
@@ -354,7 +354,7 @@ function updateGradientPosition(event: MouseEvent): void {
   margin: 0 auto;
   padding: 34px;
   border: 1px solid rgba(255, 255, 255, 0.46);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(238, 240, 245, 0.72)),
     radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(255, 255, 255, 0.96), transparent 18rem);
