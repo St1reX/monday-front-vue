@@ -45,6 +45,15 @@ const props = defineProps<{
 const expandedRows = computed<Record<number, boolean>>(() =>
   props.showStatusDetails ? Object.fromEntries(props.orders.map((order) => [order.id, true])) : {},
 )
+const orderProgressById = computed(
+  () =>
+    new Map(
+      props.orders.map((order) => [
+        order.id,
+        buildOrderProgress(props.itemsByOrder[order.id] ?? []),
+      ]),
+    ),
+)
 
 const emit = defineEmits<{
   edit: [order: Order]
@@ -87,15 +96,9 @@ function getOrderDetailsLocation(order: Order): {
   }
 }
 
-function getOrderProgress(
-  order: Order,
-  itemsByOrder: Record<number, OrderItem[]>,
-): OrderProgressSummary {
-  const items = itemsByOrder[order.id] ?? []
-  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0)
-  const finishedQuantity = items
-    .filter((item) => item.finishedAt || item.status?.isTerminal)
-    .reduce((sum, item) => sum + item.quantity, 0)
+function buildOrderProgress(items: OrderItem[]): OrderProgressSummary {
+  let totalQuantity = 0
+  let finishedQuantity = 0
   const statuses = new Map<
     string,
     {
@@ -104,7 +107,12 @@ function getOrderProgress(
     }
   >()
 
-  items.forEach((item) => {
+  for (const item of items) {
+    totalQuantity += item.quantity
+    if (item.finishedAt || item.status?.isTerminal) {
+      finishedQuantity += item.quantity
+    }
+
     const code = item.status?.code ?? 'NO_STATUS'
     const current = statuses.get(code)
 
@@ -112,7 +120,7 @@ function getOrderProgress(
       status: item.status,
       quantity: (current?.quantity ?? 0) + item.quantity,
     })
-  })
+  }
 
   return {
     totalQuantity,
@@ -126,6 +134,10 @@ function getOrderProgress(
       percent: totalQuantity ? Math.round((value.quantity / totalQuantity) * 100) : 0,
     })),
   }
+}
+
+function getOrderProgress(order: Order): OrderProgressSummary {
+  return orderProgressById.value.get(order.id)!
 }
 
 function getDeadlineState(order: Order): {
@@ -198,9 +210,9 @@ function isOrderReady(order: Order): boolean {
     <Column header="Postęp">
       <template #body="{ data: order }">
         <div class="orders-table__progress">
-          <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
+          <strong>{{ getOrderProgress(order).percent }}%</strong>
           <AnimatedProgressBar
-            :value="getOrderProgress(order, itemsByOrder).percent"
+            :value="getOrderProgress(order).percent"
             height="16px"
             aria-label="Postęp zamówienia"
           />
@@ -281,7 +293,7 @@ function isOrderReady(order: Order): boolean {
       <div class="orders-table__details">
         <div class="orders-table__details-head">
           <div>
-            <strong>{{ getOrderProgress(order, itemsByOrder).percent }}%</strong>
+            <strong>{{ getOrderProgress(order).percent }}%</strong>
             <span>postępu statusów</span>
           </div>
           <small>{{ getOrderName(order) }}</small>
@@ -289,7 +301,7 @@ function isOrderReady(order: Order): boolean {
 
         <div class="orders-table__segments" aria-hidden="true">
           <span
-            v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
+            v-for="status in getOrderProgress(order).statusCounts"
             :key="status.code"
             :style="getStatusSegmentStyle(status)"
           />
@@ -297,7 +309,7 @@ function isOrderReady(order: Order): boolean {
 
         <div class="orders-table__status-grid">
           <article
-            v-for="status in getOrderProgress(order, itemsByOrder).statusCounts"
+            v-for="status in getOrderProgress(order).statusCounts"
             :key="status.code"
           >
             <i :style="{ background: status.color || 'var(--color-neutral-300)' }" />
