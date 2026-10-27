@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/*
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { Archive, Box, Boxes, FileArchive, Image, PackageCheck, Plus, Ruler, Trash2, UserRound } from '@lucide/vue'
 import Button from 'primevue/button'
@@ -322,9 +323,85 @@ function saveProduct(): void {
     }),
   })
 }
+*/
+import { computed, watch } from 'vue'
+import { Archive, Boxes, FileArchive, Image, PackageCheck } from '@lucide/vue'
+import Dialog from 'primevue/dialog'
+import Step from 'primevue/step'
+import StepList from 'primevue/steplist'
+import StepPanel from 'primevue/steppanel'
+import StepPanels from 'primevue/steppanels'
+import Stepper from 'primevue/stepper'
+import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
+import type {
+  Container,
+  Product,
+  ProductAssignee,
+} from '@/types/products/responses/products.response.types'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
+import ProductStepperBasicStep from './ProductStepperBasicStep.vue'
+import ProductStepperWarehouseStep from './ProductStepperWarehouseStep.vue'
+import ProductStepperContainersStep from './ProductStepperContainersStep.vue'
+import ProductStepperProductionElementsStep from './ProductStepperProductionElementsStep.vue'
+import ProductStepperImageStep from './ProductStepperImageStep.vue'
+import ProductStepperFilesStep from './ProductStepperFilesStep.vue'
+import ProductStepperSummaryStep from './ProductStepperSummaryStep.vue'
+import { useProductCreateStepper, type ProductCreateSubmitPayload } from './useProductCreateStepper'
+
+const props = defineProps<{
+  visible: boolean
+  mode: 'create' | 'edit'
+  product: Product | null
+  departments: DepartmentResponse[]
+  assignees: ProductAssignee[]
+  containers: Container[]
+  saving: boolean
+  managingAsset: boolean
+}>()
+const emit = defineEmits<{
+  'update:visible': [value: boolean]
+  save: [payload: ProductCreateSubmitPayload]
+  deleteDxfFile: [fileId: number]
+  deleteManufacturingFile: [fileId: number]
+}>()
+const stepper = useProductCreateStepper()
+const dialogHeader = computed(() => (props.mode === 'edit' ? 'Edytuj produkt' : 'Nowy produkt'))
+const submitLabel = computed(() => (props.mode === 'edit' ? 'Zapisz produkt' : 'Dodaj produkt'))
+const imageUrl = computed(
+  () =>
+    stepper.imagePreviewObjectUrl.value ||
+    resolveBackendAssetUrl(props.product?.imagePath || props.product?.thumbnailPath),
+)
+const imageTitle = computed(
+  () => stepper.imageFile.value?.name || props.product?.model || 'Zdjęcie produktu',
+)
+watch(
+  () => props.visible,
+  (visible) => {
+    if (visible) stepper.fillForm(props.product, props.containers, () => undefined)
+  },
+)
+watch(
+  () => props.product?.id,
+  (id, previousId) => {
+    if (props.visible && id !== previousId)
+      stepper.fillForm(props.product, props.containers, () => undefined)
+  },
+)
+function selectImage(file: File | undefined): void {
+  stepper.revokeImagePreview()
+  stepper.imageFile.value = file ?? null
+  stepper.imagePreviewObjectUrl.value = file ? URL.createObjectURL(file) : null
+}
+function save(): void {
+  if (!stepper.canSaveProduct.value || props.saving) return
+  const payload = stepper.payload(props.containers)
+  if (payload) emit('save', payload)
+}
 </script>
 
 <template>
+  <!-- Legacy template kept in source history during the extraction.
   <Dialog
     :visible="visible"
     modal
@@ -973,10 +1050,124 @@ function saveProduct(): void {
       </StepPanels>
     </Stepper>
 
+  </Dialog>-->
+  <Dialog
+    :visible="visible"
+    modal
+    class="product-stepper-dialog"
+    :header="dialogHeader"
+    :style="{ width: '100vw', height: '100vh', maxHeight: '100vh', borderRadius: '0' }"
+    @update:visible="emit('update:visible', $event)"
+  >
+    <Stepper v-model:value="stepper.activeStep" linear class="product-stepper"
+      ><StepList
+        ><Step :value="1"><PackageCheck :size="15" /> Dane</Step
+        ><Step :value="2" :disabled="!stepper.canContinueFromBasics"
+          ><Archive :size="15" /> Magazyn</Step
+        ><Step :value="3" :disabled="!stepper.canContinueFromBasics"
+          ><Boxes :size="15" /> Jednostki</Step
+        ><Step :value="4" :disabled="!stepper.canContinueFromBasics"
+          ><Boxes :size="15" /> Elementy</Step
+        ><Step :value="5" :disabled="!stepper.canContinueFromBasics"
+          ><Image :size="15" /> Zdjęcie</Step
+        ><Step :value="6" :disabled="!stepper.canContinueFromBasics"
+          ><FileArchive :size="15" /> Pliki</Step
+        ><Step :value="7" :disabled="!stepper.canContinueFromBasics"
+          ><PackageCheck :size="15" /> Podsumowanie</Step
+        ></StepList
+      ><StepPanels>
+        <StepPanel v-slot="{ activateCallback }" :value="1"
+          ><ProductStepperBasicStep
+            :form="stepper.form"
+            :departments="departments"
+            :assignees="assignees"
+            :can-continue="stepper.canContinueFromBasics"
+            @close="emit('update:visible', false)"
+            @next="activateCallback(2)"
+        /></StepPanel>
+        <StepPanel v-slot="{ activateCallback }" :value="2"
+          ><ProductStepperWarehouseStep
+            :form="stepper.form"
+            :assignees="assignees"
+            @back="activateCallback(1)"
+            @next="activateCallback(3)"
+        /></StepPanel>
+        <StepPanel v-slot="{ activateCallback }" :value="3"
+          ><ProductStepperContainersStep
+            :containers="containers"
+            :quantities="stepper.containerQuantities"
+            @back="activateCallback(2)"
+            @next="activateCallback(4)"
+        /></StepPanel>
+        <StepPanel v-slot="{ activateCallback }" :value="4"
+          ><ProductStepperProductionElementsStep
+            :elements="stepper.productionElements"
+            :managing-asset="managingAsset"
+            @add="
+              stepper.productionElements.push({
+                name: '',
+                warehousePosition: null,
+                currentStock: null,
+                quantityPerProduct: 1,
+                dxfFile: null,
+                dxfFilePath: null,
+              })
+            "
+            @remove="stepper.productionElements.splice($event, 1)"
+            @select-file="
+              stepper.productionElements[$event.index].dxfFile = $event.event.files[0] ?? null
+            "
+            @back="activateCallback(3)"
+            @next="activateCallback(5)"
+        /></StepPanel>
+        <StepPanel v-slot="{ activateCallback }" :value="5"
+          ><ProductStepperImageStep
+            :product="product"
+            :image-file="stepper.imageFile"
+            :managing-asset="managingAsset"
+            @select="selectImage($event.files[0])"
+            @remove="selectImage($event.files[0])"
+            @clear="selectImage(undefined)"
+            @back="activateCallback(4)"
+            @next="activateCallback(6)"
+        /></StepPanel>
+        <StepPanel v-slot="{ activateCallback }" :value="6"
+          ><ProductStepperFilesStep
+            :product="product"
+            :mode="mode"
+            :dxf-files="stepper.dxfFiles"
+            :manufacturing-files="stepper.manufacturingFiles"
+            :managing-asset="managingAsset"
+            @dxf-select="stepper.dxfFiles = [...$event.files]"
+            @dxf-remove="stepper.dxfFiles = $event.files"
+            @manufacturing-select="stepper.manufacturingFiles = [...$event.files]"
+            @manufacturing-remove="stepper.manufacturingFiles = $event.files"
+            @delete-dxf="emit('deleteDxfFile', $event)"
+            @delete-manufacturing="emit('deleteManufacturingFile', $event)"
+            @back="activateCallback(5)"
+            @next="activateCallback(7)"
+        /></StepPanel>
+        <StepPanel v-slot="{ activateCallback }" :value="7"
+          ><ProductStepperSummaryStep
+            :form="stepper.form"
+            :file-count="
+              stepper.dxfFiles.length +
+              stepper.manufacturingFiles.length +
+              (stepper.imageFile ? 1 : 0)
+            "
+            :image-url="imageUrl"
+            :image-title="imageTitle"
+            :submit-label="submitLabel"
+            :saving="saving"
+            :can-save="stepper.canSaveProduct"
+            @back="activateCallback(6)"
+            @save="save"
+        /></StepPanel> </StepPanels
+    ></Stepper>
   </Dialog>
 </template>
 
-<style scoped>
+<style>
 .product-stepper-dialog :deep(.p-dialog-content) {
   height: calc(100vh - 68px);
   overflow: auto;

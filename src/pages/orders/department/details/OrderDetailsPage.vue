@@ -57,6 +57,7 @@ import type {
   OrderItem,
 } from '@/types/orders/responses/orders.response.types'
 
+
 const activePanel = ref<'filters' | 'actions' | 'control'>('filters')
 const cuttingPalletsVisible = ref(false)
 const isDownloadingProductFilesArchive = ref(false)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   BarChart3,
@@ -46,22 +46,51 @@ import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 import AppImage from '@/components/common/AppImage.vue'
 import { getInitial } from '@/utils/formatting/stringUtils'
-import ContractorsAdminSection from './sections/contractors/ContractorsAdminSection.vue'
-import AdminAnnouncementsSection from './sections/announcements/AdminAnnouncementsSection.vue'
-import ProductsAdminSection from './sections/products/ProductsAdminSection.vue'
-import ContainersAdminSection from './sections/products/ContainersAdminSection.vue'
-import AdminStatisticsSection from './sections/statistics/AdminStatisticsSection.vue'
-import AdminPerformanceStatisticsSection from './sections/statistics/AdminPerformanceStatisticsSection.vue'
-import AdminPrintJobsSection from './sections/print-jobs/AdminPrintJobsSection.vue'
-import AdminTicketsSection from './sections/tickets/AdminTicketsSection.vue'
-import AdminPermissionsSection from './sections/permissions/AdminPermissionsSection.vue'
-import AdminLocationsSection from './sections/locations/AdminLocationsSection.vue'
-import AdminLocationsMapSection from './sections/locations/maps/AdminLocationsMapSection.vue'
-import AdminDepartmentsSection from './sections/departments/AdminDepartmentsSection.vue'
-import AdminStatusesSection from './sections/statuses/AdminStatusesSection.vue'
-import AdminLasersSection from './sections/lasers/AdminLasersSection.vue'
 import type { LocationKind } from '@/types/locations/responses/locations.response.types'
 import type { PrintSourceKind } from '@/types/print-jobs/responses/printJobs.response.types'
+
+const ProductsAdminSection = defineAsyncComponent(
+  () => import('./sections/products/ProductsAdminSection.vue'),
+)
+const ContainersAdminSection = defineAsyncComponent(
+  () => import('./sections/products/ContainersAdminSection.vue'),
+)
+const ContractorsAdminSection = defineAsyncComponent(
+  () => import('./sections/contractors/ContractorsAdminSection.vue'),
+)
+const AdminAnnouncementsSection = defineAsyncComponent(
+  () => import('./sections/announcements/AdminAnnouncementsSection.vue'),
+)
+const AdminStatisticsSection = defineAsyncComponent(
+  () => import('./sections/statistics/AdminStatisticsSection.vue'),
+)
+const AdminPerformanceStatisticsSection = defineAsyncComponent(
+  () => import('./sections/statistics/AdminPerformanceStatisticsSection.vue'),
+)
+const AdminPrintJobsSection = defineAsyncComponent(
+  () => import('./sections/print-jobs/AdminPrintJobsSection.vue'),
+)
+const AdminTicketsSection = defineAsyncComponent(
+  () => import('./sections/tickets/AdminTicketsSection.vue'),
+)
+const AdminPermissionsSection = defineAsyncComponent(
+  () => import('./sections/permissions/AdminPermissionsSection.vue'),
+)
+const AdminLocationsSection = defineAsyncComponent(
+  () => import('./sections/locations/AdminLocationsSection.vue'),
+)
+const AdminLocationsMapSection = defineAsyncComponent(
+  () => import('./sections/locations/maps/AdminLocationsMapSection.vue'),
+)
+const AdminDepartmentsSection = defineAsyncComponent(
+  () => import('./sections/departments/AdminDepartmentsSection.vue'),
+)
+const AdminStatusesSection = defineAsyncComponent(
+  () => import('./sections/statuses/AdminStatusesSection.vue'),
+)
+const AdminLasersSection = defineAsyncComponent(
+  () => import('./sections/lasers/AdminLasersSection.vue'),
+)
 
 type AdminSection =
   | 'products'

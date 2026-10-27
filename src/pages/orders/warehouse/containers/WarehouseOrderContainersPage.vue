@@ -40,6 +40,7 @@ import {
 } from '@/constants/pallets/pallets.const'
 import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
 
+
 const toast = useAppToast()
 const confirm = useAppConfirm()
 const isSaving = ref(false)

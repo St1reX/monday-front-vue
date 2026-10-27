@@ -21,7 +21,6 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import ProductCreateStepperDialog from './ProductCreateStepperDialog.vue'
 import { useAdminProducts } from './composables/useAdminProducts'
 import { getDepartmentBadgeStyle } from '@/utils/styles/departmentColor'
 import { formatDate } from '@/utils/date/formatDate'
@@ -32,6 +31,7 @@ import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import AppImage from '@/components/common/AppImage.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import type { Product } from '@/types/products/responses/products.response.types'
+import ProductCreateStepperDialog from './components/stepper/ProductCreateStepperDialog.vue'
 
 const {
   assignees,
