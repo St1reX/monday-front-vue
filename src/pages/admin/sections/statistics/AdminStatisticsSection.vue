@@ -18,6 +18,7 @@ import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAdminStatistics } from './composables/useAdminStatistics'
 import { useAdminStatisticsCharts } from './composables/useAdminStatisticsCharts'
 
@@ -90,50 +91,31 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
           <RefreshCw :size="16" />
         </Button>
       </div></template>
+      <template #metrics>
+        <section class="statistics-metrics" :aria-busy="isLoading">
+          <AdminMetricCard :index="0">
+            <span class="statistics-metrics__icon statistics-metrics__icon--primary"><Boxes :size="19" /></span>
+            <div><small>Wszystkie zamówienia</small><strong>{{ formatNumber(animatedTotalOrders) }}</strong></div>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <span class="statistics-metrics__icon statistics-metrics__icon--blue"><PackageCheck :size="19" /></span>
+            <div><small>Zamówione produkty</small><strong>{{ formatNumber(animatedTotalProducts) }} <em>szt.</em></strong></div>
+          </AdminMetricCard>
+          <AdminMetricCard :index="2">
+            <span class="statistics-metrics__icon statistics-metrics__icon--green"><Clock3 :size="19" /></span>
+            <div><small>Obecnie do wykonania</small><strong>{{ formatNumber(animatedRemainingQuantity) }} <em>szt.</em></strong></div>
+          </AdminMetricCard>
+          <AdminMetricCard class="statistics-metrics__accent" :index="3">
+            <span class="statistics-metrics__icon statistics-metrics__icon--amber"><Factory :size="19" /></span>
+            <div><small>Ukończone dzisiaj</small><strong>{{ formatNumber(animatedCompletedTodayQuantity) }} <em>szt.</em></strong></div>
+          </AdminMetricCard>
+        </section>
+      </template>
     </AdminSectionHeader>
 
     <div v-if="loadFailed" class="statistics-page__error">
       Nie udało się pobrać statystyk. Sprawdź połączenie z serwerem i spróbuj ponownie.
     </div>
-
-    <section class="statistics-metrics" :aria-busy="isLoading">
-      <article>
-        <span class="statistics-metrics__icon statistics-metrics__icon--primary"
-          ><Boxes :size="19"
-        /></span>
-        <div>
-          <small>Wszystkie zamówienia</small
-          ><strong>{{ formatNumber(animatedTotalOrders) }}</strong>
-        </div>
-      </article>
-      <article>
-        <span class="statistics-metrics__icon statistics-metrics__icon--blue"
-          ><PackageCheck :size="19"
-        /></span>
-        <div>
-          <small>Zamówione produkty</small
-          ><strong>{{ formatNumber(animatedTotalProducts) }} <em>szt.</em></strong>
-        </div>
-      </article>
-      <article>
-        <span class="statistics-metrics__icon statistics-metrics__icon--green"
-          ><Clock3 :size="19"
-        /></span>
-        <div>
-          <small>Obecnie do wykonania</small
-          ><strong>{{ formatNumber(animatedRemainingQuantity) }} <em>szt.</em></strong>
-        </div>
-      </article>
-      <article class="statistics-metrics__accent">
-        <span class="statistics-metrics__icon statistics-metrics__icon--amber"
-          ><Factory :size="19"
-        /></span>
-        <div>
-          <small>Ukończone dzisiaj</small
-          ><strong>{{ formatNumber(animatedCompletedTodayQuantity) }} <em>szt.</em></strong>
-        </div>
-      </article>
-    </section>
 
     <section class="statistics-grid statistics-grid--charts">
       <article class="statistics-card statistics-card--wide">
@@ -488,13 +470,8 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
     font-size: 1.08rem;
   }
 }
-.statistics-metrics article { animation: statistics-metric-enter .42s ease-out both; }
-.statistics-metrics article:nth-child(2) { animation-delay: .06s; }
-.statistics-metrics article:nth-child(3) { animation-delay: .12s; }
-.statistics-metrics article:nth-child(4) { animation-delay: .18s; }
 .statistics-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
 .statistics-metrics__accent .statistics-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
 .statistics-metrics__accent small, .statistics-metrics__accent strong, .statistics-metrics__accent em { color: var(--color-white); }
 .statistics-metrics__accent small { color: rgba(255, 255, 255, .74); }
-@keyframes statistics-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

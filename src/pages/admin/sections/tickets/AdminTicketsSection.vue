@@ -23,6 +23,7 @@ import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
 import AppImage from '@/components/common/AppImage.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import moment, { formatCompactDateTime as formatDate, formatLocalizedDate } from '@/utils/formatDate'
 import { getInitial } from '@/utils/stringUtils'
 import type { Ticket, TicketStatus } from '@/types/tickets/responses/tickets.response.types'
@@ -112,20 +113,20 @@ onMounted(() => {
       </Button></template>
 
       <template #metrics><section class="tickets-metrics" aria-label="Podsumowanie zgłoszeń">
-      <article>
+      <AdminMetricCard :index="0">
         <TicketCheck :size="19" /><span>Wszystkie</span><strong>{{ displayedTicketsCount }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="1">
         <MessageCircle :size="19" /><span>Czekają na odpowiedź</span
         ><strong>{{ displayedAwaitingReplyCount }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="2">
         <Clock3 :size="19" /><span>Otwarte</span><strong>{{ displayedOpenTicketsCount }}</strong>
-      </article>
-      <article class="tickets-metrics__accent">
+      </AdminMetricCard>
+      <AdminMetricCard class="tickets-metrics__accent" :index="3">
         <CheckCheck :size="19" /><span>Zakończone</span
         ><strong>{{ displayedTerminalTicketsCount }}</strong>
-      </article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 
@@ -791,9 +792,4 @@ onMounted(() => {
     gap: 10px;
   }
 }
-.tickets-metrics article { animation: tickets-metric-enter .42s ease-out both; }
-.tickets-metrics article:nth-child(2) { animation-delay: .06s; }
-.tickets-metrics article:nth-child(3) { animation-delay: .12s; }
-.tickets-metrics article:nth-child(4) { animation-delay: .18s; }
-@keyframes tickets-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

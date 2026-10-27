@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Building2, Circle, Layers3, Palette, RefreshCw, Search } from '@lucide/vue'
 import Accordion from 'primevue/accordion'
 import AccordionContent from 'primevue/accordioncontent'
@@ -10,6 +11,8 @@ import InputText from 'primevue/inputtext'
 import Tag from 'primevue/tag'
 
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAdminStatuses } from './composables/useAdminStatuses'
 
 const {
@@ -26,6 +29,9 @@ const {
   statuses,
   statusStyle,
 } = useAdminStatuses()
+const animatedStatusesCount = useAnimatedNumber(computed(() => statuses.value.length))
+const animatedGroupedStatusesCount = useAnimatedNumber(computed(() => groupedStatuses.value.length))
+const animatedDepartmentStatusesCount = useAnimatedNumber(departmentStatusesCount)
 </script>
 
 <template>
@@ -50,10 +56,10 @@ const {
 
       <template #metrics>
         <section class="statuses-metrics" aria-label="Podsumowanie statusów">
-          <article><Circle :size="19" /><span>Aktywne</span><strong>{{ statuses.length }}</strong></article>
-          <article><Layers3 :size="19" /><span>Zakresy</span><strong>{{ groupedStatuses.length }}</strong></article>
-          <article><Building2 :size="19" /><span>Przypisane do działów</span><strong>{{ departmentStatusesCount }}</strong></article>
-          <article class="statuses-metrics__accent"><Palette :size="19" /><span>Edycja</span><strong>Kolory</strong></article>
+          <AdminMetricCard :index="0"><Circle :size="19" /><span>Aktywne</span><strong>{{ animatedStatusesCount }}</strong></AdminMetricCard>
+          <AdminMetricCard :index="1"><Layers3 :size="19" /><span>Zakresy</span><strong>{{ animatedGroupedStatusesCount }}</strong></AdminMetricCard>
+          <AdminMetricCard :index="2"><Building2 :size="19" /><span>Przypisane do działów</span><strong>{{ animatedDepartmentStatusesCount }}</strong></AdminMetricCard>
+          <AdminMetricCard class="statuses-metrics__accent" :index="3"><Palette :size="19" /><span>Edycja</span><strong>Kolory</strong></AdminMetricCard>
         </section>
       </template>
     </AdminSectionHeader>

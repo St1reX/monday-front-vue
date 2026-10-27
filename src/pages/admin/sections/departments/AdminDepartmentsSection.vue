@@ -10,6 +10,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAdminDepartments } from './composables/useAdminDepartments'
 
 const departments = useAdminDepartments()
@@ -96,24 +97,24 @@ function setColor(value: string): void {
       </div></template>
 
       <template #metrics><section class="departments-admin__metrics" aria-label="Podsumowanie działów">
-      <article>
+      <AdminMetricCard :index="0">
         <Building2 :size="19" />
         <div>
           <small>Wszystkie działy</small><strong>{{ animatedDepartmentsCount }}</strong>
         </div>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="1">
         <Check :size="19" />
         <div>
           <small>Aktywne działy</small><strong>{{ animatedActiveDepartmentsCount }}</strong>
         </div>
-      </article>
-      <article class="is-accent">
+      </AdminMetricCard>
+      <AdminMetricCard class="is-accent" :index="2">
         <Settings2 :size="19" />
         <div>
           <small>Do konfiguracji</small><strong>{{ animatedUnconfiguredDepartmentsCount }}</strong>
         </div>
-      </article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 
@@ -645,8 +646,4 @@ function setColor(value: string): void {
     display: none;
   }
 }
-.departments-admin__metrics article { animation: departments-metric-enter .42s ease-out both; }
-.departments-admin__metrics article:nth-child(2) { animation-delay: .06s; }
-.departments-admin__metrics article:nth-child(3) { animation-delay: .12s; }
-@keyframes departments-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

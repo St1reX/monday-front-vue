@@ -18,6 +18,7 @@ import Tag from 'primevue/tag'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import LocationFormDialog from './LocationFormDialog.vue'
 import LocationMapDialog from './maps/LocationMapDialog.vue'
@@ -87,22 +88,22 @@ function getCoordinates(location: LocationResponse): string | null {
       </div></template>
 
       <template #metrics><section class="locations-metrics" :aria-label="`Podsumowanie ${getLocationKindLabel()}`">
-      <article>
+      <AdminMetricCard :index="0">
         <Warehouse v-if="isWarehouse" :size="18" />
         <Factory v-else :size="18" />
         <span>Łącznie</span>
         <strong>{{ animatedLocationsCount }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="1">
         <MapPin :size="18" />
         <span>Z adresem</span>
         <strong>{{ animatedAddressesCount }}</strong>
-      </article>
-      <article class="locations-metrics__accent">
+      </AdminMetricCard>
+      <AdminMetricCard class="locations-metrics__accent" :index="2">
         <Navigation :size="18" />
         <span>Ze współrzędnymi</span>
         <strong>{{ animatedCoordinatesCount }}</strong>
-      </article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 
@@ -614,11 +615,7 @@ function getCoordinates(location: LocationResponse): string | null {
     grid-template-columns: 1fr;
   }
 }
-.locations-metrics article { animation: locations-metric-enter .42s ease-out both; }
-.locations-metrics article:nth-child(2) { animation-delay: .06s; }
-.locations-metrics article:nth-child(3) { animation-delay: .12s; }
 .locations-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
 .locations-metrics__accent svg, .locations-metrics__accent span, .locations-metrics__accent strong { color: var(--color-white); }
 .locations-metrics__accent span { color: rgba(255, 255, 255, .74); }
-@keyframes locations-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

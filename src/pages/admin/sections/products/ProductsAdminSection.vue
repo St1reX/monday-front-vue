@@ -28,6 +28,7 @@ import { formatDate } from '@/utils/formatDate'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useImageAvailability, useImagePreview } from '@/composables/media/useImagePreview'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import AppImage from '@/components/common/AppImage.vue'
 import AppImagePreviewDialog from '@/components/common/AppImagePreviewDialog.vue'
 import type { Product } from '@/types/products/responses/products.response.types'
@@ -103,26 +104,26 @@ function getProductFilesCount(product: {
       </Button></template>
 
       <template #metrics><section class="products-metrics" aria-label="Podsumowanie produktów">
-      <article>
+      <AdminMetricCard :index="0">
         <Boxes :size="18" />
         <span>Produkty</span>
         <strong>{{ animatedTotalProducts }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="1">
         <FileArchive :size="18" />
         <span>Z DXF</span>
         <strong>{{ animatedProductsWithDxf }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="2">
         <UserRoundCheck :size="18" />
         <span>Z opiekunem</span>
         <strong>{{ animatedProductsWithAssignee }}</strong>
-      </article>
-      <article class="products-metrics__accent">
+      </AdminMetricCard>
+      <AdminMetricCard class="products-metrics__accent" :index="3">
         <Images :size="18" />
         <span>Bez zdjęcia</span>
         <strong>{{ animatedProductsWithoutPhoto }}</strong>
-      </article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 
@@ -723,12 +724,7 @@ function getProductFilesCount(product: {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
- .products-metrics article { animation: products-metric-enter .42s ease-out both; }
-.products-metrics article:nth-child(2) { animation-delay: .06s; }
-.products-metrics article:nth-child(3) { animation-delay: .12s; }
-.products-metrics article:nth-child(4) { animation-delay: .18s; }
 .products-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
 .products-metrics__accent svg, .products-metrics__accent span, .products-metrics__accent strong { color: var(--color-white); }
 .products-metrics__accent span { color: rgba(255, 255, 255, .74); }
-@keyframes products-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

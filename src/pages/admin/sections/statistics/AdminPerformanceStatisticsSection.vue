@@ -7,6 +7,7 @@ import Select from 'primevue/select'
 
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAdminDailyPerformanceStatistics } from './composables/useAdminDailyPerformanceStatistics'
 import { useAdminDailyPerformanceCharts } from './composables/useAdminDailyPerformanceCharts'
 
@@ -68,6 +69,26 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
           <RefreshCw :size="16" />
         </Button>
       </div></template>
+      <template #metrics>
+        <section class="performance-metrics" :aria-busy="isLoading">
+          <AdminMetricCard :index="0">
+            <span class="performance-metrics__icon performance-metrics__icon--primary"><PackageCheck :size="19" /></span>
+            <div><small>Hurt — ukończone pozycje</small><strong>{{ formatNumber(animatedWholesaleCompleted) }}</strong></div>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <span class="performance-metrics__icon performance-metrics__icon--amber"><Scissors :size="19" /></span>
+            <div><small>Hurt — wycięte pozycje</small><strong>{{ formatNumber(animatedWholesaleCut) }}</strong></div>
+          </AdminMetricCard>
+          <AdminMetricCard :index="2">
+            <span class="performance-metrics__icon performance-metrics__icon--blue"><PackageCheck :size="19" /></span>
+            <div><small>Braki — ukończone pozycje</small><strong>{{ formatNumber(animatedShortagesCompleted) }}</strong></div>
+          </AdminMetricCard>
+          <AdminMetricCard class="performance-metrics__accent" :index="3">
+            <span class="performance-metrics__icon performance-metrics__icon--green"><Scissors :size="19" /></span>
+            <div><small>Braki — wycięte pozycje</small><strong>{{ formatNumber(animatedShortagesCut) }}</strong></div>
+          </AdminMetricCard>
+        </section>
+      </template>
     </AdminSectionHeader>
 
     <div v-if="loadFailed" class="performance-page__error">
@@ -75,25 +96,6 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
     </div>
 
     <p class="performance-page__date"><CalendarDays :size="15" /> {{ formattedDateRange }}</p>
-
-    <section class="performance-metrics" :aria-busy="isLoading">
-      <article>
-        <span class="performance-metrics__icon performance-metrics__icon--primary"><PackageCheck :size="19" /></span>
-        <div><small>Hurt — ukończone pozycje</small><strong>{{ formatNumber(animatedWholesaleCompleted) }}</strong></div>
-      </article>
-      <article>
-        <span class="performance-metrics__icon performance-metrics__icon--amber"><Scissors :size="19" /></span>
-        <div><small>Hurt — wycięte pozycje</small><strong>{{ formatNumber(animatedWholesaleCut) }}</strong></div>
-      </article>
-      <article>
-        <span class="performance-metrics__icon performance-metrics__icon--blue"><PackageCheck :size="19" /></span>
-        <div><small>Braki — ukończone pozycje</small><strong>{{ formatNumber(animatedShortagesCompleted) }}</strong></div>
-      </article>
-      <article class="performance-metrics__accent">
-        <span class="performance-metrics__icon performance-metrics__icon--green"><Scissors :size="19" /></span>
-        <div><small>Braki — wycięte pozycje</small><strong>{{ formatNumber(animatedShortagesCut) }}</strong></div>
-      </article>
-    </section>
 
     <section class="performance-grid">
       <article class="performance-card">
@@ -190,13 +192,8 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 .performance-card__empty { margin: 103px 0; color: var(--app-text-muted); font-size: .86rem; text-align: center; }
 @media (max-width: 1100px) { .performance-metrics { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .performance-page { padding: 20px 16px; } .performance-page__header { align-items: flex-start; flex-direction: column; } .performance-page__filters { width: 100%; } .performance-page__filters :deep(.p-select), .performance-page__filters :deep(.p-datepicker) { flex: 1; min-width: 0; } .performance-metrics, .performance-grid { grid-template-columns: 1fr; } .performance-metrics article { padding: 14px; } }
-.performance-metrics article { animation: performance-metric-enter .42s ease-out both; }
-.performance-metrics article:nth-child(2) { animation-delay: .06s; }
-.performance-metrics article:nth-child(3) { animation-delay: .12s; }
-.performance-metrics article:nth-child(4) { animation-delay: .18s; }
 .performance-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
 .performance-metrics__accent .performance-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
 .performance-metrics__accent small, .performance-metrics__accent strong { color: var(--color-white); }
 .performance-metrics__accent small { color: rgba(255, 255, 255, .74); }
-@keyframes performance-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

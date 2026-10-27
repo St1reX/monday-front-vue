@@ -69,7 +69,11 @@ function parseStatisticValue(value: Statistic['value'] | undefined): {
   border-radius: 12px;
   background: var(--color-white);
   box-shadow: 0 4px 12px rgb(15 23 42 / 3%);
+  animation: app-statistics-enter .42s ease-out both;
 }
+.app-statistics article:nth-child(2) { animation-delay: .06s; }
+.app-statistics article:nth-child(3) { animation-delay: .12s; }
+.app-statistics article:nth-child(4) { animation-delay: .18s; }
 .app-statistics article > span {
   width: 42px;
   height: 42px;
@@ -97,6 +101,10 @@ function parseStatisticValue(value: Statistic['value'] | undefined): {
   color: #be123c;
 }
 .app-statistics article.is-attention strong { color: #be123c; }
+@keyframes app-statistics-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @media (max-width: 560px) {
   .app-statistics { grid-template-columns: 1fr; }
 }

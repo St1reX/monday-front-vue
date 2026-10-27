@@ -27,6 +27,7 @@ import { contractorCourierMeta } from '@/constants/contractors/contractorCourier
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import AppImage from '@/components/common/AppImage.vue'
 
 const {
@@ -100,26 +101,26 @@ function openMap(): void {
       </Button></template>
 
       <template #metrics><section class="contractors-metrics" aria-label="Podsumowanie kontrahentów">
-      <article>
+      <AdminMetricCard :index="0">
         <UsersRound :size="18" />
         <span>Aktywni</span>
         <strong>{{ animatedActiveContractors }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="1">
         <MailCheck :size="18" />
         <span>Z e-mailem</span>
         <strong>{{ animatedContractorsWithEmail }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="2">
         <PhoneCall :size="18" />
         <span>Z telefonem</span>
         <strong>{{ animatedContractorsWithPhone }}</strong>
-      </article>
-      <article class="contractors-metrics__accent">
+      </AdminMetricCard>
+      <AdminMetricCard class="contractors-metrics__accent" :index="3">
         <Images :size="18" />
         <span>Z logo</span>
         <strong>{{ animatedContractorsWithLogo }}</strong>
-      </article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 
@@ -740,12 +741,7 @@ function openMap(): void {
     grid-template-columns: 1fr;
   }
 }
-.contractors-metrics article { animation: contractors-metric-enter .42s ease-out both; }
-.contractors-metrics article:nth-child(2) { animation-delay: .06s; }
-.contractors-metrics article:nth-child(3) { animation-delay: .12s; }
-.contractors-metrics article:nth-child(4) { animation-delay: .18s; }
 .contractors-metrics__accent { border-color: #dfe4ff !important; background: linear-gradient(135deg, var(--color-primary-900), #3546a9) !important; }
 .contractors-metrics__accent svg, .contractors-metrics__accent span, .contractors-metrics__accent strong { color: var(--color-white); }
 .contractors-metrics__accent span { color: rgba(255, 255, 255, .74); }
-@keyframes contractors-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

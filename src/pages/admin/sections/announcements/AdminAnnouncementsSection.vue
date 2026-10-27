@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { motion } from 'motion-v'
 import 'quill'
 import {
   BellRing,
@@ -33,6 +32,7 @@ import { useAdminAnnouncementReadChart } from './composables/useAdminAnnouncemen
 import { useAdminAnnouncements } from './composables/useAdminAnnouncements'
 import { announcementSortOptions } from './composables/useAdminAnnouncementsFilters'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 
 const {
   announcements,
@@ -84,37 +84,22 @@ const engagement = computed(() =>
     <AdminSectionHeader eyebrow="Komunikacja" title="Ogłoszenia" description="Twórz komunikaty, obserwuj ich zasięg i domykaj ważne odczyty.">
       <template #actions><Button type="button" label="Nowe ogłoszenie" @click="openCreateDialog"><template #icon><Plus :size="17" /></template></Button></template>
       <template #metrics><section class="announcements-admin__overview" aria-label="Podsumowanie ogłoszeń">
-      <motion.article
-        class="announcement-overview-card"
-        :initial="{ opacity: 0, y: 16 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }"
-      >
+      <AdminMetricCard class="announcement-overview-card" :index="0">
         <span class="announcement-overview-card__icon"><FileText :size="18" /></span>
         <small>Na tablicy</small><strong>{{ animatedAnnouncementsCount }}</strong
         ><em>opublikowanych wpisów</em>
-      </motion.article>
-      <motion.article
-        class="announcement-overview-card"
-        :initial="{ opacity: 0, y: 16 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.42, delay: 0.06, ease: [0.16, 1, 0.3, 1] }"
-      >
+      </AdminMetricCard>
+      <AdminMetricCard class="announcement-overview-card" :index="1">
         <span class="announcement-overview-card__icon is-danger"><BellRing :size="18" /></span>
         <small>Do przeczytania</small><strong>{{ animatedUnreadCount }}</strong
         ><em>dla Twojego konta</em>
-      </motion.article>
-      <motion.article
-        class="announcement-overview-card announcement-overview-card--accent"
-        :initial="{ opacity: 0, y: 16 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.42, delay: 0.12, ease: [0.16, 1, 0.3, 1] }"
-      >
+      </AdminMetricCard>
+      <AdminMetricCard class="announcement-overview-card announcement-overview-card--accent" :index="2">
         <span class="announcement-overview-card__icon"><UsersRound :size="18" /></span>
         <small v-if="selectedAnnouncement">Zasięg wybranego</small><small v-else>Zasięg</small>
         <strong>{{ animatedReadPercent }}%</strong
         ><em>{{ animatedReadCount }} z {{ animatedTotalCount }} odbiorców przeczytało</em>
-      </motion.article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 

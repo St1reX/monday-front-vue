@@ -31,6 +31,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import type { PrintJob } from '@/types/print-jobs/responses/printJobs.response.types'
 import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
 import { useAdminPrintJobs } from './composables/useAdminPrintJobs'
@@ -129,21 +130,21 @@ function closeJobDialog(): void {
       </div></template>
 
       <template #metrics><section class="print-jobs-metrics" aria-label="Podsumowanie kolejki druku">
-      <article>
+      <AdminMetricCard :index="0">
         <Printer :size="19" /><span>W kolejce</span><strong>{{ animatedPendingCount }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="1">
         <LoaderCircle :size="19" /><span>W trakcie</span
         ><strong>{{ animatedInProgressCount }}</strong>
-      </article>
-      <article>
+      </AdminMetricCard>
+      <AdminMetricCard :index="2">
         <CheckCircle2 :size="19" /><span>Ukończone dziś</span
         ><strong>{{ animatedCompletedTodayCount }}</strong>
-      </article>
-      <article class="print-jobs-metrics__accent">
+      </AdminMetricCard>
+      <AdminMetricCard class="print-jobs-metrics__accent" :index="3">
         <Warehouse :size="19" /><span>Klienci druku</span
         ><strong>{{ animatedSourceClientsCount }}</strong>
-      </article>
+      </AdminMetricCard>
     </section></template>
     </AdminSectionHeader>
 
@@ -894,9 +895,4 @@ function closeJobDialog(): void {
     grid-template-columns: 1fr;
   }
 }
-.print-jobs-metrics article { animation: print-jobs-metric-enter .42s ease-out both; }
-.print-jobs-metrics article:nth-child(2) { animation-delay: .06s; }
-.print-jobs-metrics article:nth-child(3) { animation-delay: .12s; }
-.print-jobs-metrics article:nth-child(4) { animation-delay: .18s; }
-@keyframes print-jobs-metric-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 </style>

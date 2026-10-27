@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Activity, Pencil, Plus, Power, RefreshCw, Settings2, Zap } from '@lucide/vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import LaserFormDialog from './LaserFormDialog.vue'
 import { useAdminLasers } from './composables/useAdminLasers'
 
@@ -21,6 +24,9 @@ const {
   openEditDialog,
   saveLaser,
 } = useAdminLasers()
+const animatedLasersCount = useAnimatedNumber(computed(() => lasers.value.length))
+const animatedActiveLasersCount = useAnimatedNumber(activeLasersCount)
+const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
 </script>
 
 <template>
@@ -50,15 +56,15 @@ const {
 
       <template #metrics>
         <section class="lasers-metrics" aria-label="Podsumowanie laserów">
-          <article>
-            <Zap :size="19" /><span>Wszystkie</span><strong>{{ lasers.length }}</strong>
-          </article>
-          <article>
-            <Activity :size="19" /><span>Aktywne</span><strong>{{ activeLasersCount }}</strong>
-          </article>
-          <article class="lasers-metrics__accent">
-            <Settings2 :size="19" /><span>Wyłączone</span><strong>{{ inactiveLasersCount }}</strong>
-          </article>
+          <AdminMetricCard :index="0">
+            <Zap :size="19" /><span>Wszystkie</span><strong>{{ animatedLasersCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <Activity :size="19" /><span>Aktywne</span><strong>{{ animatedActiveLasersCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard class="lasers-metrics__accent" :index="2">
+            <Settings2 :size="19" /><span>Wyłączone</span><strong>{{ animatedInactiveLasersCount }}</strong>
+          </AdminMetricCard>
         </section>
       </template>
     </AdminSectionHeader>
