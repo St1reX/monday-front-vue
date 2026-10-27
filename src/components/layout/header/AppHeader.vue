@@ -72,12 +72,42 @@ const unreadNotificationsCount = computed(() => notifications.value.length)
 
 const navigationItems = computed<NavigationItem[]>(() => [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'orders', label: 'Zamówienia', icon: ClipboardList, departmentRouteName: 'orders-menu', access: ordersAccess.menu },
-  { key: 'shortages', label: 'Braki', icon: PackageSearch, departmentRouteName: 'shortages', access: shortagesAccess.page },
-  { key: 'materials', label: 'Materiały', icon: Layers3, to: '/materialy', access: materialsAccess.page },
-  { key: 'archive', label: 'Archiwum', icon: Archive, to: '/archiwum', access: warehouseAccess.archive },
+  {
+    key: 'orders',
+    label: 'Zamówienia',
+    icon: ClipboardList,
+    departmentRouteName: 'orders-menu',
+    access: ordersAccess.menu,
+  },
+  {
+    key: 'shortages',
+    label: 'Braki',
+    icon: PackageSearch,
+    departmentRouteName: 'shortages',
+    access: shortagesAccess.page,
+  },
+  {
+    key: 'materials',
+    label: 'Materiały',
+    icon: Layers3,
+    to: '/materialy',
+    access: materialsAccess.page,
+  },
+  {
+    key: 'archive',
+    label: 'Archiwum',
+    icon: Archive,
+    to: '/archiwum',
+    access: warehouseAccess.archive,
+  },
   { key: 'laser', label: 'Laser', icon: Zap, to: '/laser', access: lasersAccess.page },
-  { key: 'warehouse', label: 'Magazyn', icon: Warehouse, to: '/magazyn/zamowienia', access: warehouseAccess.page },
+  {
+    key: 'warehouse',
+    label: 'Magazyn',
+    icon: Warehouse,
+    to: '/magazyn/zamowienia',
+    access: warehouseAccess.page,
+  },
 ])
 
 const activeNavigationKey = computed(() => route.meta.navigationKey)
@@ -85,7 +115,9 @@ const activeDepartmentSlug = computed<string | undefined>(() => {
   const currentDepartmentSlug = String(route.params.department ?? '')
   const accessibleDepartments = authStore.user?.access.departments ?? []
 
-  return accessibleDepartments.some(({ departmentSlug }) => departmentSlug === currentDepartmentSlug)
+  return accessibleDepartments.some(
+    ({ departmentSlug }) => departmentSlug === currentDepartmentSlug,
+  )
     ? currentDepartmentSlug
     : accessibleDepartments[0]?.departmentSlug
 })
@@ -93,7 +125,9 @@ const navigationItemsWithAccess = computed(() =>
   navigationItems.value.map((navigationItem) => ({
     ...navigationItem,
     isAvailable:
-      Boolean(navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value)) &&
+      Boolean(
+        navigationItem.to || (navigationItem.departmentRouteName && activeDepartmentSlug.value),
+      ) &&
       (!navigationItem.access || canAccess(navigationItem.access)) &&
       !navigationItem.disabled,
   })),
@@ -230,7 +264,6 @@ function logoutFromNavigationDrawer(): void {
   closeNavigationDrawer()
   void logout()
 }
-
 </script>
 
 <template>
@@ -403,7 +436,11 @@ function logoutFromNavigationDrawer(): void {
         <span class="app-navigation-drawer__section-title">Opcje</span>
 
         <div class="app-navigation-drawer__actions">
-          <button class="app-navigation-drawer__action" type="button" @click="openNotificationsFromNavigationDrawer">
+          <button
+            class="app-navigation-drawer__action"
+            type="button"
+            @click="openNotificationsFromNavigationDrawer"
+          >
             <span class="app-navigation-drawer__action-icon"><Bell :size="19" /></span>
             <span>Powiadomienia</span>
             <small v-if="unreadNotificationsCount">{{ unreadNotificationsCount }}</small>
@@ -495,7 +532,11 @@ function logoutFromNavigationDrawer(): void {
   border-bottom: 1px solid rgba(126, 131, 153, 0.2);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(247, 248, 251, 0.72)),
-    radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--app-primary) 8%, transparent), transparent 28rem);
+    radial-gradient(
+      circle at 10% 0%,
+      color-mix(in srgb, var(--app-primary) 8%, transparent),
+      transparent 28rem
+    );
   box-shadow: 0 12px 34px color-mix(in srgb, var(--app-primary) 8%, transparent);
   backdrop-filter: blur(22px);
 }
@@ -561,6 +602,7 @@ function logoutFromNavigationDrawer(): void {
 .app-header__notification {
   display: inline-flex;
   flex: 0 0 auto;
+  z-index: 1;
 }
 
 .app-header__notification :deep(.p-overlaybadge-badge) {
@@ -802,7 +844,10 @@ function logoutFromNavigationDrawer(): void {
   font-weight: 800;
   text-align: left;
   text-decoration: none;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .app-navigation-drawer__item:not(.is-disabled):hover,
@@ -856,7 +901,10 @@ function logoutFromNavigationDrawer(): void {
   font-weight: 800;
   text-align: left;
   text-decoration: none;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .app-navigation-drawer__action:hover,

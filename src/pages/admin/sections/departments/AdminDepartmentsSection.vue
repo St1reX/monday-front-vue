@@ -41,11 +41,6 @@ const animatedUnconfiguredDepartmentsCount = useAnimatedNumber(
   departments.unconfiguredDepartmentsCount,
 )
 const canEnableAutomaticPrintJob = computed(() => form.defaultPrintClientId !== null)
-const cuttingPalletStatuses = computed(() =>
-  settings.value.cuttingPalletStatuses.filter(
-    (status) => status.departmentId === selectedDepartmentId.value,
-  ),
-)
 const missingRequiredSettings = computed(() => {
   const missingSettings: string[] = []
 
@@ -237,32 +232,6 @@ function setColor(value: string): void {
                 placeholder="Wybierz drukarkę"
                 fluid
             /></label>
-          </div>
-        </section>
-
-        <section v-if="!isCreatingDepartment" class="settings-group">
-          <div class="settings-group__heading">
-            <Settings2 :size="18" />
-            <div>
-              <h3>Palety cięcia</h3>
-              <span>Status zostanie ustawiony po dodaniu pozycji do palety cięcia.</span>
-            </div>
-          </div>
-          <div class="settings-fields">
-            <label>
-              <span>Status docelowy</span>
-              <Select
-                v-model="form.cuttingPalletStatusId"
-                :options="cuttingPalletStatuses"
-                option-label="label"
-                option-value="id"
-                placeholder="Wybierz status"
-                show-clear
-                fluid
-              >
-                <template #option="{ option }">{{ option.label }} ({{ option.code }})</template>
-              </Select>
-            </label>
           </div>
         </section>
 

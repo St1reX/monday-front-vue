@@ -20,13 +20,6 @@ export type DepartmentPrintClient = {
   name: string
 }
 
-export type DepartmentCuttingPalletStatus = {
-  id: number
-  departmentId: number
-  code: string
-  label: string
-}
-
 export type DepartmentSettings = {
   id: number
   slug: string
@@ -40,8 +33,6 @@ export type DepartmentSettings = {
   defaultPrintClient: DepartmentPrintClient | null
   overrideShortageQuantityWithMoq: boolean
   autoCreatePrintJobForShortage: boolean
-  cuttingPalletStatusId: number | null
-  cuttingPalletStatus: Omit<DepartmentCuttingPalletStatus, 'departmentId'> | null
   updatedAt: string
 }
 
@@ -49,5 +40,4 @@ export type DepartmentSettingsOptions = {
   departments: DepartmentSettings[]
   notificationRecipients: DepartmentNotificationRecipient[]
   printClients: DepartmentPrintClient[]
-  cuttingPalletStatuses: DepartmentCuttingPalletStatus[]
 }
