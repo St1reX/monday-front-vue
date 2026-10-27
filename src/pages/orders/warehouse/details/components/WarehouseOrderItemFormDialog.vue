@@ -14,7 +14,7 @@ import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { WarehouseOrder, WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
 import type { WarehouseOrderItemInput } from '@/types/warehouse/requests/warehouse.request.types'
-import { normalizeSearchText } from '@/utils/stringUtils'
+import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 
 const props = defineProps<{ order: WarehouseOrder }>()
 const visible = defineModel<boolean>('visible', { required: true })

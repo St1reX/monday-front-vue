@@ -10,7 +10,7 @@ import type { Announcement } from '@/types/announcements/responses/announcements
 import {
   getPlainTextFromHtml,
   sanitizeAnnouncementContent,
-} from '@/pages/announcements/announcementUtils'
+} from '@/pages/announcements/utils/announcementUtils'
 
 const unreadAnnouncements = ref<Announcement[]>([])
 const isMarkingAsRead = ref(false)

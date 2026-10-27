@@ -14,7 +14,7 @@ import {
 } from '@/constants/material-inventory/materialInventory.const'
 import type { MaterialRollInstallPayload } from '@/types/material-inventory/requests/materialInventory.request.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
-import { formatDateKey as formatDate } from '@/utils/formatDate'
+import { formatDateKey as formatDate } from '@/utils/date/formatDate'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{

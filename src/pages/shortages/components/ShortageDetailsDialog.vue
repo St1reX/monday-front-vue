@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
-import { formatDateTimeWithComma as formatDateTime } from '@/utils/formatDate'
+import { formatDateTimeWithComma as formatDateTime } from '@/utils/date/formatDate'
 
 const props = defineProps<{
   visible: boolean

@@ -34,6 +34,7 @@ import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useTableColumns, type TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import { useAuthStore } from '@/stores/auth.store'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
+import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
 
 const toast = useAppToast()
 const authStore = useAuthStore()
@@ -115,7 +116,7 @@ const {
 async function copySku(skuCode: string): Promise<void> {
   if (!skuCode) return
 
-  await navigator.clipboard.writeText(skuCode)
+  await copyTextToClipboard(skuCode)
   toast.info('SKU skopiowane', skuCode)
 }
 

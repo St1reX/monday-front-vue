@@ -5,8 +5,8 @@ import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
-import moment from '@/utils/formatDate'
-import { normalizeSearchText } from '@/utils/stringUtils'
+import moment from '@/utils/date/formatDate'
+import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 
 type UseShortagesFiltersOptions = {
   shortages: Ref<Shortage[]>

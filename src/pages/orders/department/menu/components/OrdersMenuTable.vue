@@ -11,10 +11,13 @@ import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.type
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
-import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
-import moment, { formatLocalizedDate } from '@/utils/formatDate'
-import { getStatusStyle } from '@/utils/statusUtils'
-import { getOrderName } from '../../orderUtils'
+import {
+  warehouseOrderTypeLabel,
+  warehouseOrderTypes,
+} from '@/constants/warehouse/warehouseWorkflow.const'
+import moment, { formatLocalizedDate } from '@/utils/date/formatDate'
+import { getStatusStyle } from '@/utils/styles/statusUtils'
+import { getOrderContractorName, getOrderName } from '../../utils/orderUtils'
 
 export type OrderProgressSummary = {
   totalQuantity: number
@@ -40,9 +43,7 @@ const props = defineProps<{
 }>()
 
 const expandedRows = computed<Record<number, boolean>>(() =>
-  props.showStatusDetails
-    ? Object.fromEntries(props.orders.map((order) => [order.id, true]))
-    : {},
+  props.showStatusDetails ? Object.fromEntries(props.orders.map((order) => [order.id, true])) : {},
 )
 
 const emit = defineEmits<{
@@ -73,15 +74,10 @@ function getWarehouseOrderBadgeClass(order: Order): string | null {
   return null
 }
 
-function getContractorName(order: Order): string {
-  if (order.sourceWarehouseOrderType === warehouseOrderTypes.internal) {
-    return 'Zamówienie Wewnętrzne'
-  }
-
-  return order.company || order.contractor?.name || 'Bez kontrahenta'
-}
-
-function getOrderDetailsLocation(order: Order): { name: string; params: { department: string; id: number } } {
+function getOrderDetailsLocation(order: Order): {
+  name: string
+  params: { department: string; id: number }
+} {
   return {
     name: 'orders-details',
     params: {
@@ -91,16 +87,22 @@ function getOrderDetailsLocation(order: Order): { name: string; params: { depart
   }
 }
 
-function getOrderProgress(order: Order, itemsByOrder: Record<number, OrderItem[]>): OrderProgressSummary {
+function getOrderProgress(
+  order: Order,
+  itemsByOrder: Record<number, OrderItem[]>,
+): OrderProgressSummary {
   const items = itemsByOrder[order.id] ?? []
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0)
   const finishedQuantity = items
     .filter((item) => item.finishedAt || item.status?.isTerminal)
     .reduce((sum, item) => sum + item.quantity, 0)
-  const statuses = new Map<string, {
-    status: StatusResponse | null
-    quantity: number
-  }>()
+  const statuses = new Map<
+    string,
+    {
+      status: StatusResponse | null
+      quantity: number
+    }
+  >()
 
   items.forEach((item) => {
     const code = item.status?.code ?? 'NO_STATUS'
@@ -138,14 +140,17 @@ function getDeadlineState(order: Order): {
   const remainingDays = moment(order.dateTo).startOf('day').diff(moment().startOf('day'), 'days')
   const date = formatLocalizedDate(order.dateTo, 'DD.MM.YYYY')
 
-  if (remainingDays < 0) return { date, label: `${Math.abs(remainingDays)} dni po terminie`, severity: 'danger' }
+  if (remainingDays < 0)
+    return { date, label: `${Math.abs(remainingDays)} dni po terminie`, severity: 'danger' }
   if (remainingDays === 0) return { date, label: 'Dzisiaj', severity: 'warn' }
   if (remainingDays <= 2) return { date, label: `${remainingDays} dni`, severity: 'warn' }
 
   return { date, label: `${remainingDays} dni`, severity: 'success' }
 }
 
-function getStatusSegmentStyle(status: OrderProgressSummary['statusCounts'][number]): Record<string, string> {
+function getStatusSegmentStyle(
+  status: OrderProgressSummary['statusCounts'][number],
+): Record<string, string> {
   return {
     width: `${status.percent}%`,
     background: status.color || 'var(--color-neutral-300)',
@@ -153,17 +158,14 @@ function getStatusSegmentStyle(status: OrderProgressSummary['statusCounts'][numb
 }
 
 function isOrderReady(order: Order): boolean {
-  return order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
+  return (
+    order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
+  )
 }
 </script>
 
 <template>
-  <DataTable
-    class="orders-table"
-    :value="orders"
-    data-key="id"
-    :expanded-rows="expandedRows"
-  >
+  <DataTable class="orders-table" :value="orders" data-key="id" :expanded-rows="expandedRows">
     <Column header="Status">
       <template #body="{ data: order }">
         <Tag
@@ -178,7 +180,7 @@ function isOrderReady(order: Order): boolean {
       <template #body="{ data: order }">
         <div class="orders-table__order">
           <RouterLink :to="getOrderDetailsLocation(order)">
-            {{ getContractorName(order) }}
+            {{ getOrderContractorName(order) }}
           </RouterLink>
           <div class="orders-table__order-meta">
             <Tag
@@ -494,7 +496,6 @@ function isOrderReady(order: Order): boolean {
   font-weight: 950;
   line-height: 1;
 }
-
 
 .orders-table__notes {
   display: -webkit-box;

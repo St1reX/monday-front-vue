@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatLocalizedDate } from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
 import { Check, MessageCircle, Pencil, Trash2, Users } from '@lucide/vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
@@ -14,7 +14,7 @@ import type {
   AnnouncementReaction,
   AnnouncementReactionCounts,
 } from '@/types/announcements/responses/announcements.response.types'
-import { sanitizeAnnouncementContent } from '../announcementUtils.ts'
+import { sanitizeAnnouncementContent } from '../utils/announcementUtils.ts'
 import AnnouncementComments from './AnnouncementComments.vue'
 
 const props = defineProps<{

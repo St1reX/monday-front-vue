@@ -30,7 +30,8 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { warehouseAccess } from '@/constants/access'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
-import { formatDate, formatDateTimeWithComma as formatDateTime } from '@/utils/formatDate'
+import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
+import { formatDate, formatDateTimeWithComma as formatDateTime } from '@/utils/date/formatDate'
 import WarehouseOrderFilesPanel from './components/WarehouseOrderFilesPanel.vue'
 import WarehouseOrderItemActionsDialog from './components/WarehouseOrderItemActionsDialog.vue'
 import WarehouseOrderItemsTable from './components/WarehouseOrderItemsTable.vue'
@@ -196,7 +197,7 @@ async function copyPublicLink(): Promise<void> {
   }).href
   const link = new URL(path, window.location.origin).href
 
-  await navigator.clipboard.writeText(link)
+  await copyTextToClipboard(link)
   toast.success('Link skopiowany', 'Możesz przekazać go kontrahentowi.')
 }
 

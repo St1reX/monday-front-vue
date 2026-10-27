@@ -6,8 +6,8 @@ import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
-import moment, { formatLocalizedDate } from '@/utils/formatDate'
-import { getOrderName } from '../../orderUtils'
+import moment, { formatLocalizedDate } from '@/utils/date/formatDate'
+import { getOrderName } from '../../utils/orderUtils'
 
 type OrderForm = {
   id: number | null

@@ -14,7 +14,7 @@ import Password from 'primevue/password'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import { getDepartmentBadgeStyle } from '@/utils/departmentColor'
+import { getDepartmentBadgeStyle } from '@/utils/styles/departmentColor'
 import type { PermissionDepartment, PermissionUser } from '@/types/globals/types/permissions.types'
 import { adminPermissionsKey } from './composables/useAdminPermissions'
 

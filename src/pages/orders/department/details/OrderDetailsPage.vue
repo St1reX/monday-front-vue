@@ -51,6 +51,7 @@ import { useImagePreview } from '@/composables/media/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { ordersAccess } from '@/constants/access'
+import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
 import type {
   CuttingPalletItemUpdate,
   OrderItem,
@@ -316,7 +317,7 @@ function printFilteredItems(): void {
 async function copySku(skuCode: string): Promise<void> {
   if (!skuCode) return
 
-  await navigator.clipboard.writeText(skuCode)
+  await copyTextToClipboard(skuCode)
   toast.info('SKU skopiowane', skuCode)
 }
 </script>

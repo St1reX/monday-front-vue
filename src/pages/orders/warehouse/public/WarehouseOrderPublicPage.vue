@@ -6,8 +6,8 @@ import { useRoute } from 'vue-router'
 
 import { warehousePublicApiClient } from '@/api/warehouse/WarehousePublicApiClient'
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
-import { formatWeight } from '@/utils/numberUtils'
-import { formatDate } from '@/utils/formatDate'
+import { formatWeight } from '@/utils/formatting/numberUtils'
+import { formatDate } from '@/utils/date/formatDate'
 import { publicWarehouseItemReadiness, type PublicWarehouseItemReadiness } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { PublicWarehouseOrder } from '@/types/warehouse/responses/warehousePublic.response.types'
 

@@ -16,7 +16,7 @@ import type {
   ProjectUser,
 } from '@/types/projects/responses/projects.response.types'
 import type { ProjectFormValues } from '@/types/projects/views/projects.view.types'
-import { getAcronym } from '@/utils/stringUtils'
+import { getAcronym } from '@/utils/formatting/stringUtils'
 
 const props = defineProps<{
   visible: boolean

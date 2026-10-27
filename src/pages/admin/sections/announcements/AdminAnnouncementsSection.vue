@@ -23,10 +23,10 @@ import Tag from 'primevue/tag'
 
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
 import AppImage from '@/components/common/AppImage.vue'
-import { formatLocalizedDate } from '@/utils/formatDate'
-import { getInitial } from '@/utils/stringUtils'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
+import { getInitial } from '@/utils/formatting/stringUtils'
 import AnnouncementEditor from '@/pages/announcements/components/AnnouncementEditor.vue'
-import { sanitizeAnnouncementContent } from '@/pages/announcements/announcementUtils'
+import { sanitizeAnnouncementContent } from '@/pages/announcements/utils/announcementUtils'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { useAdminAnnouncementReadChart } from './composables/useAdminAnnouncementReadChart'
 import { useAdminAnnouncements } from './composables/useAdminAnnouncements'
@@ -81,26 +81,38 @@ const engagement = computed(() =>
 
 <template>
   <main class="announcements-admin">
-    <AdminSectionHeader eyebrow="Komunikacja" title="Ogłoszenia" description="Twórz komunikaty, obserwuj ich zasięg i domykaj ważne odczyty.">
-      <template #actions><Button type="button" label="Nowe ogłoszenie" @click="openCreateDialog"><template #icon><Plus :size="17" /></template></Button></template>
-      <template #metrics><section class="announcements-admin__overview" aria-label="Podsumowanie ogłoszeń">
-      <AdminMetricCard class="announcement-overview-card" :index="0">
-        <span class="announcement-overview-card__icon"><FileText :size="18" /></span>
-        <small>Na tablicy</small><strong>{{ animatedAnnouncementsCount }}</strong
-        ><em>opublikowanych wpisów</em>
-      </AdminMetricCard>
-      <AdminMetricCard class="announcement-overview-card" :index="1">
-        <span class="announcement-overview-card__icon is-danger"><BellRing :size="18" /></span>
-        <small>Do przeczytania</small><strong>{{ animatedUnreadCount }}</strong
-        ><em>dla Twojego konta</em>
-      </AdminMetricCard>
-      <AdminMetricCard class="announcement-overview-card announcement-overview-card--accent" :index="2">
-        <span class="announcement-overview-card__icon"><UsersRound :size="18" /></span>
-        <small v-if="selectedAnnouncement">Zasięg wybranego</small><small v-else>Zasięg</small>
-        <strong>{{ animatedReadPercent }}%</strong
-        ><em>{{ animatedReadCount }} z {{ animatedTotalCount }} odbiorców przeczytało</em>
-      </AdminMetricCard>
-    </section></template>
+    <AdminSectionHeader
+      eyebrow="Komunikacja"
+      title="Ogłoszenia"
+      description="Twórz komunikaty, obserwuj ich zasięg i domykaj ważne odczyty."
+    >
+      <template #actions
+        ><Button type="button" label="Nowe ogłoszenie" @click="openCreateDialog"
+          ><template #icon><Plus :size="17" /></template></Button
+      ></template>
+      <template #metrics
+        ><section class="announcements-admin__overview" aria-label="Podsumowanie ogłoszeń">
+          <AdminMetricCard class="announcement-overview-card" :index="0">
+            <span class="announcement-overview-card__icon"><FileText :size="18" /></span>
+            <small>Na tablicy</small><strong>{{ animatedAnnouncementsCount }}</strong
+            ><em>opublikowanych wpisów</em>
+          </AdminMetricCard>
+          <AdminMetricCard class="announcement-overview-card" :index="1">
+            <span class="announcement-overview-card__icon is-danger"><BellRing :size="18" /></span>
+            <small>Do przeczytania</small><strong>{{ animatedUnreadCount }}</strong
+            ><em>dla Twojego konta</em>
+          </AdminMetricCard>
+          <AdminMetricCard
+            class="announcement-overview-card announcement-overview-card--accent"
+            :index="2"
+          >
+            <span class="announcement-overview-card__icon"><UsersRound :size="18" /></span>
+            <small v-if="selectedAnnouncement">Zasięg wybranego</small><small v-else>Zasięg</small>
+            <strong>{{ animatedReadPercent }}%</strong
+            ><em>{{ animatedReadCount }} z {{ animatedTotalCount }} odbiorców przeczytało</em>
+          </AdminMetricCard>
+        </section></template
+      >
     </AdminSectionHeader>
 
     <section class="announcements-workspace">
@@ -252,9 +264,7 @@ const engagement = computed(() =>
                   alt="Zdjęcie profilowe odbiorcy"
                   :fallback-text="getInitial(item.username)"
                   fit="cover"
-                /><span>{{
-                  item.username
-                }}</span
+                /><span>{{ item.username }}</span
                 ><small>{{ item.isRead ? 'Przeczytał' : 'Oczekuje' }}</small
                 ><i :class="{ 'is-read': item.isRead }" />
               </li>
@@ -328,7 +338,9 @@ const engagement = computed(() =>
               :value="item.isRead ? 'Przeczytał' : 'Oczekuje'"
               :severity="item.isRead ? 'success' : 'warn'"
             />
-            <span>{{ item.readAt ? formatLocalizedDate(item.readAt, 'DD MMM YYYY, HH:mm') : '-' }}</span>
+            <span>{{
+              item.readAt ? formatLocalizedDate(item.readAt, 'DD MMM YYYY, HH:mm') : '-'
+            }}</span>
           </div>
         </div>
       </section>

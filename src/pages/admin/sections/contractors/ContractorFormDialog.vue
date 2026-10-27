@@ -18,7 +18,7 @@ import type {
   Contractor,
   ContractorCourierOption,
 } from '@/types/contractors/responses/contractors.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 
 type ContractorForm = {
   name: string

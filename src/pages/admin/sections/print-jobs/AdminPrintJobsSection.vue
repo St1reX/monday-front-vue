@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { formatDateTimeWithComma as formatDate } from '@/utils/formatDate'
+import { formatDateTimeWithComma as formatDate } from '@/utils/date/formatDate'
 import {
   CheckCircle2,
   Clipboard,
@@ -30,10 +30,11 @@ import ToggleSwitch from 'primevue/toggleswitch'
 
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
+import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import type { PrintJob } from '@/types/print-jobs/responses/printJobs.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 import { useAdminPrintJobs } from './composables/useAdminPrintJobs'
 
 const toast = useAppToast()
@@ -87,7 +88,7 @@ function getStatusSeverity(job: PrintJob): 'warn' | 'info' | 'success' | 'danger
 }
 
 async function copyApiKey(apiKey: string): Promise<void> {
-  await navigator.clipboard.writeText(apiKey)
+  await copyTextToClipboard(apiKey)
   toast.success('Skopiowano klucz API')
 }
 

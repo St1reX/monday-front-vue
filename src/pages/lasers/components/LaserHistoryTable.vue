@@ -3,7 +3,7 @@ import { History } from '@lucide/vue'
 import Message from 'primevue/message'
 
 import type { LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
-import { formatLocalizedDate } from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
 import { getProductName } from '../laserUtils'
 
 defineProps<{

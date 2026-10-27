@@ -5,7 +5,6 @@ import { ApiError } from '@/api/errors'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
-import { defaultAnnouncementReactionCounts } from '@/constants/announcements/announcements.const'
 import { announcementFormSchema } from '@/types/announcements/schemas/announcements.schema'
 import type {
   Announcement,
@@ -14,8 +13,9 @@ import type {
 import type { AnnouncementFormValues } from '@/types/announcements/views/announcements.view.types'
 import {
   getPlainTextFromHtml,
+  normalizeAnnouncement,
   sanitizeAnnouncementContent,
-} from '@/pages/announcements/announcementUtils'
+} from '@/pages/announcements/utils/announcementUtils'
 import { useAdminAnnouncementDetails } from './useAdminAnnouncementDetails'
 import { useAdminAnnouncementsFilters } from './useAdminAnnouncementsFilters'
 
@@ -148,17 +148,6 @@ export function useAdminAnnouncements() {
       : [next, ...announcements.value]
     if (details.selectedAnnouncement.value?.id === announcement.id) {
       void details.selectAnnouncement(next)
-    }
-  }
-
-  function normalizeAnnouncement(announcement: Announcement): Announcement {
-    return {
-      ...announcement,
-      content: sanitizeAnnouncementContent(announcement.content),
-      comments: announcement.comments ?? [],
-      commentsCount: announcement.commentsCount ?? announcement.comments?.length ?? 0,
-      reactions: announcement.reactions ?? { ...defaultAnnouncementReactionCounts },
-      userReaction: announcement.userReaction ?? null,
     }
   }
 

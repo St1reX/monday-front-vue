@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatLocalizedDate } from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
 import { BellRing, Check, CheckCheck, Plus, Users, X } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'

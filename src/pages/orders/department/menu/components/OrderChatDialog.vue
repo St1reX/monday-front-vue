@@ -17,9 +17,9 @@ import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { ordersAccess } from '@/constants/access'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/responses/chat.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import { formatDateTime } from '@/utils/formatDate'
-import { getInitial } from '@/utils/stringUtils'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
+import { formatDateTime } from '@/utils/date/formatDate'
+import { getInitial } from '@/utils/formatting/stringUtils'
 import {
   markOrderChatAsRead,
   normalizeMessage,

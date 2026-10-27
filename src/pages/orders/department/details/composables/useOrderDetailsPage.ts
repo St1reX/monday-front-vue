@@ -1,4 +1,4 @@
-import { formatDate } from '@/utils/formatDate'
+import { formatDate } from '@/utils/date/formatDate'
 import { useOrderDetailsData } from './useOrderDetailsData'
 import { useOrderDetailsItems } from './useOrderDetailsItems'
 import { useOrderDetailsSocket } from '../sockets/useOrderDetailsSocket'

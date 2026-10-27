@@ -1,6 +1,6 @@
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
-import { formatDate } from '@/utils/formatDate'
-import { escapeHtml } from '@/utils/stringUtils'
+import { formatDate } from '@/utils/date/formatDate'
+import { escapeHtml } from '@/utils/formatting/stringUtils'
 
 export function printMaterialRollLabel(roll: MaterialRoll): void {
   const printWindow = window.open('', '_blank')

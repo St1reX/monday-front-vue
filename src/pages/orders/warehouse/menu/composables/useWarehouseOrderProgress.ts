@@ -1,4 +1,4 @@
-import { getDepartmentColor as resolveDepartmentColor } from '@/utils/departmentColor'
+import { getDepartmentColor as resolveDepartmentColor } from '@/utils/styles/departmentColor'
 import type {
   WarehouseDepartmentProgress,
   WarehouseOrder,

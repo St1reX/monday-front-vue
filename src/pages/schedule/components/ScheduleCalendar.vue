@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { formatDateKey } from '@/utils/formatDate'
-import { escapeHtml } from '@/utils/stringUtils'
+import { formatDateKey } from '@/utils/date/formatDate'
+import { escapeHtml } from '@/utils/formatting/stringUtils'
 import Calendar from '@toast-ui/calendar'
 import type {
   ToastCalendarEvent,

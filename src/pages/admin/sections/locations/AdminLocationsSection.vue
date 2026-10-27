@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formatDate } from '@/utils/formatDate'
+import { formatDate } from '@/utils/date/formatDate'
 import {
   Factory,
   MapPin,

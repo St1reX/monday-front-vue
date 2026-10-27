@@ -8,7 +8,7 @@ import InputText from 'primevue/inputtext'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
-import { formatDate } from '@/utils/formatDate'
+import { formatDate } from '@/utils/date/formatDate'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import type { Container } from '@/types/products/responses/products.response.types'
 

@@ -33,7 +33,7 @@ import {
   warehouseOrderTypes,
 } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
-import { getAcronym } from '@/utils/stringUtils'
+import { getAcronym } from '@/utils/formatting/stringUtils'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
 import { useWarehouseOrdersPage } from './composables/useWarehouseOrdersPage'

@@ -4,7 +4,7 @@ import {
   formatDateKey,
   formatLocalizedDate,
   getTodayDateKey,
-} from '@/utils/formatDate'
+} from '@/utils/date/formatDate'
 import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Save, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'

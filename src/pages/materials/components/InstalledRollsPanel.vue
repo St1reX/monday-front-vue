@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatShortDate as formatDate } from '@/utils/formatDate'
-import { formatWeight } from '@/utils/numberUtils'
+import { formatShortDate as formatDate } from '@/utils/date/formatDate'
+import { formatWeight } from '@/utils/formatting/numberUtils'
 import { Ellipsis, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 

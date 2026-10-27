@@ -7,7 +7,6 @@ import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { announcementsAccess } from '@/constants/access'
-import { defaultAnnouncementReactionCounts } from '@/constants/announcements/announcements.const'
 import { useAuthStore } from '@/stores/auth.store'
 import {
   announcementCommentSchema,
@@ -21,7 +20,11 @@ import type {
   AnnouncementTarget,
 } from '@/types/announcements/responses/announcements.response.types'
 import type { AnnouncementFormValues } from '@/types/announcements/views/announcements.view.types'
-import { getPlainTextFromHtml, sanitizeAnnouncementContent } from '../announcementUtils'
+import {
+  getPlainTextFromHtml,
+  normalizeAnnouncement,
+  sanitizeAnnouncementContent,
+} from '../utils/announcementUtils'
 
 export function useAnnouncementsPage() {
   const authStore = useAuthStore()
@@ -81,7 +84,9 @@ export function useAnnouncementsPage() {
   async function loadPageData(): Promise<void> {
     await pageLoader.run(async () => {
       const announcementRows = await announcementsApiClient.getAnnouncements()
-      const targetRows = canManageAnnouncements.value ? await announcementsApiClient.getTargets() : []
+      const targetRows = canManageAnnouncements.value
+        ? await announcementsApiClient.getTargets()
+        : []
 
       announcements.value = announcementRows.map(normalizeAnnouncement)
       targets.value = targetRows
@@ -247,7 +252,10 @@ export function useAnnouncementsPage() {
     pendingCommentIds.value = [...pendingCommentIds.value, formKey]
 
     try {
-      const comment = await announcementsApiClient.addComment(announcement.id, validationResult.data)
+      const comment = await announcementsApiClient.addComment(
+        announcement.id,
+        validationResult.data,
+      )
       addCommentToAnnouncement(announcement.id, comment)
     } finally {
       pendingCommentIds.value = pendingCommentIds.value.filter((id) => id !== formKey)
@@ -308,17 +316,6 @@ export function useAnnouncementsPage() {
         commentsCount: comments.length,
       }
     })
-  }
-
-  function normalizeAnnouncement(announcement: Announcement): Announcement {
-    return {
-      ...announcement,
-      content: sanitizeAnnouncementContent(announcement.content),
-      reactions: announcement.reactions ?? { ...defaultAnnouncementReactionCounts },
-      userReaction: announcement.userReaction ?? null,
-      comments: announcement.comments ?? [],
-      commentsCount: announcement.commentsCount ?? announcement.comments?.length ?? 0,
-    }
   }
 
   return {

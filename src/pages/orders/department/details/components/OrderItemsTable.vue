@@ -11,7 +11,7 @@ import AppImage from '@/components/common/AppImage.vue'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
 import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
-import { getStatusStyle } from '@/utils/statusUtils'
+import { getStatusStyle } from '@/utils/styles/statusUtils'
 import {
   addPalletOptionValue,
   type PalletOptionValue,

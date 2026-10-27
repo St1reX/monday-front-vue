@@ -1,5 +1,8 @@
 import DOMPurify from 'dompurify'
 
+import { defaultAnnouncementReactionCounts } from '@/constants/announcements/announcements.const'
+import type { Announcement } from '@/types/announcements/responses/announcements.response.types'
+
 const allowedTags = ['a', 'b', 'br', 'em', 'i', 'li', 'ol', 'p', 's', 'strong', 'u', 'ul']
 const allowedHrefPattern = /^(?:https?:\/\/|\/)/i
 
@@ -28,4 +31,15 @@ export function getPlainTextFromHtml(content: string): string {
   template.innerHTML = content
 
   return (template.content.textContent ?? '').trim()
+}
+
+export function normalizeAnnouncement(announcement: Announcement): Announcement {
+  return {
+    ...announcement,
+    content: sanitizeAnnouncementContent(announcement.content),
+    comments: announcement.comments ?? [],
+    commentsCount: announcement.commentsCount ?? announcement.comments?.length ?? 0,
+    reactions: announcement.reactions ?? { ...defaultAnnouncementReactionCounts },
+    userReaction: announcement.userReaction ?? null,
+  }
 }

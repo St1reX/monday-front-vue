@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ImageOff } from '@lucide/vue'
 import ProgressSpinner from 'primevue/progressspinner'
 
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 
 defineOptions({ inheritAttrs: false })
 

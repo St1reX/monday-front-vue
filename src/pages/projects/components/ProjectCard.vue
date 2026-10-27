@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { formatLocalizedDate } from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
 import { MessageCircle, UserRound } from '@lucide/vue'
 import Tag from 'primevue/tag'
 
 import AppImage from '@/components/common/AppImage.vue'
 import type { Project } from '@/types/projects/responses/projects.response.types'
-import { getAcronym } from '@/utils/stringUtils'
+import { getAcronym } from '@/utils/formatting/stringUtils'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 defineProps<{

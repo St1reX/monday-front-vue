@@ -5,8 +5,9 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
 import type { Order } from '@/types/orders/responses/orders.response.types'
-import { formatDate, formatDateTime } from '@/utils/formatDate'
-import { getStatusStyle } from '@/utils/statusUtils'
+import { formatDate, formatDateTime } from '@/utils/date/formatDate'
+import { getStatusStyle } from '@/utils/styles/statusUtils'
+import { getOrderContractorName } from '../../utils/orderUtils'
 
 const visible = defineModel<boolean>('visible', { required: true })
 
@@ -36,7 +37,7 @@ const detailGroups = computed(() => {
       title: 'Kontrahent',
       icon: Building2,
       items: [
-        { label: 'Firma', value: getContractorName(order) },
+        { label: 'Firma', value: getOrderContractorName(order) },
         { label: 'Email', value: order.contractor?.email || '-' },
         { label: 'Telefon', value: order.contractor?.phone || '-' },
         { label: 'Kurier', value: order.contractor?.preferredCourier || '-' },
@@ -63,11 +64,6 @@ const detailGroups = computed(() => {
     },
   ]
 })
-
-function getContractorName(order: Order): string {
-  return order.company || order.contractor?.name || 'Bez kontrahenta'
-}
-
 </script>
 
 <template>
@@ -84,7 +80,7 @@ function getContractorName(order: Order): string {
           <FileText :size="20" />
         </span>
         <div>
-          <strong>{{ order ? getContractorName(order) : 'Szczegóły' }}</strong>
+          <strong>{{ order ? getOrderContractorName(order) : 'Szczegóły' }}</strong>
           <small>{{ order?.name || `Zamówienie #${order?.id ?? ''}` }}</small>
         </div>
       </div>

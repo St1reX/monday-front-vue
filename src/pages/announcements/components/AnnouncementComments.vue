@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { formatLocalizedDate } from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
 import { MessageCircle, Send } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -10,7 +10,7 @@ import type {
   AnnouncementComment,
 } from '@/types/announcements/responses/announcements.response.types'
 import AppImage from '@/components/common/AppImage.vue'
-import { getInitial } from '@/utils/stringUtils'
+import { getInitial } from '@/utils/formatting/stringUtils'
 
 const props = defineProps<{
   announcement: Announcement

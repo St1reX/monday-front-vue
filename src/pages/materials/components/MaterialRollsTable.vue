@@ -9,9 +9,9 @@ import Tag from 'primevue/tag'
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
-import { formatShortDate as formatDate } from '@/utils/formatDate'
-import { formatWeight } from '@/utils/numberUtils'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { formatShortDate as formatDate } from '@/utils/date/formatDate'
+import { formatWeight } from '@/utils/formatting/numberUtils'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 
 const search = defineModel<string>('search', { required: true })
 const selectedLaserId = defineModel<number | null>('selectedLaserId', { required: true })

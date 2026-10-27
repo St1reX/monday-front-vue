@@ -16,7 +16,7 @@ import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColu
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
-import { getStatusStyle } from '@/utils/statusUtils'
+import { getStatusStyle } from '@/utils/styles/statusUtils'
 import AppImage from '@/components/common/AppImage.vue'
 
 const props = defineProps<{

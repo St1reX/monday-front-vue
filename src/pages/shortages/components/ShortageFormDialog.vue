@@ -15,7 +15,7 @@ import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { ShortageFormState } from '../composables/useShortagesPage'
-import { normalizeSearchText } from '@/utils/stringUtils'
+import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 
 type ProductOption = {
   label: string

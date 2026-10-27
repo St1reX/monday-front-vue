@@ -9,8 +9,8 @@ import {
   palletStatusCodes,
 } from '@/constants/pallets/pallets.const'
 import type { Pallet } from '@/types/orders/responses/orders.response.types'
-import { formatDateTime } from '@/utils/formatDate'
-import { getStatusStyle } from '@/utils/statusUtils'
+import { formatDateTime } from '@/utils/date/formatDate'
+import { getStatusStyle } from '@/utils/styles/statusUtils'
 
 const props = defineProps<{
   canManagePallets: boolean

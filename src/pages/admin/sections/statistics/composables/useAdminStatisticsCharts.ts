@@ -2,7 +2,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch, type ComputedRef, typ
 import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
-import { escapeHtml } from '@/utils/stringUtils'
+import { escapeHtml } from '@/utils/formatting/stringUtils'
 
 import type {
   AdminStatistics,

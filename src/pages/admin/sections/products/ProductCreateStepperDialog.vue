@@ -24,7 +24,7 @@ import type {
   ProductContainerRequest,
   ProductProductionElementRequest,
 } from '@/types/products/requests/products.request.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 
 type ProductCreateForm = {
   departmentId: number | null

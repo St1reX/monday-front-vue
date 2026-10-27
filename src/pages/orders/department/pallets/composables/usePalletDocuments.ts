@@ -1,5 +1,5 @@
 import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
-import { escapeHtml } from '@/utils/stringUtils'
+import { escapeHtml } from '@/utils/formatting/stringUtils'
 
 export function usePalletDocuments() {
   function printPackingList(order: Order, pallet: Pallet): void {

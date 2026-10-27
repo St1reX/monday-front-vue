@@ -5,7 +5,7 @@ import Button from 'primevue/button'
 import Select from 'primevue/select'
 import type { SelectMethods } from 'primevue/select'
 
-import { getInitial } from '@/utils/stringUtils'
+import { getInitial } from '@/utils/formatting/stringUtils'
 
 type Department = {
   id: number

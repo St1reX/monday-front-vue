@@ -5,9 +5,9 @@ import type { Order, OrderItem } from '@/types/orders/responses/orders.response.
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import { warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
-import moment from '@/utils/formatDate'
-import { normalizeSearchText } from '@/utils/stringUtils'
-import { getOrderName } from '../../orderUtils'
+import moment from '@/utils/date/formatDate'
+import { normalizeSearchText } from '@/utils/formatting/stringUtils'
+import { getOrderName } from '../../utils/orderUtils'
 
 export type DepartmentOrderSegment = 'all' | 'standard' | 'small' | 'internal'
 
@@ -42,7 +42,8 @@ export function useOrdersMenuFilters({
 }: UseOrdersMenuFiltersOptions) {
   const filters = useLocalStorageState(
     computed(
-      () => `monday:filters:v1:department-orders:${unref(userId) ?? 'anonymous'}:${unref(departmentSlug)}`,
+      () =>
+        `monday:filters:v1:department-orders:${unref(userId) ?? 'anonymous'}:${unref(departmentSlug)}`,
     ),
     defaultFilters,
   )
@@ -53,9 +54,9 @@ export function useOrdersMenuFilters({
 
   const activeOrders = computed(() => orders.value.filter((order) => !order.isArchived))
   const companyOptions = computed(() =>
-    [
-      ...new Set(activeOrders.value.map((order) => order.company).filter(Boolean) as string[]),
-    ].sort((left, right) => left.localeCompare(right, 'pl')),
+    [...new Set(activeOrders.value.map((order) => order.company).filter(Boolean) as string[])].sort(
+      (left, right) => left.localeCompare(right, 'pl'),
+    ),
   )
   const statusOptions = computed(() =>
     statuses.value.map((status) => ({
@@ -73,9 +74,13 @@ export function useOrdersMenuFilters({
         const matchesStatus = !selectedStatus.value || order.status?.code === selectedStatus.value
         const matchesSegment =
           selectedSegment.value === 'all' ||
-          (selectedSegment.value === 'standard' && order.sourceWarehouseOrderType !== warehouseOrderTypes.small && order.sourceWarehouseOrderType !== warehouseOrderTypes.internal) ||
-          (selectedSegment.value === 'small' && order.sourceWarehouseOrderType === warehouseOrderTypes.small) ||
-          (selectedSegment.value === 'internal' && order.sourceWarehouseOrderType === warehouseOrderTypes.internal)
+          (selectedSegment.value === 'standard' &&
+            order.sourceWarehouseOrderType !== warehouseOrderTypes.small &&
+            order.sourceWarehouseOrderType !== warehouseOrderTypes.internal) ||
+          (selectedSegment.value === 'small' &&
+            order.sourceWarehouseOrderType === warehouseOrderTypes.small) ||
+          (selectedSegment.value === 'internal' &&
+            order.sourceWarehouseOrderType === warehouseOrderTypes.internal)
         const matchesSearch =
           !normalizedSearch ||
           normalizeSearchText(order.name).includes(normalizedSearch) ||
@@ -160,7 +165,9 @@ export function useOrdersMenuFilters({
   }
 
   function isOrderReady(order: Order): boolean {
-    return order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
+    return (
+      order.status?.code === orderStatusCodes.sentToWarehouse || Boolean(order.status?.isTerminal)
+    )
   }
 
   return {

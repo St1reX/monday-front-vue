@@ -1,5 +1,5 @@
 import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
-import { escapeHtml } from '@/utils/stringUtils'
+import { escapeHtml } from '@/utils/formatting/stringUtils'
 
 type PrintOrderItemsInput = {
   order: Order

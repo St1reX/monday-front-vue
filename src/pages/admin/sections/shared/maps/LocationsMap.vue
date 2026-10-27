@@ -6,7 +6,7 @@ import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { mapTilerStyleUrl } from '@/constants/integrations/maptiler.const'
-import { escapeHtml } from '@/utils/stringUtils'
+import { escapeHtml } from '@/utils/formatting/stringUtils'
 import type { LocationMapPoint } from './locationMap.types'
 
 maplibregl.setWorkerUrl(mapLibreWorkerUrl)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formatLocalizedDate } from '@/utils/formatDate'
+import { formatLocalizedDate } from '@/utils/date/formatDate'
 import {
   CalendarClock,
   Check,
@@ -25,8 +25,8 @@ import type {
   ProjectStatus,
   Project,
 } from '@/types/projects/responses/projects.response.types'
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
-import { getAcronym } from '@/utils/stringUtils'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
+import { getAcronym } from '@/utils/formatting/stringUtils'
 import { getStatusStyle, getStatusTone } from '../projectUtils'
 
 const props = defineProps<{

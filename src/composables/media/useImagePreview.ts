@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-import { resolveBackendAssetUrl } from '@/utils/resolveBackendAssetUrl'
+import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 
 export type ImagePreviewInput = {
   imagePath?: string | null

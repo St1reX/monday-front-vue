@@ -4,7 +4,7 @@ import { ArrowUpRight, Bell, CheckCheck, CircleAlert, CircleCheck, CircleX, Inbo
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
 import Tag from 'primevue/tag'
-import moment from '@/utils/formatDate'
+import moment from '@/utils/date/formatDate'
 import type { Notification, NotificationType } from '@/types/notifications/responses/notifications.response.types'
 
 const visible = defineModel<boolean>('visible', { required: true })

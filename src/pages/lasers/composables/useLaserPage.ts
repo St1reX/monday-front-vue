@@ -13,7 +13,8 @@ import type {
   LaserQueueItemSource,
 } from '@/types/lasers/responses/lasers.response.types'
 import type { LaserOrderGroup } from '@/types/lasers/views/lasers.view.types'
-import { normalizeSearchText } from '@/utils/stringUtils'
+import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
+import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 import { getProductName } from '../laserUtils'
 
 type SourceFilter = LaserQueueItemSource
@@ -188,7 +189,7 @@ export function useLaserPage() {
       return
     }
 
-    await navigator.clipboard.writeText(skuCode)
+    await copyTextToClipboard(skuCode)
     toast.info('SKU skopiowane', skuCode)
   }
 

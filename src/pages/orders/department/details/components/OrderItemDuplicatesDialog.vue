@@ -4,7 +4,7 @@ import { CopyCheck, SearchX } from '@lucide/vue'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
-import { formatDate } from '@/utils/formatDate'
+import { formatDate } from '@/utils/date/formatDate'
 
 export type OrderItemDuplicate = {
   orderId: number
