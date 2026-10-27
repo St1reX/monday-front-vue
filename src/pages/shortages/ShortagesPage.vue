@@ -42,6 +42,7 @@ const shortageDetailsVisible = ref(false)
 const selectedShortage = ref<Shortage | null>(null)
 const shortagesTableColumns: TableColumnDefinition[] = [
   { key: 'product', label: 'Produkt', locked: true },
+  { key: 'dimensions', label: 'Wymiar' },
   { key: 'image', label: 'Zdjęcie' },
   { key: 'quantity', label: 'Ilość' },
   { key: 'status', label: 'Status' },

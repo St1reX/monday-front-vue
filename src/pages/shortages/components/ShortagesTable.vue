@@ -191,12 +191,19 @@ function isShortageLocked(shortage: Shortage): boolean {
                   {{ getShortageSku(shortage) }}
                 </button>
                 <span v-else>Bez SKU</span>
-                <span v-if="getShortageDimension(shortage)" class="shortages-table__dimensions">
-                  • {{ getShortageDimension(shortage) }}
-                </span>
               </div>
             </div>
           </div>
+        </template>
+      </Column>
+
+      <Column
+        v-else-if="column.key === 'dimensions'"
+        header="Wymiar"
+        style="width: 150px; min-width: 150px"
+      >
+        <template #body="{ data: shortage }">
+          <span class="shortages-table__dimensions">{{ getShortageDimension(shortage) || '-' }}</span>
         </template>
       </Column>
 
@@ -511,7 +518,7 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 .shortages-table__dimensions {
   color: var(--app-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 750;
   overflow-wrap: anywhere;
 }

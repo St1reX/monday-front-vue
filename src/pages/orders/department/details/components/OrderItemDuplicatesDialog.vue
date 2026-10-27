@@ -17,13 +17,17 @@ export type OrderItemDuplicate = {
 const visible = defineModel<boolean>('visible', { required: true })
 
 const props = defineProps<{
-  product: { model: string; skuCode: string; quantity: number } | null
+  product: { model: string; skuCode: string } | null
+  currentOrder: OrderItemDuplicate | null
   duplicates: OrderItemDuplicate[]
 }>()
 
 const title = computed(() => props.product?.model || 'Produkt')
+const duplicateOrders = computed(() =>
+  props.currentOrder ? [props.currentOrder, ...props.duplicates] : props.duplicates,
+)
 const totalQuantity = computed(() =>
-  (props.product?.quantity ?? 0) + props.duplicates.reduce((total, duplicate) => total + duplicate.quantity, 0),
+  duplicateOrders.value.reduce((total, duplicate) => total + duplicate.quantity, 0),
 )
 
 </script>
@@ -45,16 +49,19 @@ const totalQuantity = computed(() =>
       </div>
     </template>
 
-    <div v-if="duplicates.length === 0" class="order-item-duplicates-dialog__empty">
+    <div v-if="duplicateOrders.length === 0" class="order-item-duplicates-dialog__empty">
       <SearchX :size="42" />
       <strong>Brak innych wystąpień</strong>
       <span>Produkt nie występuje w innym aktywnym zamówieniu tego działu.</span>
     </div>
 
     <div v-else class="order-item-duplicates-dialog__list">
-      <article v-for="duplicate in duplicates" :key="duplicate.orderId">
+      <article v-for="duplicate in duplicateOrders" :key="duplicate.orderId">
         <div>
-          <strong>{{ duplicate.orderName }}</strong>
+          <strong>
+            {{ duplicate.orderName }}
+            <small v-if="duplicate.orderId === currentOrder?.orderId">(aktualne)</small>
+          </strong>
           <span>{{ duplicate.company || 'Bez kontrahenta' }}</span>
         </div>
         <time :datetime="duplicate.dateTo || undefined">{{ formatDate(duplicate.dateTo, 'Brak terminu') }}</time>

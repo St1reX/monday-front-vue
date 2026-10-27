@@ -176,6 +176,22 @@ const selectedItemDuplicates = computed(() =>
     ? (duplicateItemsByProductId.value.get(selectedDuplicateItem.value.productId) ?? [])
     : [],
 )
+const selectedCurrentOrderDuplicate = computed<OrderItemDuplicate | null>(() => {
+  if (!order.value || !selectedDuplicateItem.value) return null
+
+  const skuCode = selectedDuplicateItem.value.product.skuCode.trim()
+  if (!skuCode) return null
+
+  return {
+    orderId: order.value.id,
+    orderName: order.value.name || `Zamówienie #${order.value.id}`,
+    company: order.value.company || order.value.contractor?.name || null,
+    dateTo: order.value.dateTo,
+    quantity: items.value
+      .filter((item) => item.product.skuCode.trim() === skuCode)
+      .reduce((total, item) => total + item.quantity, 0),
+  }
+})
 const canEditOrder = computed(
   () =>
     Boolean(order.value) &&
@@ -591,9 +607,10 @@ async function copySku(skuCode: string): Promise<void> {
       v-model:visible="duplicateDialogVisible"
       :product="
         selectedDuplicateItem
-          ? { ...selectedDuplicateItem.product, quantity: selectedDuplicateItem.quantity }
+          ? selectedDuplicateItem.product
           : null
       "
+      :current-order="selectedCurrentOrderDuplicate"
       :duplicates="selectedItemDuplicates"
     />
 
