@@ -1,3 +1,23 @@
-export type UpdateStatusColorInput = {
+export type EditableStatusScope = 'shortage' | 'department_item'
+
+export type StatusBusinessRolesInput = {
+  isCutStatus: boolean
+  isTerminal: boolean
+  isArchiveStatus: boolean
+}
+
+export type CreateEditableStatusInput = StatusBusinessRolesInput & {
+  scope: EditableStatusScope
+  departmentId: number | null
+  label: string
   color: string | null
+  sortOrder: number
+  active: boolean
+}
+
+export type UpdateEditableStatusInput = StatusBusinessRolesInput & {
+  label: string
+  color: string | null
+  sortOrder: number
+  active: boolean
 }

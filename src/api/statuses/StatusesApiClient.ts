@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { UpdateStatusColorInput } from '@/types/statuses/requests/statuses.request.types'
+import type { CreateEditableStatusInput, UpdateEditableStatusInput } from '@/types/statuses/requests/statuses.request.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class StatusesApiClient extends ApiClient {
@@ -7,8 +7,16 @@ export class StatusesApiClient extends ApiClient {
     return this.get<StatusResponse[]>('/statuses')
   }
 
-  updateStatusColor(id: number, input: UpdateStatusColorInput): Promise<StatusResponse> {
-    return this.patch<StatusResponse, UpdateStatusColorInput>(`/statuses/${id}`, input)
+  createStatus(input: CreateEditableStatusInput): Promise<StatusResponse> {
+    return this.post<StatusResponse, CreateEditableStatusInput>('/statuses', input)
+  }
+
+  updateStatus(id: number, input: UpdateEditableStatusInput): Promise<StatusResponse> {
+    return this.patch<StatusResponse, UpdateEditableStatusInput>(`/statuses/${id}`, input)
+  }
+
+  deleteStatus(id: number): Promise<void> {
+    return this.delete<void>(`/statuses/${id}`)
   }
 }
 

@@ -39,7 +39,7 @@ export class OrdersApiClient extends ApiClient {
     return this.get<StatusResponse[]>('/orders/statuses')
   }
 
-  getItemStatuses(departmentId?: number): Promise<StatusResponse[]> {
+  getItemStatuses(departmentId: number): Promise<StatusResponse[]> {
     return this.get<StatusResponse[]>('/orders/item-statuses', {
       params: { departmentId },
     })

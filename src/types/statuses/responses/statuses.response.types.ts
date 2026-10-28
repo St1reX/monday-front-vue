@@ -7,7 +7,9 @@ export type StatusResponse = {
   icon: string | null
   sortOrder: number
   isDefault: boolean
+  isCutStatus: boolean
   isTerminal: boolean
+  isArchiveStatus: boolean
   active: boolean
   departmentId: number | null
   createdAt: string
