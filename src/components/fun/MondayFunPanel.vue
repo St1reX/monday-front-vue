@@ -1,30 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { Terminal, X } from '@lucide/vue'
 
-import { useRequireAccess } from '@/composables/auth/useRequireAccess'
-import { administrationAccess } from '@/constants/access'
+import MondayConsole from '@/components/fun/MondayConsole.vue'
 
 type FunPanelTab = 'terminal' | 'draw' | 'secret'
 
-type TerminalLine = {
-  text: string
-  type: 'command' | 'response'
-}
-
-const router = useRouter()
-const { canAccess } = useRequireAccess()
 const isVisible = ref(false)
 const activeTab = ref<FunPanelTab>('terminal')
-const command = ref('')
-const commandInput = ref<HTMLInputElement | null>(null)
-const terminalLines = ref<TerminalLine[]>([
-  { text: 'MONDAY FUN MODE v1.0', type: 'response' },
-  { text: 'Wpisz help, aby zobaczyć komendy.', type: 'response' },
-])
 const drawResult = ref('')
-const canOpenGames = computed(() => canAccess(administrationAccess.page))
 
 const drawOptions = [
   'Kawa dla całego zespołu ☕',
@@ -45,13 +29,11 @@ function isEditableElement(target: EventTarget | null): boolean {
   )
 }
 
-async function togglePanel(): Promise<void> {
+function togglePanel(): void {
   isVisible.value = !isVisible.value
 
   if (isVisible.value) {
     activeTab.value = 'terminal'
-    await nextTick()
-    commandInput.value?.focus()
   }
 }
 
@@ -67,7 +49,7 @@ function handleGlobalKeydown(event: KeyboardEvent): void {
   }
 
   event.preventDefault()
-  void togglePanel()
+  togglePanel()
 }
 
 function closePanel(): void {
@@ -76,51 +58,6 @@ function closePanel(): void {
 
 function selectTab(tab: FunPanelTab): void {
   activeTab.value = tab
-}
-
-function submitCommand(): void {
-  const value = command.value.trim().toLowerCase()
-  if (!value) return
-
-  terminalLines.value.push({ text: `> ${command.value.trim()}`, type: 'command' })
-  command.value = ''
-
-  if (value === 'help') {
-    terminalLines.value.push({
-      text: canOpenGames.value
-        ? 'Dostępne komendy: help, games, clear, close.'
-        : 'Dostępne komendy: help, clear, close.',
-      type: 'response',
-    })
-    return
-  }
-
-  if (value === 'games') {
-    if (!canOpenGames.value) {
-      terminalLines.value.push({
-        text: 'Ta komenda wymaga dostępu do panelu admina.',
-        type: 'response',
-      })
-      return
-    }
-
-    terminalLines.value.push({ text: 'Uruchamiam Easter Egg…', type: 'response' })
-    closePanel()
-    void router.push({ name: 'admin-easter-egg' })
-    return
-  }
-
-  if (value === 'clear') {
-    terminalLines.value = []
-    return
-  }
-
-  if (value === 'close') {
-    closePanel()
-    return
-  }
-
-  terminalLines.value.push({ text: `Nie znam komendy „${value}”. Wpisz help.`, type: 'response' })
 }
 
 function drawPrize(): void {
@@ -133,7 +70,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
 </script>
 
 <template>
-  <aside v-if="isVisible" class="monday-fun-panel" aria-label="MONDAY Fun Mode">
+  <aside v-show="isVisible" class="monday-fun-panel" aria-label="MONDAY Fun Mode">
     <header class="monday-fun-panel__header">
       <div class="monday-fun-panel__title">
         <Terminal :size="15" aria-hidden="true" />
@@ -182,25 +119,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
       </button>
     </div>
 
-    <section v-if="activeTab === 'terminal'" class="monday-fun-panel__terminal" role="tabpanel">
-      <div class="monday-fun-panel__output" aria-live="polite">
-        <p v-for="(line, index) in terminalLines" :key="index" :class="`is-${line.type}`">
-          {{ line.text }}
-        </p>
-      </div>
-      <form class="monday-fun-panel__command" @submit.prevent="submitCommand">
-        <input ref="commandInput" v-model="command" type="text" placeholder="Wpisz komendę…" />
-        <button type="submit">Enter</button>
-      </form>
-    </section>
+    <MondayConsole
+      v-show="activeTab === 'terminal'"
+      :active="isVisible && activeTab === 'terminal'"
+      @close="closePanel"
+    />
 
-    <section v-else-if="activeTab === 'draw'" class="monday-fun-panel__empty-state" role="tabpanel">
+    <section v-if="activeTab === 'draw'" class="monday-fun-panel__empty-state" role="tabpanel">
       <p>Losowanie przerwy aktywne.</p>
       <strong v-if="drawResult">{{ drawResult }}</strong>
       <button type="button" @click="drawPrize">Losuj</button>
     </section>
 
-    <section v-else class="monday-fun-panel__empty-state" role="tabpanel">
+    <section
+      v-else-if="activeTab === 'secret'"
+      class="monday-fun-panel__empty-state"
+      role="tabpanel"
+    >
       <p>Najlepsze easter eggi odkrywa się przypadkiem.</p>
       <strong>Podpowiedź: wpisz <code>games</code> w terminalu.</strong>
     </section>
@@ -283,49 +218,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   background: #252d39;
   color: var(--color-white);
 }
-.monday-fun-panel__terminal {
-  padding: 0 12px 12px;
-}
-.monday-fun-panel__output {
-  min-height: 138px;
-  max-height: 230px;
-  overflow: auto;
-  padding: 13px 10px;
-  border-radius: var(--app-radius-sm);
-  background: #070a0f;
-  color: #5af0bd;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
-  line-height: 1.65;
-}
-.monday-fun-panel__output p {
-  margin: 0;
-}
-.monday-fun-panel__output .is-command {
-  color: #d8e0eb;
-}
-.monday-fun-panel__command {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-.monday-fun-panel__command input {
-  min-width: 0;
-  flex: 1;
-  height: 30px;
-  border: 1px solid #3d4655;
-  border-radius: 999px;
-  padding: 0 12px;
-  background: #151a23;
-  color: var(--color-white);
-  font: inherit;
-  font-size: 0.82rem;
-}
-.monday-fun-panel__command input:focus {
-  border-color: #5af0bd;
-  outline: 0;
-}
-.monday-fun-panel__command button,
 .monday-fun-panel__empty-state button {
   border: 0;
   border-radius: 999px;

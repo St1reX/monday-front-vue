@@ -35,6 +35,12 @@ export class AuthApiClient extends ApiClient {
     })
   }
 
+  logoutAll(): Promise<AuthSuccessResponse> {
+    return this.post<AuthSuccessResponse>('/auth/logout-all', undefined, {
+      showErrorToast: false,
+    })
+  }
+
   async me(): Promise<AppUser | null> {
     try {
       const response = await this.get<AuthCurrentUserResponse>('/auth/me', {

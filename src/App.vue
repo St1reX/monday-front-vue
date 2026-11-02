@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { TriangleAlert } from '@lucide/vue'
 import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
@@ -9,10 +9,27 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import UnreadAnnouncementsDialog from '@/components/announcements/UnreadAnnouncementsDialog.vue'
 import MondayFunPanel from '@/components/fun/MondayFunPanel.vue'
 import { useAuthStore } from '@/stores/auth.store'
+import { socketClient } from '@/sockets/SocketClient'
+import { appConfig } from '@/config/app.config'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 const usesAppLayout = computed(() => route.meta.layout === 'app')
+
+watch(
+  () => authStore.isAuthenticated,
+  (isAuthenticated, _previous, onCleanup) => {
+    if (!isAuthenticated) return
+
+    const unsubscribe = socketClient.on('auth:logout', () => {
+      authStore.clearUser()
+      void router.replace(appConfig.loginRoute)
+    })
+    onCleanup(unsubscribe)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
