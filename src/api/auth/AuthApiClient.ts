@@ -9,10 +9,15 @@ import type {
   AuthCurrentUserResponse,
   AuthSuccessResponse,
   AuthUserResponse,
+  OnlineUserResponse,
 } from '@/types/auth/responses/auth.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
 
 export class AuthApiClient extends ApiClient {
+  getOnlineUsers(): Promise<OnlineUserResponse[]> {
+    return this.get<OnlineUserResponse[]>('/auth/users-online', { showErrorToast: false })
+  }
+
   register(input: RegisterInput): Promise<AuthUserResponse> {
     return this.post<AuthUserResponse, RegisterInput>('/auth/register', input)
   }
@@ -37,6 +42,12 @@ export class AuthApiClient extends ApiClient {
 
   logoutAll(): Promise<AuthSuccessResponse> {
     return this.post<AuthSuccessResponse>('/auth/logout-all', undefined, {
+      showErrorToast: false,
+    })
+  }
+
+  logoutUser(userId: number): Promise<AuthSuccessResponse> {
+    return this.post<AuthSuccessResponse>(`/auth/logout-user/${userId}`, undefined, {
       showErrorToast: false,
     })
   }

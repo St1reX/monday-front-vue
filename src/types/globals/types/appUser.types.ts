@@ -23,5 +23,10 @@ export type AppUser = {
   id: number
   username: string
   avatar: string | null
+  role: {
+    id: number
+    slug: string
+    name: string
+  } | null
   access: AppUserAccess
 }

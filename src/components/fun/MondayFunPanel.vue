@@ -4,19 +4,7 @@ import { Terminal, X } from '@lucide/vue'
 
 import MondayConsole from '@/components/fun/MondayConsole.vue'
 
-type FunPanelTab = 'terminal' | 'draw' | 'secret'
-
 const isVisible = ref(false)
-const activeTab = ref<FunPanelTab>('terminal')
-const drawResult = ref('')
-
-const drawOptions = [
-  'Kawa dla całego zespołu ☕',
-  '5 minut przerwy od tabel 📊',
-  'Następny playlistowy hit wybiera zwycięzca 🎵',
-  'Dzisiaj bez spotkania, które mogło być mailem ✉️',
-  'Bonusowy suchar od zespołu 🤝',
-]
 
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -31,10 +19,6 @@ function isEditableElement(target: EventTarget | null): boolean {
 
 function togglePanel(): void {
   isVisible.value = !isVisible.value
-
-  if (isVisible.value) {
-    activeTab.value = 'terminal'
-  }
 }
 
 function handleGlobalKeydown(event: KeyboardEvent): void {
@@ -56,89 +40,31 @@ function closePanel(): void {
   isVisible.value = false
 }
 
-function selectTab(tab: FunPanelTab): void {
-  activeTab.value = tab
-}
-
-function drawPrize(): void {
-  const optionIndex = Math.floor(Math.random() * drawOptions.length)
-  drawResult.value = drawOptions[optionIndex] ?? ''
-}
-
 onMounted(() => window.addEventListener('keydown', handleGlobalKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown))
 </script>
 
 <template>
-  <aside v-show="isVisible" class="monday-fun-panel" aria-label="MONDAY Fun Mode">
+  <aside v-show="isVisible" class="monday-fun-panel" aria-label="Konsola MONDAY">
     <header class="monday-fun-panel__header">
       <div class="monday-fun-panel__title">
-        <Terminal :size="15" aria-hidden="true" />
-        <strong>MONDAY.exe</strong>
+        <Terminal :size="20" aria-hidden="true" />
+        <div>
+          <strong>MONDAY.exe</strong>
+          <span>Konsola poleceń</span>
+        </div>
       </div>
-      <div class="monday-fun-panel__header-actions">
-        <span class="monday-fun-panel__status is-warning" aria-hidden="true" />
-        <button
-          type="button"
-          class="monday-fun-panel__close"
-          aria-label="Zamknij"
-          @click="closePanel"
-        >
-          <X :size="15" />
-        </button>
-      </div>
+      <button
+        type="button"
+        class="monday-fun-panel__close"
+        aria-label="Zamknij konsolę"
+        @click="closePanel"
+      >
+        <X :size="20" />
+      </button>
     </header>
 
-    <div class="monday-fun-panel__tabs" role="tablist" aria-label="Tryby Fun Mode">
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="activeTab === 'terminal'"
-        :class="{ 'is-active': activeTab === 'terminal' }"
-        @click="selectTab('terminal')"
-      >
-        Terminal
-      </button>
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="activeTab === 'draw'"
-        :class="{ 'is-active': activeTab === 'draw' }"
-        @click="selectTab('draw')"
-      >
-        Losowanie
-      </button>
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="activeTab === 'secret'"
-        :class="{ 'is-active': activeTab === 'secret' }"
-        @click="selectTab('secret')"
-      >
-        Sekret
-      </button>
-    </div>
-
-    <MondayConsole
-      v-show="activeTab === 'terminal'"
-      :active="isVisible && activeTab === 'terminal'"
-      @close="closePanel"
-    />
-
-    <section v-if="activeTab === 'draw'" class="monday-fun-panel__empty-state" role="tabpanel">
-      <p>Losowanie przerwy aktywne.</p>
-      <strong v-if="drawResult">{{ drawResult }}</strong>
-      <button type="button" @click="drawPrize">Losuj</button>
-    </section>
-
-    <section
-      v-else-if="activeTab === 'secret'"
-      class="monday-fun-panel__empty-state"
-      role="tabpanel"
-    >
-      <p>Najlepsze easter eggi odkrywa się przypadkiem.</p>
-      <strong>Podpowiedź: wpisz <code>games</code> w terminalu.</strong>
-    </section>
+    <MondayConsole :active="isVisible" @close="closePanel" />
   </aside>
 </template>
 
@@ -148,119 +74,71 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   right: 18px;
   bottom: 18px;
   z-index: 1100;
-  width: min(680px, calc(100vw - 36px));
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, calc(100vw - 36px));
+  height: min(720px, calc(100dvh - 36px));
   overflow: hidden;
-  border: 1px solid #1c2432;
+  border: 1px solid #344155;
   border-radius: var(--app-radius-lg);
   background: #10151e;
-  box-shadow: 0 20px 60px rgba(8, 12, 20, 0.38);
+  box-shadow: 0 20px 60px rgba(8, 12, 20, 0.48);
   color: #d9e1ed;
 }
-.monday-fun-panel__header,
-.monday-fun-panel__header-actions,
+.monday-fun-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #263244;
+}
 .monday-fun-panel__title {
   display: flex;
   align-items: center;
-}
-.monday-fun-panel__header {
-  justify-content: space-between;
-  padding: 13px 14px 10px;
-}
-.monday-fun-panel__title {
-  gap: 8px;
-  font-size: 0.88rem;
+  gap: 12px;
 }
 .monday-fun-panel__title svg {
-  color: #4ee0b7;
+  color: #5af0bd;
 }
-.monday-fun-panel__header-actions {
-  gap: 8px;
-}
-.monday-fun-panel__status {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ffcb67;
-}
-.monday-fun-panel__close {
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  padding: 0;
-  background: #fb7076;
-  color: #10151e;
-  line-height: 0;
-  cursor: pointer;
-}
-.monday-fun-panel__close svg {
+.monday-fun-panel__title strong,
+.monday-fun-panel__title span {
   display: block;
 }
-.monday-fun-panel__tabs {
-  display: flex;
-  gap: 8px;
-  padding: 0 14px 10px;
+.monday-fun-panel__title strong {
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
 }
-.monday-fun-panel__tabs button {
-  border: 0;
-  border-radius: 999px;
-  padding: 6px 11px;
-  background: transparent;
-  color: #aab2c0;
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
+.monday-fun-panel__title span {
+  margin-top: 3px;
+  color: #a0aec0;
+  font-size: 0.75rem;
 }
-.monday-fun-panel__tabs button.is-active {
-  background: #252d39;
-  color: var(--color-white);
-}
-.monday-fun-panel__empty-state button {
-  border: 0;
-  border-radius: 999px;
-  padding: 0 14px;
-  background: #f4f6fa;
-  color: #10151e;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.monday-fun-panel__empty-state {
-  min-height: 190px;
+.monday-fun-panel__close {
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 16px;
-  padding: 18px;
-  border-top: 1px solid #202735;
-  text-align: center;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #344155;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: #b9c6d8;
+  cursor: pointer;
 }
-.monday-fun-panel__empty-state p {
-  margin: 0;
-  color: #aab2c0;
-}
-.monday-fun-panel__empty-state strong {
-  color: #5af0bd;
-  font-size: 0.88rem;
-}
-.monday-fun-panel__empty-state code {
-  padding: 2px 4px;
-  border-radius: 3px;
-  background: #252d39;
-  color: var(--color-white);
-}
-.monday-fun-panel__empty-state button {
-  min-height: 32px;
+.monday-fun-panel__close:hover,
+.monday-fun-panel__close:focus-visible {
+  background: #35232d;
+  color: #ff9da6;
 }
 @media (max-width: 600px) {
   .monday-fun-panel {
     right: 10px;
     bottom: 10px;
     width: calc(100vw - 20px);
+    height: calc(100dvh - 20px);
+  }
+  .monday-fun-panel__header {
+    padding: 12px;
   }
 }
 </style>
