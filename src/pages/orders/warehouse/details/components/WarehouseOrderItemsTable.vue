@@ -91,16 +91,11 @@ const emit = defineEmits<{
       </template>
     </Column>
     <Column
+      header="Akcje"
       header-class="warehouse-order-items-table__actions-column"
-      style="width: 1%; min-width: 370px; white-space: nowrap; text-align: right"
-      header-style="text-align: right"
+      style="width: 1%; white-space: nowrap"
       body-style="text-align: right"
     >
-      <template #header>
-        <span class="p-datatable-column-title warehouse-order-items-table__actions-header"
-          >Akcje</span
-        >
-      </template>
       <template #body="{ data }">
         <div v-if="canManageItems && !isReadOnly" class="row-actions" aria-label="Akcje pozycji">
           <template v-if="canEditStatuses">
@@ -143,13 +138,8 @@ const emit = defineEmits<{
   vertical-align: middle;
 }
 .warehouse-order-items-table
-  :deep(.warehouse-order-items-table__actions-column .p-column-header-content) {
-  width: 100%;
-}
-.warehouse-order-items-table__actions-header {
-  display: block;
-  width: 100%;
-  text-align: right;
+  :deep(.warehouse-order-items-table__actions-column .p-datatable-column-header-content) {
+  justify-content: flex-end;
 }
 .warehouse-order-items-table :deep(.p-paginator) {
   gap: 0.3rem;
@@ -188,8 +178,8 @@ small {
   font-weight: 800;
 }
 .row-actions {
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(92px, 1fr)) 38px;
+  display: inline-flex;
+  align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
   border: 1px solid var(--app-border-color, var(--app-border));
