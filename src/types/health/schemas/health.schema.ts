@@ -12,3 +12,11 @@ export const healthReadyResponseSchema = healthLiveResponseSchema.extend({
     redis: healthComponentStatusSchema,
   }),
 })
+
+export const healthStatusResponseSchema = healthReadyResponseSchema.extend({
+  components: healthReadyResponseSchema.shape.components.extend({
+    socketIo: healthComponentStatusSchema,
+  }),
+  uptimeSeconds: z.number().int().nonnegative(),
+  checkedAt: z.string().datetime(),
+})

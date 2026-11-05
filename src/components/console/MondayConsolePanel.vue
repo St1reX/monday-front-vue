@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { Terminal, X } from '@lucide/vue'
 
-import MondayConsole from '@/components/fun/MondayConsole.vue'
+import MondayConsole from '@/components/console/MondayConsole.vue'
 
 const isVisible = ref(false)
 
@@ -45,9 +45,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
 </script>
 
 <template>
-  <aside v-show="isVisible" class="monday-fun-panel" aria-label="Konsola MONDAY">
-    <header class="monday-fun-panel__header">
-      <div class="monday-fun-panel__title">
+  <aside v-show="isVisible" class="monday-console-panel" aria-label="Konsola MONDAY">
+    <header class="monday-console-panel__header">
+      <div class="monday-console-panel__title">
         <Terminal :size="20" aria-hidden="true" />
         <div>
           <strong>MONDAY.exe</strong>
@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
       </div>
       <button
         type="button"
-        class="monday-fun-panel__close"
+        class="monday-console-panel__close"
         aria-label="Zamknij konsolę"
         @click="closePanel"
       >
@@ -69,7 +69,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
 </template>
 
 <style scoped>
-.monday-fun-panel {
+.monday-console-panel {
   position: fixed;
   right: 18px;
   bottom: 18px;
@@ -85,7 +85,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   box-shadow: 0 20px 60px rgba(8, 12, 20, 0.48);
   color: #d9e1ed;
 }
-.monday-fun-panel__header {
+.monday-console-panel__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -93,28 +93,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   padding: 16px 20px;
   border-bottom: 1px solid #263244;
 }
-.monday-fun-panel__title {
+.monday-console-panel__title {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.monday-fun-panel__title svg {
+.monday-console-panel__title svg {
   color: #5af0bd;
 }
-.monday-fun-panel__title strong,
-.monday-fun-panel__title span {
+.monday-console-panel__title strong,
+.monday-console-panel__title span {
   display: block;
 }
-.monday-fun-panel__title strong {
+.monday-console-panel__title strong {
   font-size: 0.95rem;
   letter-spacing: 0.04em;
 }
-.monday-fun-panel__title span {
+.monday-console-panel__title span {
   margin-top: 3px;
   color: #a0aec0;
   font-size: 0.75rem;
 }
-.monday-fun-panel__close {
+.monday-console-panel__close {
   display: grid;
   place-items: center;
   width: 34px;
@@ -125,19 +125,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleGlobalKeydown)
   color: #b9c6d8;
   cursor: pointer;
 }
-.monday-fun-panel__close:hover,
-.monday-fun-panel__close:focus-visible {
+.monday-console-panel__close:hover,
+.monday-console-panel__close:focus-visible {
   background: #35232d;
   color: #ff9da6;
 }
 @media (max-width: 600px) {
-  .monday-fun-panel {
+  .monday-console-panel {
     right: 10px;
     bottom: 10px;
     width: calc(100vw - 20px);
     height: calc(100dvh - 20px);
   }
-  .monday-fun-panel__header {
+  .monday-console-panel__header {
     padding: 12px;
   }
 }
