@@ -8,6 +8,7 @@ import Toast from 'primevue/toast'
 import AppLayout from '@/layouts/AppLayout.vue'
 import UnreadAnnouncementsDialog from '@/components/announcements/UnreadAnnouncementsDialog.vue'
 import MondayConsolePanel from '@/components/console/MondayConsolePanel.vue'
+import DailyMemeOverlay from '@/components/daily-memes/DailyMemeOverlay.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { socketClient } from '@/sockets/SocketClient'
 import { appConfig } from '@/config/app.config'
@@ -44,6 +45,7 @@ watch(
   <Toast group="notifications" position="bottom-center" />
   <UnreadAnnouncementsDialog v-if="authStore.isAuthenticated" />
   <MondayConsolePanel v-if="authStore.isAuthenticated" />
+  <DailyMemeOverlay v-if="authStore.isAuthenticated" />
   <AppLayout v-if="usesAppLayout">
     <RouterView />
   </AppLayout>

@@ -5,6 +5,7 @@ import { appConfig } from '@/config/app.config'
 import { accessLevelLabels } from '@/constants/accessLevels'
 import { useAuthStore } from '@/stores/auth.store'
 import type { ConsoleCommandContext } from '../console.types'
+import type { AppUser } from '@/types/globals/types/appUser.types'
 
 export function useUserCommands({ writeResponse, runAsync, close }: ConsoleCommandContext) {
   const router = useRouter()
@@ -18,7 +19,22 @@ export function useUserCommands({ writeResponse, runAsync, close }: ConsoleComma
       return
     }
 
-    writeResponse('Twoje konto', 'heading')
+    writeUser(user, 'Twoje konto')
+  }
+
+  function showUser(args: string[]): void {
+    const userId = parseUserId(args, 'user')
+    if (userId === null) return
+
+    void runAsync(async () => {
+      writeResponse(`Pobieranie użytkownika o ID ${userId}…`, 'muted')
+      const user = await authApiClient.getUser(userId)
+      writeUser(user, 'Dane użytkownika')
+    }, 'Nie udało się pobrać danych użytkownika.')
+  }
+
+  function writeUser(user: AppUser, heading: string): void {
+    writeResponse(heading, 'heading')
     writeResponse(user.username, 'response', 'Użytkownik')
     writeResponse(String(user.id), 'response', 'ID')
     writeResponse(user.role?.name ?? 'Brak', 'response', 'Rola')
@@ -50,7 +66,7 @@ export function useUserCommands({ writeResponse, runAsync, close }: ConsoleComma
     }, 'Nie udało się pobrać użytkowników online.')
   }
 
-  function confirmLogoutUser(args: string[]): void {
+  function parseUserId(args: string[], command: 'user' | 'logout-user'): number | null {
     const userId = Number(args[0])
     if (
       args.length !== 1 ||
@@ -60,11 +76,18 @@ export function useUserCommands({ writeResponse, runAsync, close }: ConsoleComma
       userId > 2147483647
     ) {
       writeResponse(
-        'Użycie: logout-user <id>, np. logout-user 12. ID musi być dodatnią liczbą całkowitą.',
+        `Użycie: ${command} <id>, np. ${command} 12. ID musi być dodatnią liczbą całkowitą.`,
         'error',
       )
-      return
+      return null
     }
+
+    return userId
+  }
+
+  function confirmLogoutUser(args: string[]): void {
+    const userId = parseUserId(args, 'logout-user')
+    if (userId === null) return
 
     confirm.require({
       header: 'Wylogować użytkownika?',
@@ -102,5 +125,5 @@ export function useUserCommands({ writeResponse, runAsync, close }: ConsoleComma
     })
   }
 
-  return { showCurrentUser, showOnlineUsers, confirmLogoutUser, confirmLogoutAll }
+  return { showCurrentUser, showUser, showOnlineUsers, confirmLogoutUser, confirmLogoutAll }
 }

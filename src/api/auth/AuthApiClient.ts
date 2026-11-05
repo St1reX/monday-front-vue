@@ -14,6 +14,10 @@ import type {
 import type { AppUser } from '@/types/globals/types/appUser.types'
 
 export class AuthApiClient extends ApiClient {
+  getUser(userId: number): Promise<AppUser> {
+    return this.get<AppUser>(`/auth/users/${userId}`, { showErrorToast: false })
+  }
+
   getOnlineUsers(): Promise<OnlineUserResponse[]> {
     return this.get<OnlineUserResponse[]>('/auth/users-online', { showErrorToast: false })
   }

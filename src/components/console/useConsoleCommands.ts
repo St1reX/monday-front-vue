@@ -7,6 +7,7 @@ import { modules } from '@/constants/modules'
 import { useAuthStore } from '@/stores/auth.store'
 import { useHealthCommand } from './commands/useHealthCommand'
 import { useUserCommands } from './commands/useUserCommands'
+import { useDailyMemeCommand } from './commands/useDailyMemeCommand'
 import type { ConsoleActions, ConsoleCommand, ConsoleCommandContext } from './console.types'
 
 export function useConsoleCommands(actions: ConsoleActions) {
@@ -16,13 +17,20 @@ export function useConsoleCommands(actions: ConsoleActions) {
   const { writeResponse } = actions
   const context: ConsoleCommandContext = { ...actions, runAsync }
   const { showHealth } = useHealthCommand(context)
-  const { showCurrentUser, showOnlineUsers, confirmLogoutUser, confirmLogoutAll } =
+  const { uploadDailyMeme } = useDailyMemeCommand(context)
+  const { showCurrentUser, showUser, showOnlineUsers, confirmLogoutUser, confirmLogoutAll } =
     useUserCommands(context)
   const canManageAdministration = computed(() =>
     authStore.hasModuleAccess(modules.administration, accessLevels.manage),
   )
 
   const commands: ConsoleCommand[] = [
+    {
+      name: 'upload daily meme',
+      description: 'Wybierz PNG/JPEG/GIF do 20 MB i dodaj do puli memów losowanych o 20:10.',
+      adminOnly: true,
+      execute: uploadDailyMeme,
+    },
     {
       name: 'help',
       description: 'Pokaż komendy i skróty. help <komenda> — opis komendy.',
@@ -33,6 +41,13 @@ export function useConsoleCommands(actions: ConsoleActions) {
       name: 'whoami',
       description: 'Pokaż swoje ID, login, rolę i uprawnienia.',
       execute: showCurrentUser,
+    },
+    {
+      name: 'user',
+      description: 'user <id> — pokaż login, rolę, działy i uprawnienia użytkownika, np. user 12.',
+      adminOnly: true,
+      acceptsArguments: true,
+      execute: showUser,
     },
     {
       name: 'games',
@@ -96,8 +111,12 @@ export function useConsoleCommands(actions: ConsoleActions) {
   function executeCommand(input: string): void {
     if (isExecutingCommand.value) return
 
-    const [name, ...args] = input.trim().split(/\s+/)
-    const command = commands.find((command) => command.name === name?.toLowerCase())
+    const parts = input.trim().split(/\s+/)
+    const normalized = parts.join(' ').toLowerCase()
+    const command = commands
+      .filter((command) => normalized === command.name || normalized.startsWith(`${command.name} `))
+      .sort((first, second) => second.name.length - first.name.length)[0]
+    const args = command ? parts.slice(command.name.split(' ').length) : []
     if (!command || (!command.acceptsArguments && args.length > 0)) {
       writeResponse(`Nie znam komendy „${input}”. Wpisz help.`, 'error')
       return
