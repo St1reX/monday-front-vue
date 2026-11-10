@@ -161,7 +161,7 @@ export function useOrderPalletsDialogs(options: UseOrderPalletsDialogsOptions) {
       palletReadyDialogVisible.value = false
       palletReadyCandidate.value = null
       palletReadyConfirmed.value = false
-      toast.success('Paleta ukończona', pallet.name)
+      toast.success('Paleta oczekuje na odbiór kierowcy', pallet.name)
     } catch (error) {
       palletReadyErrors.value = toDialogErrors(
         error,

@@ -223,14 +223,14 @@ watch(
     <BlockingActionDialog
       v-model:visible="palletReadyDialogVisible"
       v-model:confirmed="palletReadyConfirmed"
-      eyebrow="Uwaga: to zakończy paletę"
-      :title="`${palletReadyCandidate?.name ?? 'Paleta'} zostanie ukończona`"
-      confirm-label="Zakończ paletę"
+      eyebrow="Zatwierdzenie do odbioru"
+      :title="`${palletReadyCandidate?.name ?? 'Paleta'} będzie oczekiwać na kierowcę`"
+      confirm-label="Zatwierdź paletę"
       confirmation-label="Potwierdzam, że paleta jest sprawdzona, a wszystkie pozycje mają status końcowy."
       :warnings="[
         'Po kliknięciu nie da się już edytować danych tej palety.',
         'Nie da się przenosić ani zmieniać pozycji przypisanych do tej palety.',
-        'Backend odrzuci ukończenie, jeśli jakakolwiek pozycja nie ma statusu końcowego.',
+        'Wszystkie pozycje muszą mieć status końcowy, aby zgłosić paletę do odbioru.',
       ]"
       :errors="palletReadyErrors"
       :is-loading="isSaving"

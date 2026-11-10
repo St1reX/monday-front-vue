@@ -14,6 +14,7 @@ export const modules = {
   workflowStatuses: 'workflow-statuses',
   departments: 'departments',
   locations: 'locations',
+  drivers: 'drivers',
 } as const
 
 export type ModuleSlug = (typeof modules)[keyof typeof modules]

@@ -44,9 +44,9 @@ watch(
 )
 
 function getReadyButtonTitle(pallet: Pallet): string {
-  if (pallet.status.code !== palletStatusCodes.inProgress) return 'Paleta jest już ukończona'
+  if (pallet.status.code !== palletStatusCodes.inProgress) return 'Paleta jest już zatwierdzona'
 
-  return 'Zakończ paletę'
+  return 'Zatwierdź paletę do odbioru'
 }
 
 function isPalletOwner(pallet: Pallet): boolean {
@@ -98,7 +98,7 @@ function isPalletOwner(pallet: Pallet): boolean {
           <div>
             <span class="order-pallets-workspace__eyebrow">{{ selectedPallet.type || 'Paleta' }}</span>
             <h2>{{ selectedPallet.name }}</h2>
-            <p>Ukończona: {{ formatDateTime(selectedPallet.finishedAt) }}</p>
+            <p>Zatwierdzona produkcyjnie: {{ formatDateTime(selectedPallet.finishedAt) }}</p>
             <span class="order-pallets-workspace__owner">
               <UserRound :size="14" />
               Właściciel: {{ selectedPallet.ownerUser?.username || 'Brak właściciela' }}
@@ -133,7 +133,7 @@ function isPalletOwner(pallet: Pallet): boolean {
               severity="success"
               :data-tour="selectedPallet.id === props.pallets[0]?.id ? 'order-pallets-ready' : undefined"
               :title="getReadyButtonTitle(selectedPallet)"
-              aria-label="Zakończ paletę"
+              aria-label="Zatwierdź paletę do odbioru"
               :disabled="selectedPallet.status.code !== palletStatusCodes.inProgress"
               @click="emit('ready', selectedPallet)"
             >
