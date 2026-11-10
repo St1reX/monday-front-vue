@@ -169,7 +169,7 @@ const activeSection = ref<AdminSection>(
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
   Produkty: false,
-  Drivers: route.query.driversView !== undefined,
+  Transport: route.query.driversView !== undefined,
   'Kolejka druku': route.query.source !== undefined,
   'Oddziały firmy':
     route.query.locationType !== undefined || route.query.locationsMap !== undefined,
@@ -216,7 +216,7 @@ const navigationGroups: AdminNavigationGroup[] = [
     items: [
       { label: 'Lasery', icon: Zap, section: 'lasers' },
       {
-        label: 'Drivers',
+        label: 'Transport',
         icon: Truck,
         children: [
           { label: 'Transporty', icon: Truck, section: driverAdminSections.transports },
@@ -588,7 +588,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
         active-tab="users"
         :role-slug="driverRoleSlug"
         title="Kierowcy"
-        eyebrow="Drivers"
+        eyebrow="Transport"
         description="Konta kierowców korzystających z aplikacji mobilnej i obsługujących transporty."
         create-user-label="Dodaj kierowcę"
       />

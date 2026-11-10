@@ -40,7 +40,7 @@ export function useOrderDetailsData() {
     if (!Number.isFinite(orderId.value)) return
 
     const tableScroller = document.querySelector<HTMLElement>(
-      '.order-items-table .p-datatable-wrapper',
+      '.order-items-table .p-datatable-table-container',
     )
     const scrollPosition = tableScroller
       ? { left: tableScroller.scrollLeft, top: tableScroller.scrollTop }
@@ -73,7 +73,7 @@ export function useOrderDetailsData() {
         await nextTick()
         requestAnimationFrame(() => {
           const refreshedScroller = document.querySelector<HTMLElement>(
-            '.order-items-table .p-datatable-wrapper',
+            '.order-items-table .p-datatable-table-container',
           )
           if (!refreshedScroller) return
 

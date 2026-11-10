@@ -75,7 +75,7 @@ async function refreshPanel(): Promise<void> {
 <template>
   <main class="drivers-admin">
     <AdminSectionHeader
-      eyebrow="Drivers"
+      eyebrow="Transport"
       title="Transporty"
       description="Kolejka przewozów, przypisani kierowcy i historia realizacji."
     >

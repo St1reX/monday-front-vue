@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, toRef } from 'vue'
 import { MessageCircleWarning, Pencil } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
+import DataTable, { type DataTableSortEvent } from 'primevue/datatable'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
@@ -12,6 +12,7 @@ import { useImageAvailability, type ImagePreviewInput } from '@/composables/medi
 import type { TableColumnDefinition } from '@/composables/ui/tables/useTableColumns'
 import type { OrderItem } from '@/types/orders/responses/orders.response.types'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
+import { useOrderItemsVirtualScroll } from '../composables/useOrderItemsVirtualScroll'
 import {
   addPalletOptionValue,
   type PalletOptionValue,
@@ -49,15 +50,25 @@ const emit = defineEmits<{
   showDuplicates: [item: OrderItem]
 }>()
 
-const rowHeightPx = 54
-const virtualScrollerOptions = {
-  itemSize: rowHeightPx,
-  numToleratedItems: 12,
-}
 const tableRenderKey = computed(() => [
   props.items.map((item) => item.id).join('-'),
   props.columns.map((column) => column.key).join('-'),
 ].join(':'))
+const sortOrder = ref<1 | -1 | 0>(0)
+const sortedItems = computed(() => sortOrder.value
+  ? [...props.items].sort((first, second) => (first.quantity - second.quantity) * sortOrder.value)
+  : props.items,
+)
+const { visibleItems, tablePassThrough, scrollToTop } = useOrderItemsVirtualScroll(
+  sortedItems,
+  toRef(props, 'tableHeight'),
+)
+
+function sortItems(event: DataTableSortEvent): void {
+  sortOrder.value = event.sortOrder ?? 0
+  scrollToTop()
+}
+
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
 const tableColumnWidths: Record<string, number> = {
   product: 320,
@@ -133,14 +144,19 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   <DataTable
     :key="tableRenderKey"
     class="order-items-table"
-    :value="items"
+    :value="visibleItems"
+    lazy
+    :total-records="items.length"
+    :sort-field="sortOrder ? 'quantity' : undefined"
+    :sort-order="sortOrder"
+    :pt="tablePassThrough"
     data-key="id"
     removable-sort
     scrollable
     :scroll-height="`${tableHeight}px`"
     :row-style="getRowStyle"
     :table-style="{ minWidth: `${tableMinimumWidth}px` }"
-    :virtual-scroller-options="virtualScrollerOptions"
+    @sort="sortItems"
   >
     <template v-for="column in columns" :key="column.key">
     <Column v-if="column.key === 'product'" header="Nazwa" style="width: 50%; min-width: 320px">
@@ -306,9 +322,23 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   width: 100%;
 }
 
-.order-items-table :deep(.p-datatable-wrapper) {
+.order-items-table :deep(.p-datatable-table-container) {
   min-height: 280px;
   overflow-x: auto;
+}
+
+.order-items-table :deep(.p-datatable-tbody::before),
+.order-items-table :deep(.p-datatable-tbody::after) {
+  content: '';
+  display: table-row;
+}
+
+.order-items-table :deep(.p-datatable-tbody::before) {
+  height: var(--virtual-padding-top, 0px);
+}
+
+.order-items-table :deep(.p-datatable-tbody::after) {
+  height: var(--virtual-padding-bottom, 0px);
 }
 
 .order-items-table :deep(.p-datatable-header-cell) {

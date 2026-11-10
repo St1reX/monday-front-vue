@@ -53,7 +53,7 @@ const animatedInactiveCount = useAnimatedNumber(
 <template>
   <main class="drivers-admin">
     <AdminSectionHeader
-      eyebrow="Drivers"
+      eyebrow="Transport"
       title="Triggery"
       description="Reguły tworzenia transportów po zatwierdzeniu palet lub zamówień na dziale."
     >
@@ -84,7 +84,7 @@ const animatedInactiveCount = useAnimatedNumber(
       </template>
     </AdminSectionHeader>
     <Message v-if="!canManage" severity="warn" :closable="false"
-      >Zarządzanie triggerami wymaga uprawnień do zarządzania modułem Drivers.</Message
+      >Zarządzanie triggerami wymaga uprawnień do zarządzania modułem Transport.</Message
     >
     <template v-else>
       <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
