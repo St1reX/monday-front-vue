@@ -7,9 +7,17 @@ import type {
 import type {
   DriverTransport,
   DriverTrigger,
+  DriverTransportUser,
 } from '@/types/drivers/responses/drivers.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class DriversApiClient extends ApiClient {
+  getStatuses(): Promise<StatusResponse[]> {
+    return this.get<StatusResponse[]>('/drivers/statuses')
+  }
+  getDrivers(): Promise<DriverTransportUser[]> {
+    return this.get<DriverTransportUser[]>('/drivers/users')
+  }
   getTransports(query: DriverTransportsQuery = {}): Promise<DriverTransport[]> {
     return this.get<DriverTransport[]>('/drivers/transports', { params: query })
   }

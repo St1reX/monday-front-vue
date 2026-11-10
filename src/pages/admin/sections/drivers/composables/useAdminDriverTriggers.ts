@@ -82,9 +82,13 @@ export function useAdminDriverTriggers() {
       message: `Trigger „${trigger.name}” przestanie tworzyć nowe transporty. Istniejące transporty pozostaną bez zmian.`,
       acceptLabel: 'Wyłącz',
       accept: async () => {
-        await driversApiClient.deactivateTrigger(trigger.id)
-        toast.success('Trigger został wyłączony.', trigger.name)
-        await loadTriggers()
+        try {
+          await driversApiClient.deactivateTrigger(trigger.id)
+          toast.success('Trigger został wyłączony.', trigger.name)
+          await loadTriggers()
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : 'Nie udało się wyłączyć triggera.')
+        }
       },
     })
   }

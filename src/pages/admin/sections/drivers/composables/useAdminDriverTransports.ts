@@ -1,16 +1,15 @@
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
-import { statusesApiClient } from '@/api/statuses/StatusesApiClient'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { DriverTransportSource } from '@/types/drivers/drivers.types'
-import { permissionsApiClient } from '@/api/permissions/PermissionsApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { driversAccess } from '@/constants/access'
-import { driverRoleSlug } from '@/constants/drivers/drivers.const'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
-import type { DriverTransport } from '@/types/drivers/responses/drivers.response.types'
-import type { PermissionUser } from '@/types/globals/types/permissions.types'
+import type {
+  DriverTransport,
+  DriverTransportUser,
+} from '@/types/drivers/responses/drivers.response.types'
 import { useDriverTransportsSocket } from '../sockets/useDriverTransportsSocket'
 
 const pageSize = 50
@@ -21,7 +20,7 @@ export function useAdminDriverTransports() {
   const canRead = computed(() => canAccess(driversAccess.read))
   const canCreate = computed(() => canAccess(driversAccess.write))
   const transports = ref<DriverTransport[]>([])
-  const drivers = ref<PermissionUser[]>([])
+  const drivers = ref<DriverTransportUser[]>([])
   const driversError = ref('')
   const statuses = ref<StatusResponse[]>([])
   const statusesLoading = ref(false)
@@ -121,7 +120,7 @@ export function useAdminDriverTransports() {
     statusesLoading.value = true
     statusesError.value = ''
     try {
-      statuses.value = await statusesApiClient.getStatuses({ scope: 'driver_transport' })
+      statuses.value = await driversApiClient.getStatuses()
     } catch (error) {
       statusesError.value =
         error instanceof Error ? error.message : 'Nie udało się pobrać statusów transportu.'
@@ -130,11 +129,10 @@ export function useAdminDriverTransports() {
     }
   }
   async function loadDrivers(): Promise<void> {
+    if (!canRead.value) return
     driversError.value = ''
     try {
-      drivers.value = (await permissionsApiClient.getUsers()).filter(
-        (user) => user.role?.slug === driverRoleSlug,
-      )
+      drivers.value = await driversApiClient.getDrivers()
     } catch (error) {
       driversError.value =
         error instanceof Error ? error.message : 'Nie udało się pobrać kierowców.'
