@@ -13,7 +13,7 @@ import type {
   PermissionUserInput,
 } from '@/types/globals/types/permissions.types'
 
-export function useAdminPermissions() {
+export function useAdminPermissions(roleSlug?: string) {
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const users = ref<PermissionUser[]>([])
@@ -52,10 +52,14 @@ export function useAdminPermissions() {
     const phrase = userSearch.value.trim().toLocaleLowerCase('pl-PL')
 
     return users.value.filter((user) => {
-      const matchesSearch = !phrase || [user.username, user.role?.name ?? '']
-        .some((value) => value.toLocaleLowerCase('pl-PL').includes(phrase))
-      const matchesDepartment = userDepartmentFilter.value.length === 0 || user.departmentAccesses
-        .some((access) => userDepartmentFilter.value.includes(access.id))
+      const matchesSearch =
+        !phrase ||
+        [user.username, user.role?.name ?? ''].some((value) =>
+          value.toLocaleLowerCase('pl-PL').includes(phrase),
+        )
+      const matchesDepartment =
+        userDepartmentFilter.value.length === 0 ||
+        user.departmentAccesses.some((access) => userDepartmentFilter.value.includes(access.id))
 
       return matchesSearch && matchesDepartment
     })
@@ -82,11 +86,18 @@ export function useAdminPermissions() {
         permissionsApiClient.getUsers(),
         permissionsApiClient.getRoles(),
       ])
-      options.value = loadedOptions
-      users.value = loadedUsers
-      roles.value = loadedRoles
-      selectedUser.value = loadedUsers[0] ?? null
-      selectedRole.value = loadedRoles[0] ?? null
+      options.value = {
+        ...loadedOptions,
+        roles: roleSlug
+          ? loadedOptions.roles.filter((role) => role.slug === roleSlug)
+          : loadedOptions.roles,
+      }
+      users.value = roleSlug
+        ? loadedUsers.filter((user) => user.role?.slug === roleSlug)
+        : loadedUsers
+      roles.value = roleSlug ? loadedRoles.filter((role) => role.slug === roleSlug) : loadedRoles
+      selectedUser.value = users.value[0] ?? null
+      selectedRole.value = roles.value[0] ?? null
     } finally {
       isLoading.value = false
     }
@@ -151,7 +162,11 @@ export function useAdminPermissions() {
   }
 
   async function saveUser(): Promise<void> {
-    if (!userForm.username.trim() || !userForm.roleId || (!editedUser.value && userForm.password.length < 4)) {
+    if (
+      !userForm.username.trim() ||
+      !userForm.roleId ||
+      (!editedUser.value && userForm.password.length < 4)
+    ) {
       toast.warning('Uzupełnij nazwę użytkownika, rolę i hasło (minimum 4 znaki).')
       return
     }
@@ -273,6 +288,7 @@ export function useAdminPermissions() {
   }
 
   return {
+    loadData,
     animatedFullDepartmentsCount,
     animatedRolesCount,
     animatedUsersCount,

@@ -1,0 +1,35 @@
+import { ApiClient } from '@/api/ApiClient'
+import type {
+  DriverTransportsQuery,
+  DriverTriggerInput,
+  ManualDriverTransportInput,
+} from '@/types/drivers/requests/drivers.request.types'
+import type {
+  DriverTransport,
+  DriverTrigger,
+} from '@/types/drivers/responses/drivers.response.types'
+
+export class DriversApiClient extends ApiClient {
+  getTransports(query: DriverTransportsQuery = {}): Promise<DriverTransport[]> {
+    return this.get<DriverTransport[]>('/drivers/transports', { params: query })
+  }
+  getTransport(id: number): Promise<DriverTransport> {
+    return this.get<DriverTransport>(`/drivers/transports/${id}`)
+  }
+  createManualTransport(input: ManualDriverTransportInput): Promise<DriverTransport> {
+    return this.post<DriverTransport, ManualDriverTransportInput>('/drivers/transports', input)
+  }
+  getTriggers(): Promise<DriverTrigger[]> {
+    return this.get<DriverTrigger[]>('/drivers/triggers')
+  }
+  createTrigger(input: DriverTriggerInput): Promise<DriverTrigger> {
+    return this.post<DriverTrigger, DriverTriggerInput>('/drivers/triggers', input)
+  }
+  updateTrigger(id: number, input: Partial<DriverTriggerInput>): Promise<DriverTrigger> {
+    return this.patch<DriverTrigger, Partial<DriverTriggerInput>>(`/drivers/triggers/${id}`, input)
+  }
+  deactivateTrigger(id: number): Promise<{ message: string }> {
+    return this.delete<{ message: string }>(`/drivers/triggers/${id}`)
+  }
+}
+export const driversApiClient = new DriversApiClient()

@@ -1,0 +1,232 @@
+<script setup lang="ts">
+import { Eye, Plus, RefreshCw, Truck } from '@lucide/vue'
+import Button from 'primevue/button'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
+import Select from 'primevue/select'
+import Tag from 'primevue/tag'
+import Message from 'primevue/message'
+import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
+import {
+  driverTransportSourceOptions,
+  driverTransportStatusOptions,
+} from '@/constants/drivers/drivers.const'
+import { formatDateTime } from '@/utils/date/formatDate'
+import { formatWeight } from '@/utils/formatting/numberUtils'
+import { getStatusStyle } from '@/utils/styles/statusUtils'
+import ManualTransportFormDialog from './components/ManualTransportFormDialog.vue'
+import DriverTransportDetailsDialog from './components/DriverTransportDetailsDialog.vue'
+import { useAdminDriverTransports } from './composables/useAdminDriverTransports'
+import { useDriverFormOptions } from './composables/useDriverFormOptions'
+
+const { departments, locations, isLoadingOptions, optionsError, loadOptions } =
+  useDriverFormOptions()
+const {
+  canRead,
+  canCreate,
+  transports,
+  drivers,
+  driversError,
+  loadDrivers,
+  statusFilter,
+  sourceFilter,
+  departmentFilter,
+  driverFilter,
+  isLoading,
+  hasMore,
+  loadError,
+  detailsVisible,
+  selectedTransport,
+  detailsLoading,
+  detailsError,
+  createDialogVisible,
+  isSaving,
+  saveError,
+  loadTransports,
+  selectTransport,
+  refresh,
+  openCreateDialog,
+  saveManualTransport,
+} = useAdminDriverTransports()
+async function refreshPanel(): Promise<void> {
+  await Promise.all([refresh(), loadDrivers(), loadOptions()])
+}
+</script>
+
+<template>
+  <main class="drivers-admin">
+    <AdminSectionHeader
+      eyebrow="Drivers"
+      title="Transporty"
+      description="Kolejka przewozów, przypisani kierowcy i historia realizacji."
+    >
+      <template #actions>
+        <Button
+          label="Odśwież"
+          severity="secondary"
+          outlined
+          :loading="isLoading"
+          @click="refreshPanel"
+          ><template #icon><RefreshCw :size="16" /></template
+        ></Button>
+        <Button v-if="canCreate" label="Nowe zlecenie" @click="openCreateDialog"
+          ><template #icon><Plus :size="16" /></template
+        ></Button>
+      </template>
+    </AdminSectionHeader>
+    <Message v-if="!canRead" severity="warn" :closable="false"
+      >Nie masz dostępu do transportów.</Message
+    >
+    <template v-else>
+      <Message v-if="driversError" severity="error" :closable="false">{{ driversError }}</Message>
+      <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
+      <Message v-if="optionsError" severity="error" :closable="false"
+        >{{ optionsError }}
+        <Button label="Ponów pobieranie" severity="secondary" text @click="loadOptions"
+      /></Message>
+      <section class="drivers-card">
+        <div class="drivers-filters">
+          <Select
+            v-model="statusFilter"
+            :options="driverTransportStatusOptions"
+            option-label="label"
+            option-value="value"
+            show-clear
+            placeholder="Wszystkie statusy"
+            aria-label="Status transportu"
+          />
+          <Select
+            v-model="sourceFilter"
+            :options="driverTransportSourceOptions"
+            option-label="label"
+            option-value="value"
+            show-clear
+            placeholder="Wszystkie źródła"
+            aria-label="Źródło transportu"
+          />
+          <Select
+            v-model="departmentFilter"
+            :options="departments"
+            option-label="name"
+            option-value="id"
+            filter
+            show-clear
+            placeholder="Wszystkie działy"
+            aria-label="Dział"
+          />
+          <Select
+            v-model="driverFilter"
+            :options="drivers"
+            option-label="username"
+            option-value="id"
+            filter
+            show-clear
+            placeholder="Wszyscy kierowcy"
+            aria-label="Kierowca"
+          />
+        </div>
+        <DataTable
+          :value="transports"
+          data-key="id"
+          :loading="isLoading"
+          scrollable
+          table-style="min-width: 1000px"
+          @row-dblclick="selectTransport($event.data)"
+        >
+          <template #empty
+            ><div class="drivers-state">
+              <Truck :size="28" /><strong>Brak transportów dla wybranych filtrów.</strong>
+            </div></template
+          >
+          <Column field="id" header="Nr"
+            ><template #body="{ data }"
+              ><strong>#{{ data.id }}</strong></template
+            ></Column
+          >
+          <Column header="Trasa"
+            ><template #body="{ data }"
+              ><strong>{{ (data.pickupWarehouse ?? data.pickupProductionSite)?.name }}</strong>
+              <div class="driver-secondary">
+                → {{ (data.deliveryWarehouse ?? data.deliveryProductionSite)?.name }}
+              </div></template
+            ></Column
+          >
+          <Column field="department.name" header="Dział" />
+          <Column header="Status"
+            ><template #body="{ data }"
+              ><Tag :value="data.status.label" :style="getStatusStyle(data.status)" /></template
+          ></Column>
+          <Column header="Kierowca"
+            ><template #body="{ data }">{{
+              data.driver?.username ?? 'Nieprzypisany'
+            }}</template></Column
+          >
+          <Column header="Ładunek"
+            ><template #body="{ data }"
+              >{{
+                data.weightKg === null
+                  ? 'Waga niepodana'
+                  : formatWeight(data.weightKg, { unit: 'kg' })
+              }}
+              <div class="driver-secondary">
+                {{
+                  data.pallets.length
+                    ? `${data.pallets.length} palet / skrzyń`
+                    : 'Zlecenie bez palet'
+                }}
+              </div></template
+            ></Column
+          >
+          <Column header="Źródło"
+            ><template #body="{ data }">{{
+              driverTransportSourceOptions.find((option) => option.value === data.source)?.label
+            }}</template></Column
+          >
+          <Column header="Utworzono"
+            ><template #body="{ data }">{{ formatDateTime(data.createdAt) }}</template></Column
+          >
+          <Column header="Szczegóły"
+            ><template #body="{ data }"
+              ><Button
+                text
+                rounded
+                severity="secondary"
+                aria-label="Szczegóły transportu"
+                title="Szczegóły"
+                @click="selectTransport(data)"
+                ><template #icon><Eye :size="16" /></template></Button></template
+          ></Column>
+        </DataTable>
+        <footer class="drivers-pagination">
+          <span>Wyświetlono {{ transports.length }} transportów</span
+          ><Button
+            v-if="hasMore"
+            label="Pokaż kolejne"
+            severity="secondary"
+            outlined
+            :loading="isLoading"
+            @click="loadTransports(true)"
+          />
+        </footer>
+      </section>
+    </template>
+    <ManualTransportFormDialog
+      v-model:visible="createDialogVisible"
+      :saving="isSaving"
+      :error="saveError"
+      :departments="departments"
+      :locations="locations"
+      :options-loading="isLoadingOptions"
+      :options-error="optionsError"
+      @save="saveManualTransport"
+    />
+    <DriverTransportDetailsDialog
+      v-model:visible="detailsVisible"
+      :transport="selectedTransport"
+      :loading="detailsLoading"
+      :error="detailsError"
+    />
+  </main>
+</template>
+
+<style src="./driversAdmin.css"></style>

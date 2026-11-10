@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, provide, proxyRefs } from 'vue'
-import { Building2, Plus, ShieldCheck, UsersRound } from '@lucide/vue'
+import { Building2, Plus, RefreshCw, ShieldCheck, UsersRound } from '@lucide/vue'
 import Button from 'primevue/button'
+import Message from 'primevue/message'
 
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
@@ -9,32 +10,57 @@ import PermissionRolesTab from './PermissionRolesTab.vue'
 import PermissionUsersTab from './PermissionUsersTab.vue'
 import { adminPermissionsKey, useAdminPermissions } from './composables/useAdminPermissions'
 
-const permissionsState = useAdminPermissions()
+const props = withDefaults(
+  defineProps<{
+    activeTab: 'users' | 'roles'
+    roleSlug?: string
+    title?: string
+    eyebrow?: string
+    description?: string
+    createUserLabel?: string
+  }>(),
+  {
+    title: 'Uprawnienia',
+    eyebrow: 'System',
+    description:
+      'Role definiują możliwości w systemie, a działy wyznaczają zakres pracy użytkownika.',
+    createUserLabel: 'Dodaj użytkownika',
+  },
+)
+const permissionsState = useAdminPermissions(props.roleSlug)
 provide(adminPermissionsKey, permissionsState)
 const permissions = proxyRefs(permissionsState)
 
-const props = defineProps<{
-  activeTab: 'users' | 'roles'
-}>()
-
-const statisticItems = computed(() => [
-  { icon: UsersRound, label: 'Użytkownicy', value: permissions.animatedUsersCount },
-  { icon: ShieldCheck, label: 'Role', value: permissions.animatedRolesCount },
-  { icon: Building2, label: 'Komplet działów', value: permissions.animatedFullDepartmentsCount },
-])
+const statisticItems = computed(() =>
+  props.roleSlug
+    ? [{ icon: UsersRound, label: props.title, value: permissions.animatedUsersCount }]
+    : [
+        { icon: UsersRound, label: 'Użytkownicy', value: permissions.animatedUsersCount },
+        { icon: ShieldCheck, label: 'Role', value: permissions.animatedRolesCount },
+        {
+          icon: Building2,
+          label: 'Komplet działów',
+          value: permissions.animatedFullDepartmentsCount,
+        },
+      ],
+)
 </script>
 
 <template>
   <main class="permissions-admin">
     <AdminSectionHeader
-      eyebrow="System"
-      title="Uprawnienia"
-      description="Role definiują możliwości w systemie, a działy wyznaczają zakres pracy użytkownika."
+      :eyebrow="eyebrow"
+      :title="title"
+      :description="description"
     >
       <template #actions>
+        <Button v-if="roleSlug" label="Odśwież" severity="secondary" outlined :loading="permissions.isLoading" @click="permissions.loadData">
+          <template #icon><RefreshCw :size="16" /></template>
+        </Button>
         <Button
           v-if="props.activeTab === 'users'"
-          label="Dodaj użytkownika"
+          :label="createUserLabel"
+          :disabled="Boolean(roleSlug) && permissions.options.roles.length === 0"
           @click="permissions.openCreateUserDialog"
           ><template #icon><Plus :size="17" /></template
         ></Button>
@@ -47,6 +73,7 @@ const statisticItems = computed(() => [
       </template>
     </AdminSectionHeader>
 
+    <Message v-if="roleSlug && !permissions.isLoading && permissions.options.roles.length === 0" severity="warn" :closable="false">Brak skonfigurowanej roli dla tej listy kont.</Message>
     <PermissionUsersTab v-if="props.activeTab === 'users'" />
     <PermissionRolesTab v-else />
   </main>

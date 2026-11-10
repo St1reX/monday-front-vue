@@ -1,0 +1,123 @@
+.drivers-admin {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 28px;
+  background: var(--app-bg);
+  min-height: 100vh;
+}
+.drivers-actions,
+.drivers-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.drivers-filters {
+  padding: 16px;
+  border-bottom: 1px solid var(--app-border);
+}
+.drivers-filters > * {
+  min-width: 170px;
+  flex: 1;
+}
+.drivers-card {
+  min-width: 0;
+  background: var(--color-white);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  overflow: hidden;
+}
+.drivers-card .p-datatable {
+  font-size: 0.86rem;
+}
+.drivers-card .p-datatable-thead > tr > th {
+  color: var(--app-text-muted);
+  font-size: 0.77rem;
+}
+.drivers-state {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 36px 20px;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+.drivers-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+}
+.driver-form,
+.driver-detail {
+  display: grid;
+  gap: 20px;
+}
+.driver-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--app-text-muted);
+}
+.driver-form-grid,
+.driver-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.driver-form-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.driver-form-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.driver-form-help,
+.driver-secondary {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.driver-detail-grid {
+  margin: 0;
+}
+.driver-detail-grid dt {
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+}
+.driver-detail-grid dd {
+  margin: 6px 0 0;
+  font-weight: 600;
+  color: var(--app-text-heading);
+  overflow-wrap: anywhere;
+}
+.driver-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .drivers-admin {
+    padding: 18px;
+  }
+  .driver-form-grid,
+  .driver-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drivers-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

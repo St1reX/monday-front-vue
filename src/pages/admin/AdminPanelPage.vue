@@ -17,6 +17,7 @@ import {
   Settings2,
   ShieldCheck,
   Ticket,
+  Truck,
   UsersRound,
   Warehouse,
   Zap,
@@ -42,6 +43,7 @@ import SidebarMenuSubItem from 'primevue/sidebarmenusubitem'
 import SidebarPanel from 'primevue/sidebarpanel'
 import SidebarSpacer from 'primevue/sidebarspacer'
 
+import { driverAdminSections, driverRoleSlug } from '@/constants/drivers/drivers.const'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 import AppImage from '@/components/common/AppImage.vue'
@@ -92,6 +94,13 @@ const AdminLasersSection = defineAsyncComponent(
   () => import('./sections/lasers/AdminLasersSection.vue'),
 )
 
+const AdminDriverTransportsSection = defineAsyncComponent(
+  () => import('./sections/drivers/AdminDriverTransportsSection.vue'),
+)
+const AdminDriverTriggersSection = defineAsyncComponent(
+  () => import('./sections/drivers/AdminDriverTriggersSection.vue'),
+)
+
 type AdminSection =
   | 'products'
   | 'containers'
@@ -108,6 +117,7 @@ type AdminSection =
   | 'departments'
   | 'statuses'
   | 'lasers'
+  | (typeof driverAdminSections)[keyof typeof driverAdminSections]
 
 type AdminNavigationItem = {
   label: string
@@ -136,22 +146,24 @@ const easterEggContextMenuItems = [
   },
 ]
 const activeSection = ref<AdminSection>(
-  route.query.locationsMap
-    ? 'locations-map'
-    : route.query.locationType
-      ? 'locations'
-      : route.query.source
-        ? 'print-jobs'
-        : route.query.statisticsView === 'performance'
-          ? 'performance-statistics'
-          : route.query.permissionsView === 'roles'
-            ? 'permission-roles'
-            : route.query.permissionsView === 'users'
-              ? 'permission-users'
-              : 'products',
+  Object.entries(driverAdminSections).find(([view]) => view === route.query.driversView)?.[1] ??
+    (route.query.locationsMap
+      ? 'locations-map'
+      : route.query.locationType
+        ? 'locations'
+        : route.query.source
+          ? 'print-jobs'
+          : route.query.statisticsView === 'performance'
+            ? 'performance-statistics'
+            : route.query.permissionsView === 'roles'
+              ? 'permission-roles'
+              : route.query.permissionsView === 'users'
+                ? 'permission-users'
+                : 'products'),
 )
 const expandedNavigationItems = ref<Record<string, boolean>>({
   Produkty: false,
+  Drivers: route.query.driversView !== undefined,
   'Kolejka druku': route.query.source !== undefined,
   'Oddziały firmy':
     route.query.locationType !== undefined || route.query.locationsMap !== undefined,
@@ -197,6 +209,15 @@ const navigationGroups: AdminNavigationGroup[] = [
     label: 'Operacje',
     items: [
       { label: 'Lasery', icon: Zap, section: 'lasers' },
+      {
+        label: 'Drivers',
+        icon: Truck,
+        children: [
+          { label: 'Transporty', icon: Truck, section: driverAdminSections.transports },
+          { label: 'Triggery', icon: Zap, section: driverAdminSections.triggers },
+          { label: 'Kierowcy', icon: UsersRound, section: driverAdminSections.drivers },
+        ],
+      },
       {
         label: 'Kolejka druku',
         icon: Printer,
@@ -287,9 +308,31 @@ function selectSection(
   if (!section) return
 
   activeSection.value = section
+  const driversView = Object.entries(driverAdminSections).find(
+    ([, value]) => value === section,
+  )?.[0]
+  if (driversView) {
+    void router.replace({
+      query: {
+        ...route.query,
+        driversView,
+        source: undefined,
+        locationType: undefined,
+        locationsMap: undefined,
+        statisticsView: undefined,
+        permissionsView: undefined,
+      },
+    })
+    return
+  }
   if (section === 'print-jobs') {
     void router.replace({
-      query: { ...route.query, source: printSource ?? 'production-site', locationType: undefined },
+      query: {
+        ...route.query,
+        driversView: undefined,
+        source: printSource ?? 'production-site',
+        locationType: undefined,
+      },
     })
     return
   }
@@ -297,6 +340,7 @@ function selectSection(
     void router.replace({
       query: {
         ...route.query,
+        driversView: undefined,
         source: undefined,
         locationType: locationKind ?? 'production-site',
         locationsMap: undefined,
@@ -307,7 +351,13 @@ function selectSection(
   }
   if (section === 'locations-map') {
     void router.replace({
-      query: { ...route.query, source: undefined, locationType: undefined, locationsMap: 'true' },
+      query: {
+        ...route.query,
+        driversView: undefined,
+        source: undefined,
+        locationType: undefined,
+        locationsMap: 'true',
+      },
     })
     return
   }
@@ -316,6 +366,7 @@ function selectSection(
     void router.replace({
       query: {
         ...route.query,
+        driversView: undefined,
         source: undefined,
         locationType: undefined,
         locationsMap: undefined,
@@ -330,6 +381,7 @@ function selectSection(
     void router.replace({
       query: {
         ...route.query,
+        driversView: undefined,
         source: undefined,
         locationType: undefined,
         locationsMap: undefined,
@@ -344,6 +396,7 @@ function selectSection(
     void router.replace({
       query: {
         ...route.query,
+        driversView: undefined,
         source: undefined,
         locationType: undefined,
         locationsMap: undefined,
@@ -357,6 +410,7 @@ function selectSection(
   void router.replace({
     query: {
       ...route.query,
+      driversView: undefined,
       source: undefined,
       locationType: undefined,
       locationsMap: undefined,
@@ -521,6 +575,17 @@ function openEasterEggContextMenu(event: MouseEvent): void {
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
       <AdminStatusesSection v-else-if="activeSection === 'statuses'" />
       <AdminLasersSection v-else-if="activeSection === 'lasers'" />
+      <AdminDriverTransportsSection v-else-if="activeSection === driverAdminSections.transports" />
+      <AdminDriverTriggersSection v-else-if="activeSection === driverAdminSections.triggers" />
+      <AdminPermissionsSection
+        v-else-if="activeSection === driverAdminSections.drivers"
+        active-tab="users"
+        :role-slug="driverRoleSlug"
+        title="Kierowcy"
+        eyebrow="Drivers"
+        description="Konta kierowców korzystających z aplikacji mobilnej i obsługujących transporty."
+        create-user-label="Dodaj kierowcę"
+      />
     </SidebarMain>
 
     <ContextMenu ref="easterEggContextMenu" :model="easterEggContextMenuItems" />
