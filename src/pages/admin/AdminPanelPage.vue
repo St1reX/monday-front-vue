@@ -43,7 +43,7 @@ import SidebarMenuSubItem from 'primevue/sidebarmenusubitem'
 import SidebarPanel from 'primevue/sidebarpanel'
 import SidebarSpacer from 'primevue/sidebarspacer'
 
-import { driverAdminSections, driverRoleSlug } from '@/constants/drivers/drivers.const'
+import { driverRoleSlug } from '@/constants/drivers/drivers.const'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 import AppImage from '@/components/common/AppImage.vue'
@@ -100,6 +100,12 @@ const AdminDriverTransportsSection = defineAsyncComponent(
 const AdminDriverTriggersSection = defineAsyncComponent(
   () => import('./sections/drivers/AdminDriverTriggersSection.vue'),
 )
+
+const driverAdminSections = {
+  transports: 'drivers-transports',
+  triggers: 'drivers-triggers',
+  drivers: 'drivers-users',
+} as const
 
 type AdminSection =
   | 'products'

@@ -21,3 +21,9 @@ export type UpdateEditableStatusInput = StatusBusinessRolesInput & {
   sortOrder: number
   active: boolean
 }
+
+export type GetStatusesQuery = {
+  scope?: string
+  departmentId?: number | null
+  active?: boolean
+}

@@ -8,11 +8,7 @@ import InputNumber from 'primevue/inputnumber'
 import ToggleSwitch from 'primevue/toggleswitch'
 import Message from 'primevue/message'
 import DriverRouteFields from './DriverRouteFields.vue'
-import {
-  getDriverRouteKeys,
-  toDriverRouteInput,
-  type DriverLocationOption,
-} from '@/utils/drivers/driverLocations'
+import type { DriverLocationOption } from '@/types/drivers/drivers.types'
 import type { DriverTriggerInput } from '@/types/drivers/requests/drivers.request.types'
 import type { DriverTrigger } from '@/types/drivers/responses/drivers.response.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
@@ -38,8 +34,10 @@ const form = reactive({
   priority: 0 as number | null,
   departmentId: null as number | null,
   contractorId: null as number | null,
-  pickup: null as string | null,
-  delivery: null as string | null,
+  pickupWarehouseId: null as number | null,
+  pickupProductionSiteId: null as number | null,
+  deliveryWarehouseId: null as number | null,
+  deliveryProductionSiteId: null as number | null,
   maxPallets: null as number | null,
   maxWeightKg: null as number | null,
 })
@@ -58,9 +56,8 @@ const canSave = computed(
     form.departmentId !== null &&
     form.priority !== null &&
     form.priority >= 0 &&
-    form.pickup !== null &&
-    form.delivery !== null &&
-    form.pickup !== form.delivery &&
+    (form.pickupWarehouseId !== null || form.pickupProductionSiteId !== null) &&
+    (form.deliveryWarehouseId !== null || form.deliveryProductionSiteId !== null) &&
     (form.maxPallets === null || form.maxPallets > 0) &&
     (form.maxWeightKg === null || form.maxWeightKg > 0) &&
     ((form.maxPallets ?? 0) > 0 || (form.maxWeightKg ?? 0) > 0),
@@ -78,21 +75,20 @@ watch(
       contractorId: trigger?.contractorId ?? null,
       maxPallets: trigger?.maxPallets ?? null,
       maxWeightKg: trigger?.maxWeightKg ?? null,
-      ...(trigger ? getDriverRouteKeys(trigger) : { pickup: null, delivery: null }),
+      pickupWarehouseId: trigger?.pickupWarehouseId ?? null,
+      pickupProductionSiteId: trigger?.pickupProductionSiteId ?? null,
+      deliveryWarehouseId: trigger?.deliveryWarehouseId ?? null,
+      deliveryProductionSiteId: trigger?.deliveryProductionSiteId ?? null,
     })
   },
 )
 function submit(): void {
   if (!canSave.value || form.departmentId === null || form.priority === null) return
   emit('save', {
-    ...toDriverRouteInput(form.pickup, form.delivery, props.locations),
+    ...form,
     name: form.name.trim(),
-    active: form.active,
     priority: form.priority,
     departmentId: form.departmentId,
-    contractorId: form.contractorId,
-    maxPallets: form.maxPallets,
-    maxWeightKg: form.maxWeightKg,
   })
 }
 </script>
@@ -144,8 +140,10 @@ function submit(): void {
         /></label>
       </div>
       <DriverRouteFields
-        v-model:pickup="form.pickup"
-        v-model:delivery="form.delivery"
+        v-model:pickup-warehouse-id="form.pickupWarehouseId"
+        v-model:pickup-production-site-id="form.pickupProductionSiteId"
+        v-model:delivery-warehouse-id="form.deliveryWarehouseId"
+        v-model:delivery-production-site-id="form.deliveryProductionSiteId"
         :locations="locations"
         :loading="optionsLoading"
         :disabled="saving"

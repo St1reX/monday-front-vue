@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, provide, proxyRefs } from 'vue'
-import { Building2, Plus, RefreshCw, ShieldCheck, UsersRound } from '@lucide/vue'
+import { Building2, Plus, RefreshCw, ShieldCheck, UsersRound, UserRoundMinus } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 
 import AppStatistics from '@/components/layout/AppStatistics.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import PermissionRolesTab from './PermissionRolesTab.vue'
 import PermissionUsersTab from './PermissionUsersTab.vue'
@@ -30,31 +32,37 @@ const props = withDefaults(
 const permissionsState = useAdminPermissions(props.roleSlug)
 provide(adminPermissionsKey, permissionsState)
 const permissions = proxyRefs(permissionsState)
-
-const statisticItems = computed(() =>
-  props.roleSlug
-    ? [{ icon: UsersRound, label: props.title, value: permissions.animatedUsersCount }]
-    : [
-        { icon: UsersRound, label: 'Użytkownicy', value: permissions.animatedUsersCount },
-        { icon: ShieldCheck, label: 'Role', value: permissions.animatedRolesCount },
-        {
-          icon: Building2,
-          label: 'Komplet działów',
-          value: permissions.animatedFullDepartmentsCount,
-        },
-      ],
+const usersWithDepartmentsCount = computed(
+  () => permissions.users.filter((user) => user.departmentAccesses.length > 0).length,
 )
+const animatedWithDepartmentsCount = useAnimatedNumber(usersWithDepartmentsCount)
+const animatedWithoutDepartmentsCount = useAnimatedNumber(
+  computed(() => permissions.users.length - usersWithDepartmentsCount.value),
+)
+
+const statisticItems = computed(() => [
+  { icon: UsersRound, label: 'Użytkownicy', value: permissions.animatedUsersCount },
+  { icon: ShieldCheck, label: 'Role', value: permissions.animatedRolesCount },
+  {
+    icon: Building2,
+    label: 'Komplet działów',
+    value: permissions.animatedFullDepartmentsCount,
+  },
+])
 </script>
 
 <template>
   <main class="permissions-admin">
-    <AdminSectionHeader
-      :eyebrow="eyebrow"
-      :title="title"
-      :description="description"
-    >
+    <AdminSectionHeader :eyebrow="eyebrow" :title="title" :description="description">
       <template #actions>
-        <Button v-if="roleSlug" label="Odśwież" severity="secondary" outlined :loading="permissions.isLoading" @click="permissions.loadData">
+        <Button
+          v-if="roleSlug"
+          label="Odśwież"
+          severity="secondary"
+          outlined
+          :loading="permissions.isLoading"
+          @click="permissions.loadData"
+        >
           <template #icon><RefreshCw :size="16" /></template>
         </Button>
         <Button
@@ -69,15 +77,36 @@ const statisticItems = computed(() =>
         ></Button>
       </template>
       <template #metrics>
-        <AppStatistics :items="statisticItems" />
+        <section v-if="roleSlug" class="admin-metrics" :aria-label="`Podsumowanie: ${title}`">
+          <AdminMetricCard :index="0">
+            <UsersRound :size="19" /><span>{{ title }}</span
+            ><strong>{{ permissions.animatedUsersCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <Building2 :size="19" /><span>Z przypisanym działem</span
+            ><strong>{{ animatedWithDepartmentsCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard class="admin-metrics__accent" :index="2">
+            <UserRoundMinus :size="19" /><span>Bez przypisanego działu</span
+            ><strong>{{ animatedWithoutDepartmentsCount }}</strong>
+          </AdminMetricCard>
+        </section>
+        <AppStatistics v-else :items="statisticItems" />
       </template>
     </AdminSectionHeader>
 
-    <Message v-if="roleSlug && !permissions.isLoading && permissions.options.roles.length === 0" severity="warn" :closable="false">Brak skonfigurowanej roli dla tej listy kont.</Message>
+    <Message
+      v-if="roleSlug && !permissions.isLoading && permissions.options.roles.length === 0"
+      severity="warn"
+      :closable="false"
+      >Brak skonfigurowanej roli dla tej listy kont.</Message
+    >
     <PermissionUsersTab v-if="props.activeTab === 'users'" />
     <PermissionRolesTab v-else />
   </main>
 </template>
+
+<style src="../shared/adminMetrics.css"></style>
 
 <style>
 .permissions-admin {

@@ -322,6 +322,7 @@ export function useAdminPermissions(roleSlug?: string) {
     userDepartmentFilter,
     userForm,
     userSearch,
+    users,
   }
 }
 

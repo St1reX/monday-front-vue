@@ -2,7 +2,7 @@ import { onMounted, ref } from 'vue'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { locationsApiClient } from '@/api/locations/LocationsApiClient'
 import { contractorsApiClient } from '@/api/contractors/ContractorsApiClient'
-import { toDriverLocationOptions, type DriverLocationOption } from '@/utils/drivers/driverLocations'
+import type { DriverLocationOption } from '@/types/drivers/drivers.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Contractor } from '@/types/contractors/responses/contractors.response.types'
 
@@ -28,7 +28,18 @@ export function useDriverFormOptions(withContractors = false) {
       departments.value = [...activeDepartments, ...inactiveDepartments].sort((left, right) =>
         left.name.localeCompare(right.name, 'pl'),
       )
-      locations.value = toDriverLocationOptions(warehouses, sites)
+      locations.value = [
+        ...warehouses.map((location) => ({
+          id: location.id,
+          kind: 'warehouse' as const,
+          label: `Magazyn · ${location.name}`,
+        })),
+        ...sites.map((location) => ({
+          id: location.id,
+          kind: 'production-site' as const,
+          label: `Produkcja · ${location.name}`,
+        })),
+      ].sort((left, right) => left.label.localeCompare(right.label, 'pl'))
       contractors.value = loadedContractors
     } catch (error) {
       optionsError.value =

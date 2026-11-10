@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Pencil, Plus, Power, RefreshCw } from '@lucide/vue'
+import { Activity, Pencil, Plus, Power, RefreshCw, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -8,9 +8,9 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
-import AppStatistics from '@/components/layout/AppStatistics.vue'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
-import { driverTriggerActivityOptions } from '@/constants/drivers/drivers.const'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import DriverTriggerFormDialog from './components/DriverTriggerFormDialog.vue'
 import { useAdminDriverTriggers } from './composables/useAdminDriverTriggers'
@@ -37,18 +37,17 @@ const {
   saveTrigger,
   confirmDeactivateTrigger,
 } = useAdminDriverTriggers()
-const statistics = computed(() => [
-  {
-    icon: Power,
-    label: 'Aktywne triggery',
-    value: triggers.value.filter((trigger) => trigger.active).length,
-  },
-  {
-    icon: Power,
-    label: 'Wyłączone',
-    value: triggers.value.filter((trigger) => !trigger.active).length,
-  },
-])
+const activityOptions = [
+  { label: 'Aktywne', value: true },
+  { label: 'Wyłączone', value: false },
+]
+const animatedTriggersCount = useAnimatedNumber(computed(() => triggers.value.length))
+const animatedActiveCount = useAnimatedNumber(
+  computed(() => triggers.value.filter((trigger) => trigger.active).length),
+)
+const animatedInactiveCount = useAnimatedNumber(
+  computed(() => triggers.value.filter((trigger) => !trigger.active).length),
+)
 </script>
 
 <template>
@@ -69,7 +68,20 @@ const statistics = computed(() => [
         ><Button v-if="canManage" label="Dodaj trigger" @click="openCreateDialog"
           ><template #icon><Plus :size="16" /></template></Button
       ></template>
-      <template v-if="canManage" #metrics><AppStatistics :items="statistics" /></template>
+      <template v-if="canManage" #metrics>
+        <section class="admin-metrics" aria-label="Podsumowanie triggerów">
+          <AdminMetricCard :index="0">
+            <Settings2 :size="19" /><span>Wszystkie triggery</span
+            ><strong>{{ animatedTriggersCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <Activity :size="19" /><span>Aktywne</span><strong>{{ animatedActiveCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard class="admin-metrics__accent" :index="2">
+            <Power :size="19" /><span>Wyłączone</span><strong>{{ animatedInactiveCount }}</strong>
+          </AdminMetricCard>
+        </section>
+      </template>
     </AdminSectionHeader>
     <Message v-if="!canManage" severity="warn" :closable="false"
       >Zarządzanie triggerami wymaga uprawnień do zarządzania modułem Drivers.</Message
@@ -97,7 +109,7 @@ const statistics = computed(() => [
             aria-label="Dział"
           /><Select
             v-model="activityFilter"
-            :options="driverTriggerActivityOptions"
+            :options="activityOptions"
             option-label="label"
             option-value="value"
             show-clear
@@ -200,4 +212,5 @@ const statistics = computed(() => [
   </main>
 </template>
 
+<style src="../shared/adminMetrics.css"></style>
 <style src="./driversAdmin.css"></style>

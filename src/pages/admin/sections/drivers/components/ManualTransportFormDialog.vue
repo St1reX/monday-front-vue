@@ -7,7 +7,7 @@ import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
 import DriverRouteFields from './DriverRouteFields.vue'
-import { toDriverRouteInput, type DriverLocationOption } from '@/utils/drivers/driverLocations'
+import type { DriverLocationOption } from '@/types/drivers/drivers.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
 
@@ -26,8 +26,10 @@ const emit = defineEmits<{
 }>()
 const form = reactive({
   departmentId: null as number | null,
-  pickup: null as string | null,
-  delivery: null as string | null,
+  pickupWarehouseId: null as number | null,
+  pickupProductionSiteId: null as number | null,
+  deliveryWarehouseId: null as number | null,
+  deliveryProductionSiteId: null as number | null,
   notes: '',
   weightKg: null as number | null,
 })
@@ -42,9 +44,8 @@ const canSave = computed(
     form.departmentId !== null &&
     form.notes.trim().length > 0 &&
     (form.weightKg === null || form.weightKg >= 0) &&
-    form.pickup !== null &&
-    form.delivery !== null &&
-    form.pickup !== form.delivery,
+    (form.pickupWarehouseId !== null || form.pickupProductionSiteId !== null) &&
+    (form.deliveryWarehouseId !== null || form.deliveryProductionSiteId !== null),
 )
 watch(
   () => props.visible,
@@ -52,8 +53,10 @@ watch(
     if (visible)
       Object.assign(form, {
         departmentId: null,
-        pickup: null,
-        delivery: null,
+        pickupWarehouseId: null,
+        pickupProductionSiteId: null,
+        deliveryWarehouseId: null,
+        deliveryProductionSiteId: null,
         notes: '',
         weightKg: null,
       })
@@ -62,10 +65,9 @@ watch(
 function submit(): void {
   if (!canSave.value || form.departmentId === null) return
   emit('save', {
-    ...toDriverRouteInput(form.pickup, form.delivery, props.locations),
+    ...form,
     departmentId: form.departmentId,
     notes: form.notes.trim(),
-    weightKg: form.weightKg,
   })
 }
 </script>
@@ -98,8 +100,10 @@ function submit(): void {
           fluid
       /></label>
       <DriverRouteFields
-        v-model:pickup="form.pickup"
-        v-model:delivery="form.delivery"
+        v-model:pickup-warehouse-id="form.pickupWarehouseId"
+        v-model:pickup-production-site-id="form.pickupProductionSiteId"
+        v-model:delivery-warehouse-id="form.deliveryWarehouseId"
+        v-model:delivery-production-site-id="form.deliveryProductionSiteId"
         :locations="locations"
         :loading="optionsLoading"
         :disabled="saving"

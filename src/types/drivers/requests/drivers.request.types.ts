@@ -1,7 +1,4 @@
-import type {
-  DriverTransportSource,
-  DriverTransportStatusCode,
-} from '@/constants/drivers/drivers.const'
+import type { DriverTransportSource } from '../drivers.types'
 
 export type DriverRouteInput = {
   pickupWarehouseId: number | null
@@ -24,7 +21,7 @@ export type DriverTriggerInput = DriverRouteInput & {
   maxWeightKg: number | null
 }
 export type DriverTransportsQuery = {
-  status?: DriverTransportStatusCode
+  status?: string
   source?: DriverTransportSource
   departmentId?: number
   driverId?: number

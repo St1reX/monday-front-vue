@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Eye, Plus, RefreshCw, Truck } from '@lucide/vue'
+import { computed } from 'vue'
+import { Clock, Eye, Plus, RefreshCw, Truck } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -7,10 +8,9 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
-import {
-  driverTransportSourceOptions,
-  driverTransportStatusOptions,
-} from '@/constants/drivers/drivers.const'
+import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
+import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
+import { driverTransportSourceOptions } from '@/constants/drivers/drivers.const'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
@@ -28,6 +28,10 @@ const {
   drivers,
   driversError,
   loadDrivers,
+  statuses,
+  statusesLoading,
+  statusesError,
+  loadStatuses,
   statusFilter,
   sourceFilter,
   departmentFilter,
@@ -48,8 +52,23 @@ const {
   openCreateDialog,
   saveManualTransport,
 } = useAdminDriverTransports()
+const animatedTransportsCount = useAnimatedNumber(computed(() => transports.value.length))
+const animatedWaitingCount = useAnimatedNumber(
+  computed(
+    () =>
+      transports.value.filter((transport) => !transport.driverId && !transport.status.isTerminal)
+        .length,
+  ),
+)
+const animatedInProgressCount = useAnimatedNumber(
+  computed(
+    () =>
+      transports.value.filter((transport) => transport.driverId && !transport.status.isTerminal)
+        .length,
+  ),
+)
 async function refreshPanel(): Promise<void> {
-  await Promise.all([refresh(), loadDrivers(), loadOptions()])
+  await Promise.all([refresh(), loadDrivers(), loadStatuses(), loadOptions()])
 }
 </script>
 
@@ -73,11 +92,28 @@ async function refreshPanel(): Promise<void> {
           ><template #icon><Plus :size="16" /></template
         ></Button>
       </template>
+      <template v-if="canRead" #metrics>
+        <section class="admin-metrics" aria-label="Podsumowanie załadowanych transportów">
+          <AdminMetricCard :index="0">
+            <Truck :size="19" /><span>Transporty na liście</span
+            ><strong>{{ animatedTransportsCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <Clock :size="19" /><span>Oczekujące na liście</span
+            ><strong>{{ animatedWaitingCount }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard class="admin-metrics__accent" :index="2">
+            <Truck :size="19" /><span>W realizacji na liście</span
+            ><strong>{{ animatedInProgressCount }}</strong>
+          </AdminMetricCard>
+        </section>
+      </template>
     </AdminSectionHeader>
     <Message v-if="!canRead" severity="warn" :closable="false"
       >Nie masz dostępu do transportów.</Message
     >
     <template v-else>
+      <Message v-if="statusesError" severity="error" :closable="false">{{ statusesError }}</Message>
       <Message v-if="driversError" severity="error" :closable="false">{{ driversError }}</Message>
       <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
       <Message v-if="optionsError" severity="error" :closable="false"
@@ -88,9 +124,10 @@ async function refreshPanel(): Promise<void> {
         <div class="drivers-filters">
           <Select
             v-model="statusFilter"
-            :options="driverTransportStatusOptions"
+            :options="statuses"
+            :loading="statusesLoading"
             option-label="label"
-            option-value="value"
+            option-value="code"
             show-clear
             placeholder="Wszystkie statusy"
             aria-label="Status transportu"
@@ -134,9 +171,7 @@ async function refreshPanel(): Promise<void> {
           @row-dblclick="selectTransport($event.data)"
         >
           <template #empty
-            ><div class="drivers-state">
-              <Truck :size="28" /><strong>Brak transportów dla wybranych filtrów.</strong>
-            </div></template
+            ><div class="drivers-state">Brak transportów dla wybranych filtrów.</div></template
           >
           <Column field="id" header="Nr"
             ><template #body="{ data }"
@@ -229,4 +264,5 @@ async function refreshPanel(): Promise<void> {
   </main>
 </template>
 
+<style src="../shared/adminMetrics.css"></style>
 <style src="./driversAdmin.css"></style>

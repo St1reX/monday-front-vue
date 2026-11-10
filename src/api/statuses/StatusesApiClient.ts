@@ -1,10 +1,14 @@
 import { ApiClient } from '@/api/ApiClient'
-import type { CreateEditableStatusInput, UpdateEditableStatusInput } from '@/types/statuses/requests/statuses.request.types'
+import type {
+  CreateEditableStatusInput,
+  GetStatusesQuery,
+  UpdateEditableStatusInput,
+} from '@/types/statuses/requests/statuses.request.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class StatusesApiClient extends ApiClient {
-  getStatuses(): Promise<StatusResponse[]> {
-    return this.get<StatusResponse[]>('/statuses')
+  getStatuses(query: GetStatusesQuery = {}): Promise<StatusResponse[]> {
+    return this.get<StatusResponse[]>('/statuses', { params: query })
   }
 
   createStatus(input: CreateEditableStatusInput): Promise<StatusResponse> {

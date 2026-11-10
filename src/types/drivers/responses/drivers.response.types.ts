@@ -1,4 +1,4 @@
-import type { DriverTransportSource } from '@/constants/drivers/drivers.const'
+import type { DriverTransportSource } from '../drivers.types'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 

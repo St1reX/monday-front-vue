@@ -1,19 +1,19 @@
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
+import { statusesApiClient } from '@/api/statuses/StatusesApiClient'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import type { DriverTransportSource } from '@/types/drivers/drivers.types'
 import { permissionsApiClient } from '@/api/permissions/PermissionsApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { driversAccess } from '@/constants/access'
-import {
-  driverRoleSlug,
-  driverTransportPageSize,
-  type DriverTransportSource,
-  type DriverTransportStatusCode,
-} from '@/constants/drivers/drivers.const'
+import { driverRoleSlug } from '@/constants/drivers/drivers.const'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
 import type { DriverTransport } from '@/types/drivers/responses/drivers.response.types'
 import type { PermissionUser } from '@/types/globals/types/permissions.types'
 import { useDriverTransportsSocket } from '../sockets/useDriverTransportsSocket'
+
+const pageSize = 50
 
 export function useAdminDriverTransports() {
   const toast = useAppToast()
@@ -23,7 +23,10 @@ export function useAdminDriverTransports() {
   const transports = ref<DriverTransport[]>([])
   const drivers = ref<PermissionUser[]>([])
   const driversError = ref('')
-  const statusFilter = ref<DriverTransportStatusCode | null>(null)
+  const statuses = ref<StatusResponse[]>([])
+  const statusesLoading = ref(false)
+  const statusesError = ref('')
+  const statusFilter = ref<string | null>(null)
   const sourceFilter = ref<DriverTransportSource | null>(null)
   const departmentFilter = ref<number | null>(null)
   const driverFilter = ref<number | null>(null)
@@ -51,12 +54,12 @@ export function useAdminDriverTransports() {
         source: sourceFilter.value ?? undefined,
         departmentId: departmentFilter.value ?? undefined,
         driverId: driverFilter.value ?? undefined,
-        limit: driverTransportPageSize,
+        limit: pageSize,
         beforeId: append ? transports.value.at(-1)?.id : undefined,
       })
       if (request !== listRequest) return
       transports.value = append ? [...transports.value, ...loaded] : loaded
-      hasMore.value = loaded.length === driverTransportPageSize
+      hasMore.value = loaded.length === pageSize
     } catch (error) {
       if (request === listRequest)
         loadError.value =
@@ -113,6 +116,19 @@ export function useAdminDriverTransports() {
       isSaving.value = false
     }
   }
+  async function loadStatuses(): Promise<void> {
+    if (!canRead.value) return
+    statusesLoading.value = true
+    statusesError.value = ''
+    try {
+      statuses.value = await statusesApiClient.getStatuses({ scope: 'driver_transport' })
+    } catch (error) {
+      statusesError.value =
+        error instanceof Error ? error.message : 'Nie udało się pobrać statusów transportu.'
+    } finally {
+      statusesLoading.value = false
+    }
+  }
   async function loadDrivers(): Promise<void> {
     driversError.value = ''
     try {
@@ -137,6 +153,7 @@ export function useAdminDriverTransports() {
   onMounted(() => {
     void loadTransports()
     void loadDrivers()
+    void loadStatuses()
   })
   onScopeDispose(() => {
     listRequest++
@@ -149,6 +166,10 @@ export function useAdminDriverTransports() {
     drivers,
     driversError,
     loadDrivers,
+    statuses,
+    statusesLoading,
+    statusesError,
+    loadStatuses,
     statusFilter,
     sourceFilter,
     departmentFilter,
