@@ -216,6 +216,9 @@ function isOrderReady(order: Order): boolean {
             height="16px"
             aria-label="Postęp zamówienia"
           />
+          <span class="orders-table__progress-quantity">
+            {{ getOrderProgress(order).finishedQuantity }} / {{ getOrderProgress(order).totalQuantity }} szt.
+          </span>
         </div>
       </template>
     </Column>
@@ -499,14 +502,24 @@ function isOrderReady(order: Order): boolean {
   min-width: 190px;
   grid-template-columns: auto minmax(120px, 1fr);
   align-items: center;
-  column-gap: 12px;
+  gap: 4px 12px;
 }
 
 .orders-table__progress strong {
+  width: 4.5ch;
   color: var(--app-primary);
   font-size: 1.32rem;
+  font-variant-numeric: tabular-nums;
   font-weight: 950;
   line-height: 1;
+}
+
+.orders-table__progress-quantity {
+  grid-column: 2;
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .orders-table__notes {
