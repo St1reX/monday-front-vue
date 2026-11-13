@@ -125,7 +125,7 @@ watch(
   flex-shrink: 0;
   min-height: 34px;
   border: 1px solid #436658;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   padding: 0 14px;
   background: #1c3b32;
   color: #90f5d0;

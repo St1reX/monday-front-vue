@@ -428,7 +428,7 @@ function printActivePallet(): void {
                     <small v-if="assignedPalletNameByItemId.get(item.id)">Obecnie: {{ assignedPalletNameByItemId.get(item.id) }}</small>
                   </div>
                   <div class="cutting-pallets-dialog__item-actions">
-                    <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: '#fff' }" />
+                    <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: 'var(--color-white)' }" />
                     <Button type="button" rounded title="Dodaj do palety" aria-label="Dodaj do palety" :disabled="!canEdit || pendingItemIds.has(item.id)" @click="assignItem(item)">
                       <ArrowRight :size="17" />
                     </Button>
@@ -457,7 +457,7 @@ function printActivePallet(): void {
                     <span>{{ item.product.skuCode }} · {{ item.quantity }} szt.</span>
                   </div>
                   <div class="cutting-pallets-dialog__item-actions">
-                    <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: '#fff' }" />
+                    <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: 'var(--color-white)' }" />
                     <Button type="button" rounded severity="secondary" outlined title="Wyjmij z palety" aria-label="Wyjmij z palety" :disabled="disabled || isSaving || pendingItemIds.has(item.id)" @click="unassignItem(item)">
                       <ArrowLeft :size="17" />
                     </Button>
@@ -514,7 +514,7 @@ function printActivePallet(): void {
   scrollbar-gutter: stable;
 }
 .cutting-pallets-dialog__pallet { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 8px 11px 12px; border: 1px solid transparent; border-radius: var(--app-radius-md); color: var(--app-text); background: transparent; text-align: left; cursor: pointer; }
-.cutting-pallets-dialog__pallet:hover, .cutting-pallets-dialog__pallet.is-active { border-color: rgba(18, 31, 104, .18); background: var(--color-primary-50); }
+.cutting-pallets-dialog__pallet:hover, .cutting-pallets-dialog__pallet.is-active { border-color: color-mix(in srgb, var(--app-primary) 18%, transparent); background: var(--color-primary-50); }
 .cutting-pallets-dialog__pallet > span { min-width: 0; display: grid; gap: 4px; }
 .cutting-pallets-dialog__pallet strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; font-weight: 850; }
 .cutting-pallets-dialog__empty-side { display: grid; justify-items: center; gap: 9px; padding: 34px 12px; color: var(--app-text-muted); text-align: center; font-size: .86rem; font-weight: 700; }
@@ -522,14 +522,14 @@ function printActivePallet(): void {
 .cutting-pallets-dialog__workspace-head > div { display: grid; gap: 3px; }
 .cutting-pallets-dialog__workspace-head span { color: var(--app-text-muted); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .cutting-pallets-dialog__workspace-head h2 { margin: 0; color: var(--app-text); font-size: 1.2rem; font-weight: 950; }
-.cutting-pallets-dialog__search { width: min(420px, 100%); display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid rgba(126, 131, 153, .25); border-radius: var(--app-radius-md); background: var(--color-white); color: var(--app-text-muted); }
+.cutting-pallets-dialog__search { width: min(420px, 100%); display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 25%, transparent); border-radius: var(--app-radius-md); background: var(--color-white); color: var(--app-text-muted); }
 .cutting-pallets-dialog__search :deep(.p-inputtext) { width: 100%; border: 0; box-shadow: none; }
 .cutting-pallets-dialog__lists { min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cutting-pallets-dialog__list-panel { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); border-radius: var(--app-radius-lg); background: var(--color-white); box-shadow: 0 12px 30px rgba(18, 31, 104, .05); }
-.cutting-pallets-dialog__list-panel header { padding: 14px 16px; border-bottom: 1px solid rgba(126, 131, 153, .14); color: var(--app-primary); }
+.cutting-pallets-dialog__list-panel { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); border-radius: var(--app-radius-lg); background: var(--color-white); box-shadow: 0 12px 30px color-mix(in srgb, var(--app-primary) 5%, transparent); }
+.cutting-pallets-dialog__list-panel header { padding: 14px 16px; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent); color: var(--app-primary); }
 .cutting-pallets-dialog__list-panel.is-target header { color: #16805c; }
 .cutting-pallets-dialog__items { min-height: 0; overflow: auto; padding: 8px; }
-.cutting-pallets-dialog__item { justify-content: space-between; gap: 12px; padding: 12px 8px; border-bottom: 1px solid rgba(126, 131, 153, .12); }
+.cutting-pallets-dialog__item { justify-content: space-between; gap: 12px; padding: 12px 8px; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 12%, transparent); }
 .cutting-pallets-dialog__item:last-child { border-bottom: 0; }
 .cutting-pallets-dialog__item > div:first-child { min-width: 0; display: grid; gap: 4px; }
 .cutting-pallets-dialog__item strong { overflow: hidden; color: var(--app-text); text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 850; }
@@ -538,7 +538,7 @@ function printActivePallet(): void {
 .cutting-pallets-dialog__item-actions { flex: none; gap: 8px; }
 .cutting-pallets-dialog__item-actions :deep(.p-tag) { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; }
 .cutting-pallets-dialog__empty { margin: 0; padding: 32px 14px; color: var(--app-text-muted); text-align: center; font-size: .86rem; font-weight: 700; }
-.cutting-pallets-dialog__list-panel :deep(.p-paginator) { padding: 8px; border-top: 1px solid rgba(126, 131, 153, .14); background: transparent; }
+.cutting-pallets-dialog__list-panel :deep(.p-paginator) { padding: 8px; border-top: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent); background: transparent; }
 @media (max-width: 820px) {
   .cutting-pallets-dialog__content { grid-template-columns: 1fr; grid-template-rows: 190px minmax(0, 1fr); }
   .cutting-pallets-dialog__sidebar { border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); }

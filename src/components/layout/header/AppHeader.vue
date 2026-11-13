@@ -529,9 +529,13 @@ function logoutFromNavigationDrawer(): void {
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(247, 248, 251, 0.72)),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-white) 86%, transparent),
+      color-mix(in srgb, var(--color-neutral-50) 72%, transparent)
+    ),
     radial-gradient(
       circle at 10% 0%,
       color-mix(in srgb, var(--app-primary) 8%, transparent),
@@ -571,9 +575,9 @@ function logoutFromNavigationDrawer(): void {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  border: 1px solid rgba(126, 131, 153, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
   border-radius: var(--app-radius);
-  background: rgba(255, 255, 255, 0.78);
+  background: color-mix(in srgb, var(--color-white) 78%, transparent);
   color: var(--app-text-soft);
   transition:
     transform 0.18s ease,
@@ -588,13 +592,13 @@ function logoutFromNavigationDrawer(): void {
 
 .app-header__control:hover {
   transform: translateY(-1px);
-  border-color: rgba(18, 31, 104, 0.28);
+  border-color: color-mix(in srgb, var(--app-primary) 28%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
 
 .app-header__control.is-active {
-  border-color: rgba(18, 31, 104, 0.22);
+  border-color: color-mix(in srgb, var(--app-primary) 22%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -708,9 +712,9 @@ function logoutFromNavigationDrawer(): void {
   align-items: center;
   gap: 9px;
   padding: 4px 10px 4px 5px;
-  border: 1px solid rgba(126, 131, 153, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   border-radius: var(--app-radius);
-  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, var(--color-white) 72%, transparent);
   text-decoration: none;
   transition:
     border-color 0.18s ease,
@@ -721,7 +725,7 @@ function logoutFromNavigationDrawer(): void {
 .app-header__user:hover,
 .app-header__user.is-active {
   transform: translateY(-1px);
-  border-color: rgba(18, 31, 104, 0.24);
+  border-color: color-mix(in srgb, var(--app-primary) 24%, transparent);
   background: var(--color-primary-50);
 }
 
@@ -749,7 +753,7 @@ function logoutFromNavigationDrawer(): void {
 }
 
 .app-header__logout:hover {
-  border-color: rgba(237, 28, 36, 0.24);
+  border-color: color-mix(in srgb, var(--app-danger) 24%, transparent);
   background: var(--color-danger-50);
   color: var(--app-danger);
 }
@@ -852,7 +856,7 @@ function logoutFromNavigationDrawer(): void {
 
 .app-navigation-drawer__item:not(.is-disabled):hover,
 .app-navigation-drawer__item.is-active {
-  border-color: rgba(18, 31, 104, 0.14);
+  border-color: color-mix(in srgb, var(--app-primary) 14%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -909,7 +913,7 @@ function logoutFromNavigationDrawer(): void {
 
 .app-navigation-drawer__action:hover,
 .app-navigation-drawer__action.is-active {
-  border-color: rgba(18, 31, 104, 0.14);
+  border-color: color-mix(in srgb, var(--app-primary) 14%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
@@ -959,7 +963,7 @@ function logoutFromNavigationDrawer(): void {
 }
 
 .app-navigation-drawer__logout:hover {
-  border-color: rgba(237, 28, 36, 0.2);
+  border-color: color-mix(in srgb, var(--app-danger) 20%, transparent);
   background: var(--color-danger-50);
   color: var(--app-danger);
 }

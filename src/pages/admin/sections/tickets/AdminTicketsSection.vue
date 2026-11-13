@@ -396,7 +396,7 @@ onMounted(() => {
   color: var(--color-white);
 }
 .tickets-metrics__accent span {
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--color-white) 74%, transparent);
 }
 .tickets-workspace {
   border: 1px solid var(--app-border);
@@ -511,7 +511,7 @@ onMounted(() => {
   padding: 3px 6px;
   border-radius: 4px;
   background: var(--app-danger);
-  color: white;
+  color: var(--color-white);
   font-size: 0.65rem;
   font-weight: 700;
 }
@@ -589,7 +589,7 @@ onMounted(() => {
 }
 .ticket-status-tag {
   color: var(--ticket-status-color, #526070);
-  background: color-mix(in srgb, var(--ticket-status-color, #526070) 12%, white);
+  background: color-mix(in srgb, var(--ticket-status-color, #526070) 12%, var(--color-white));
 }
 .ticket-details__content {
   display: grid;
@@ -679,7 +679,7 @@ onMounted(() => {
   background: #f1f4f8;
 }
 .ticket-message--admin > div {
-  color: white;
+  color: var(--color-white);
   background: #5666d9;
 }
 .ticket-message header {

@@ -77,7 +77,7 @@ watch(
   margin: 24px 0 12px;
   padding: 10px 14px;
   border-left: 3px solid #5af0bd;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
   background: #162434;
   color: #f2f7ff;
   font-weight: 600;
@@ -109,7 +109,7 @@ watch(
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid #603442;
-  border-radius: 6px;
+  border-radius: var(--app-radius-sm);
   background: #2b1923;
   color: #ffb1bb;
 }
