@@ -219,7 +219,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
 }
 .lasers-table th {
   padding: 12px 16px;
-  color: #75849a;
+  color: var(--app-text-muted);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.025em;
@@ -229,7 +229,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
 .lasers-table td {
   padding: 14px 16px;
   border-top: 1px solid var(--app-border);
-  color: #45556c;
+  color: var(--app-text-soft);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -237,7 +237,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #24324a;
+  color: var(--app-text-heading);
 }
 .laser-name span {
   display: grid;
@@ -275,7 +275,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   display: grid;
   place-content: center;
   gap: 9px;
-  color: #7b899d;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
   text-align: center;
 }
@@ -283,7 +283,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   justify-self: center;
 }
 .lasers-table__state strong {
-  color: #4b5a71;
+  color: var(--app-text-soft);
 }
 @media (max-width: 700px) {
   .lasers-admin {

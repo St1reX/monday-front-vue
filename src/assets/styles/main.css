@@ -30,20 +30,48 @@ select {
   min-height: 100vh;
 }
 
-.app-tour-popover {
+.driver-popover.app-tour-popover {
   color: var(--app-text);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-neutral-950) 20%, transparent);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-lg);
+}
+
+.app-tour-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--app-surface);
+}
+
+.app-tour-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--app-surface);
+}
+
+.app-tour-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--app-surface);
+}
+
+.app-tour-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--app-surface);
+}
+
+.app-tour-popover .driver-popover-close-btn {
+  color: var(--app-text-muted);
+}
+
+.app-tour-popover .driver-popover-close-btn:is(:hover, :focus) {
+  color: var(--app-text);
 }
 
 .app-tour-popover .driver-popover-title {
   color: var(--app-text);
 }
 
-.app-tour-popover .driver-popover-description,
-.app-tour-popover .driver-popover-progress-text {
+.app-tour-popover .driver-popover-description {
   color: var(--app-text-soft);
+}
+
+.app-tour-popover .driver-popover-progress-text {
+  color: var(--app-text-muted);
 }
 
 .app-tour-popover .driver-popover-prev-btn,
@@ -60,14 +88,24 @@ select {
   background: var(--app-surface);
 }
 
+.app-tour-popover .driver-popover-prev-btn:is(:hover, :focus) {
+  background: var(--app-surface-muted);
+}
+
 .app-tour-popover .driver-popover-next-btn {
   color: var(--app-on-primary);
   border-color: var(--app-primary);
   background: var(--app-primary);
 }
 
-.app-tour-popover .driver-popover-next-btn:hover {
+.app-tour-popover .driver-popover-next-btn:is(:hover, :focus) {
+  border-color: var(--app-primary-hover);
   background: var(--app-primary-hover);
+}
+
+.app-tour-popover button:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
 }
 
 .page {

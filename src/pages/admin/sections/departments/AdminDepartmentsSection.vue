@@ -120,13 +120,14 @@ function setColor(value: string): void {
           <span>{{ settings.departments.length }}</span>
         </div>
         <div v-if="isLoading" class="department-list__empty">Wczytywanie działów…</div>
-        <template v-else>
+        <div v-else class="department-list__items">
           <button
             v-for="department in settings.departments"
             :key="department.id"
             type="button"
             class="department-list__item"
             :class="{ 'is-selected': department.id === selectedDepartmentId }"
+            :aria-pressed="department.id === selectedDepartmentId"
             @click="selectDepartment(department.id)"
           >
             <span class="department-list__icon"><Building2 :size="16" /></span>
@@ -139,7 +140,7 @@ function setColor(value: string): void {
               >Wymaga konfiguracji</span
             >
           </button>
-        </template>
+        </div>
       </aside>
 
       <section v-if="selectedDepartment || isCreatingDepartment" class="department-settings">
@@ -403,7 +404,7 @@ function setColor(value: string): void {
 }
 .department-list__heading h2 {
   margin: 0;
-  color: #29374d;
+  color: var(--app-text-heading);
   font-size: 1.05rem;
 }
 .department-list__heading span {
@@ -417,22 +418,32 @@ function setColor(value: string): void {
   font-size: 0.76rem;
   font-weight: 800;
 }
+.department-list__items {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
 .department-list__item {
   width: 100%;
-  padding: 14px 16px;
-  border: 0;
-  border-bottom: 1px solid #f0f3f7;
-  background: transparent;
-  color: #29374d;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-bg);
+  color: var(--app-text-heading);
   text-align: left;
   cursor: pointer;
 }
-.department-list__item:hover,
-.department-list__item.is-selected {
-  background: var(--app-primary-bg);
+.department-list__item:hover {
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-muted);
+}
+.department-list__item:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
 }
 .department-list__item.is-selected {
-  box-shadow: inset 3px 0 0 var(--app-primary);
+  border-color: var(--app-primary);
+  background: var(--app-primary-bg);
 }
 .department-list__item > span:nth-child(2) {
   min-width: 0;
@@ -454,7 +465,7 @@ function setColor(value: string): void {
 }
 .department-list__status {
   margin-left: auto;
-  color: #a56708;
+  color: var(--app-warning-strong);
   font-size: 0.68rem;
   font-weight: 700;
   text-align: right;
@@ -464,7 +475,7 @@ function setColor(value: string): void {
   min-height: 220px;
   display: grid;
   place-items: center;
-  color: #8290a4;
+  color: var(--app-text-muted);
 }
 .department-settings {
   display: grid;
@@ -485,7 +496,7 @@ function setColor(value: string): void {
   padding: 5px 9px;
   border-radius: var(--app-radius-pill);
   background: var(--app-success-bg);
-  color: #187942;
+  color: var(--app-success-strong);
   font-size: 0.74rem;
   font-weight: 750;
 }
@@ -503,6 +514,8 @@ function setColor(value: string): void {
 }
 .settings-group__heading {
   align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--app-border);
 }
 .settings-group__heading > svg {
   margin-top: 2px;
@@ -510,14 +523,14 @@ function setColor(value: string): void {
 }
 .settings-group h3 {
   margin: 0;
-  color: #32415a;
+  color: var(--app-text-heading);
   font-size: 0.98rem;
 }
 .settings-group__heading span,
 .setting-row span {
   display: block;
   margin-top: 4px;
-  color: #718096;
+  color: var(--app-text-muted);
   font-size: 0.83rem;
   line-height: 1.45;
 }
@@ -553,14 +566,14 @@ function setColor(value: string): void {
   justify-content: space-between;
   gap: 22px;
   padding: 15px;
-  border: 1px solid #e0e6ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
 }
 .setting-row > div {
   min-width: 0;
 }
 .setting-row strong {
-  color: #34435a;
+  color: var(--app-text);
   font-size: 0.9rem;
 }
 .setting-row :deep(.p-toggleswitch) {
@@ -579,9 +592,6 @@ function setColor(value: string): void {
   .department-list {
     border-right: 0;
     border-bottom: 1px solid var(--app-border);
-  }
-  .department-list__item {
-    max-width: none;
   }
 }
 @media (max-width: 700px) {

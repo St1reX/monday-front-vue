@@ -157,7 +157,7 @@ function selectImage(event: Event): void {
 
     <form class="shortage-form" @submit.prevent="save">
       <Message v-if="error" severity="error">{{ error }}</Message>
-      <Message v-if="hasPendingCatalogProduct" class="shortage-form__catalog-message" severity="warn">
+      <Message v-if="hasPendingCatalogProduct" severity="warn">
         Wybierz produkt z listy albo wyczyść pole, aby dodać brak ręcznie.
       </Message>
 
@@ -288,8 +288,8 @@ function selectImage(event: Event): void {
   gap: 14px;
 }
 
-.shortage-form > :deep(.p-message:first-child) {
-  margin-top: 1px;
+.shortage-form > :deep(.p-message) {
+  margin-top: 2px;
 }
 
 .shortage-form__grid {
@@ -315,10 +315,6 @@ function selectImage(event: Event): void {
 .shortage-form__product-select :deep(.p-autocomplete-overlay) {
   width: calc(200% + 12px);
   max-width: none;
-}
-
-.shortage-form__catalog-message {
-  margin: 0;
 }
 
 .shortage-form__image {

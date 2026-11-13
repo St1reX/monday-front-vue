@@ -637,11 +637,11 @@ function closeJobDialog(): void {
   text-transform: uppercase;
 }
 .print-client-card strong {
-  color: #25334b;
+  color: var(--app-text-heading);
   font-size: 0.87rem;
 }
 .print-client-card > span {
-  color: #78869a;
+  color: var(--app-text-muted);
   font-size: 0.78rem;
 }
 .print-client-card__counts {
@@ -664,7 +664,7 @@ function closeJobDialog(): void {
   border: 0;
   border-radius: 5px;
   background: var(--app-surface-muted);
-  color: #60708a;
+  color: var(--app-text-muted);
   cursor: pointer;
 }
 .print-client-card__key code {

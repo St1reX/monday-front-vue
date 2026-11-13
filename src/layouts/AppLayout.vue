@@ -21,9 +21,7 @@ import AppHeader from '@/components/layout/header/AppHeader.vue'
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
-  background:
-    radial-gradient(circle at 8% 8%, color-mix(in srgb, var(--app-primary) 8%, transparent), transparent 24rem),
-    linear-gradient(135deg, var(--app-bg), var(--color-neutral-100));
+  background: var(--app-bg);
 }
 
 .app-layout__content {

@@ -51,9 +51,9 @@ function getItemKey(item: LaserQueueItem): string {
   align-content: start;
   gap: 12px;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 78%, transparent);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -93,7 +93,7 @@ function getItemKey(item: LaserQueueItem): string {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 12%, transparent);
+  border-bottom: 1px solid var(--app-border);
 }
 
 .laser-history__row:last-child {

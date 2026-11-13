@@ -299,7 +299,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 .statistics-metrics strong {
   display: block;
   margin-top: 4px;
-  color: #17233d;
+  color: var(--app-text-heading);
   font-size: 1.28rem;
   letter-spacing: -0.025em;
 }
@@ -359,7 +359,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 }
 .statistics-card__heading h2 {
   margin: 0;
-  color: #18243c;
+  color: var(--app-text-heading);
   font-size: 0.96rem;
   letter-spacing: -0.015em;
 }
@@ -409,7 +409,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
 .statistics-product-chart__labels span {
   align-self: center;
   overflow: hidden;
-  color: #27354d;
+  color: var(--app-text-soft);
   font-size: 0.76rem;
   font-weight: 650;
   text-overflow: ellipsis;

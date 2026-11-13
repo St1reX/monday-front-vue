@@ -551,7 +551,7 @@ function openMap(): void {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #7a899f;
+  color: var(--app-text-muted);
   font-size: 0.74rem;
   font-weight: 800;
 }
@@ -560,7 +560,7 @@ function openMap(): void {
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  color: #243149;
+  color: var(--app-text);
   font-size: 0.88rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -645,7 +645,7 @@ function openMap(): void {
 }
 
 .contractor-details__grid dt {
-  color: #7a899f;
+  color: var(--app-text-muted);
   font-size: 0.74rem;
   font-weight: 800;
 }

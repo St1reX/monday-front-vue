@@ -147,7 +147,7 @@ const statisticItems = computed(() => [
 .permissions-list__heading h2,
 .permissions-details h2 {
   margin: 0;
-  color: #29374d;
+  color: var(--app-text-heading);
   font-size: 1.05rem;
 }
 .permissions-list__filters {
@@ -188,7 +188,7 @@ const statisticItems = computed(() => [
   align-content: start;
   gap: 14px;
   padding: 14px;
-  background: linear-gradient(180deg, #f8faff 0%, var(--color-white) 44%);
+  background: var(--app-bg);
 }
 .permissions-details__header,
 .permissions-details__section {
@@ -197,13 +197,13 @@ const statisticItems = computed(() => [
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 82%, transparent);
+  background: var(--app-surface);
 }
 .permissions-details__header .p-tag {
   justify-self: start;
 }
 .permissions-details__slug {
-  color: #768399;
+  color: var(--app-text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.76rem;
 }
@@ -234,18 +234,18 @@ const statisticItems = computed(() => [
 .permissions-details .permission-module-tag.p-tag {
   border: 1px solid var(--app-border);
   background: var(--app-bg);
-  color: #5d6b80;
+  color: var(--app-text-soft);
   font-size: 0.75rem;
   font-weight: 650;
 }
 .permissions-details .permission-module-tag--more.p-tag {
-  border-color: #d8e0ec;
+  border-color: var(--app-border-strong);
   background: var(--app-surface-muted);
-  color: #40536f;
+  color: var(--app-text-soft);
 }
 .permissions-tags > span,
-.role-description {
-  color: #77859a;
+.permissions-details__header .role-description {
+  color: var(--app-text-muted);
   font-size: 0.84rem;
 }
 .role-description {
@@ -271,7 +271,7 @@ const statisticItems = computed(() => [
   min-height: 220px;
   display: grid;
   place-items: center;
-  color: #8290a4;
+  color: var(--app-text-muted);
 }
 .permission-form {
   display: grid;

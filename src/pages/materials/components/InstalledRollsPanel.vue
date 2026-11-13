@@ -57,6 +57,24 @@ function getRolls(machine: MaterialRollMachine): MaterialRoll[] {
 </template>
 
 <style scoped>
-.installed-rolls { margin-bottom: 18px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); padding: 16px; background: var(--app-surface); }.installed-rolls__header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }.installed-rolls__header p { margin: 0 0 3px; color: var(--app-primary); font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }.installed-rolls__header h2 { margin: 0; color: #1d2a40; font-size: 1rem; }.installed-rolls__header > span { color: #7a889e; font-size: .75rem; font-weight: 650; }.machine-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }.machine-card { min-width: 0; border: 1px solid #e4eaf3; border-radius: var(--app-radius-sm); overflow: hidden; }.machine-card > header { display: flex; align-items: center; gap: 8px; padding: 11px; border-bottom: 1px solid #e9edf3; background: #f8faff; color: #33445d; }.machine-card > header svg { color: var(--app-primary); }.machine-card > header strong { font-size: .8rem; }.machine-card > header span { display: grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; border-radius: var(--app-radius-pill); background: #e8edff; color: var(--app-primary); font-size: .68rem; font-weight: 800; }.machine-card ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }.machine-card li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px; }.machine-card li + li { border-top: 1px solid #eef1f5; }.machine-card li div { min-width: 0; display: grid; gap: 4px; }.machine-card li strong { color: #233149; font-size: .78rem; }.machine-card li span { overflow: hidden; color: #77869b; font-size: .69rem; text-overflow: ellipsis; white-space: nowrap; }.machine-card li small { flex: 0 0 auto; border-radius: 4px; padding: 3px 5px; background: #fff4db; color: #96620d; font-size: .62rem; font-weight: 800; }.machine-card__empty { padding: 17px 11px; color: #8b98ab; font-size: .75rem; font-weight: 650; }
+.installed-rolls { margin-bottom: 18px; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); padding: 16px; background: var(--app-surface); }
+.installed-rolls__header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.installed-rolls__header p { margin: 0 0 3px; color: var(--app-primary); font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.installed-rolls__header h2 { margin: 0; color: var(--app-text-heading); font-size: 1rem; }
+.installed-rolls__header > span { color: var(--app-text-muted); font-size: .75rem; font-weight: 650; }
+.machine-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.machine-card { min-width: 0; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); overflow: hidden; }
+.machine-card > header { display: flex; align-items: center; gap: 8px; padding: 11px; border-bottom: 1px solid var(--app-border); background: var(--app-surface-tinted); color: var(--app-text-soft); }
+.machine-card > header svg { color: var(--app-primary); }
+.machine-card > header strong { font-size: .8rem; }
+.machine-card > header span { display: grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; border-radius: var(--app-radius-pill); background: var(--app-primary-bg); color: var(--app-primary); font-size: .68rem; font-weight: 800; }
+.machine-card ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.machine-card li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px; }
+.machine-card li + li { border-top: 1px solid var(--app-border); }
+.machine-card li div { min-width: 0; display: grid; gap: 4px; }
+.machine-card li strong { color: var(--app-text-heading); font-size: .78rem; }
+.machine-card li span { overflow: hidden; color: var(--app-text-muted); font-size: .69rem; text-overflow: ellipsis; white-space: nowrap; }
+.machine-card li small { flex: 0 0 auto; border-radius: 4px; padding: 3px 5px; background: var(--app-warning-bg); color: var(--app-warning-strong); font-size: .62rem; font-weight: 800; }
+.machine-card__empty { padding: 17px 11px; color: var(--app-text-muted); font-size: .75rem; font-weight: 650; }
 @media (max-width: 1040px) { .machine-grid { grid-template-columns: 1fr; } }
 </style>

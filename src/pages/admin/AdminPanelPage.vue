@@ -630,7 +630,6 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 
 .admin-sidebar__brand {
   padding: 0 4px;
-  color: #14213d;
   font-size: 0.92rem;
   font-weight: 800;
 }

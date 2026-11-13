@@ -414,7 +414,7 @@ function getCoordinates(location: LocationResponse): string | null {
 .location-card__icon.is-warehouse,
 .location-details__icon.is-warehouse {
   background: var(--app-info-bg);
-  color: #1575a7;
+  color: var(--app-info);
 }
 
 .location-card__heading > div:nth-child(2) {
@@ -435,7 +435,7 @@ function getCoordinates(location: LocationResponse): string | null {
   display: block;
   margin-top: 4px;
   overflow: hidden;
-  color: #76869e;
+  color: var(--app-text-muted);
   font-size: 0.74rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -459,18 +459,18 @@ function getCoordinates(location: LocationResponse): string | null {
   min-width: 0;
   gap: 7px;
   margin: 0;
-  color: #4d5e76;
+  color: var(--app-text-soft);
   font-size: 0.78rem;
   font-weight: 650;
 }
 
 .location-card__details p.is-muted {
-  color: #8a99ad;
+  color: var(--app-text-muted);
 }
 
 .location-card__details svg {
   flex: 0 0 auto;
-  color: #8b9ab0;
+  color: var(--app-text-muted);
 }
 
 .locations-state,

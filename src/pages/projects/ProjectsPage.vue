@@ -203,9 +203,9 @@ const {
   align-content: start;
   gap: 12px;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 74%, transparent);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -249,9 +249,9 @@ const {
   min-height: 240px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 74%, transparent);
+  background: var(--app-surface);
 }
 
 .projects-page__detail-shell {

@@ -192,11 +192,9 @@ function getHealthSeverity(
   gap: 12px;
   align-items: center;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--color-primary-900) 14%, transparent);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-primary-900) 7%, transparent), color-mix(in srgb, var(--app-surface) 86%, transparent)),
-    var(--color-neutral-50);
+  background: var(--app-surface-tinted);
 }
 
 .backend-health-dialog__icon,
@@ -248,7 +246,7 @@ function getHealthSeverity(
   gap: 12px;
   align-items: center;
   padding: 13px;
-  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   background: var(--app-surface);
 }

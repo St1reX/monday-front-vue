@@ -174,16 +174,16 @@ function confirmDeleteContainer(container: Container): void {
 .containers-table-card { overflow: hidden; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface); }
 .containers-table-wrap { overflow: auto; }
 .containers-table { width: 100%; min-width: 640px; border-collapse: collapse; }
-.containers-table th { padding: 12px 16px; color: #75849a; font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }
-.containers-table td { padding: 14px 16px; border-top: 1px solid var(--app-border); color: #45556c; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.containers-table th { padding: 12px 16px; color: var(--app-text-muted); font-size: .7rem; font-weight: 800; letter-spacing: .025em; text-align: left; text-transform: uppercase; }
+.containers-table td { padding: 14px 16px; border-top: 1px solid var(--app-border); color: var(--app-text-soft); font-size: .82rem; font-weight: 600; white-space: nowrap; }
 .containers-table td > strong { color: var(--app-text-heading); }
-.container-name { display: flex; align-items: center; gap: 10px; color: #24324a; }
+.container-name { display: flex; align-items: center; gap: 10px; color: var(--app-text-heading); }
 .container-name__icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: var(--app-radius-md); background: var(--app-primary-bg); color: var(--app-primary); }
 .container-actions { justify-content: flex-end; }
 .containers-table__actions { width: 1%; text-align: right !important; white-space: nowrap; }
-.containers-table__state { min-height: 220px; display: grid; place-content: center; gap: 9px; color: #7b899d; font-size: .85rem; text-align: center; }
+.containers-table__state { min-height: 220px; display: grid; place-content: center; gap: 9px; color: var(--app-text-muted); font-size: .85rem; text-align: center; }
 .containers-table__state svg { justify-self: center; }
-.containers-table__state strong { color: #4b5a71; }
+.containers-table__state strong { color: var(--app-text-soft); }
 .container-form { display: grid; gap: 22px; }
 .container-form label { display: grid; gap: 7px; color: var(--app-text-soft); font-size: 0.82rem; font-weight: 700; }
 .container-form :deep(.p-inputtext) { width: 100%; }

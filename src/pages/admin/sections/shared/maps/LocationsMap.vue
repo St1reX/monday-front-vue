@@ -235,7 +235,6 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   border: 0;
   padding: 0;
   background: transparent;
-  color: #243149;
   cursor: pointer;
 }
 

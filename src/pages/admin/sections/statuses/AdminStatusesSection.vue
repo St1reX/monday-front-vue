@@ -318,12 +318,12 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
 .status-table__order { width: 84px; text-align: center; }
 .status-table__properties { width: 36%; }
 .status-table__actions { width: 108px; text-align: right; }
-.status-order { display: inline-flex; min-width: 32px; justify-content: center; padding: 5px 6px; border: 1px solid #e7edf4; border-radius: var(--app-radius-sm); background: #f8fafc; color: var(--app-text-soft); font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.status-order { display: inline-flex; min-width: 32px; justify-content: center; padding: 5px 6px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-surface-muted); color: var(--app-text-soft); font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .status-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .status-identity__dot { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--status-color, #94a3b8); box-shadow: 0 0 0 4px var(--status-color-muted, #f1f5f9); }
 .status-identity__name { display: grid; gap: 5px; min-width: 0; }
-.status-identity__name strong { color: #25344b; font-size: .86rem; font-weight: 650; overflow-wrap: anywhere; }
-.status-identity__name code { color: #7d8ba0; font-size: .68rem; overflow-wrap: anywhere; }
+.status-identity__name strong { color: var(--app-text); font-size: .86rem; font-weight: 650; overflow-wrap: anywhere; }
+.status-identity__name code { color: var(--app-text-muted); font-size: .68rem; overflow-wrap: anywhere; }
 .status-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .status-flags :deep(.p-tag) { font-size: .63rem; font-weight: 650; }
 

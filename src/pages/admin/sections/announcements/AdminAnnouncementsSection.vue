@@ -433,7 +433,7 @@ const engagement = computed(() =>
   color: color-mix(in srgb, var(--color-white) 68%, transparent);
 }
 .announcement-overview-card strong {
-  color: #15223b;
+  color: var(--app-text-heading);
   font-size: 1.35rem;
 }
 .announcement-overview-card--accent strong {
@@ -640,7 +640,7 @@ const engagement = computed(() =>
 }
 .announcement-insights h2 {
   margin: 4px 0 0;
-  color: #1d2a42;
+  color: var(--app-text-heading);
   font-size: 1rem;
 }
 .announcement-insights__heading > svg {
@@ -701,7 +701,7 @@ const engagement = computed(() =>
 }
 .announcement-history strong,
 .announcement-audience strong {
-  color: #31405a;
+  color: var(--app-text);
   font-size: 0.83rem;
 }
 .announcement-history p {
@@ -796,7 +796,7 @@ const engagement = computed(() =>
   font-size: 0.82rem;
 }
 .announcement-recipients-dialog__summary strong {
-  color: #1d2a42;
+  color: var(--app-text-heading);
 }
 .announcement-recipients-dialog__table {
   max-height: min(520px, 58vh);
@@ -819,7 +819,7 @@ const engagement = computed(() =>
 }
 .announcement-recipients-dialog__table strong {
   overflow: hidden;
-  color: #31405a;
+  color: var(--app-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
