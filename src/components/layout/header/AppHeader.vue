@@ -12,8 +12,10 @@ import {
   Layers3,
   LogOut,
   Menu,
+  Moon,
   PackageSearch,
   RadioTower,
+  Sun,
   Warehouse,
   Zap,
   type LucideIcon,
@@ -37,6 +39,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { notificationsApiClient } from '@/api/notifications/NotificationsApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
+import { toggleAppColorScheme, useAppColorScheme } from '@/composables/ui/useAppColorScheme'
 import { useAppTour } from '@/composables/ui/useAppTour'
 import type { Notification } from '@/types/notifications/responses/notifications.response.types'
 import { getAppTour } from '@/tutorials/appTours'
@@ -61,6 +64,11 @@ const router = useRouter()
 const toast = useToast()
 const authStore = useAuthStore()
 const { canAccess } = useRequireAccess()
+const colorScheme = useAppColorScheme()
+const isDarkMode = computed(() => colorScheme.value === 'dark')
+const themeToggleTitle = computed(() =>
+  isDarkMode.value ? 'Włącz jasny motyw' : 'Włącz ciemny motyw',
+)
 const logoutSuccessVisible = ref(false)
 const backendHealthVisible = ref(false)
 const notificationsVisible = ref(false)
@@ -372,6 +380,20 @@ function logoutFromNavigationDrawer(): void {
         </RouterLink>
 
         <Button
+          class="app-header__control"
+          :class="{ 'is-active': isDarkMode }"
+          type="button"
+          :title="themeToggleTitle"
+          aria-label="Ciemny motyw"
+          :aria-pressed="isDarkMode"
+          text
+          @click="toggleAppColorScheme"
+        >
+          <Sun v-if="isDarkMode" :size="18" aria-hidden="true" />
+          <Moon v-else :size="18" aria-hidden="true" />
+        </Button>
+
+        <Button
           v-if="showTourButton"
           class="app-header__control"
           type="button"
@@ -476,6 +498,21 @@ function logoutFromNavigationDrawer(): void {
           </RouterLink>
 
           <button
+            class="app-navigation-drawer__action"
+            :class="{ 'is-active': isDarkMode }"
+            type="button"
+            :title="themeToggleTitle"
+            :aria-pressed="isDarkMode"
+            @click="toggleAppColorScheme"
+          >
+            <span class="app-navigation-drawer__action-icon" aria-hidden="true">
+              <Sun v-if="isDarkMode" :size="19" />
+              <Moon v-else :size="19" />
+            </span>
+            <span>Ciemny motyw</span>
+          </button>
+
+          <button
             v-if="showTourButton"
             class="app-navigation-drawer__action"
             type="button"
@@ -549,7 +586,7 @@ function logoutFromNavigationDrawer(): void {
   width: min(100% - 32px, 1440px);
   min-height: 82px;
   display: grid;
-  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.7fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 18px;
   margin: 0 auto;
@@ -968,14 +1005,9 @@ function logoutFromNavigationDrawer(): void {
   color: var(--app-danger);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1360px) {
   .app-header__inner {
-    grid-template-columns: minmax(210px, 0.7fr) minmax(0, 1.6fr) auto;
     padding: 12px 0;
-  }
-
-  .app-header__nav {
-    justify-content: center;
   }
 
   .app-header__nav-item span {
@@ -983,35 +1015,23 @@ function logoutFromNavigationDrawer(): void {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .app-header__inner {
     width: min(100% - 20px, 1440px);
     min-height: 64px;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 1fr;
     gap: 12px;
     padding: 8px 0;
   }
 
   .app-header__menu-control {
     display: inline-grid;
+    margin-left: auto;
   }
 
-  .app-header__nav {
-    display: none;
-  }
-}
-
-@media (max-width: 800px) {
-  .app-header__inner {
-    grid-template-columns: 1fr;
-  }
-
+  .app-header__nav,
   .app-header__actions {
     display: none;
-  }
-
-  .app-header__menu-control {
-    margin-left: auto;
   }
 
   .app-navigation-drawer__section {

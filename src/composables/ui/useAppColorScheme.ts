@@ -1,18 +1,22 @@
-import { onBeforeUnmount, onMounted, ref, readonly } from 'vue'
+import { computed, watch } from 'vue'
+
+import { useLocalStorageState } from '@/composables/browser/useLocalStorageState'
+
+const darkMode = useLocalStorageState('monday:appearance:dark-mode', false)
+const colorScheme = computed(() => (darkMode.value ? 'dark' : 'light'))
+
+export function initAppColorScheme(): void {
+  watch(
+    darkMode,
+    (enabled) => document.documentElement.classList.toggle('app-dark', enabled),
+    { immediate: true, flush: 'sync' },
+  )
+}
 
 export function useAppColorScheme() {
-  const root = document.documentElement
-  const colorScheme = ref(root.classList.contains('app-dark') ? 'dark' : 'light')
-  function updateColorScheme() {
-    colorScheme.value = root.classList.contains('app-dark') ? 'dark' : 'light'
-  }
-  const observer = new MutationObserver(updateColorScheme)
+  return colorScheme
+}
 
-  onMounted(() => {
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
-    updateColorScheme()
-  })
-  onBeforeUnmount(() => observer.disconnect())
-
-  return readonly(colorScheme)
+export function toggleAppColorScheme(): void {
+  darkMode.value = !darkMode.value
 }
