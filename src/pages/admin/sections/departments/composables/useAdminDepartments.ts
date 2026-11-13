@@ -2,6 +2,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { readCssColor } from '@/utils/styles/readCssColor'
 import type {
   DepartmentSettings,
   DepartmentSettingsOptions,
@@ -29,7 +30,7 @@ export function useAdminDepartments() {
     slug: '',
     name: '',
     shortcut: '',
-    color: '#64748b',
+    color: readCssColor('--app-default-entity-color'),
     active: true,
   })
 
@@ -70,7 +71,7 @@ export function useAdminDepartments() {
       departmentForm.slug = department.slug
       departmentForm.name = department.name
       departmentForm.shortcut = department.shortcut ?? ''
-      departmentForm.color = department.color ?? '#64748b'
+      departmentForm.color = department.color ?? readCssColor('--app-default-entity-color')
       departmentForm.active = department.active
     },
     { immediate: true },
@@ -127,7 +128,7 @@ export function useAdminDepartments() {
     departmentForm.slug = ''
     departmentForm.name = ''
     departmentForm.shortcut = ''
-    departmentForm.color = '#64748b'
+    departmentForm.color = readCssColor('--app-default-entity-color')
     departmentForm.active = true
   }
 

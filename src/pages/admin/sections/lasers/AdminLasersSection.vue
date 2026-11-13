@@ -201,7 +201,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   color: var(--color-white);
 }
 .lasers-metrics__accent span {
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--color-white) 74%, transparent);
 }
 .lasers-table-card {
   overflow: hidden;

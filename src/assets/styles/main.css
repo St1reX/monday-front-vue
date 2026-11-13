@@ -34,7 +34,7 @@ select {
   color: var(--app-text);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  box-shadow: 0 12px 32px rgb(21 23 33 / 20%);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-neutral-950) 20%, transparent);
 }
 
 .app-tour-popover .driver-popover-title {

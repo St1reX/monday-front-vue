@@ -16,7 +16,7 @@ const currentYear = moment().year()
 <style scoped>
 .app-footer {
   border-top: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
-  background: rgba(255, 255, 255, 0.58);
+  background: color-mix(in srgb, var(--color-white) 58%, transparent);
   backdrop-filter: blur(18px);
 }
 

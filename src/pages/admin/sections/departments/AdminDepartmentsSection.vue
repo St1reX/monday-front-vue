@@ -376,7 +376,7 @@ function setColor(value: string): void {
   background: linear-gradient(135deg, #172b85, #4356bd);
 }
 .departments-admin__metrics .is-accent > svg {
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--color-white) 16%, transparent);
   color: var(--color-white);
 }
 .departments-admin__metrics .is-accent small,

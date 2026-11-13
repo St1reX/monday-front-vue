@@ -419,7 +419,7 @@ tbody tr:focus {
 }
 tbody tr:hover td,
 tbody tr:focus td {
-  border-color: rgba(18, 31, 104, 0.2);
+  border-color: color-mix(in srgb, var(--color-primary-900) 20%, transparent);
   background: #fbfcff;
 }
 td strong,

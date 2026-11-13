@@ -268,8 +268,8 @@ function scheduleNextScene(): void {
   overflow: hidden;
   padding: 32px;
   background:
-    radial-gradient(circle at 12% 15%, rgba(237, 28, 36, 0.2), transparent 26rem),
-    radial-gradient(circle at 86% 18%, rgba(18, 31, 104, 0.28), transparent 30rem),
+    radial-gradient(circle at 12% 15%, color-mix(in srgb, var(--color-danger-500) 20%, transparent), transparent 26rem),
+    radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--color-primary-900) 28%, transparent), transparent 30rem),
     linear-gradient(135deg, var(--color-primary-950), var(--color-primary-800) 54%, #161a2f);
   color: var(--color-white);
 }
@@ -288,7 +288,7 @@ function scheduleNextScene(): void {
   align-items: center;
   pointer-events: none;
   transform-origin: right center;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-white) 90%, transparent), transparent);
   mix-blend-mode: screen;
 }
 
@@ -298,8 +298,8 @@ function scheduleNextScene(): void {
   right: 8%;
   height: 2px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.86);
+  background: color-mix(in srgb, var(--color-white) 76%, transparent);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--color-white) 86%, transparent);
 }
 
 .intro-page__handoff span:nth-child(1) {
@@ -317,7 +317,7 @@ function scheduleNextScene(): void {
 .intro-page__ambient span {
   position: absolute;
   display: block;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
   border-radius: 999px;
 }
 
@@ -356,9 +356,9 @@ function scheduleNextScene(): void {
 
 .intro-page__panel,
 .intro-page__console {
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-white) 16%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.32);
   backdrop-filter: blur(24px);
 }
@@ -374,8 +374,8 @@ function scheduleNextScene(): void {
 
 .intro-page__tag {
   width: max-content;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
+  background: color-mix(in srgb, var(--color-white) 12%, transparent);
   color: var(--color-white);
 }
 
@@ -400,13 +400,13 @@ function scheduleNextScene(): void {
   place-items: center;
   margin-bottom: 26px;
   border-radius: var(--app-radius-md);
-  background: linear-gradient(135deg, var(--color-danger-500), rgba(255, 255, 255, 0.18));
-  box-shadow: 0 20px 48px rgba(237, 28, 36, 0.24);
+  background: linear-gradient(135deg, var(--color-danger-500), color-mix(in srgb, var(--color-white) 18%, transparent));
+  box-shadow: 0 20px 48px color-mix(in srgb, var(--color-danger-500) 24%, transparent);
 }
 
 .intro-page__scene p {
   margin: 0 0 16px;
-  color: rgba(255, 255, 255, 0.68);
+  color: color-mix(in srgb, var(--color-white) 68%, transparent);
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0;
@@ -425,7 +425,7 @@ function scheduleNextScene(): void {
   display: block;
   max-width: 560px;
   margin-top: 22px;
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--color-white) 74%, transparent);
   font-size: 0.95rem;
   font-weight: 650;
   line-height: 1.65;
@@ -447,7 +447,7 @@ function scheduleNextScene(): void {
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--color-white) 22%, transparent);
 }
 
 .intro-page__step-fill {
@@ -474,7 +474,7 @@ function scheduleNextScene(): void {
 }
 
 .intro-page__console-header {
-  color: rgba(255, 255, 255, 0.88);
+  color: color-mix(in srgb, var(--color-white) 88%, transparent);
   font-size: 0.95rem;
 }
 
@@ -486,10 +486,10 @@ function scheduleNextScene(): void {
 .intro-page__status-list div {
   min-height: 58px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.78);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  color: color-mix(in srgb, var(--color-white) 78%, transparent);
   font-size: 0.9rem;
   font-weight: 750;
   line-height: 1.45;

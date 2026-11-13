@@ -77,8 +77,8 @@ const errorContent = computed(() => {
   padding: 32px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 18%, rgba(18, 31, 104, 0.18), transparent 28rem),
-    radial-gradient(circle at 82% 76%, rgba(237, 28, 36, 0.12), transparent 24rem),
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--color-primary-900) 18%, transparent), transparent 28rem),
+    radial-gradient(circle at 82% 76%, color-mix(in srgb, var(--color-danger-500) 12%, transparent), transparent 24rem),
     linear-gradient(
       135deg,
       var(--color-neutral-100) 0%,
@@ -95,9 +95,9 @@ const errorContent = computed(() => {
   align-items: center;
   gap: 40px;
   padding: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.58);
+  border: 1px solid color-mix(in srgb, var(--color-white) 58%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--color-white) 74%, transparent);
   box-shadow: 0 28px 80px rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(22px);
 }
@@ -147,7 +147,7 @@ const errorContent = computed(() => {
     var(--color-danger-500)
   );
   font-weight: 900;
-  box-shadow: 0 16px 34px rgba(18, 31, 104, 0.24);
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--color-primary-900) 24%, transparent);
 }
 
 @media (max-width: 820px) {

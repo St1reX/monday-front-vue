@@ -758,8 +758,8 @@ function save(): void {
   margin: auto -20px -20px;
   padding: 14px 20px;
   border-top: 1px solid var(--app-border);
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 -8px 18px rgba(23, 32, 51, 0.05);
+  background: color-mix(in srgb, var(--color-white) 96%, transparent);
+  box-shadow: 0 -8px 18px color-mix(in srgb, var(--app-text-heading) 5%, transparent);
 }
 
 .step-actions__spacer {

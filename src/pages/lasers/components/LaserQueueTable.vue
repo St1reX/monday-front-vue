@@ -253,7 +253,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.78);
+  background: color-mix(in srgb, var(--color-white) 78%, transparent);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -292,12 +292,12 @@ function hasItemImage(item: LaserQueueItem): boolean {
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--color-white) 74%, transparent);
 }
 
 .laser-order {
   overflow: hidden;
-  border: 1px solid rgba(126, 131, 153, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
@@ -306,8 +306,8 @@ function hasItemImage(item: LaserQueueItem): boolean {
   justify-content: space-between;
   gap: 16px;
   padding: 13px 14px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.14);
-  background: linear-gradient(135deg, var(--color-neutral-50), rgba(255, 255, 255, 0.8));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
+  background: linear-gradient(135deg, var(--color-neutral-50), color-mix(in srgb, var(--color-white) 80%, transparent));
 }
 
 .laser-order__header h2 {
@@ -358,7 +358,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
 }
 
 .laser-order__date.is-danger {
-  background: rgba(237, 28, 36, 0.12);
+  background: color-mix(in srgb, var(--color-danger-500) 12%, transparent);
   color: var(--app-danger);
 }
 
@@ -376,7 +376,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   column-gap: 12px;
   row-gap: 10px;
   padding: 13px 14px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.12);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 12%, transparent);
 }
 
 .laser-item:last-child {
@@ -389,7 +389,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(126, 131, 153, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 22%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-muted);
@@ -470,7 +470,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   width: fit-content;
   max-width: 100%;
   padding: 0 9px;
-  border: 1px solid rgba(126, 131, 153, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   border-radius: var(--app-radius-sm);
   background: var(--color-neutral-50);
   color: var(--app-text);
@@ -507,7 +507,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   display: grid;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid rgba(126, 131, 153, 0.17);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 17%, transparent);
   border-radius: var(--app-radius-md);
   background: rgba(248, 250, 252, 0.88);
 }

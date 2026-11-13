@@ -1,7 +1,8 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type ComputedRef, type Ref } from 'vue'
-import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
+import { color as chartColor, graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
+import { readCssColor } from '@/utils/styles/readCssColor'
 import { escapeHtml } from '@/utils/formatting/stringUtils'
 
 import type {
@@ -84,7 +85,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
     months: MonthlyStatistics[],
     metric: 'productQty' | 'orderCount',
   ): EChartsOption {
-    const color = '#121f68'
+    const color = readCssColor('--color-primary-900')
 
     return {
       animationDuration: uiAnimationDurations.chart,
@@ -93,9 +94,9 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
       grid: { top: 18, right: 10, bottom: 26, left: 40 },
       tooltip: {
         trigger: 'axis',
-        backgroundColor: 'rgba(21, 23, 33, .92)',
+        backgroundColor: chartColor.modifyAlpha(readCssColor('--color-neutral-950'), 0.92),
         borderWidth: 0,
-        textStyle: { color: '#fff', fontSize: 12 },
+        textStyle: { color: readCssColor('--color-white'), fontSize: 12 },
         valueFormatter: (value) =>
           `${input.formatNumber(Number(value))} ${metric === 'productQty' ? 'szt.' : 'zam.'}`,
       },
@@ -103,14 +104,14 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
         type: 'category',
         boundaryGap: false,
         data: months.map((item) => formatMonth(item.month)),
-        axisLine: { lineStyle: { color: '#eef0f5' } },
+        axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
         axisTick: { show: false },
-        axisLabel: { color: '#7e8399', fontSize: 11 },
+        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
       },
       yAxis: {
         type: 'value',
         splitNumber: 4,
-        axisLabel: { color: '#7e8399', fontSize: 11 },
+        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
         splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
       },
       series: [
@@ -121,11 +122,11 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           symbol: 'circle',
           symbolSize: 7,
           lineStyle: { color, width: 3 },
-          itemStyle: { color, borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { color, borderColor: readCssColor('--color-white'), borderWidth: 2 },
           areaStyle: {
             color: new graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: `${color}55` },
-              { offset: 1, color: `${color}03` },
+              { offset: 0, color: chartColor.modifyAlpha(color, 0x55 / 255) },
+              { offset: 1, color: chartColor.modifyAlpha(color, 0x03 / 255) },
             ]),
           },
         },
@@ -150,18 +151,18 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
       },
       tooltip: {
         trigger: 'axis',
-        backgroundColor: '#fff',
+        backgroundColor: readCssColor('--color-white'),
         borderWidth: 0,
         padding: [10, 12],
         textStyle: { color: '#27354d' },
-        extraCssText: 'box-shadow: 0 14px 34px rgba(18, 31, 104, .18); border-radius: 9px;',
+        extraCssText: 'box-shadow: 0 14px 34px color-mix(in srgb, var(--color-primary-900) 18%, transparent); border-radius: 9px;',
         axisPointer: { type: 'shadow' },
         formatter: (params) => {
           const dataIndex = Array.isArray(params) ? params[0]?.dataIndex : params.dataIndex
           const value = Array.isArray(params) ? params[0]?.value : params.value
           const item = inputOption.labels[Number(dataIndex)]
           if (!item) return ''
-          return `<strong style="display:block;font-size:12px">${escapeHtml(item.label)}</strong>${item.secondaryLabel ? `<span style="display:block;margin-top:2px;color:#7e8399;font-size:11px">SKU: ${escapeHtml(item.secondaryLabel)}</span>` : ''}<span style="display:block;margin-top:7px;color:#121f68;font-size:12px;font-weight:700">${input.formatNumber(Number(value))} szt.</span>`
+          return `<strong style="display:block;font-size:12px">${escapeHtml(item.label)}</strong>${item.secondaryLabel ? `<span style="display:block;margin-top:2px;color:var(--color-neutral-500);font-size:11px">SKU: ${escapeHtml(item.secondaryLabel)}</span>` : ''}<span style="display:block;margin-top:7px;color:var(--color-primary-900);font-size:12px;font-weight:700">${input.formatNumber(Number(value))} szt.</span>`
         },
       },
       xAxis: { type: 'value', show: false },
@@ -186,12 +187,12 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           data: inputOption.values,
           barWidth: 12,
           showBackground: true,
-          backgroundStyle: { color: '#eef0f5', borderRadius: 99 },
+          backgroundStyle: { color: readCssColor('--color-neutral-100'), borderRadius: 99 },
           itemStyle: {
             borderRadius: 99,
             color: new graphic.LinearGradient(0, 0, 1, 0, [
-              { offset: 0, color: '#121f68' },
-              { offset: 1, color: '#5860d7' },
+              { offset: 0, color: readCssColor('--color-primary-900') },
+              { offset: 1, color: readCssColor('--color-primary-500') },
             ]),
           },
           label: { show: true, position: 'right', color: '#46536a', fontSize: 11 },
@@ -208,20 +209,20 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
       grid: { top: 8, right: 6, bottom: 24, left: 34 },
       tooltip: {
         trigger: 'axis',
-        backgroundColor: 'rgba(21, 23, 33, .92)',
+        backgroundColor: chartColor.modifyAlpha(readCssColor('--color-neutral-950'), 0.92),
         borderWidth: 0,
-        textStyle: { color: '#fff' },
+        textStyle: { color: readCssColor('--color-white') },
       },
       xAxis: {
         type: 'category',
         data: weeks.map((item) => item.week.slice(5)),
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: '#eef0f5' } },
-        axisLabel: { color: '#7e8399', fontSize: 10 },
+        axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
+        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 10 },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: '#7e8399', fontSize: 10 },
+        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 10 },
         splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
       },
       series: [
@@ -231,7 +232,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           stack: 'wykonanie',
           data: weeks.map((item) => item.wholesaleQty),
           barWidth: 13,
-          itemStyle: { color: '#121f68', borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: readCssColor('--color-primary-900'), borderRadius: [3, 3, 0, 0] },
         },
         {
           name: 'Braki',
@@ -239,7 +240,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           stack: 'wykonanie',
           data: weeks.map((item) => item.shortagesQty),
           barWidth: 13,
-          itemStyle: { color: '#5860d7', borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: readCssColor('--color-primary-500'), borderRadius: [3, 3, 0, 0] },
         },
       ],
     }

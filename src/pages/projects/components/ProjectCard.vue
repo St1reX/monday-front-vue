@@ -87,7 +87,7 @@ const emit = defineEmits<{
   color: var(--app-text);
   cursor: pointer;
   text-align: left;
-  box-shadow: 0 12px 30px rgba(18, 31, 104, 0.06);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--color-primary-900) 6%, transparent);
   transition:
     transform 0.18s ease,
     border-color 0.18s ease,
@@ -97,8 +97,8 @@ const emit = defineEmits<{
 .project-card:hover,
 .project-card.is-selected {
   transform: translateY(-2px);
-  border-color: rgba(18, 31, 104, 0.2);
-  box-shadow: 0 18px 40px rgba(18, 31, 104, 0.12);
+  border-color: color-mix(in srgb, var(--color-primary-900) 20%, transparent);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-primary-900) 12%, transparent);
 }
 
 .project-card.has-unread {

@@ -304,7 +304,7 @@ const {
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--color-white) 74%, transparent);
 }
 
 .announcements-page__spinner {
@@ -358,7 +358,7 @@ const {
   display: grid;
   gap: 5px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.16);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
 }
 
 .announcements-page__stats-heading strong {
@@ -376,7 +376,7 @@ const {
 .announcements-page__stats-table {
   max-height: 520px;
   overflow: auto;
-  border: 1px solid rgba(126, 131, 153, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
 }
 
@@ -389,7 +389,7 @@ const {
 .announcements-page__stats-table th,
 .announcements-page__stats-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.12);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 12%, transparent);
   text-align: left;
 }
 

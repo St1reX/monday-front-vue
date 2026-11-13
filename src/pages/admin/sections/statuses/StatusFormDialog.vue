@@ -13,6 +13,7 @@ import type {
   UpdateEditableStatusInput,
 } from '@/types/statuses/requests/statuses.request.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import { readCssColor } from '@/utils/styles/readCssColor'
 
 type EditableScope = 'shortage' | 'department_item'
 
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 
 const form = reactive({
   label: '',
-  color: '#64748b',
+  color: readCssColor('--app-default-entity-color'),
   sortOrder: 0,
   active: true,
   isCutStatus: false,
@@ -55,7 +56,7 @@ watch(
     if (!visible) return
 
     form.label = props.status?.label ?? ''
-    form.color = props.status?.color ?? '#64748b'
+    form.color = props.status?.color ?? readCssColor('--app-default-entity-color')
     form.sortOrder = props.status?.sortOrder ?? 0
     form.active = props.status?.active ?? true
     form.isCutStatus = props.status?.isCutStatus ?? false

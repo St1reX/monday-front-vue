@@ -617,5 +617,5 @@ function getCoordinates(location: LocationResponse): string | null {
 }
 .locations-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
 .locations-metrics__accent svg, .locations-metrics__accent span, .locations-metrics__accent strong { color: var(--color-white); }
-.locations-metrics__accent span { color: rgba(255, 255, 255, .74); }
+.locations-metrics__accent span { color: color-mix(in srgb, var(--color-white) 74%, transparent); }
 </style>

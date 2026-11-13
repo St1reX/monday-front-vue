@@ -180,7 +180,7 @@ function getReadCooldownSeconds(content: string): number {
   max-height: min(50vh, 480px);
   overflow-y: auto;
   padding: 18px;
-  border: 1px solid rgba(18, 31, 104, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-primary-900) 12%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-soft);

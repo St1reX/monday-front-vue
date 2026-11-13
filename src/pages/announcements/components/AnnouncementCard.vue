@@ -192,7 +192,7 @@ function forwardCommentSubmit(
   gap: 16px;
   align-items: start;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.14);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
 }
 
 .announcement-card__meta {
@@ -258,7 +258,7 @@ function forwardCommentSubmit(
   display: grid;
   gap: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(126, 131, 153, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
 }
 
 .announcement-card__interaction-bar {
@@ -286,16 +286,16 @@ function forwardCommentSubmit(
 
 .announcement-card__reaction:hover {
   transform: translateY(-1px);
-  border-color: rgba(18, 31, 104, 0.26);
+  border-color: color-mix(in srgb, var(--color-primary-900) 26%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }
 
 .announcement-card__reaction.is-active {
-  border-color: rgba(237, 28, 36, 0.26);
+  border-color: color-mix(in srgb, var(--color-danger-500) 26%, transparent);
   background: var(--color-danger-50);
   color: var(--app-danger-strong);
-  box-shadow: inset 0 0 0 1px rgba(237, 28, 36, 0.08);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger-500) 8%, transparent);
 }
 
 .announcement-card__reaction-symbol {

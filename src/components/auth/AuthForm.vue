@@ -203,7 +203,7 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
     var(--color-danger-500)
   );
   font-weight: 900;
-  box-shadow: 0 16px 34px rgba(18, 31, 104, 0.28);
+  box-shadow: 0 16px 34px color-mix(in srgb, var(--color-primary-900) 28%, transparent);
 }
 
 .auth-form__switch {

@@ -200,7 +200,7 @@ function isPalletOwner(pallet: Pallet): boolean {
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
-  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 
 .order-pallets-workspace__panel > header,

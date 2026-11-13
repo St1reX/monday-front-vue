@@ -47,19 +47,19 @@ const editorStyle = computed(() => `height: ${props.height}px`)
 .announcement-editor {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(126, 131, 153, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
 }
 
 .announcement-editor:focus-within {
-  border-color: rgba(18, 31, 104, 0.38);
+  border-color: color-mix(in srgb, var(--color-primary-900) 38%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 
 .announcement-editor :deep(.p-editor-toolbar) {
   border: 0;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.16);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   background: var(--color-neutral-50);
 }
 

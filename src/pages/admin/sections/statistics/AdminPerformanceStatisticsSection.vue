@@ -193,7 +193,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 @media (max-width: 1100px) { .performance-metrics { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .performance-page { padding: 20px 16px; } .performance-page__header { align-items: flex-start; flex-direction: column; } .performance-page__filters { width: 100%; } .performance-page__filters :deep(.p-select), .performance-page__filters :deep(.p-datepicker) { flex: 1; min-width: 0; } .performance-metrics, .performance-grid { grid-template-columns: 1fr; } .performance-metrics article { padding: 14px; } }
 .performance-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
-.performance-metrics__accent .performance-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
+.performance-metrics__accent .performance-metrics__icon { background: color-mix(in srgb, var(--color-white) 16%, transparent); color: var(--color-white); }
 .performance-metrics__accent small, .performance-metrics__accent strong { color: var(--color-white); }
-.performance-metrics__accent small { color: rgba(255, 255, 255, .74); }
+.performance-metrics__accent small { color: color-mix(in srgb, var(--color-white) 74%, transparent); }
 </style>

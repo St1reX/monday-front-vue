@@ -175,9 +175,9 @@ function submitReply(commentId: number): void {
   display: grid;
   gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
-  background: linear-gradient(180deg, var(--color-neutral-50), rgba(255, 255, 255, 0.78));
+  background: linear-gradient(180deg, var(--color-neutral-50), color-mix(in srgb, var(--color-white) 78%, transparent));
 }
 
 .announcement-comments__header,
@@ -240,13 +240,13 @@ function submitReply(commentId: number): void {
 .announcement-comments__bubble {
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid rgba(126, 131, 153, 0.14);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-white);
 }
 
 .announcement-comments__bubble.is-reply {
-  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, var(--color-white) 72%, transparent);
 }
 
 .announcement-comments__meta {
@@ -281,13 +281,13 @@ function submitReply(commentId: number): void {
 .announcement-comments__replies {
   margin-left: 40px;
   padding-left: 14px;
-  border-left: 2px solid rgba(18, 31, 104, 0.14);
+  border-left: 2px solid color-mix(in srgb, var(--color-primary-900) 14%, transparent);
 }
 
 .announcement-comments__empty {
   margin: 0;
   padding: 12px;
-  border: 1px dashed rgba(126, 131, 153, 0.24);
+  border: 1px dashed color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
   border-radius: var(--app-radius-md);
   color: var(--app-text-muted);
   font-size: 0.86rem;

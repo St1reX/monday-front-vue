@@ -205,7 +205,7 @@ const {
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--color-white) 74%, transparent);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -251,7 +251,7 @@ const {
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--color-white) 74%, transparent);
 }
 
 .projects-page__detail-shell {

@@ -232,7 +232,7 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important;
 }
 .statuses-metrics__accent svg, .statuses-metrics__accent strong { color: var(--color-white); }
-.statuses-metrics__accent span { color: rgba(255, 255, 255, .74); }
+.statuses-metrics__accent span { color: color-mix(in srgb, var(--color-white) 74%, transparent); }
 .statuses-metrics__accent strong { font-size: 1.12rem; }
 
 .statuses-workspace {

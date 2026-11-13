@@ -8,8 +8,8 @@ export function getDepartmentBadgeStyle(color?: string | null): Record<string, s
   const departmentColor = getDepartmentColor(color)
 
   return {
-    backgroundColor: `color-mix(in srgb, ${departmentColor} 12%, white)`,
-    borderColor: `color-mix(in srgb, ${departmentColor} 35%, white)`,
+    backgroundColor: `color-mix(in srgb, ${departmentColor} 12%, var(--color-white))`,
+    borderColor: `color-mix(in srgb, ${departmentColor} 35%, var(--color-white))`,
     color: departmentColor,
   }
 }

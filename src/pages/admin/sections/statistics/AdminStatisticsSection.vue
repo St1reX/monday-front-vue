@@ -471,7 +471,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   }
 }
 .statistics-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
-.statistics-metrics__accent .statistics-metrics__icon { background: rgba(255, 255, 255, .16); color: var(--color-white); }
+.statistics-metrics__accent .statistics-metrics__icon { background: color-mix(in srgb, var(--color-white) 16%, transparent); color: var(--color-white); }
 .statistics-metrics__accent small, .statistics-metrics__accent strong, .statistics-metrics__accent em { color: var(--color-white); }
-.statistics-metrics__accent small { color: rgba(255, 255, 255, .74); }
+.statistics-metrics__accent small { color: color-mix(in srgb, var(--color-white) 74%, transparent); }
 </style>

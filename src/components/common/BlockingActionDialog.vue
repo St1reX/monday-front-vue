@@ -103,7 +103,7 @@ function confirmAction(): void {
   border-radius: var(--app-radius);
   background: var(--color-white);
   color: var(--app-text);
-  box-shadow: 0 26px 70px rgba(18, 31, 104, 0.22);
+  box-shadow: 0 26px 70px color-mix(in srgb, var(--color-primary-900) 22%, transparent);
   overflow: hidden;
 }
 

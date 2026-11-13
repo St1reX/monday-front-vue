@@ -569,7 +569,7 @@ function closeJobDialog(): void {
   color: var(--color-white);
 }
 .print-jobs-metrics__accent span {
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--color-white) 70%, transparent);
 }
 .print-jobs-workspace {
   display: grid;

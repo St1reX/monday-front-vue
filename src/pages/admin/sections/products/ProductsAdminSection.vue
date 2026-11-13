@@ -726,5 +726,5 @@ function getProductFilesCount(product: {
 }
 .products-metrics__accent { border-color: var(--color-primary-100) !important; background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important; }
 .products-metrics__accent svg, .products-metrics__accent span, .products-metrics__accent strong { color: var(--color-white); }
-.products-metrics__accent span { color: rgba(255, 255, 255, .74); }
+.products-metrics__accent span { color: color-mix(in srgb, var(--color-white) 74%, transparent); }
 </style>

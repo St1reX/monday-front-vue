@@ -853,7 +853,7 @@ function goToPacking(): void {
   height: 52px;
   border: 1px solid currentColor;
   border-radius: var(--app-radius-md);
-  background: rgb(255 255 255 / 68%);
+  background: color-mix(in srgb, var(--color-white) 68%, transparent);
 }
 .warehouse-order-details-page__deadline small {
   display: block;

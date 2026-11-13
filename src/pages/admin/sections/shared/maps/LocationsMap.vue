@@ -217,7 +217,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   border: 1px solid #dce4ef;
   border-radius: var(--app-radius-md);
   padding: 13px 15px;
-  background: rgba(255, 255, 255, 0.94);
+  background: color-mix(in srgb, var(--color-white) 94%, transparent);
   color: #607089;
   font-size: 0.83rem;
   font-weight: 700;

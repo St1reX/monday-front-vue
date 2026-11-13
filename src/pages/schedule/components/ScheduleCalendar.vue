@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { formatDateKey } from '@/utils/date/formatDate'
 import { escapeHtml } from '@/utils/formatting/stringUtils'
+import { readCssColor } from '@/utils/styles/readCssColor'
 import Calendar from '@toast-ui/calendar'
 import type {
   ToastCalendarEvent,
@@ -109,14 +110,27 @@ function createCalendarOptions(): ToastCalendarOptions {
 }
 
 function createCalendars(): NonNullable<ToastCalendarOptions['calendars']> {
-  return props.departments.map((department, index) => ({
-    id: getDepartmentCalendarId(department.slug),
-    name: department.name,
-    color: '#ffffff',
-    backgroundColor: getDepartmentColor(index),
-    dragBackgroundColor: getDepartmentColor(index),
-    borderColor: getDepartmentColor(index),
-  }))
+  const textColor = readCssColor('--color-white')
+  const departmentColors = [
+    readCssColor('--color-primary-900'),
+    readCssColor('--color-danger-500'),
+    '#4f5f96',
+    readCssColor('--color-neutral-500'),
+    '#263a8f',
+  ] as const
+
+  return props.departments.map((department, index) => {
+    const color = departmentColors[index % departmentColors.length] ?? departmentColors[0]
+
+    return {
+      id: getDepartmentCalendarId(department.slug),
+      name: department.name,
+      color: textColor,
+      backgroundColor: color,
+      dragBackgroundColor: color,
+      borderColor: color,
+    }
+  })
 }
 
 function installCalendarHandlers(calendarInstance: Calendar): void {
@@ -213,12 +227,6 @@ function getSlugFromCalendarId(calendarId: string | undefined): string {
   return calendarId?.replace(`${calendarIdPrefix}:`, '') || props.selectedDepartmentSlug
 }
 
-function getDepartmentColor(index: number): string {
-  const colors = ['#121f68', '#ed1c24', '#4f5f96', '#7e8399', '#263a8f'] as const
-
-  return colors[index % colors.length] ?? colors[0]
-}
-
 function toDate(value: unknown): Date {
   if (
     value &&
@@ -298,7 +306,7 @@ defineExpose({
 }
 
 .schedule-calendar :deep(.toastui-calendar-layout) {
-  border-color: rgba(126, 131, 153, 0.16);
+  border-color: color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
 }
 
 .schedule-calendar :deep(.toastui-calendar-day-name-item),
@@ -378,7 +386,7 @@ defineExpose({
   width: 100%;
   height: 1px;
   margin: 5px 0;
-  background: rgba(255, 255, 255, 0.42);
+  background: color-mix(in srgb, var(--color-white) 42%, transparent);
   overflow: hidden;
   color: transparent;
 }

@@ -371,7 +371,7 @@ function openGallery(commentId: number): void {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.14);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
 }
 
 .project-detail__header > div:first-child {
@@ -417,7 +417,7 @@ function openGallery(commentId: number): void {
   column-gap: 9px;
   row-gap: 3px;
   padding: 12px;
-  border: 1px solid rgba(126, 131, 153, 0.14);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
@@ -472,7 +472,7 @@ function openGallery(commentId: number): void {
   align-items: center;
   gap: 8px;
   padding: 4px 9px 4px 4px;
-  border: 1px solid rgba(126, 131, 153, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
   color: var(--app-text-soft);
@@ -503,7 +503,7 @@ function openGallery(commentId: number): void {
 .project-detail__comment-body {
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid rgba(126, 131, 153, 0.14);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
@@ -574,7 +574,7 @@ function openGallery(commentId: number): void {
 .project-detail__muted {
   margin: 0;
   padding: 12px;
-  border: 1px dashed rgba(126, 131, 153, 0.24);
+  border: 1px dashed color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
   border-radius: var(--app-radius-md);
   color: var(--app-text-muted);
   font-size: 0.86rem;
@@ -593,7 +593,7 @@ function openGallery(commentId: number): void {
   align-items: flex-start;
   gap: 6px;
   padding: 6px;
-  border: 1px solid rgba(126, 131, 153, 0.14);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }

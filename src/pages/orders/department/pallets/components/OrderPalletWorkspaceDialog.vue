@@ -371,7 +371,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
-  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 
 .order-pallet-workspace__form {
@@ -526,7 +526,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 }
 
 .order-pallet-workspace__transfer-item:hover {
-  border-color: rgba(18, 31, 104, 0.16);
+  border-color: color-mix(in srgb, var(--color-primary-900) 16%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }

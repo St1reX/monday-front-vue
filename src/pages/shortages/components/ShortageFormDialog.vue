@@ -332,7 +332,7 @@ function selectImage(event: Event): void {
   align-items: center;
   column-gap: 10px;
   padding: 14px;
-  border: 1px dashed rgba(126, 131, 153, 0.34);
+  border: 1px dashed color-mix(in srgb, var(--color-neutral-500) 34%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-neutral-50);
   color: var(--app-text-soft);

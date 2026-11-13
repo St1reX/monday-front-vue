@@ -1,7 +1,8 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
-import { graphic, init, type ECharts, type EChartsOption } from 'echarts'
+import { color as chartColor, graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
+import { readCssColor } from '@/utils/styles/readCssColor'
 import { formatLocalizedDate } from '@/utils/date/formatDate'
 import type { AnnouncementStats } from '@/types/announcements/responses/announcements.response.types'
 
@@ -42,7 +43,7 @@ export function useAdminAnnouncementReadChart(stats: Ref<AnnouncementStats[]>) {
 }
 
 function createChartOption(stats: AnnouncementStats[]): EChartsOption {
-  const color = '#121f68'
+  const color = readCssColor('--color-primary-900')
   const readsByDay = new Map<string, number>()
   stats.forEach((item) => {
     if (!item.readAt) return
@@ -64,9 +65,9 @@ function createChartOption(stats: AnnouncementStats[]): EChartsOption {
     grid: { top: 18, right: 10, bottom: 26, left: 40 },
     tooltip: {
       trigger: 'axis',
-      backgroundColor: 'rgba(21, 23, 33, .94)',
+      backgroundColor: chartColor.modifyAlpha(readCssColor('--color-neutral-950'), 0.94),
       borderWidth: 0,
-      textStyle: { color: '#fff', fontSize: 12 },
+      textStyle: { color: readCssColor('--color-white'), fontSize: 12 },
       valueFormatter: (value) => `${value} osób przeczytało`,
     },
     xAxis: {
@@ -74,14 +75,14 @@ function createChartOption(stats: AnnouncementStats[]): EChartsOption {
       boundaryGap: false,
       data: days.map(formatDay),
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#eef0f5' } },
-      axisLabel: { color: '#7e8399', fontSize: 11 },
+      axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
+      axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
       splitNumber: 4,
-      axisLabel: { color: '#7e8399', fontSize: 11 },
+      axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
       splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
     },
     series: [
@@ -92,11 +93,11 @@ function createChartOption(stats: AnnouncementStats[]): EChartsOption {
         symbol: 'circle',
         symbolSize: 7,
         lineStyle: { color, width: 3 },
-        itemStyle: { color: '#ed1c24', borderColor: '#fff', borderWidth: 2 },
+        itemStyle: { color: readCssColor('--color-danger-500'), borderColor: readCssColor('--color-white'), borderWidth: 2 },
         areaStyle: {
           color: new graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: `${color}55` },
-            { offset: 1, color: `${color}03` },
+            { offset: 0, color: chartColor.modifyAlpha(color, 0x55 / 255) },
+            { offset: 1, color: chartColor.modifyAlpha(color, 0x03 / 255) },
           ]),
         },
       },

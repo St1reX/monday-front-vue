@@ -1,4 +1,5 @@
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
+import { readCssColor } from '@/utils/styles/readCssColor'
 import { formatDate } from '@/utils/date/formatDate'
 import { escapeHtml } from '@/utils/formatting/stringUtils'
 
@@ -51,7 +52,7 @@ export function printMaterialRollLabel(roll: MaterialRoll): void {
               width: 150,
               height: 150,
               colorDark: '#000000',
-              colorLight: '#ffffff',
+              colorLight: ${JSON.stringify(readCssColor('--color-white'))},
               correctLevel: QRCode.CorrectLevel.M
             })
             window.setTimeout(function () { window.print(); window.close() }, 1000)

@@ -236,7 +236,7 @@ const engagement = computed(() =>
             <AnimatedProgressBar
               :value="readStats.percent"
               color="#29d3bc"
-              background-color="rgba(255, 255, 255, 0.18)"
+              background-color="color-mix(in srgb, var(--color-white) 18%, transparent)"
               height="7px"
               aria-label="Odsetek odczytanych komunikatów"
             />
@@ -419,7 +419,7 @@ const engagement = computed(() =>
   color: var(--app-danger);
 }
 .announcement-overview-card--accent .announcement-overview-card__icon {
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--color-white) 16%, transparent);
   color: var(--color-white);
 }
 .announcement-overview-card small,
@@ -430,7 +430,7 @@ const engagement = computed(() =>
 }
 .announcement-overview-card--accent small,
 .announcement-overview-card--accent em {
-  color: rgba(255, 255, 255, 0.68);
+  color: color-mix(in srgb, var(--color-white) 68%, transparent);
 }
 .announcement-overview-card strong {
   color: #15223b;
@@ -670,7 +670,7 @@ const engagement = computed(() =>
   font-size: 1.6rem;
 }
 .announcement-progress span {
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--color-white) 70%, transparent);
   font-size: 0.78rem;
 }
 .announcement-history {

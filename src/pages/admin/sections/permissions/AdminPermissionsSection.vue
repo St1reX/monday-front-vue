@@ -197,7 +197,7 @@ const statisticItems = computed(() => [
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.82);
+  background: color-mix(in srgb, var(--color-white) 82%, transparent);
 }
 .permissions-details__header .p-tag {
   justify-self: start;

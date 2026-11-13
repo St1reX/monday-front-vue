@@ -147,7 +147,7 @@ function submitUpload(): void {
 .laser-dxf-upload__summary div,
 .laser-dxf-upload__files {
   padding: 12px;
-  border: 1px solid rgba(126, 131, 153, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
@@ -194,9 +194,9 @@ function submitUpload(): void {
   place-items: center;
   gap: 6px;
   padding: 18px;
-  border: 1px dashed rgba(18, 31, 104, 0.32);
+  border: 1px dashed color-mix(in srgb, var(--color-primary-900) 32%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(18, 31, 104, 0.04);
+  background: color-mix(in srgb, var(--color-primary-900) 4%, transparent);
   color: var(--app-primary);
   cursor: pointer;
   text-align: center;

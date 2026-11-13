@@ -106,7 +106,7 @@ function getTotalUnread(): number {
 
 .project-status-sidebar__item:hover,
 .project-status-sidebar__item.is-active {
-  border-color: rgba(18, 31, 104, 0.18);
+  border-color: color-mix(in srgb, var(--color-primary-900) 18%, transparent);
   background: var(--color-primary-50);
   color: var(--app-primary);
 }

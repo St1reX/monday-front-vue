@@ -424,10 +424,10 @@ function isShortageLocked(shortage: Shortage): boolean {
 
 @keyframes shortages-table-highlight {
   0% {
-    background: rgba(88, 96, 215, 0.28);
+    background: color-mix(in srgb, var(--color-primary-500) 28%, transparent);
   }
   55% {
-    background: rgba(88, 96, 215, 0.16);
+    background: color-mix(in srgb, var(--color-primary-500) 16%, transparent);
   }
   100% {
     background: transparent;
@@ -603,7 +603,7 @@ function isShortageLocked(shortage: Shortage): boolean {
   align-items: center;
   justify-content: center;
   position: relative;
-  border: 1px solid rgba(18, 31, 104, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-primary-900) 18%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-primary-50);
   color: var(--app-primary);

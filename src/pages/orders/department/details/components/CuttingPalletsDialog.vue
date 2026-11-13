@@ -22,6 +22,7 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { escapeHtml } from '@/utils/formatting/stringUtils'
+import { readCssColor } from '@/utils/styles/readCssColor'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
 import type { CuttingPallet, CuttingPalletItem, CuttingPalletItemUpdate, Order, OrderItem } from '@/types/orders/responses/orders.response.types'
@@ -319,7 +320,7 @@ function printActivePallet(): void {
       <td>${item.quantity} szt.</td>
     </tr>
   `).join('')
-  printWindow.document.write(`<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>${escapeHtml(activePallet.value.name)}</title><style>body{font-family:Arial,sans-serif;color:var(--app-text-heading);padding:28px}h1{font-size:22px;margin:0 0 6px}p{color:#5b6475;margin:0 0 24px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #dfe4ec}th{font-size:12px;text-transform:uppercase;color:#5b6475}</style></head><body><h1>${escapeHtml(activePallet.value.name)}</h1><p>${escapeHtml(props.order?.name || `Zamówienie #${props.order?.id ?? ''}`)} · ${palletItems.value.length} pozycji</p><table><thead><tr><th>#</th><th>SKU</th><th>Model</th><th>Ilość</th></tr></thead><tbody>${rows}</tbody></table></body></html>`)
+  printWindow.document.write(`<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>${escapeHtml(activePallet.value.name)}</title><style>body{font-family:Arial,sans-serif;color:${readCssColor('--app-text-heading')};padding:28px}h1{font-size:22px;margin:0 0 6px}p{color:#5b6475;margin:0 0 24px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #dfe4ec}th{font-size:12px;text-transform:uppercase;color:#5b6475}</style></head><body><h1>${escapeHtml(activePallet.value.name)}</h1><p>${escapeHtml(props.order?.name || `Zamówienie #${props.order?.id ?? ''}`)} · ${palletItems.value.length} pozycji</p><table><thead><tr><th>#</th><th>SKU</th><th>Model</th><th>Ilość</th></tr></thead><tbody>${rows}</tbody></table></body></html>`)
   printWindow.document.close()
   printWindow.focus()
   printWindow.print()

@@ -102,7 +102,7 @@ function updateGradientPosition(event: MouseEvent): void {
   grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
   overflow: hidden;
   background:
-    radial-gradient(circle at 12% 12%, rgba(18, 31, 104, 0.16), transparent 30%),
+    radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--color-primary-900) 16%, transparent), transparent 30%),
     linear-gradient(135deg, var(--color-neutral-100) 0%, var(--app-bg) 48%, var(--color-neutral-200) 100%);
   color: var(--app-text);
 }
@@ -140,8 +140,8 @@ function updateGradientPosition(event: MouseEvent): void {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--color-white) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-white) 11%, transparent) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.84), transparent 82%);
   opacity: 0.42;
@@ -167,9 +167,9 @@ function updateGradientPosition(event: MouseEvent): void {
   height: 42px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-white) 28%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-white) 14%, transparent);
   font-weight: 800;
   backdrop-filter: blur(16px);
 }
@@ -189,10 +189,10 @@ function updateGradientPosition(event: MouseEvent): void {
   display: inline-flex;
   margin-bottom: 18px;
   padding: 8px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.76);
+  background: color-mix(in srgb, var(--color-white) 12%, transparent);
+  color: color-mix(in srgb, var(--color-white) 76%, transparent);
   font-size: 0.76rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -209,7 +209,7 @@ function updateGradientPosition(event: MouseEvent): void {
 .auth-hero p {
   max-width: 520px;
   margin: 24px 0 0;
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--color-white) 74%, transparent);
   font-size: 1.04rem;
   line-height: 1.7;
 }
@@ -224,9 +224,9 @@ function updateGradientPosition(event: MouseEvent): void {
 .auth-metric {
   min-height: 84px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-white) 12%, transparent);
   backdrop-filter: blur(18px);
 }
 
@@ -239,7 +239,7 @@ function updateGradientPosition(event: MouseEvent): void {
 .auth-metric span {
   display: block;
   margin-top: 8px;
-  color: rgba(255, 255, 255, 0.64);
+  color: color-mix(in srgb, var(--color-white) 64%, transparent);
   font-size: 0.78rem;
   line-height: 1.35;
 }
@@ -250,7 +250,7 @@ function updateGradientPosition(event: MouseEvent): void {
   bottom: 132px;
   width: 250px;
   padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
   border-radius: var(--app-radius-md);
   background: rgba(9, 19, 28, 0.54);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
@@ -263,7 +263,7 @@ function updateGradientPosition(event: MouseEvent): void {
 
 .warehouse-panel:hover {
   transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.34);
+  border-color: color-mix(in srgb, var(--color-white) 34%, transparent);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
 }
 
@@ -277,7 +277,7 @@ function updateGradientPosition(event: MouseEvent): void {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.42);
+  background: color-mix(in srgb, var(--color-white) 42%, transparent);
 }
 
 .warehouse-map {
@@ -289,7 +289,7 @@ function updateGradientPosition(event: MouseEvent): void {
 .warehouse-map span {
   aspect-ratio: 1;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--color-white) 16%, transparent);
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease,
@@ -298,7 +298,7 @@ function updateGradientPosition(event: MouseEvent): void {
 
 .warehouse-map span.active {
   background: var(--app-danger);
-  box-shadow: 0 0 24px rgba(237, 28, 36, 0.42);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-danger-500) 42%, transparent);
 }
 
 .warehouse-map span.route {
@@ -306,13 +306,13 @@ function updateGradientPosition(event: MouseEvent): void {
 }
 
 .warehouse-panel:hover .warehouse-map span {
-  background: rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--color-white) 22%, transparent);
 }
 
 .warehouse-panel:hover .warehouse-map span.active {
   transform: scale(1.08);
   background: var(--color-danger-400);
-  box-shadow: 0 0 28px rgba(237, 28, 36, 0.52);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--color-danger-500) 52%, transparent);
 }
 
 .warehouse-panel:hover .warehouse-map span.route {
@@ -331,8 +331,8 @@ function updateGradientPosition(event: MouseEvent): void {
   padding: 42px;
   overflow: hidden;
   background:
-    radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(237, 28, 36, 0.14), transparent 24rem),
-    radial-gradient(circle at calc(100% - var(--cursor-x)) calc(100% - var(--cursor-y)), rgba(18, 31, 104, 0.22), transparent 22rem),
+    radial-gradient(circle at var(--cursor-x) var(--cursor-y), color-mix(in srgb, var(--color-danger-500) 14%, transparent), transparent 24rem),
+    radial-gradient(circle at calc(100% - var(--cursor-x)) calc(100% - var(--cursor-y)), color-mix(in srgb, var(--color-primary-900) 22%, transparent), transparent 22rem),
     linear-gradient(145deg, var(--color-neutral-200) 0%, var(--color-neutral-50) 42%, var(--color-neutral-300) 100%);
 }
 
@@ -353,14 +353,14 @@ function updateGradientPosition(event: MouseEvent): void {
   width: min(100%, 460px);
   margin: 0 auto;
   padding: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.46);
+  border: 1px solid color-mix(in srgb, var(--color-white) 46%, transparent);
   border-radius: var(--app-radius-md);
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(238, 240, 245, 0.72)),
-    radial-gradient(circle at var(--cursor-x) var(--cursor-y), rgba(255, 255, 255, 0.96), transparent 18rem);
+    linear-gradient(145deg, color-mix(in srgb, var(--color-white) 82%, transparent), color-mix(in srgb, var(--color-neutral-100) 72%, transparent)),
+    radial-gradient(circle at var(--cursor-x) var(--cursor-y), color-mix(in srgb, var(--color-white) 96%, transparent), transparent 18rem);
   box-shadow:
     0 24px 70px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 76%, transparent);
   backdrop-filter: blur(24px);
 }
 
@@ -369,7 +369,7 @@ function updateGradientPosition(event: MouseEvent): void {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56), transparent 42%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-white) 56%, transparent), transparent 42%);
   pointer-events: none;
 }
 

@@ -11,6 +11,7 @@ import ToggleSwitch from 'primevue/toggleswitch'
 
 import type { LaserInput } from '@/types/lasers/requests/lasers.request.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import { readCssColor } from '@/utils/styles/readCssColor'
 
 const props = defineProps<{
   visible: boolean
@@ -26,7 +27,7 @@ const emit = defineEmits<{
 const form = reactive<LaserInput>({
   name: '',
   description: null,
-  color: '#64748b',
+  color: readCssColor('--app-default-entity-color'),
   active: true,
   sortOrder: 0,
 })
@@ -42,7 +43,7 @@ watch(
 
     form.name = props.laser?.name ?? ''
     form.description = props.laser?.description ?? null
-    form.color = props.laser?.color ?? '#64748b'
+    form.color = props.laser?.color ?? readCssColor('--app-default-entity-color')
     form.active = props.laser?.active ?? true
     form.sortOrder = props.laser?.sortOrder ?? 0
   },

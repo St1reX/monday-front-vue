@@ -328,23 +328,23 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   display: grid;
   align-items: end;
   padding: clamp(26px, 4vw, 44px);
-  border: 1px solid rgba(18, 31, 104, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-primary-900) 12%, transparent);
   border-radius: var(--app-radius-md);
   background:
     linear-gradient(
       115deg,
-      rgba(18, 31, 104, 0.96),
-      rgba(18, 31, 104, 0.72) 58%,
-      rgba(237, 28, 36, 0.78)
+      color-mix(in srgb, var(--color-primary-900) 96%, transparent),
+      color-mix(in srgb, var(--color-primary-900) 72%, transparent) 58%,
+      color-mix(in srgb, var(--color-danger-500) 78%, transparent)
     ),
-    radial-gradient(circle at 82% 15%, rgba(255, 255, 255, 0.26), transparent 22rem);
+    radial-gradient(circle at 82% 15%, color-mix(in srgb, var(--color-white) 26%, transparent), transparent 22rem);
   color: var(--color-white);
-  box-shadow: 0 24px 58px rgba(18, 31, 104, 0.18);
+  box-shadow: 0 24px 58px color-mix(in srgb, var(--color-primary-900) 18%, transparent);
 }
 
 .settings-page__tag {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
+  background: color-mix(in srgb, var(--color-white) 13%, transparent);
   color: var(--color-white);
 }
 
@@ -358,7 +358,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
 .settings-page__hero p {
   max-width: 620px;
   margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--color-white) 74%, transparent);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.7;
@@ -384,7 +384,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   gap: 12px;
   align-items: flex-start;
   padding: 22px;
-  border-bottom: 1px solid rgba(126, 131, 153, 0.14);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   background: var(--color-neutral-50);
 }
 
@@ -454,7 +454,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   --app-image-fallback-color: var(--app-text-soft);
   font-size: 3rem;
   font-weight: 950;
-  box-shadow: 0 18px 38px rgba(18, 31, 104, 0.18);
+  box-shadow: 0 18px 38px color-mix(in srgb, var(--color-primary-900) 18%, transparent);
 }
 
 .settings-page__avatar-edit {
@@ -465,11 +465,11 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   height: 40px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(126, 131, 153, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   border-radius: 999px;
   background: var(--color-white);
   color: var(--app-primary);
-  box-shadow: 0 10px 22px rgba(18, 31, 104, 0.18);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--color-primary-900) 18%, transparent);
 }
 
 .settings-page__file-input {
@@ -491,7 +491,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   display: grid;
   gap: 5px;
   padding: 14px;
-  border: 1px solid rgba(126, 131, 153, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
   background: var(--color-neutral-50);
 }
@@ -522,11 +522,11 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   gap: 10px;
   min-height: 48px;
   padding: 9px 10px;
-  border: 1px solid rgba(18, 31, 104, 0.16);
+  border: 1px solid color-mix(in srgb, var(--color-primary-900) 16%, transparent);
   border-radius: var(--app-radius-md);
   background:
-    linear-gradient(135deg, rgba(18, 31, 104, 0.06), rgba(255, 255, 255, 0.92)), var(--color-white);
-  box-shadow: 0 10px 22px rgba(18, 31, 104, 0.06);
+    linear-gradient(135deg, color-mix(in srgb, var(--color-primary-900) 6%, transparent), color-mix(in srgb, var(--color-white) 92%, transparent)), var(--color-white);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--color-primary-900) 6%, transparent);
 }
 
 .settings-page__department-icon {
@@ -537,7 +537,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   border-radius: var(--app-radius-md);
   background: var(--app-primary);
   color: var(--color-white);
-  box-shadow: 0 10px 18px rgba(18, 31, 104, 0.16);
+  box-shadow: 0 10px 18px color-mix(in srgb, var(--color-primary-900) 16%, transparent);
 }
 
 .settings-page__department-card strong {

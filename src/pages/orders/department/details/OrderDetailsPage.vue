@@ -685,7 +685,7 @@ async function copySku(skuCode: string): Promise<void> {
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
   background: var(--color-white);
-  box-shadow: 0 14px 36px rgba(18, 31, 104, 0.07);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 
 .order-details-page__table-head div:last-child {
@@ -755,7 +755,7 @@ async function copySku(skuCode: string): Promise<void> {
 
 .order-details-page__segments button:hover,
 .order-details-page__segments button.is-active {
-  border-color: rgba(18, 31, 104, 0.18);
+  border-color: color-mix(in srgb, var(--color-primary-900) 18%, transparent);
   background: var(--color-white);
   color: var(--app-primary);
 }
@@ -849,7 +849,7 @@ async function copySku(skuCode: string): Promise<void> {
 }
 
 .order-details-page__action-card:hover {
-  border-color: rgba(18, 31, 104, 0.2);
+  border-color: color-mix(in srgb, var(--color-primary-900) 20%, transparent);
   background: var(--color-primary-50);
 }
 
