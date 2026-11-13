@@ -165,14 +165,16 @@ function isPalletOwner(pallet: Pallet): boolean {
 
         <section class="order-pallets-workspace__contents">
           <header><div><h3>Zawartość palety</h3><p>{{ selectedPallet.items.length }} pozycji przypisanych do palety.</p></div><Tag :value="selectedPallet.status.label" :style="getStatusStyle(selectedPallet.status)" /></header>
-          <div v-if="selectedPallet.items.length" class="order-pallets-workspace__items">
+          <div :key="selectedPallet.id" class="order-pallets-workspace__items">
             <div v-for="item in selectedPallet.items" :key="item.id">
               <span><strong>{{ item.skuCode || '-' }}</strong><small>{{ item.model || '-' }}</small></span>
               <span>{{ item.quantity }} szt.</span>
               <span>{{ item.totalWeightKg.toFixed(2) }} kg</span>
             </div>
+            <p v-if="selectedPallet.items.length === 0" class="order-pallets-workspace__empty-contents">
+              Paleta nie ma jeszcze przypisanych pozycji.
+            </p>
           </div>
-          <p v-else class="order-pallets-workspace__empty-contents">Paleta nie ma jeszcze przypisanych pozycji.</p>
         </section>
       </section>
     </div>
@@ -181,9 +183,17 @@ function isPalletOwner(pallet: Pallet): boolean {
 
 <style scoped>
 .order-pallets-workspace__layout {
+  --pallet-list-max-height: 620px;
   display: grid;
   grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
   gap: 16px;
+}
+
+.order-pallets-workspace__list-panel,
+.order-pallets-workspace__details,
+.order-pallets-workspace__contents {
+  display: flex;
+  flex-direction: column;
 }
 
 .order-pallets-workspace__panel {
@@ -239,12 +249,15 @@ function isPalletOwner(pallet: Pallet): boolean {
 }
 
 .order-pallets-workspace__list {
+  flex: 1;
   display: grid;
   align-content: start;
   gap: 8px;
-  max-height: 620px;
+  max-height: var(--pallet-list-max-height);
   overflow-y: auto;
   padding: 10px;
+  padding-inline-end: 24px;
+  scrollbar-gutter: stable;
 }
 
 .order-pallets-workspace__list button {
@@ -370,13 +383,26 @@ function isPalletOwner(pallet: Pallet): boolean {
   text-transform: uppercase;
 }
 
-.order-pallets-workspace__contents { padding: 16px; }
+.order-pallets-workspace__contents {
+  flex: 1;
+  padding: 16px;
+}
 .order-pallets-workspace__contents > header { padding: 0 0 12px; }
 
 .order-pallets-workspace__items {
+  flex: 1;
   display: grid;
-  max-height: 390px;
+  grid-auto-rows: max-content;
+  min-height: 220px;
+  max-height: var(--pallet-list-max-height);
+  contain: size;
   overflow: auto;
+  padding-inline-end: 16px;
+  scrollbar-gutter: stable;
+}
+
+.order-pallets-workspace__items:has(> .order-pallets-workspace__empty-contents) {
+  grid-auto-rows: 1fr;
 }
 
 .order-pallets-workspace__items > div {
@@ -408,13 +434,15 @@ function isPalletOwner(pallet: Pallet): boolean {
 
 .order-pallets-workspace__empty,
 .order-pallets-workspace__empty-contents {
-  min-height: 320px;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 10px;
   color: var(--app-text-muted);
 }
+
+.order-pallets-workspace__empty { min-height: 320px; }
+.order-pallets-workspace__empty-contents { text-align: center; }
 
 .order-pallets-workspace__empty strong {
   color: var(--app-text);
@@ -428,8 +456,11 @@ function isPalletOwner(pallet: Pallet): boolean {
 }
 
 @media (max-width: 980px) {
-  .order-pallets-workspace__layout { grid-template-columns: 1fr; }
-  .order-pallets-workspace__list { max-height: 300px; }
+  .order-pallets-workspace__layout {
+    --pallet-list-max-height: 300px;
+    grid-template-columns: 1fr;
+  }
+  .order-pallets-workspace__items { flex-basis: var(--pallet-list-max-height); }
 }
 
 @media (max-width: 640px) {

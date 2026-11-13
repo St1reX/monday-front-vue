@@ -503,7 +503,16 @@ function printActivePallet(): void {
 .cutting-pallets-dialog__sidebar-head, .cutting-pallets-dialog__workspace-head, .cutting-pallets-dialog__list-panel header { justify-content: space-between; gap: 12px; }
 .cutting-pallets-dialog__sidebar-head div, .cutting-pallets-dialog__list-panel header div { display: grid; gap: 3px; }
 .cutting-pallets-dialog__sidebar-head strong, .cutting-pallets-dialog__list-panel strong { color: var(--app-text); font-weight: 900; }
-.cutting-pallets-dialog__pallet-list { min-height: 0; display: grid; align-content: start; gap: 8px; overflow: auto; padding-top: 16px; }
+.cutting-pallets-dialog__pallet-list {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow: auto;
+  padding-top: 16px;
+  padding-inline-end: 16px;
+  scrollbar-gutter: stable;
+}
 .cutting-pallets-dialog__pallet { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 8px 11px 12px; border: 1px solid transparent; border-radius: var(--app-radius-md); color: var(--app-text); background: transparent; text-align: left; cursor: pointer; }
 .cutting-pallets-dialog__pallet:hover, .cutting-pallets-dialog__pallet.is-active { border-color: rgba(18, 31, 104, .18); background: var(--color-primary-50); }
 .cutting-pallets-dialog__pallet > span { min-width: 0; display: grid; gap: 4px; }
@@ -530,6 +539,16 @@ function printActivePallet(): void {
 .cutting-pallets-dialog__item-actions :deep(.p-tag) { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; }
 .cutting-pallets-dialog__empty { margin: 0; padding: 32px 14px; color: var(--app-text-muted); text-align: center; font-size: .86rem; font-weight: 700; }
 .cutting-pallets-dialog__list-panel :deep(.p-paginator) { padding: 8px; border-top: 1px solid rgba(126, 131, 153, .14); background: transparent; }
-@media (max-width: 820px) { .cutting-pallets-dialog__content { grid-template-columns: 1fr; grid-template-rows: 190px minmax(0, 1fr); } .cutting-pallets-dialog__sidebar { border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); } .cutting-pallets-dialog__pallet-list { grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); grid-template-columns: none; overflow-x: auto; } .cutting-pallets-dialog__workspace { padding: 16px; } }
+@media (max-width: 820px) {
+  .cutting-pallets-dialog__content { grid-template-columns: 1fr; grid-template-rows: 190px minmax(0, 1fr); }
+  .cutting-pallets-dialog__sidebar { border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); }
+  .cutting-pallets-dialog__pallet-list {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(210px, 1fr);
+    grid-template-columns: none;
+    padding-bottom: 16px;
+  }
+  .cutting-pallets-dialog__workspace { padding: 16px; }
+}
 @media (max-width: 620px) { .cutting-pallets-dialog__lists { grid-template-columns: 1fr; overflow: auto; } .cutting-pallets-dialog__list-panel { min-height: 310px; } .cutting-pallets-dialog__workspace { overflow: auto; } }
 </style>
