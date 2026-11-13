@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { statusesApiClient } from '@/api/statuses/StatusesApiClient'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { statusScopeLabels } from '@/constants/statuses/statuses.const'
 import type { CreateEditableStatusInput, UpdateEditableStatusInput } from '@/types/statuses/requests/statuses.request.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
@@ -12,12 +13,6 @@ type EditableScope = 'shortage' | 'department_item'
 type DepartmentStatusGroup = { departmentId: number | null; departmentName: string; statuses: StatusResponse[] }
 type ScopeStatusGroup = { scope: string; label: string; departments: DepartmentStatusGroup[] }
 type StatusDialogContext = { scope: EditableScope; departmentId: number | null; departmentName: string | null }
-
-const scopeLabels: Record<string, string> = {
-  department_item: 'Pozycje działowe', department_order: 'Zamówienia działowe', laser: 'Lasery',
-  pallet: 'Palety', print_job: 'Zadania druku', project: 'Projekty', shortage: 'Braki',
-  ticket: 'Zgłoszenia', warehouse_item: 'Pozycje magazynowe', warehouse_order: 'Zamówienia magazynowe', warehouse_package: 'Paczki magazynowe',
-}
 
 function isEditableScope(scope: string): scope is EditableScope {
   return editableScopes.has(scope)
@@ -62,7 +57,7 @@ export function useAdminStatuses() {
 
     return [...scopes.entries()].map(([scope, departments]) => ({
       scope,
-      label: scopeLabels[scope] ?? scope,
+      label: statusScopeLabels[scope] ?? scope,
       departments: [...departments.entries()].map(([departmentId, departmentStatuses]) => ({
         departmentId,
         departmentName: departmentId ? departmentsById.value.get(departmentId) ?? `Dział #${departmentId}` : 'Globalne',
