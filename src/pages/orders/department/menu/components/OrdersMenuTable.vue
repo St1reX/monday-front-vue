@@ -409,7 +409,7 @@ function isOrderReady(order: Order): boolean {
 .orders-table__order .orders-table__source-badge {
   padding: 3px 8px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   font-size: 0.68rem;
   font-weight: 950;
   letter-spacing: 0.02em;
@@ -554,7 +554,7 @@ function isOrderReady(order: Order): boolean {
   place-items: center;
   padding: 0 5px;
   border: 2px solid var(--color-white);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-danger);
   color: var(--color-white);
   font-size: 0.64rem;
@@ -609,7 +609,7 @@ function isOrderReady(order: Order): boolean {
   height: 16px;
   display: flex;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-neutral-100);
 }
 
@@ -639,7 +639,7 @@ function isOrderReady(order: Order): boolean {
   width: 8px;
   height: 36px;
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
 }
 
 .orders-table__status-grid div {

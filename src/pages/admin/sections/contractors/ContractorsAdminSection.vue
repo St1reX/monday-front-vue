@@ -511,7 +511,7 @@ function openMap(): void {
   align-items: center;
   min-height: 24px;
   border: 1px solid var(--courier-border);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 3px 9px;
   background: var(--courier-background);
   color: var(--courier-color);

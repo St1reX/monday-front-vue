@@ -276,7 +276,7 @@ function updateGradientPosition(event: MouseEvent): void {
 .warehouse-panel__header span {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: color-mix(in srgb, var(--color-white) 42%, transparent);
 }
 

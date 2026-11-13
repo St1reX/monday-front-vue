@@ -58,6 +58,7 @@
   --app-radius-sm: 6px;
   --app-radius-md: 8px;
   --app-radius-lg: 12px;
+  --app-radius-pill: 999px;
   --app-radius: var(--app-radius-md);
   --app-opacity-subtle: 0.48;
   --app-opacity-disabled: 0.55;

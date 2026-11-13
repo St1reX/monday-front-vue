@@ -338,7 +338,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   justify-content: center;
   gap: 6px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: rgba(16, 185, 129, 0.1);
   color: #047857;
   font-size: 0.78rem;

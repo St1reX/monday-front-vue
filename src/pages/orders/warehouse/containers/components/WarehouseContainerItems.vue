@@ -174,7 +174,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   min-width: 28px;
   height: 28px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding-inline: 0.35rem;
   background: var(--color-primary-50);
   color: var(--app-primary);
@@ -204,7 +204,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
 .warehouse-container-items__locked {
   display: inline-flex;
   margin-top: 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 0.16rem 0.42rem;
   background: var(--app-border);
   color: #475569 !important;

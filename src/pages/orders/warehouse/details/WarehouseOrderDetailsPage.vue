@@ -742,7 +742,7 @@ function goToPacking(): void {
   min-height: 30px;
   align-items: center;
   border: 1px solid var(--warehouse-detail-border-soft);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 0.35rem 0.55rem;
   background: var(--app-bg);
   color: var(--warehouse-detail-muted);

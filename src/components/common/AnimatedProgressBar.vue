@@ -58,6 +58,6 @@ const animatedValue = useAnimatedNumber(normalizedValue, props.duration)
 
 .animated-progress-bar--rounded,
 .animated-progress-bar--rounded > span {
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
 }
 </style>

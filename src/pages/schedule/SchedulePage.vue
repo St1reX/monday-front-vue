@@ -672,7 +672,7 @@ function timeToMinutes(time: string): number {
 .schedule-page__details-heading span {
   width: fit-content;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-primary-50);
   color: var(--app-primary);
   font-size: 0.82rem;

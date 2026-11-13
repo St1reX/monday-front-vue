@@ -325,7 +325,7 @@ function showSourceOptions(): void {
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-primary-50);
   color: var(--app-primary);
   font-size: 0.76rem;

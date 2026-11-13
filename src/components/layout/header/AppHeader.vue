@@ -692,12 +692,12 @@ function logoutFromNavigationDrawer(): void {
   bottom: -9px;
   left: 11px;
   height: 3px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: linear-gradient(90deg, var(--color-primary-500), var(--color-primary-800));
 }
 
 .app-header__nav-item.is-disabled {
-  opacity: 0.44;
+  opacity: var(--app-opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -862,7 +862,7 @@ function logoutFromNavigationDrawer(): void {
 }
 
 .app-navigation-drawer__item.is-disabled {
-  opacity: 0.44;
+  opacity: var(--app-opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -929,7 +929,7 @@ function logoutFromNavigationDrawer(): void {
   min-width: 22px;
   margin-left: auto;
   padding: 3px 6px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-danger-500);
   color: var(--color-white);
   font-size: 0.66rem;

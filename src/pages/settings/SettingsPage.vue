@@ -466,7 +466,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   display: grid;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-white);
   color: var(--app-primary);
   box-shadow: 0 10px 22px color-mix(in srgb, var(--color-primary-900) 18%, transparent);

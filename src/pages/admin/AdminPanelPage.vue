@@ -658,7 +658,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 
 .admin-sidebar__item:disabled {
   cursor: default;
-  opacity: var(--app-opacity-subtle);
+  opacity: var(--app-opacity-disabled);
 }
 
 .admin-sidebar__item svg {
@@ -745,7 +745,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: transparent;
   color: #8ba0bd;
   cursor: pointer;

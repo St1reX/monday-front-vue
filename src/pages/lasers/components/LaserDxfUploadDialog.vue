@@ -213,7 +213,7 @@ function submitUpload(): void {
 }
 
 .laser-dxf-upload__drop.is-disabled {
-  opacity: 0.65;
+  opacity: var(--app-opacity-disabled);
   cursor: default;
 }
 

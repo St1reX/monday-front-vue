@@ -372,7 +372,7 @@ function selectImage(event: Event): void {
 }
 
 .shortage-form__image.is-disabled div {
-  opacity: 0.64;
+  opacity: var(--app-opacity-disabled);
 }
 
 .shortage-form__actions {

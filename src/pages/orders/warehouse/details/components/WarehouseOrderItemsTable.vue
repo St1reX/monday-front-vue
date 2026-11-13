@@ -164,7 +164,7 @@ small {
   display: inline-flex;
   margin-top: 6px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 22%, transparent);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 3px 7px;
   background: color-mix(in srgb, var(--app-primary) 9%, var(--color-white));
   color: var(--app-primary);

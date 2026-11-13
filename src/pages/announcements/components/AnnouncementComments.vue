@@ -206,7 +206,7 @@ function submitReply(commentId: number): void {
   height: 24px;
   display: inline-grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-white);
   color: var(--app-text-muted);
   font-size: 0.76rem;

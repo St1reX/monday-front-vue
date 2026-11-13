@@ -653,7 +653,7 @@ function save(): void {
 
 .selected-files small b {
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 2px 7px;
   background: #ecfdf3;
   color: #15803d;

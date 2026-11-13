@@ -411,7 +411,7 @@ function setColor(value: string): void {
   min-width: 24px;
   height: 24px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: #eef2ff;
   color: var(--app-primary);
   font-size: 0.76rem;
@@ -483,7 +483,7 @@ function setColor(value: string): void {
 }
 .department-settings__active {
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: #e7f8ee;
   color: #187942;
   font-size: 0.74rem;

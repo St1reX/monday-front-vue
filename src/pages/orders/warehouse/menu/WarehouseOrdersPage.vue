@@ -451,7 +451,7 @@ function openDepartmentOrder(
 }
 .warehouse-orders-page__workspace-header > span {
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 0.34rem 0.62rem;
   background: var(--color-primary-50);
   color: var(--app-primary);
@@ -574,7 +574,7 @@ function openDepartmentOrder(
   align-items: center;
   gap: 0.25rem;
   border: 1px solid #fed7aa;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 0.16rem 0.42rem;
   background: #fff7ed;
   color: var(--app-warning-strong);
@@ -605,7 +605,7 @@ function openDepartmentOrder(
   width: fit-content;
   margin: 0 auto 0.35rem;
   border: 1px solid #bbf7d0;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   padding: 0.14rem 0.42rem;
   background: #ecfdf3;
   color: #166534;
@@ -694,7 +694,7 @@ function openDepartmentOrder(
 .warehouse-progress-department i {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
 }
 .warehouse-progress-department span,
 .warehouse-progress-department strong {

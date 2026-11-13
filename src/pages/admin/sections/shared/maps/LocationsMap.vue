@@ -246,7 +246,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   width: 16px;
   height: 16px;
   border: 3px solid var(--color-white);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-primary);
   transform: translateX(-50%);
   box-shadow: 0 3px 10px rgba(35, 48, 75, 0.3);
@@ -279,7 +279,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
 :global(.maplibregl-popup-close-button) {
   width: 28px;
   height: 28px;
-  border-radius: 0 8px 0 6px;
+  border-radius: 0 var(--app-radius-md) 0 var(--app-radius-sm);
   color: #718096;
   font-size: 1.15rem;
 }

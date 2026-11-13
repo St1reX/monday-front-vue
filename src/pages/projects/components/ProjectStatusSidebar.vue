@@ -133,7 +133,7 @@ function getTotalUnread(): number {
   width: 10px;
   height: 10px;
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-neutral-400);
 }
 
@@ -143,7 +143,7 @@ function getTotalUnread(): number {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-neutral-100);
   color: var(--app-text-muted);
   font-size: 0.75rem;

@@ -241,7 +241,7 @@ function isPalletOwner(pallet: Pallet): boolean {
   min-width: 30px;
   height: 30px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-primary-50);
   color: var(--app-primary);
   font-size: 0.8rem;
@@ -340,7 +340,7 @@ function isPalletOwner(pallet: Pallet): boolean {
   margin-top: 8px;
   padding: 4px 8px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 18%, transparent);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--color-primary-50);
   color: var(--app-primary);
   font-size: 0.72rem;

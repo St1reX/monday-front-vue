@@ -297,7 +297,7 @@ function scheduleNextScene(): void {
   left: 10%;
   right: 8%;
   height: 2px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: color-mix(in srgb, var(--color-white) 76%, transparent);
   box-shadow: 0 0 28px color-mix(in srgb, var(--color-white) 86%, transparent);
 }
@@ -318,7 +318,7 @@ function scheduleNextScene(): void {
   position: absolute;
   display: block;
   border: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
 }
 
 .intro-page__ambient span:nth-child(1) {
@@ -446,7 +446,7 @@ function scheduleNextScene(): void {
   width: 72px;
   height: 6px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: color-mix(in srgb, var(--color-white) 22%, transparent);
 }
 

@@ -432,7 +432,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
   flex: 0 0 auto;
   padding: 3px 6px;
   border: 1px solid #fbbf24;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: #fef3c7;
   color: #92400e;
   cursor: pointer;
