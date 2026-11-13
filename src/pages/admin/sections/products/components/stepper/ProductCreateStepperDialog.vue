@@ -236,7 +236,7 @@ function save(): void {
   padding: 20px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .product-stepper .p-step-header {
@@ -272,7 +272,7 @@ function save(): void {
 
 .step-heading p {
   margin: 4px 0 0;
-  color: #69778d;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
 }
 
@@ -338,7 +338,7 @@ function save(): void {
 }
 
 .production-element-file + small {
-  color: #69778d;
+  color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 600;
 }
@@ -380,7 +380,7 @@ function save(): void {
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-  border: 1px dashed #cdd7e6;
+  border: 1px dashed var(--app-border-strong);
   border-radius: var(--app-radius-md);
   padding: 14px;
   background: var(--app-bg);
@@ -412,9 +412,9 @@ function save(): void {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 10px;
   padding: 10px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .product-image-upload__control .p-fileupload-file-info,
@@ -431,7 +431,7 @@ function save(): void {
   height: 42px;
   object-fit: contain;
   border-radius: var(--app-radius-sm);
-  background: #eef3f8;
+  background: var(--app-surface-muted);
 }
 
 .product-image-upload__control .p-fileupload-file-badge {
@@ -481,7 +481,7 @@ function save(): void {
 }
 
 .product-image-upload__picker > button:not(.p-button):hover {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 
@@ -491,7 +491,7 @@ function save(): void {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border: 1px dashed #cdd7e6;
+  border: 1px dashed var(--app-border-strong);
   border-radius: var(--app-radius-md);
   padding: 16px;
   background: var(--app-bg);
@@ -529,9 +529,9 @@ function save(): void {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 10px;
   padding: 10px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .product-file-upload .p-fileupload-file-info,
@@ -548,7 +548,7 @@ function save(): void {
   height: 42px;
   object-fit: contain;
   border-radius: var(--app-radius-sm);
-  background: #eef3f8;
+  background: var(--app-surface-muted);
 }
 
 .product-file-upload .p-fileupload-file-badge {
@@ -598,7 +598,7 @@ function save(): void {
 }
 
 .file-picker > button:not(.p-button):hover {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 
@@ -618,10 +618,10 @@ function save(): void {
   grid-template-columns: minmax(0, 1fr) 30px;
   align-items: center;
   gap: 8px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
   padding: 6px 6px 6px 10px;
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .selected-files span {
@@ -655,7 +655,7 @@ function save(): void {
   flex: 0 0 auto;
   border-radius: var(--app-radius-pill);
   padding: 2px 7px;
-  background: #ecfdf3;
+  background: var(--app-success-bg);
   color: #15803d;
   font-size: 0.7rem;
   line-height: 1.25;
@@ -674,7 +674,7 @@ function save(): void {
 }
 
 .selected-files button:hover {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 
@@ -738,7 +738,7 @@ function save(): void {
   place-items: center;
   overflow: hidden;
   border-radius: var(--app-radius-sm);
-  background: #eef3f8;
+  background: var(--app-surface-muted);
   color: #8a99ae;
 }
 

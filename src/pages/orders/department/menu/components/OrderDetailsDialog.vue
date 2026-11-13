@@ -137,7 +137,7 @@ const detailGroups = computed(() => {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -176,7 +176,7 @@ const detailGroups = computed(() => {
   padding: 16px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-details-dialog__status div {
@@ -213,7 +213,7 @@ const detailGroups = computed(() => {
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .order-details-dialog__group header {

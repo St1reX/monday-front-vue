@@ -143,7 +143,7 @@ const emit = defineEmits<{
 }
 .warehouse-order-items-table :deep(.p-paginator) {
   gap: 0.3rem;
-  border-top: 1px solid var(--app-border-color, var(--app-border));
+  border-top: 1px solid var(--app-border);
   padding: 0.75rem;
 }
 
@@ -166,7 +166,7 @@ small {
   border: 1px solid color-mix(in srgb, var(--app-primary) 22%, transparent);
   border-radius: var(--app-radius-pill);
   padding: 3px 7px;
-  background: color-mix(in srgb, var(--app-primary) 9%, var(--color-white));
+  background: color-mix(in srgb, var(--app-primary) 9%, var(--app-surface));
   color: var(--app-primary);
   font-size: 0.7rem;
   font-weight: 850;
@@ -182,7 +182,7 @@ small {
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid var(--app-border-color, var(--app-border));
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   background: var(--app-bg);
   text-align: left;
@@ -196,8 +196,8 @@ small {
   border: 1px solid transparent;
   border-radius: var(--app-radius-sm);
   padding: 0.42rem 0.58rem;
-  background: var(--color-white);
-  color: var(--app-text-color, var(--app-text-heading));
+  background: var(--app-surface);
+  color: var(--app-text-heading);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 800;
@@ -205,24 +205,24 @@ small {
 }
 .item-action:hover:not(:disabled),
 .item-menu-button:hover:not(:disabled) {
-  border-color: #c7d2fe;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: var(--app-border-strong);
+  background: var(--app-primary-bg);
+  color: var(--app-primary);
 }
 .item-action:disabled {
   cursor: default;
   background: var(--app-border);
-  color: #94a3b8;
+  color: var(--app-text-muted);
 }
 .item-menu-button {
   display: inline-grid;
   width: 38px;
   height: 38px;
   place-items: center;
-  border: 1px solid var(--app-border-color, #cbd5e1);
+  border: 1px solid var(--app-border-strong);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
-  color: var(--app-text-color, var(--app-text-heading));
+  background: var(--app-surface);
+  color: var(--app-text-heading);
   cursor: pointer;
 }
 </style>

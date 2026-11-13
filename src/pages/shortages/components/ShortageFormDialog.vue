@@ -334,7 +334,7 @@ function selectImage(event: Event): void {
   padding: 14px;
   border: 1px dashed color-mix(in srgb, var(--color-neutral-500) 34%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-soft);
   cursor: pointer;
 }

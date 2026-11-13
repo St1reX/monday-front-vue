@@ -161,7 +161,7 @@ function setColor(value: string): void {
 .laser-form__heading p,
 .laser-form__active span {
   margin: 4px 0 0;
-  color: #69778d;
+  color: var(--app-text-muted);
   font-size: 0.84rem;
   line-height: 1.45;
 }
@@ -180,7 +180,7 @@ function setColor(value: string): void {
 .laser-form :deep(.p-colorpicker-preview) {
   width: 42px;
   height: 34px;
-  border: 1px solid #dbe3ec;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
 }
 .laser-form__color {
@@ -196,10 +196,10 @@ function setColor(value: string): void {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border: 1px solid #e5eaf1;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 14px;
-  background: #fafbfd;
+  background: var(--app-bg);
 }
 .laser-form__active div {
   min-width: 0;

@@ -253,7 +253,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 78%, transparent);
+  background: color-mix(in srgb, var(--app-surface) 78%, transparent);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -292,14 +292,14 @@ function hasItemImage(item: LaserQueueItem): boolean {
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 74%, transparent);
+  background: color-mix(in srgb, var(--app-surface) 74%, transparent);
 }
 
 .laser-order {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .laser-order__header {
@@ -307,7 +307,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   gap: 16px;
   padding: 13px 14px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
-  background: linear-gradient(135deg, var(--color-neutral-50), color-mix(in srgb, var(--color-white) 80%, transparent));
+  background: linear-gradient(135deg, var(--app-bg), color-mix(in srgb, var(--app-surface) 80%, transparent));
 }
 
 .laser-order__header h2 {
@@ -391,7 +391,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 22%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   cursor: pointer;
 }
@@ -472,7 +472,7 @@ function hasItemImage(item: LaserQueueItem): boolean {
   padding: 0 9px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   border-radius: var(--app-radius-sm);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text);
   font-size: 0.8rem;
   font-weight: 850;

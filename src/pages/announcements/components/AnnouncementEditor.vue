@@ -49,7 +49,7 @@ const editorStyle = computed(() => `height: ${props.height}px`)
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .announcement-editor:focus-within {
@@ -60,7 +60,7 @@ const editorStyle = computed(() => `height: ${props.height}px`)
 .announcement-editor :deep(.p-editor-toolbar) {
   border: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .announcement-editor :deep(.p-editor-content) {

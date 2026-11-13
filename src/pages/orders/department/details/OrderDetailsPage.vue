@@ -684,7 +684,7 @@ async function copySku(skuCode: string): Promise<void> {
 .order-details-page__meta {
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 
@@ -733,7 +733,7 @@ async function copySku(skuCode: string): Promise<void> {
   padding: 5px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   overflow-x: auto;
 }
 
@@ -756,7 +756,7 @@ async function copySku(skuCode: string): Promise<void> {
 .order-details-page__segments button:hover,
 .order-details-page__segments button.is-active {
   border-color: color-mix(in srgb, var(--color-primary-900) 18%, transparent);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-primary);
 }
 
@@ -834,7 +834,7 @@ async function copySku(skuCode: string): Promise<void> {
   padding: 0 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
   cursor: pointer;
 }
@@ -850,7 +850,7 @@ async function copySku(skuCode: string): Promise<void> {
 
 .order-details-page__action-card:hover {
   border-color: color-mix(in srgb, var(--color-primary-900) 20%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
 }
 
 .order-details-page__action-card:disabled {
@@ -916,7 +916,7 @@ async function copySku(skuCode: string): Promise<void> {
   padding: 24px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
 }
 
@@ -926,7 +926,7 @@ async function copySku(skuCode: string): Promise<void> {
   display: grid;
   place-items: center;
   border-radius: 15px;
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 

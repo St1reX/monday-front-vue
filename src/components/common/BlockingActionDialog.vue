@@ -101,7 +101,7 @@ function confirmAction(): void {
 .blocking-action-dialog__shell {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
   box-shadow: 0 26px 70px color-mix(in srgb, var(--color-primary-900) 22%, transparent);
   overflow: hidden;
@@ -110,7 +110,7 @@ function confirmAction(): void {
 .blocking-action-dialog__stripe {
   padding: 10px 22px;
   border-bottom: 1px solid var(--app-border);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
@@ -137,7 +137,7 @@ function confirmAction(): void {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius-lg);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -174,7 +174,7 @@ function confirmAction(): void {
   align-items: start;
   gap: 10px;
   padding: 12px 14px;
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .blocking-action-dialog__warnings > div + div {
@@ -187,7 +187,7 @@ function confirmAction(): void {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-pill);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.74rem;
   font-weight: 950;
@@ -234,7 +234,7 @@ function confirmAction(): void {
   padding: 13px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-text);
   font-weight: 850;
   line-height: 1.35;

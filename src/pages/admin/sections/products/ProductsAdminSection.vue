@@ -452,7 +452,7 @@ function getProductFilesCount(product: {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 16px;
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .products-metrics svg {
@@ -466,7 +466,7 @@ function getProductFilesCount(product: {
 }
 
 .products-metrics strong {
-  color: #121926;
+  color: var(--app-text-heading);
   font-size: 1.48rem;
 }
 
@@ -482,7 +482,7 @@ function getProductFilesCount(product: {
   min-width: 0;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .products-list-panel {
@@ -539,7 +539,7 @@ function getProductFilesCount(product: {
   flex: 0 0 auto;
   border-radius: var(--app-radius-sm);
   object-fit: cover;
-  background: #eef2f7;
+  background: var(--app-surface-muted);
   color: #8a99ae;
   line-height: 0;
 }
@@ -583,7 +583,7 @@ function getProductFilesCount(product: {
   width: 100%;
   border: 0;
   border-radius: var(--app-radius-md);
-  background: #f1f4f8;
+  background: var(--app-surface-muted);
   color: #8a99ae;
   cursor: pointer;
   overflow: hidden;
@@ -607,7 +607,7 @@ function getProductFilesCount(product: {
 
 .product-details__title h2 {
   margin: 0;
-  color: #121926;
+  color: var(--app-text-heading);
   font-size: 1.16rem;
 }
 
@@ -627,10 +627,10 @@ function getProductFilesCount(product: {
 
 .product-details__grid div,
 .product-details__section {
-  border: 1px solid #e6ebf3;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 12px;
-  background: #fafbfd;
+  background: var(--app-bg);
 }
 
 .product-details__grid dt {

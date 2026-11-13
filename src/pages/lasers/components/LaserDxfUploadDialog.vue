@@ -149,7 +149,7 @@ function submitUpload(): void {
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .laser-dxf-upload__summary span,

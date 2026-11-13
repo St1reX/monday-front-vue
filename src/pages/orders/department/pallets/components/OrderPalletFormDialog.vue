@@ -263,7 +263,7 @@ watch(visible, (isVisible) => {
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text-muted);
   text-align: left;
   cursor: pointer;
@@ -271,7 +271,7 @@ watch(visible, (isVisible) => {
 
 .order-pallet-form-dialog__mode.is-active {
   border-color: var(--app-primary);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -322,7 +322,7 @@ watch(visible, (isVisible) => {
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-pallet-form-dialog__import-intro {

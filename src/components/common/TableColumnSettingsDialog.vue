@@ -166,7 +166,7 @@ function updateTableHeight(value: number | number[]): void {
   padding: 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .table-column-settings-dialog__height > div {

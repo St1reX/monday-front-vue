@@ -61,7 +61,7 @@ select {
 }
 
 .app-tour-popover .driver-popover-next-btn {
-  color: var(--color-white);
+  color: var(--app-on-primary);
   border-color: var(--app-primary);
   background: var(--app-primary);
 }

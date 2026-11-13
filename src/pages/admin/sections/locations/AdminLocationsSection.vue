@@ -297,7 +297,7 @@ function getCoordinates(location: LocationResponse): string | null {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 15px;
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .locations-metrics svg {
@@ -311,7 +311,7 @@ function getCoordinates(location: LocationResponse): string | null {
 }
 
 .locations-metrics strong {
-  color: #121926;
+  color: var(--app-text-heading);
   font-size: 1.42rem;
 }
 
@@ -327,7 +327,7 @@ function getCoordinates(location: LocationResponse): string | null {
   min-width: 0;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .locations-list-panel {
@@ -374,7 +374,7 @@ function getCoordinates(location: LocationResponse): string | null {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 14px;
-  background: var(--color-white);
+  background: var(--app-surface);
   cursor: pointer;
   outline: none;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
@@ -402,7 +402,7 @@ function getCoordinates(location: LocationResponse): string | null {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius-md);
-  background: #eef0ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -413,7 +413,7 @@ function getCoordinates(location: LocationResponse): string | null {
 
 .location-card__icon.is-warehouse,
 .location-details__icon.is-warehouse {
-  background: #e8f6fd;
+  background: var(--app-info-bg);
   color: #1575a7;
 }
 
@@ -563,7 +563,7 @@ function getCoordinates(location: LocationResponse): string | null {
   border: 1px solid #e4eaf3;
   border-radius: var(--app-radius-sm);
   padding: 9px;
-  background: #f9fafc;
+  background: var(--app-bg);
 }
 
 .location-details__meta dt {

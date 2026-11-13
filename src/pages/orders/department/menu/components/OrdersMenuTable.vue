@@ -336,7 +336,7 @@ function isOrderReady(order: Order): boolean {
 .orders-table :deep(.p-datatable-header-cell) {
   padding: 13px 14px;
   border-bottom: 1px solid var(--app-border);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 950;
@@ -360,7 +360,7 @@ function isOrderReady(order: Order): boolean {
 
 .orders-table :deep(.p-datatable-row-expansion > td) {
   padding-top: 0;
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .orders-table__order,
@@ -450,7 +450,7 @@ function isOrderReady(order: Order): boolean {
   border: 1px solid var(--app-border);
   border-left: 4px solid var(--color-neutral-300);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .orders-table__deadline strong {
@@ -487,7 +487,7 @@ function isOrderReady(order: Order): boolean {
 
 .orders-table__deadline.is-danger {
   border-left-color: var(--app-danger);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
 }
 
 .orders-table__deadline.is-danger span {
@@ -495,7 +495,7 @@ function isOrderReady(order: Order): boolean {
 }
 
 .orders-table__deadline.is-secondary {
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .orders-table__progress {
@@ -556,7 +556,7 @@ function isOrderReady(order: Order): boolean {
   border: 2px solid var(--color-white);
   border-radius: var(--app-radius-pill);
   background: var(--app-danger);
-  color: var(--color-white);
+  color: var(--app-on-danger);
   font-size: 0.64rem;
   font-weight: 950;
 }
@@ -567,7 +567,7 @@ function isOrderReady(order: Order): boolean {
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: inset 3px 0 0 var(--color-primary-300);
 }
 
@@ -610,7 +610,7 @@ function isOrderReady(order: Order): boolean {
   display: flex;
   overflow: hidden;
   border-radius: var(--app-radius-pill);
-  background: var(--color-neutral-100);
+  background: var(--app-surface-muted);
 }
 
 .orders-table__segments span {
@@ -632,7 +632,7 @@ function isOrderReady(order: Order): boolean {
   padding: 10px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .orders-table__status-grid i {

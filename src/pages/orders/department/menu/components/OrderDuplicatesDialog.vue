@@ -131,7 +131,7 @@ const duplicateGroups = computed<DuplicateProductGroup[]>(() => {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -176,7 +176,7 @@ const duplicateGroups = computed<DuplicateProductGroup[]>(() => {
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-duplicates-dialog__group-head {
@@ -217,7 +217,7 @@ const duplicateGroups = computed<DuplicateProductGroup[]>(() => {
   gap: 12px;
   padding: 9px 10px;
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .order-duplicates-dialog__orders span,

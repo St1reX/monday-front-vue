@@ -32,10 +32,10 @@ defineProps<{
   justify-content: space-between;
   gap: 1rem;
   padding: 24px;
-  border: 1px solid #dfe7f0;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: linear-gradient(120deg, var(--color-white) 0%, #f7faff 100%);
-  box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
+  background: linear-gradient(120deg, var(--app-surface) 0%, var(--app-surface-tinted) 100%);
+  box-shadow: var(--app-shadow-panel);
 }
 .app-page-header__title {
   min-width: 0;
@@ -52,7 +52,7 @@ defineProps<{
   place-items: center;
   border-radius: var(--app-radius-lg);
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
   box-shadow: 0 8px 16px color-mix(in srgb, var(--app-primary) 26%, transparent);
 }
 .app-page-header__eyebrow {

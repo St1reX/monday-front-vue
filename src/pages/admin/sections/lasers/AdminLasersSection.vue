@@ -178,13 +178,13 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   padding: 18px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .lasers-metrics svg {
   color: var(--app-primary);
 }
 .lasers-metrics span {
-  color: #6b778c;
+  color: var(--app-text-muted);
   font-size: 0.84rem;
 }
 .lasers-metrics strong {
@@ -207,7 +207,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .lasers-table-wrap {
   overflow: auto;
@@ -228,7 +228,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
 }
 .lasers-table td {
   padding: 14px 16px;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid var(--app-border);
   color: #45556c;
   font-size: 0.84rem;
   font-weight: 600;
@@ -245,7 +245,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   height: 32px;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: #edf2ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .laser-color-dot {

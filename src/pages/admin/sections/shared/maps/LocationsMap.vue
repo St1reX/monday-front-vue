@@ -214,7 +214,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
   inset: 50% auto auto 50%;
   width: min(320px, calc(100% - 36px));
   transform: translate(-50%, -50%);
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 13px 15px;
   background: color-mix(in srgb, var(--color-white) 94%, transparent);
@@ -273,26 +273,47 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
 :global(.maplibregl-popup-content) {
   border-radius: var(--app-radius-md);
   padding: 13px 14px;
-  box-shadow: 0 10px 30px rgba(31, 45, 61, 0.18);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-md);
+}
+
+:global(.maplibregl-popup-anchor-top .maplibregl-popup-tip),
+:global(.maplibregl-popup-anchor-top-left .maplibregl-popup-tip),
+:global(.maplibregl-popup-anchor-top-right .maplibregl-popup-tip) {
+  border-bottom-color: var(--app-surface);
+}
+
+:global(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip),
+:global(.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip),
+:global(.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip) {
+  border-top-color: var(--app-surface);
+}
+
+:global(.maplibregl-popup-anchor-left .maplibregl-popup-tip) {
+  border-right-color: var(--app-surface);
+}
+
+:global(.maplibregl-popup-anchor-right .maplibregl-popup-tip) {
+  border-left-color: var(--app-surface);
 }
 
 :global(.maplibregl-popup-close-button) {
   width: 28px;
   height: 28px;
   border-radius: 0 var(--app-radius-md) 0 var(--app-radius-sm);
-  color: #718096;
+  color: var(--app-text-muted);
   font-size: 1.15rem;
 }
 
 :global(.maplibregl-popup-close-button:hover) {
-  background: #f2f5f9;
+  background: var(--app-surface-muted);
 }
 
 :global(.location-map-popup) {
   min-width: 180px;
   display: grid;
   gap: 5px;
-  color: #26344b;
+  color: var(--app-text-heading);
   font-family: inherit;
 }
 
@@ -312,7 +333,7 @@ function createPopupContent(point: ResolvedMapPoint, showCoordinates: boolean): 
 :global(.location-map-popup p),
 :global(.location-map-popup small) {
   margin: 0;
-  color: #65748a;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   line-height: 1.4;
 }

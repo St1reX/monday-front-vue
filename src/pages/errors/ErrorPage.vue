@@ -95,9 +95,9 @@ const errorContent = computed(() => {
   align-items: center;
   gap: 40px;
   padding: 44px;
-  border: 1px solid color-mix(in srgb, var(--color-white) 58%, transparent);
+  border: 1px solid color-mix(in srgb, var(--app-surface) 58%, transparent);
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 74%, transparent);
+  background: color-mix(in srgb, var(--app-surface) 74%, transparent);
   box-shadow: 0 28px 80px rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(22px);
 }
@@ -143,9 +143,10 @@ const errorContent = computed(() => {
   background: linear-gradient(
     135deg,
     var(--color-primary-950),
-    var(--app-primary) 58%,
+    var(--color-primary-900) 58%,
     var(--color-danger-500)
   );
+  color: var(--color-white);
   font-weight: 900;
   box-shadow: 0 16px 34px color-mix(in srgb, var(--color-primary-900) 24%, transparent);
 }

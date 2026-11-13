@@ -182,7 +182,7 @@ function getReadCooldownSeconds(content: string): number {
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--color-primary-900) 12%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-soft);
   line-height: 1.65;
 }

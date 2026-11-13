@@ -627,10 +627,10 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
 .warehouse-containers-page__toolbar,
 .warehouse-containers-page__panel,
 .warehouse-containers-page__summary article {
-  border: 1px solid #dfe7f0;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
-  box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-panel);
 }
 .warehouse-containers-page__toolbar {
   display: flex;
@@ -638,7 +638,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   align-items: center;
   gap: 1rem;
   padding: 24px;
-  background: linear-gradient(120deg, var(--color-white) 0%, #f7faff 100%);
+  background: linear-gradient(120deg, var(--app-surface) 0%, var(--app-surface-tinted) 100%);
 }
 .warehouse-containers-page__title {
   display: flex;
@@ -654,7 +654,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   place-items: center;
   border-radius: var(--app-radius-lg);
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
   box-shadow: 0 8px 16px color-mix(in srgb, var(--app-primary) 26%, transparent);
 }
 .warehouse-containers-page__eyebrow {
@@ -707,7 +707,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   padding: 11px;
   box-sizing: border-box;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .warehouse-containers-page__summary strong,
@@ -735,8 +735,8 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   gap: 12px;
   align-items: flex-start;
   padding: 1rem 1.1rem;
-  border-bottom: 1px solid #edf1f6;
-  background: #fcfdff;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
 }
 .warehouse-containers-page__sidebar {
   align-self: start;
@@ -755,19 +755,19 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 0.7rem;
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .warehouse-containers-page__container-list button:hover {
-  border-color: color-mix(in srgb, var(--app-primary) 45%, var(--color-white));
-  background: #f8fbff;
+  border-color: color-mix(in srgb, var(--app-primary) 45%, var(--app-surface));
+  background: var(--app-surface-tinted);
 }
 .warehouse-containers-page__container-list button.is-active {
   border-color: var(--app-primary);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary) 13%, transparent);
 }
 .warehouse-containers-page__container-icon {
@@ -776,12 +776,12 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   height: 36px;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: #eef3f8;
+  background: var(--app-surface-muted);
   color: var(--app-primary);
 }
 .warehouse-containers-page__container-list button.is-active .warehouse-containers-page__container-icon {
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
 }
 .warehouse-containers-page__container-info {
   min-width: 0;
@@ -805,7 +805,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   grid-template-columns: repeat(3, 1fr);
 }
 .warehouse-containers-page__stats article {
-  border: 1px solid #e5ebf2;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 0.75rem;
   background: var(--app-bg);
@@ -859,22 +859,22 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 12px;
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
   text-align: left;
   cursor: pointer;
 }
 .warehouse-containers-page__action-dialog > button:hover:not(:disabled) {
   border-color: var(--app-primary);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
 }
 .warehouse-containers-page__action-dialog > button:disabled {
   opacity: var(--app-opacity-disabled);
   cursor: not-allowed;
 }
 .warehouse-containers-page__action-dialog > button.is-danger {
-  border-color: #fecaca;
-  color: #b91c1c;
+  border-color: var(--app-danger-border);
+  color: var(--app-danger-strong);
 }
 .warehouse-containers-page__action-dialog strong,
 .warehouse-containers-page__action-dialog small {
@@ -899,17 +899,17 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
 .warehouse-containers-page__package-errors {
   margin: 0 1.1rem 1rem;
   overflow: hidden;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--app-danger-border);
   border-radius: var(--app-radius-lg);
-  background: #fff8f8;
+  background: var(--app-danger-bg);
 }
 .warehouse-containers-page__package-errors-header {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   padding: 13px 14px;
-  color: #991b1b;
-  background: #fff1f2;
+  color: var(--app-danger-strong);
+  background: var(--app-danger-bg);
 }
 .warehouse-containers-page__package-errors-header > span {
   display: grid;
@@ -919,7 +919,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   place-items: center;
   border-radius: var(--app-radius-md);
   color: var(--app-danger);
-  background: #fee2e2;
+  background: var(--app-danger-border);
 }
 .warehouse-containers-page__package-errors-header strong {
   display: block;
@@ -927,7 +927,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
 }
 .warehouse-containers-page__package-errors-header p {
   margin: 3px 0 0;
-  color: #b91c1c;
+  color: var(--app-danger-strong);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -980,10 +980,10 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border: 1px solid #c7d2fe;
+  border: 1px solid var(--app-border-strong);
   border-radius: var(--app-radius-md);
   padding: 10px 12px;
-  background: #eef2ff;
+  background: var(--app-primary-bg);
 }
 .warehouse-containers-page__assignments strong,
 .warehouse-containers-page__assignments span {

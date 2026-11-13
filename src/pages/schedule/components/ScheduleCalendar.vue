@@ -29,6 +29,7 @@ type UpdatedEventInfo = {
 }
 
 const calendarIdPrefix = 'department'
+const calendarBorder = '1px solid var(--app-border)'
 
 const props = defineProps<{
   departments: ScheduleDepartment[]
@@ -88,6 +89,44 @@ function createCalendarOptions(): ToastCalendarOptions {
       enableDblClick: true,
     },
     calendars: createCalendars(),
+    theme: {
+      common: {
+        backgroundColor: 'var(--app-surface)',
+        border: calendarBorder,
+        dayName: { color: 'var(--app-text)' },
+        saturday: { color: 'var(--app-text)' },
+        holiday: { color: 'var(--app-danger)' },
+        today: { color: 'var(--app-on-primary)' },
+        gridSelection: {
+          backgroundColor: 'var(--app-primary-bg)',
+          border: '1px solid var(--app-primary)',
+        },
+      },
+      week: {
+        dayName: { borderTop: calendarBorder, borderBottom: calendarBorder },
+        dayGrid: { borderRight: calendarBorder },
+        dayGridLeft: { borderRight: calendarBorder },
+        timeGrid: { borderRight: calendarBorder },
+        timeGridLeft: { borderRight: calendarBorder },
+        timeGridLeftAdditionalTimezone: { backgroundColor: 'var(--app-surface)' },
+        timeGridHourLine: { borderBottom: calendarBorder },
+        panelResizer: { border: calendarBorder },
+        today: { backgroundColor: 'var(--app-primary-bg)' },
+        pastDay: { color: 'var(--app-text-muted)' },
+        pastTime: { color: 'var(--app-text-muted)' },
+        futureTime: { color: 'var(--app-text)' },
+        gridSelection: { color: 'var(--app-primary)' },
+      },
+      month: {
+        dayExceptThisMonth: { color: 'var(--app-text-muted)' },
+        holidayExceptThisMonth: { color: 'var(--app-text-muted)' },
+        moreView: {
+          backgroundColor: 'var(--app-surface)',
+          border: calendarBorder,
+          boxShadow: 'var(--app-shadow-sm)',
+        },
+      },
+    },
     week: {
       startDayOfWeek: 1,
       dayNames: ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'],
@@ -306,12 +345,19 @@ defineExpose({
 }
 
 .schedule-calendar :deep(.toastui-calendar-layout) {
+  background: var(--app-surface);
+  color: var(--app-text);
   border-color: color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
 }
 
 .schedule-calendar :deep(.toastui-calendar-day-name-item),
 .schedule-calendar :deep(.toastui-calendar-weekday-grid-date-decorator) {
   font-family: inherit;
+}
+
+.schedule-calendar
+  :deep(.toastui-calendar-grid-cell-date .toastui-calendar-weekday-grid-date.toastui-calendar-weekday-grid-date-decorator) {
+  background: var(--app-primary);
 }
 
 .schedule-calendar :deep(.toastui-calendar-timegrid-timezone) {

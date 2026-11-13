@@ -167,7 +167,7 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 .performance-page__filters :deep(.p-select) { width: 180px; }
 .performance-page__filters :deep(.p-datepicker) { width: 320px; }
 .performance-page__filters :deep(.p-datepicker-input) { width: 100%; }
-.performance-page__error { padding: 12px 14px; border: 1px solid var(--color-danger-200); border-radius: var(--app-radius); background: var(--color-danger-50); color: var(--app-danger-strong); font-size: .86rem; }
+.performance-page__error { padding: 12px 14px; border: 1px solid var(--color-danger-200); border-radius: var(--app-radius); background: var(--app-danger-bg); color: var(--app-danger-strong); font-size: .86rem; }
 .performance-page__date { display: flex; align-items: center; gap: 6px; margin: -8px 0 -2px; color: var(--app-text-muted); font-size: .82rem; font-weight: 650; text-transform: capitalize; }
 .performance-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .performance-metrics article, .performance-card { border: 1px solid var(--app-border); border-radius: var(--app-radius-lg); background: var(--app-surface); box-shadow: 0 8px 24px rgba(30, 41, 59, .035); }
@@ -175,10 +175,10 @@ const animatedShortagesCut = useAnimatedNumber(computed(() => statistics.value.s
 .performance-metrics small { display: block; color: var(--app-text-muted); font-size: .78rem; }
 .performance-metrics strong { display: block; margin-top: 4px; color: #17233d; font-size: 1.28rem; letter-spacing: -.025em; }
 .performance-metrics__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--app-radius-md); }
-.performance-metrics__icon--primary { background: var(--color-primary-50); color: var(--app-primary); }
-.performance-metrics__icon--amber { background: #fff7ea; color: var(--app-warning); }
-.performance-metrics__icon--blue { background: #eef7ff; color: var(--app-info); }
-.performance-metrics__icon--green { background: #effaf5; color: var(--app-success); }
+.performance-metrics__icon--primary { background: var(--app-primary-bg); color: var(--app-primary); }
+.performance-metrics__icon--amber { background: var(--app-warning-bg); color: var(--app-warning); }
+.performance-metrics__icon--blue { background: var(--app-info-bg); color: var(--app-info); }
+.performance-metrics__icon--green { background: var(--app-success-bg); color: var(--app-success); }
 .performance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .performance-card { min-width: 0; padding: 20px; }
 .performance-card__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }

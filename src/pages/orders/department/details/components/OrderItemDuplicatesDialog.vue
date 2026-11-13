@@ -89,7 +89,7 @@ const totalQuantity = computed(() =>
   display: grid;
   place-items: center;
   border-radius: var(--app-radius);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 
@@ -136,7 +136,7 @@ const totalQuantity = computed(() =>
   padding: 13px 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-item-duplicates-dialog__list article > div {
@@ -152,7 +152,7 @@ const totalQuantity = computed(() =>
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--app-radius);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.875rem;
   font-weight: 850;

@@ -222,10 +222,10 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   padding: 18px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
-.statuses-metrics svg { color: #6b778c; }
-.statuses-metrics span { color: #6b778c; font-size: .84rem; }
+.statuses-metrics svg { color: var(--app-text-muted); }
+.statuses-metrics span { color: var(--app-text-muted); font-size: .84rem; }
 .statuses-metrics strong { grid-column: 2; font-size: 1.5rem; }
 .statuses-metrics__accent {
   border-color: var(--color-primary-100) !important;
@@ -239,19 +239,19 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   container-type: inline-size;
 }
 .statuses-workspace__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; border-bottom: 1px solid var(--app-border); }
 .statuses-workspace h2 { margin: 0 0 4px; font-size: 1rem; }
-.statuses-workspace__toolbar span { color: #6b778c; font-size: .86rem; }
+.statuses-workspace__toolbar span { color: var(--app-text-muted); font-size: .86rem; }
 .statuses-search { position: relative; flex-shrink: 0; width: min(320px, 100%); }
 .statuses-search > svg { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: #8a96a8; pointer-events: none; }
 .statuses-search :deep(.p-inputtext) { width: 100%; padding-left: 38px; }
 .statuses-state { min-height: 220px; display: grid; place-items: center; color: var(--app-text-muted); font-size: .86rem; font-weight: 650; text-align: center; }
 .statuses-groups { display: grid; gap: 16px; padding: 18px; background: var(--app-bg); }
 
-.status-scope { overflow: hidden; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--color-white); }
+.status-scope { overflow: hidden; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); background: var(--app-surface); }
 .status-scope__header {
   width: 100%;
   display: flex;
@@ -259,12 +259,12 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   gap: 14px;
   padding: 16px;
   border: 0;
-  background: #fbfcfe;
+  background: var(--app-bg);
   color: inherit;
   cursor: pointer;
   text-align: left;
 }
-.status-scope__header:hover { background: #f5f8fc; }
+.status-scope__header:hover { background: var(--app-bg); }
 .status-scope__header-main, .status-scope__header-meta { display: flex; align-items: center; }
 .status-scope__header-main { gap: 8px; min-width: 0; font-size: .94rem; }
 .status-scope__header-meta { margin-left: auto; }
@@ -283,8 +283,8 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   gap: 16px;
   min-height: 54px;
   padding: 10px 16px;
-  background: #f3f6fa;
-  color: #52627a;
+  background: var(--app-surface-muted);
+  color: var(--app-text-soft);
   font-size: .8rem;
   font-weight: 750;
 }
@@ -308,17 +308,17 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   text-align: left;
   cursor: pointer;
 }
-.status-department__toggle:hover { background: #eaf0f7; }
-.status-department__empty { padding: 24px 16px; color: #8491a5; font-size: .8rem; }
+.status-department__toggle:hover { background: var(--app-surface-muted); }
+.status-department__empty { padding: 24px 16px; color: var(--app-text-muted); font-size: .8rem; }
 
 .status-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
-.status-table th { padding: 10px 16px; background: #fbfcfe; color: #738198; font-size: .68rem; font-weight: 650; }
-.status-table td { padding: 14px 16px; border-top: 1px solid #edf1f5; vertical-align: middle; }
-.status-table tbody tr:hover { background: #fbfcfe; }
+.status-table th { padding: 10px 16px; background: var(--app-bg); color: #738198; font-size: .68rem; font-weight: 650; }
+.status-table td { padding: 14px 16px; border-top: 1px solid var(--app-border); vertical-align: middle; }
+.status-table tbody tr:hover { background: var(--app-bg); }
 .status-table__order { width: 84px; text-align: center; }
 .status-table__properties { width: 36%; }
 .status-table__actions { width: 108px; text-align: right; }
-.status-order { display: inline-flex; min-width: 32px; justify-content: center; padding: 5px 6px; border: 1px solid #e7edf4; border-radius: var(--app-radius-sm); background: #f8fafc; color: #52627a; font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.status-order { display: inline-flex; min-width: 32px; justify-content: center; padding: 5px 6px; border: 1px solid #e7edf4; border-radius: var(--app-radius-sm); background: #f8fafc; color: var(--app-text-soft); font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .status-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .status-identity__dot { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--status-color, #94a3b8); box-shadow: 0 0 0 4px var(--status-color-muted, #f1f5f9); }
 .status-identity__name { display: grid; gap: 5px; min-width: 0; }
@@ -335,7 +335,7 @@ const expandedDepartmentValues = ref<Record<string, string[]>>({})
   .status-scope__header-meta { display: none; }
   .status-table, .status-table tbody { display: block; }
   .status-table thead { display: none; }
-  .status-table tbody tr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 14px 12px; border-top: 1px solid #edf1f5; }
+  .status-table tbody tr { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 14px 12px; border-top: 1px solid var(--app-border); }
   .status-table td { width: auto; padding: 0; border: 0; }
   .status-table__order { grid-column: 1; grid-row: 1; }
   .status-table__status { grid-column: 2; grid-row: 1; }

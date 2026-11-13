@@ -348,7 +348,7 @@ function getMessageTime(message: ChatOrderMessage): string {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -387,7 +387,7 @@ function getMessageTime(message: ChatOrderMessage): string {
   padding: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-chat-dialog__state {
@@ -427,7 +427,7 @@ function getMessageTime(message: ChatOrderMessage): string {
   grid-column: 1;
   grid-row: 1;
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
 }
 
 .order-chat-message__avatar {
@@ -445,7 +445,7 @@ function getMessageTime(message: ChatOrderMessage): string {
   padding: 10px 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary-900) 6%, transparent);
 }
 
@@ -492,8 +492,8 @@ function getMessageTime(message: ChatOrderMessage): string {
 
 .order-chat-dialog__typing { align-self: flex-start; display: flex; align-items: center; gap: 8px; margin-top: auto; min-height: 34px; color: var(--app-text-muted); font-size: .8rem; font-weight: 750; animation: typing-enter .22s ease-out; }
 .order-chat-dialog__typing-avatars { display: flex; padding-left: 4px; }
-.order-chat-dialog__typing-avatar { width: 29px; height: 29px; margin-left: -7px; border: 2px solid var(--color-neutral-50); border-radius: 50%; background: var(--color-primary-50); color: var(--app-primary); font-size: .68rem; font-weight: 900; }
-.order-chat-dialog__typing-bubble { display: flex; align-items: center; gap: 4px; min-width: 46px; padding: 10px 11px; border: 1px solid var(--app-border); border-radius: 14px 14px 14px 4px; background: var(--color-white); box-shadow: 0 7px 18px color-mix(in srgb, var(--color-primary-900) 8%, transparent); }
+.order-chat-dialog__typing-avatar { width: 29px; height: 29px; margin-left: -7px; border: 2px solid var(--color-neutral-50); border-radius: 50%; background: var(--app-primary-bg); color: var(--app-primary); font-size: .68rem; font-weight: 900; }
+.order-chat-dialog__typing-bubble { display: flex; align-items: center; gap: 4px; min-width: 46px; padding: 10px 11px; border: 1px solid var(--app-border); border-radius: 14px 14px 14px 4px; background: var(--app-surface); box-shadow: 0 7px 18px color-mix(in srgb, var(--color-primary-900) 8%, transparent); }
 .order-chat-dialog__typing-bubble i { width: 5px; height: 5px; border-radius: 50%; background: var(--app-primary); opacity: .7; animation: typing-dot .9s ease-in-out infinite; }
 .order-chat-dialog__typing-bubble i:nth-child(2) { animation-delay: .12s; }
 .order-chat-dialog__typing-bubble i:nth-child(3) { animation-delay: .24s; }

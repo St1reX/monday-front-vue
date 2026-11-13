@@ -37,7 +37,7 @@ function buildPrintDocument({ order, items, pallets }: PrintOrderItemsInput): st
         <title>${escapeHtml(orderName)} — pozycje</title>
         <style>
           * { box-sizing: border-box; }
-          body { margin: 24px; color: ${readCssColor('--app-text-heading')}; font-family: Arial, sans-serif; }
+          body { margin: 24px; color: ${readCssColor('--app-print-text')}; font-family: Arial, sans-serif; }
           h1 { margin: 0 0 6px; font-size: 22px; }
           .meta { margin: 0 0 20px; color: #5b6475; font-size: 13px; }
           table { width: 100%; border-collapse: collapse; }

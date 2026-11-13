@@ -31,6 +31,20 @@ export const MondayPrimeVuePreset = definePreset(Aura, {
           focusColor: '{primary.950}',
         },
       },
+      dark: {
+        primary: {
+          color: 'var(--app-primary)',
+          contrastColor: 'var(--app-on-primary)',
+          hoverColor: 'var(--app-primary-hover)',
+          activeColor: '{primary.100}',
+        },
+        highlight: {
+          background: 'var(--app-primary-bg)',
+          focusBackground: 'var(--app-surface-tinted)',
+          color: 'var(--app-primary)',
+          focusColor: 'var(--app-primary-hover)',
+        },
+      },
     },
   },
 })

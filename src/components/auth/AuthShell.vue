@@ -333,7 +333,7 @@ function updateGradientPosition(event: MouseEvent): void {
   background:
     radial-gradient(circle at var(--cursor-x) var(--cursor-y), color-mix(in srgb, var(--color-danger-500) 14%, transparent), transparent 24rem),
     radial-gradient(circle at calc(100% - var(--cursor-x)) calc(100% - var(--cursor-y)), color-mix(in srgb, var(--color-primary-900) 22%, transparent), transparent 22rem),
-    linear-gradient(145deg, var(--color-neutral-200) 0%, var(--color-neutral-50) 42%, var(--color-neutral-300) 100%);
+    linear-gradient(145deg, var(--app-border) 0%, var(--app-bg) 42%, var(--app-border-strong) 100%);
 }
 
 .auth-content::before {
@@ -353,14 +353,14 @@ function updateGradientPosition(event: MouseEvent): void {
   width: min(100%, 460px);
   margin: 0 auto;
   padding: 34px;
-  border: 1px solid color-mix(in srgb, var(--color-white) 46%, transparent);
+  border: 1px solid color-mix(in srgb, var(--app-surface) 46%, transparent);
   border-radius: var(--app-radius-md);
   background:
-    linear-gradient(145deg, color-mix(in srgb, var(--color-white) 82%, transparent), color-mix(in srgb, var(--color-neutral-100) 72%, transparent)),
-    radial-gradient(circle at var(--cursor-x) var(--cursor-y), color-mix(in srgb, var(--color-white) 96%, transparent), transparent 18rem);
+    linear-gradient(145deg, color-mix(in srgb, var(--app-surface) 82%, transparent), color-mix(in srgb, var(--app-surface-muted) 72%, transparent)),
+    radial-gradient(circle at var(--cursor-x) var(--cursor-y), color-mix(in srgb, var(--app-surface) 96%, transparent), transparent 18rem);
   box-shadow:
     0 24px 70px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 color-mix(in srgb, var(--color-white) 76%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--app-surface) 76%, transparent);
   backdrop-filter: blur(24px);
 }
 
@@ -369,7 +369,7 @@ function updateGradientPosition(event: MouseEvent): void {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-white) 56%, transparent), transparent 42%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--app-surface) 56%, transparent), transparent 42%);
   pointer-events: none;
 }
 

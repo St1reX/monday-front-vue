@@ -380,7 +380,7 @@ const engagement = computed(() =>
 .announcements-admin__header span {
   display: block;
   margin-top: 7px;
-  color: #68778f;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
 }
 .announcements-admin__overview {
@@ -397,7 +397,7 @@ const engagement = computed(() =>
   padding: 16px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .announcement-overview-card--accent {
   background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600));
@@ -411,11 +411,11 @@ const engagement = computed(() =>
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: #edf1ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .announcement-overview-card__icon.is-danger {
-  background: #fff0f1;
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 .announcement-overview-card--accent .announcement-overview-card__icon {
@@ -424,7 +424,7 @@ const engagement = computed(() =>
 }
 .announcement-overview-card small,
 .announcement-overview-card em {
-  color: #738098;
+  color: var(--app-text-muted);
   font-size: 0.76rem;
   font-style: normal;
 }
@@ -445,7 +445,7 @@ const engagement = computed(() =>
   grid-template-columns: minmax(250px, 0.72fr) minmax(360px, 1.3fr) minmax(245px, 0.72fr);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   align-items: stretch;
   overflow: hidden;
 }
@@ -488,20 +488,20 @@ const engagement = computed(() =>
   align-items: start;
   padding: 14px;
   border: 0;
-  border-bottom: 1px solid #eef1f5;
-  background: var(--color-white);
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
   text-align: left;
   cursor: pointer;
 }
 .announcement-item:hover,
 .announcement-item.is-selected {
-  background: #f4f6ff;
+  background: var(--app-primary-bg);
 }
 .announcement-item.is-selected {
   box-shadow: inset 3px 0 0 var(--app-primary);
 }
 .announcement-item__date {
-  color: #8491a5;
+  color: var(--app-text-muted);
   font-size: 0.74rem;
   font-weight: 800;
 }
@@ -512,7 +512,7 @@ const engagement = computed(() =>
 }
 .announcement-item strong {
   overflow: hidden;
-  color: #1c2941;
+  color: var(--app-text-heading);
   font-size: 0.88rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -580,7 +580,7 @@ const engagement = computed(() =>
   border-bottom: 1px solid var(--app-border);
 }
 .announcement-reader__header span {
-  color: #7c899e;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -625,7 +625,7 @@ const engagement = computed(() =>
   min-height: 0;
   padding: 18px;
   border-left: 1px solid var(--app-border);
-  background: #fbfcfe;
+  background: var(--app-bg);
 }
 .announcement-insights__heading {
   display: flex;
@@ -634,7 +634,7 @@ const engagement = computed(() =>
 }
 .announcement-insights__heading span,
 .announcement-history small {
-  color: #7c899e;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 750;
 }
@@ -676,16 +676,16 @@ const engagement = computed(() =>
 .announcement-history {
   margin-top: 16px;
   padding: 13px;
-  border: 1px solid #e5eaf2;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .announcement-audience {
   margin-top: 16px;
   padding: 13px;
-  border: 1px solid #e5eaf2;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .announcement-history__heading {
   display: flex;
@@ -706,7 +706,7 @@ const engagement = computed(() =>
 }
 .announcement-history p {
   margin: 24px 0 8px;
-  color: #8490a3;
+  color: var(--app-text-muted);
   font-size: 0.78rem;
   text-align: center;
 }
@@ -735,12 +735,12 @@ const engagement = computed(() =>
   height: 25px;
   overflow: hidden;
   border-radius: 50%;
-  background: #e8edff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.66rem;
 }
 .announcement-audience li > small {
-  color: #8490a3;
+  color: var(--app-text-muted);
   font-size: 0.68rem;
   font-weight: 700;
 }
@@ -770,7 +770,7 @@ const engagement = computed(() =>
   font-weight: 800;
 }
 .announcements-form label > small {
-  color: #7c899e;
+  color: var(--app-text-muted);
   font-size: 0.76rem;
 }
 .announcements-form > div:last-child {
@@ -801,7 +801,7 @@ const engagement = computed(() =>
 .announcement-recipients-dialog__table {
   max-height: min(520px, 58vh);
   overflow: auto;
-  border: 1px solid #e5eaf2;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
 }
 .announcement-recipients-dialog__table > div {
@@ -810,8 +810,8 @@ const engagement = computed(() =>
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  border-bottom: 1px solid #edf0f5;
-  color: #738098;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text-muted);
   font-size: 0.78rem;
 }
 .announcement-recipients-dialog__table > div:last-child {
@@ -828,7 +828,7 @@ const engagement = computed(() =>
   height: 28px;
   overflow: hidden;
   border-radius: 50%;
-  background: #e8edff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.7rem;
 }

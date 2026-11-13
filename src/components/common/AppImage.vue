@@ -109,7 +109,7 @@ watch(
 .app-image__placeholder {
   display: grid;
   place-items: center;
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
 }
 

@@ -23,7 +23,7 @@
 }
 .drivers-card {
   min-width: 0;
-  background: var(--color-white);
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   overflow: hidden;

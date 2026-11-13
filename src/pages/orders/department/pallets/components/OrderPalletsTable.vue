@@ -199,7 +199,7 @@ function isPalletOwner(pallet: Pallet): boolean {
 .order-pallets-workspace__panel {
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 
@@ -242,7 +242,7 @@ function isPalletOwner(pallet: Pallet): boolean {
   height: 30px;
   place-items: center;
   border-radius: var(--app-radius-pill);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.8rem;
   font-weight: 900;
@@ -278,7 +278,7 @@ function isPalletOwner(pallet: Pallet): boolean {
 .order-pallets-workspace__list button:hover,
 .order-pallets-workspace__list button.is-active {
   border-color: color-mix(in srgb, var(--app-primary) 25%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
 }
 
 .order-pallets-workspace__pallet-icon {
@@ -287,13 +287,13 @@ function isPalletOwner(pallet: Pallet): boolean {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-100);
+  background: var(--app-surface-muted);
   color: var(--app-text-muted);
 }
 
 .order-pallets-workspace__list button.is-active .order-pallets-workspace__pallet-icon {
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
 }
 
 .order-pallets-workspace__pallet-info {
@@ -341,7 +341,7 @@ function isPalletOwner(pallet: Pallet): boolean {
   padding: 4px 8px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 18%, transparent);
   border-radius: var(--app-radius-pill);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.72rem;
   font-weight: 850;
@@ -360,14 +360,14 @@ function isPalletOwner(pallet: Pallet): boolean {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   border-bottom: 1px solid var(--color-neutral-100);
-  background: var(--color-neutral-100);
+  background: var(--app-surface-muted);
 }
 
 .order-pallets-workspace__stats article {
   display: grid;
   gap: 4px;
   padding: 15px;
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .order-pallets-workspace__stats strong {

@@ -59,7 +59,7 @@ watch(
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 </style>

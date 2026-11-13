@@ -262,7 +262,7 @@ const {
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -396,7 +396,7 @@ const {
 .announcements-page__stats-table th {
   position: sticky;
   top: 0;
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-weight: 900;
 }

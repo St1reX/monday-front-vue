@@ -79,7 +79,7 @@ function getTotalUnread(): number {
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -107,7 +107,7 @@ function getTotalUnread(): number {
 .project-status-sidebar__item:hover,
 .project-status-sidebar__item.is-active {
   border-color: color-mix(in srgb, var(--color-primary-900) 18%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -144,7 +144,7 @@ function getTotalUnread(): number {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius-pill);
-  background: var(--color-neutral-100);
+  background: var(--app-surface-muted);
   color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 950;

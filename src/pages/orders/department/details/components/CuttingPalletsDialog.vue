@@ -320,7 +320,7 @@ function printActivePallet(): void {
       <td>${item.quantity} szt.</td>
     </tr>
   `).join('')
-  printWindow.document.write(`<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>${escapeHtml(activePallet.value.name)}</title><style>body{font-family:Arial,sans-serif;color:${readCssColor('--app-text-heading')};padding:28px}h1{font-size:22px;margin:0 0 6px}p{color:#5b6475;margin:0 0 24px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #dfe4ec}th{font-size:12px;text-transform:uppercase;color:#5b6475}</style></head><body><h1>${escapeHtml(activePallet.value.name)}</h1><p>${escapeHtml(props.order?.name || `Zamówienie #${props.order?.id ?? ''}`)} · ${palletItems.value.length} pozycji</p><table><thead><tr><th>#</th><th>SKU</th><th>Model</th><th>Ilość</th></tr></thead><tbody>${rows}</tbody></table></body></html>`)
+  printWindow.document.write(`<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>${escapeHtml(activePallet.value.name)}</title><style>body{font-family:Arial,sans-serif;color:${readCssColor('--app-print-text')};padding:28px}h1{font-size:22px;margin:0 0 6px}p{color:#5b6475;margin:0 0 24px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #dfe4ec}th{font-size:12px;text-transform:uppercase;color:#5b6475}</style></head><body><h1>${escapeHtml(activePallet.value.name)}</h1><p>${escapeHtml(props.order?.name || `Zamówienie #${props.order?.id ?? ''}`)} · ${palletItems.value.length} pozycji</p><table><thead><tr><th>#</th><th>SKU</th><th>Model</th><th>Ilość</th></tr></thead><tbody>${rows}</tbody></table></body></html>`)
   printWindow.document.close()
   printWindow.focus()
   printWindow.print()
@@ -490,16 +490,16 @@ function printActivePallet(): void {
 <style scoped>
 :global(.cutting-pallets-dialog.p-dialog) { border-radius: 0; }
 :global(.cutting-pallets-dialog .p-dialog-header) { padding: 14px 22px; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); }
-:global(.cutting-pallets-dialog .p-dialog-content) { height: calc(100dvh - 71px); padding: 0; overflow: hidden; background: var(--color-neutral-50); }
+:global(.cutting-pallets-dialog .p-dialog-content) { height: calc(100dvh - 71px); padding: 0; overflow: hidden; background: var(--app-bg); }
 .cutting-pallets-dialog__header { display: flex; align-items: center; gap: 10px; }
-.cutting-pallets-dialog__header > span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--app-radius-md); color: var(--color-white); background: var(--app-primary); }
+.cutting-pallets-dialog__header > span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--app-radius-md); color: var(--app-on-primary); background: var(--app-primary); }
 .cutting-pallets-dialog__header div { display: grid; gap: 2px; }
 .cutting-pallets-dialog__header strong { color: var(--app-text); font-weight: 900; }
 .cutting-pallets-dialog__header small, .cutting-pallets-dialog small { color: var(--app-text-muted); font-weight: 700; }
 .cutting-pallets-dialog__content { height: 100%; min-width: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
 .cutting-pallets-dialog__loading, .cutting-pallets-dialog__blank { grid-column: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--app-text-muted); text-align: center; }
 .cutting-pallets-dialog__blank strong { color: var(--app-text); font-size: 1.05rem; }
-.cutting-pallets-dialog__sidebar { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 18px; border-right: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); background: var(--color-white); }
+.cutting-pallets-dialog__sidebar { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 18px; border-right: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); background: var(--app-surface); }
 .cutting-pallets-dialog__sidebar-head, .cutting-pallets-dialog__workspace-head, .cutting-pallets-dialog__list-panel header, .cutting-pallets-dialog__item, .cutting-pallets-dialog__item-actions { display: flex; align-items: center; }
 .cutting-pallets-dialog__sidebar-head, .cutting-pallets-dialog__workspace-head, .cutting-pallets-dialog__list-panel header { justify-content: space-between; gap: 12px; }
 .cutting-pallets-dialog__sidebar-head div, .cutting-pallets-dialog__list-panel header div { display: grid; gap: 3px; }
@@ -515,7 +515,7 @@ function printActivePallet(): void {
   scrollbar-gutter: stable;
 }
 .cutting-pallets-dialog__pallet { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 8px 11px 12px; border: 1px solid transparent; border-radius: var(--app-radius-md); color: var(--app-text); background: transparent; text-align: left; cursor: pointer; }
-.cutting-pallets-dialog__pallet:hover, .cutting-pallets-dialog__pallet.is-active { border-color: color-mix(in srgb, var(--app-primary) 18%, transparent); background: var(--color-primary-50); }
+.cutting-pallets-dialog__pallet:hover, .cutting-pallets-dialog__pallet.is-active { border-color: color-mix(in srgb, var(--app-primary) 18%, transparent); background: var(--app-primary-bg); }
 .cutting-pallets-dialog__pallet > span { min-width: 0; display: grid; gap: 4px; }
 .cutting-pallets-dialog__pallet strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; font-weight: 850; }
 .cutting-pallets-dialog__empty-side { display: grid; justify-items: center; gap: 9px; padding: 34px 12px; color: var(--app-text-muted); text-align: center; font-size: .86rem; font-weight: 700; }
@@ -523,10 +523,10 @@ function printActivePallet(): void {
 .cutting-pallets-dialog__workspace-head > div { display: grid; gap: 3px; }
 .cutting-pallets-dialog__workspace-head span { color: var(--app-text-muted); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .cutting-pallets-dialog__workspace-head h2 { margin: 0; color: var(--app-text); font-size: 1.2rem; font-weight: 950; }
-.cutting-pallets-dialog__search { width: min(420px, 100%); display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 25%, transparent); border-radius: var(--app-radius-md); background: var(--color-white); color: var(--app-text-muted); }
+.cutting-pallets-dialog__search { width: min(420px, 100%); display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 25%, transparent); border-radius: var(--app-radius-md); background: var(--app-surface); color: var(--app-text-muted); }
 .cutting-pallets-dialog__search :deep(.p-inputtext) { width: 100%; border: 0; box-shadow: none; }
 .cutting-pallets-dialog__lists { min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cutting-pallets-dialog__list-panel { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); border-radius: var(--app-radius-lg); background: var(--color-white); box-shadow: 0 12px 30px color-mix(in srgb, var(--app-primary) 5%, transparent); }
+.cutting-pallets-dialog__list-panel { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); border-radius: var(--app-radius-lg); background: var(--app-surface); box-shadow: 0 12px 30px color-mix(in srgb, var(--app-primary) 5%, transparent); }
 .cutting-pallets-dialog__list-panel header { padding: 14px 16px; border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent); color: var(--app-primary); }
 .cutting-pallets-dialog__list-panel.is-target header { color: #16805c; }
 .cutting-pallets-dialog__items { min-height: 0; overflow: auto; padding: 8px; }

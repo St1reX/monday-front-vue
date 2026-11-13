@@ -40,20 +40,33 @@
   --app-bg: var(--color-neutral-50);
   --app-surface: var(--color-white);
   --app-surface-muted: var(--color-neutral-100);
+  --app-surface-tinted: #f7faff;
   --app-text: var(--color-neutral-950);
   --app-text-heading: #172033;
   --app-text-soft: var(--color-neutral-700);
   --app-text-muted: var(--color-neutral-600);
   --app-border: var(--color-neutral-200);
+  --app-border-strong: var(--color-neutral-300);
   --app-primary: var(--color-primary-900);
   --app-primary-hover: var(--color-primary-800);
+  --app-primary-bg: var(--color-primary-50);
+  --app-on-primary: var(--color-white);
+  --app-accent-gradient: linear-gradient(135deg, #172b85, #4356bd);
   --app-info: #3285d4;
+  --app-info-bg: #eef7ff;
   --app-success: #2d9a71;
+  --app-success-strong: #166534;
+  --app-success-bg: #f0fdf4;
+  --app-success-border: #bbf7d0;
   --app-warning: #c9821a;
   --app-warning-strong: #9a3412;
   --app-warning-bg: #fffbeb;
+  --app-warning-border: #fde68a;
   --app-danger: var(--color-danger-500);
   --app-danger-strong: var(--color-danger-700);
+  --app-danger-bg: var(--color-danger-50);
+  --app-danger-border: var(--color-danger-200);
+  --app-on-danger: var(--color-white);
   --app-default-entity-color: #64748b;
   --app-radius-sm: 6px;
   --app-radius-md: 8px;
@@ -66,4 +79,54 @@
   --app-shadow-sm: 0 8px 20px rgb(15 23 42 / 5%);
   --app-shadow-md: 0 16px 42px rgba(18, 31, 104, 0.08);
   --app-shadow-lg: 0 24px 58px rgba(18, 31, 104, 0.14);
+  --app-shadow-panel: 0 10px 24px rgb(15 23 42 / 5%);
+
+  --app-chart-grid: var(--color-neutral-100);
+  --app-chart-label: var(--color-neutral-500);
+  --app-chart-primary: var(--color-primary-900);
+  --app-chart-secondary: var(--color-primary-500);
+  --app-print-text: #172033;
+}
+
+:root.app-dark {
+  color-scheme: dark;
+
+  --app-bg: #11131a;
+  --app-surface: #191c25;
+  --app-surface-muted: #222634;
+  --app-surface-tinted: #202637;
+  --app-text: var(--color-neutral-100);
+  --app-text-heading: var(--color-white);
+  --app-text-soft: var(--color-neutral-200);
+  --app-text-muted: var(--color-neutral-400);
+  --app-border: #353a4b;
+  --app-border-strong: #535b72;
+  --app-primary: var(--color-primary-300);
+  --app-primary-hover: var(--color-primary-200);
+  --app-primary-bg: #262c49;
+  --app-on-primary: var(--color-primary-950);
+  --app-info: #83c5ff;
+  --app-info-bg: #182d41;
+  --app-success: #6ed5aa;
+  --app-success-strong: #91e3bc;
+  --app-success-bg: #163329;
+  --app-success-border: #32634f;
+  --app-warning: #f1b961;
+  --app-warning-strong: #ffd08a;
+  --app-warning-bg: #372a1b;
+  --app-warning-border: #70522c;
+  --app-danger: var(--color-danger-400);
+  --app-danger-strong: var(--color-danger-200);
+  --app-danger-bg: #3a2128;
+  --app-danger-border: #713944;
+  --app-on-danger: var(--color-danger-950);
+  --app-shadow-sm: 0 8px 20px rgb(0 0 0 / 20%);
+  --app-shadow-md: 0 16px 42px rgb(0 0 0 / 28%);
+  --app-shadow-lg: 0 24px 58px rgb(0 0 0 / 36%);
+  --app-shadow-panel: 0 10px 24px rgb(0 0 0 / 22%);
+
+  --app-chart-grid: var(--app-border);
+  --app-chart-label: var(--app-text-muted);
+  --app-chart-primary: var(--color-primary-300);
+  --app-chart-secondary: var(--color-primary-400);
 }

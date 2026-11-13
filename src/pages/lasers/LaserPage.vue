@@ -264,7 +264,7 @@ function showSourceOptions(): void {
   padding: 12px 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-sm);
 }
 
@@ -275,7 +275,7 @@ function showSourceOptions(): void {
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -326,7 +326,7 @@ function showSourceOptions(): void {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-pill);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.76rem;
 }

@@ -340,7 +340,7 @@ async function createOrder(): Promise<void> {
   padding: 13px 15px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 16%, var(--app-border));
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-primary) 5%, var(--color-white));
+  background: color-mix(in srgb, var(--app-primary) 5%, var(--app-surface));
   color: var(--app-text-soft);
   font-weight: 650;
   line-height: 1.5;
@@ -351,7 +351,7 @@ async function createOrder(): Promise<void> {
   padding: 18px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 7px 18px rgba(15, 23, 42, 0.035);
 }
 .warehouse-import-dialog h3 {
@@ -371,7 +371,7 @@ async function createOrder(): Promise<void> {
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--app-primary) 16%, var(--app-border));
   border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-primary) 4%, var(--color-white));
+  background: color-mix(in srgb, var(--app-primary) 4%, var(--app-surface));
 }
 .warehouse-import-dialog__mapping-header {
   display: flex;
@@ -456,7 +456,7 @@ async function createOrder(): Promise<void> {
   padding: 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.84rem;
 }
@@ -482,7 +482,7 @@ async function createOrder(): Promise<void> {
   gap: 8px;
   padding: 12px;
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-soft);
   font-size: 0.8rem;
 }
@@ -495,7 +495,7 @@ async function createOrder(): Promise<void> {
   padding: 14px;
   border: 1px dashed var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.84rem;
   font-weight: 650;
@@ -505,7 +505,7 @@ async function createOrder(): Promise<void> {
 .warehouse-import-dialog__file-drop:hover,
 .warehouse-import-dialog__file-drop.is-drag-active {
   border-color: var(--app-primary);
-  background: color-mix(in srgb, var(--app-primary) 7%, var(--color-white));
+  background: color-mix(in srgb, var(--app-primary) 7%, var(--app-surface));
 }
 .warehouse-import-dialog__file-drop input {
   display: none;
@@ -556,10 +556,10 @@ async function createOrder(): Promise<void> {
   border-color: var(--app-primary) !important;
   background: var(--app-primary) !important;
   box-shadow: 0 5px 14px color-mix(in srgb, var(--app-primary) 28%, transparent);
-  color: var(--color-white) !important;
+  color: var(--app-on-primary) !important;
 }
 .warehouse-import-dialog__validate-button:disabled {
-  border-color: #cbd5e1 !important;
+  border-color: var(--app-border-strong) !important;
   background: var(--app-border) !important;
   color: var(--app-default-entity-color) !important;
   cursor: not-allowed;

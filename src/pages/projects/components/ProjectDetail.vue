@@ -339,7 +339,7 @@ function openGallery(commentId: number): void {
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -419,7 +419,7 @@ function openGallery(commentId: number): void {
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .project-detail__meta-grid span {
@@ -460,7 +460,7 @@ function openGallery(commentId: number): void {
   display: inline-grid;
   place-items: center;
   border-radius: var(--app-radius-pill);
-  background: var(--color-neutral-100);
+  background: var(--app-surface-muted);
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 950;
@@ -474,7 +474,7 @@ function openGallery(commentId: number): void {
   padding: 4px 9px 4px 4px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-soft);
   font-size: 0.82rem;
   font-weight: 850;
@@ -505,7 +505,7 @@ function openGallery(commentId: number): void {
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .project-detail__comment-meta {
@@ -595,7 +595,7 @@ function openGallery(commentId: number): void {
   padding: 6px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .project-detail__comment-actions {

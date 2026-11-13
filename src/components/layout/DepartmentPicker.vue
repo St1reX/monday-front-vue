@@ -88,7 +88,7 @@ function showDepartmentOptions(): void {
   padding: 12px 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-sm);
 }
 
@@ -99,7 +99,7 @@ function showDepartmentOptions(): void {
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -150,7 +150,7 @@ function showDepartmentOptions(): void {
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-weight: 950;
 }

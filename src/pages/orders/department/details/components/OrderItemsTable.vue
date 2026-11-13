@@ -344,7 +344,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
 .order-items-table :deep(.p-datatable-header-cell) {
   padding: 9px 10px;
   border-bottom: 1px solid var(--app-border);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
   color: var(--app-text-muted);
   font-size: 0.72rem;
   font-weight: 950;

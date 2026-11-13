@@ -66,7 +66,7 @@ function formatNotificationTime(createdAt: string): string {
 <style scoped>
 :global(.notifications-drawer) { width: min(520px, 100vw) !important; max-width: 100vw !important; }
 .notifications-drawer__header { display: flex; align-items: center; gap: 11px; }
-.notifications-drawer__header > span, .notifications-drawer__empty > span { display: grid; place-items: center; border-radius: var(--app-radius-md); background: var(--color-primary-50); color: var(--app-primary); }
+.notifications-drawer__header > span, .notifications-drawer__empty > span { display: grid; place-items: center; border-radius: var(--app-radius-md); background: var(--app-primary-bg); color: var(--app-primary); }
 .notifications-drawer__header > span { width: 40px; height: 40px; }
 .notifications-drawer__header strong, .notifications-drawer__header small { display: block; }
 .notifications-drawer__header strong { color: var(--app-text); font-size: 1rem; font-weight: 950; }
@@ -77,7 +77,7 @@ function formatNotificationTime(createdAt: string): string {
 .notifications-drawer__toolbar strong { color: var(--app-text-soft); font-size: .8rem; font-weight: 850; }
 .notifications-drawer__toolbar :deep(.p-button) { justify-content: center; }
 .notifications-drawer__list { display: grid; align-content: start; gap: 10px; }
-.notifications-drawer__item { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 11px; overflow: hidden; padding: 14px; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); border-radius: var(--app-radius-lg); background: linear-gradient(135deg, color-mix(in srgb, var(--color-white) 98%, transparent), color-mix(in srgb, var(--color-neutral-50) 84%, transparent)); color: var(--app-text); cursor: pointer; text-align: left; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.notifications-drawer__item { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 11px; overflow: hidden; padding: 14px; border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent); border-radius: var(--app-radius-lg); background: linear-gradient(135deg, color-mix(in srgb, var(--app-surface) 98%, transparent), color-mix(in srgb, var(--app-bg) 84%, transparent)); color: var(--app-text); cursor: pointer; text-align: left; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .notifications-drawer__item::before { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--notification-color); content: ''; }
 .notifications-drawer__item:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--notification-color) 38%, transparent); box-shadow: 0 10px 22px color-mix(in srgb, var(--app-primary) 8%, transparent); }
 .notifications-drawer__item--info { --notification-color: var(--app-primary); }
@@ -90,7 +90,7 @@ function formatNotificationTime(createdAt: string): string {
 .notifications-drawer__item-content > span { display: -webkit-box; overflow: hidden; color: var(--app-text-soft); font-size: .83rem; line-height: 1.42; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .notifications-drawer__item-content small { color: var(--app-text-muted); font-size: .72rem; font-weight: 700; }
 .notifications-drawer__item-link { margin-top: 2px; color: var(--app-text-muted); }
-.notifications-drawer__empty { display: grid; place-items: center; align-content: center; gap: 10px; padding: 42px 22px; border: 1px dashed color-mix(in srgb, var(--color-neutral-500) 28%, transparent); border-radius: var(--app-radius-lg); background: linear-gradient(135deg, color-mix(in srgb, var(--app-primary) 4%, transparent), color-mix(in srgb, var(--color-white) 94%, transparent)); text-align: center; }
+.notifications-drawer__empty { display: grid; place-items: center; align-content: center; gap: 10px; padding: 42px 22px; border: 1px dashed color-mix(in srgb, var(--color-neutral-500) 28%, transparent); border-radius: var(--app-radius-lg); background: linear-gradient(135deg, color-mix(in srgb, var(--app-primary) 4%, transparent), color-mix(in srgb, var(--app-surface) 94%, transparent)); text-align: center; }
 .notifications-drawer__empty > span { width: 68px; height: 68px; border-radius: var(--app-radius-lg); }
 .notifications-drawer__empty strong { color: var(--app-text); font-size: 1rem; font-weight: 950; }
 .notifications-drawer__empty p { margin: 0; color: var(--app-text-muted); font-size: .86rem; font-weight: 650; line-height: 1.55; }

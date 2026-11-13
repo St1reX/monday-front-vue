@@ -533,8 +533,8 @@ function logoutFromNavigationDrawer(): void {
   background:
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--color-white) 86%, transparent),
-      color-mix(in srgb, var(--color-neutral-50) 72%, transparent)
+      color-mix(in srgb, var(--app-surface) 86%, transparent),
+      color-mix(in srgb, var(--app-bg) 72%, transparent)
     ),
     radial-gradient(
       circle at 10% 0%,
@@ -577,7 +577,7 @@ function logoutFromNavigationDrawer(): void {
   flex: 0 0 auto;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
   border-radius: var(--app-radius);
-  background: color-mix(in srgb, var(--color-white) 78%, transparent);
+  background: color-mix(in srgb, var(--app-surface) 78%, transparent);
   color: var(--app-text-soft);
   transition:
     transform 0.18s ease,
@@ -593,13 +593,13 @@ function logoutFromNavigationDrawer(): void {
 .app-header__control:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--app-primary) 28%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
 .app-header__control.is-active {
   border-color: color-mix(in srgb, var(--app-primary) 22%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -677,7 +677,7 @@ function logoutFromNavigationDrawer(): void {
 }
 
 .app-header__nav-item:not(.is-disabled):hover {
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -714,7 +714,7 @@ function logoutFromNavigationDrawer(): void {
   padding: 4px 10px 4px 5px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   border-radius: var(--app-radius);
-  background: color-mix(in srgb, var(--color-white) 72%, transparent);
+  background: color-mix(in srgb, var(--app-surface) 72%, transparent);
   text-decoration: none;
   transition:
     border-color 0.18s ease,
@@ -726,7 +726,7 @@ function logoutFromNavigationDrawer(): void {
 .app-header__user.is-active {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--app-primary) 24%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
 }
 
 .app-header__avatar {
@@ -754,7 +754,7 @@ function logoutFromNavigationDrawer(): void {
 
 .app-header__logout:hover {
   border-color: color-mix(in srgb, var(--app-danger) 24%, transparent);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 
@@ -773,7 +773,7 @@ function logoutFromNavigationDrawer(): void {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-lg);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -807,7 +807,7 @@ function logoutFromNavigationDrawer(): void {
   place-items: center;
   border-radius: var(--app-radius-md);
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
 }
 
 .app-navigation-drawer__header strong,
@@ -857,7 +857,7 @@ function logoutFromNavigationDrawer(): void {
 .app-navigation-drawer__item:not(.is-disabled):hover,
 .app-navigation-drawer__item.is-active {
   border-color: color-mix(in srgb, var(--app-primary) 14%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -914,7 +914,7 @@ function logoutFromNavigationDrawer(): void {
 .app-navigation-drawer__action:hover,
 .app-navigation-drawer__action.is-active {
   border-color: color-mix(in srgb, var(--app-primary) 14%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -964,7 +964,7 @@ function logoutFromNavigationDrawer(): void {
 
 .app-navigation-drawer__logout:hover {
   border-color: color-mix(in srgb, var(--app-danger) 20%, transparent);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 

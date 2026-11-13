@@ -532,7 +532,7 @@ function timeToMinutes(time: string): number {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 18px 48px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 
@@ -543,7 +543,7 @@ function timeToMinutes(time: string): number {
   align-items: center;
   padding: 18px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .schedule-page__toolbar-title {
@@ -560,7 +560,7 @@ function timeToMinutes(time: string): number {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -666,14 +666,14 @@ function timeToMinutes(time: string): number {
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--color-primary-900) 12%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .schedule-page__details-heading span {
   width: fit-content;
   padding: 5px 10px;
   border-radius: var(--app-radius-pill);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.82rem;
   font-weight: 900;

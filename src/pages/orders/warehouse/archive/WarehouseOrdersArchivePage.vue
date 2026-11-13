@@ -367,7 +367,7 @@ function changePage(event: { first: number; rows: number }): void {
   padding: 8px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: linear-gradient(180deg, #f8faff, var(--color-white));
+  background: linear-gradient(180deg, var(--app-surface-tinted), var(--app-surface));
   box-shadow: var(--app-shadow-md);
 }
 table {
@@ -396,7 +396,7 @@ tbody tr {
 tbody td {
   border-top: 1px solid var(--app-border);
   border-bottom: 1px solid var(--app-border);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text-muted);
   font-weight: 700;
 }
@@ -420,7 +420,7 @@ tbody tr:focus {
 tbody tr:hover td,
 tbody tr:focus td {
   border-color: color-mix(in srgb, var(--color-primary-900) 20%, transparent);
-  background: #fbfcff;
+  background: var(--app-bg);
 }
 td strong,
 td span {
@@ -441,9 +441,9 @@ td strong {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #e5eaf1;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
   color: var(--app-text-muted);
   font-size: 0.78rem;
@@ -506,7 +506,7 @@ td strong {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary) !important;
 }
 .warehouse-orders-archive-page__shortage-product {

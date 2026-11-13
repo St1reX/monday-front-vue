@@ -83,7 +83,7 @@ const emit = defineEmits<{
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-left: 4px solid transparent;
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
   cursor: pointer;
   text-align: left;
@@ -126,7 +126,7 @@ const emit = defineEmits<{
   display: inline-grid;
   place-items: center;
   border-radius: var(--app-radius-pill);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger-strong);
   font-size: 0.72rem;
   font-weight: 950;

@@ -268,7 +268,7 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   padding: 12px 14px;
   border: 1px solid var(--color-danger-200);
   border-radius: var(--app-radius);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger-strong);
   font-size: 0.86rem;
 }
@@ -317,19 +317,19 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   border-radius: var(--app-radius-md);
 }
 .statistics-metrics__icon--primary {
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .statistics-metrics__icon--blue {
-  background: #eef7ff;
+  background: var(--app-info-bg);
   color: var(--app-info);
 }
 .statistics-metrics__icon--green {
-  background: #effaf5;
+  background: var(--app-success-bg);
   color: var(--app-success);
 }
 .statistics-metrics__icon--amber {
-  background: #fff7ea;
+  background: var(--app-warning-bg);
   color: var(--app-warning);
 }
 .statistics-grid {
@@ -378,13 +378,13 @@ const animatedCompletedTodayQuantity = useAnimatedNumber(
   gap: 4px;
   padding: 5px 7px;
   border-radius: var(--app-radius-sm);
-  background: #effaf5;
+  background: var(--app-success-bg);
   color: #278764;
   font-size: 0.73rem;
   font-weight: 750;
 }
 .statistics-card__trend.is-negative {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 .statistics-chart {

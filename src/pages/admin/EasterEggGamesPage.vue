@@ -376,7 +376,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   border: 1px solid #d9e1ec;
   border-radius: var(--app-radius-sm);
   padding: 10px 14px;
-  background: var(--color-white);
+  background: var(--app-surface);
   color: #26364f;
   font: inherit;
   font-weight: 650;
@@ -409,7 +409,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   margin: 0 0 16px;
   padding: 12px 14px;
   border-radius: var(--app-radius-sm);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
   font-weight: 600;
 }
@@ -430,7 +430,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   padding: 18px;
   border: 1px solid #e0e6ef;
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -473,7 +473,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   line-height: 1.35;
 }
 .game-card__controls {
-  color: #516079;
+  color: var(--app-text-soft);
   font-weight: 600;
 }
 .game-player {
@@ -481,7 +481,7 @@ onBeforeUnmount(() => currentGame?.destroy())
   padding: 24px;
   border: 1px solid #dfe6f0;
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 18px 42px rgba(25, 70, 129, 0.09);
 }
 .game-player__header {

@@ -121,7 +121,7 @@ const statisticItems = computed(() => [
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .permissions-list {
   min-width: 0;
@@ -165,7 +165,7 @@ const statisticItems = computed(() => [
   padding: 0 10px;
   border: 1px solid #dde4ee;
   border-radius: var(--app-radius-sm);
-  color: #8491a5;
+  color: var(--app-text-muted);
 }
 .permissions-list__filters .p-inputtext {
   width: 100%;
@@ -240,7 +240,7 @@ const statisticItems = computed(() => [
 }
 .permissions-details .permission-module-tag--more.p-tag {
   border-color: #d8e0ec;
-  background: #eef3f9;
+  background: var(--app-surface-muted);
   color: #40536f;
 }
 .permissions-tags > span,
@@ -260,7 +260,7 @@ const statisticItems = computed(() => [
   gap: 9px;
   width: 100%;
   padding: 9px 11px;
-  color: #475569;
+  color: var(--app-text-soft);
   font-size: 0.82rem;
   text-decoration: none;
 }
@@ -282,7 +282,7 @@ const statisticItems = computed(() => [
   gap: 7px;
 }
 .permission-form label > span {
-  color: #475569;
+  color: var(--app-text-soft);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -307,7 +307,7 @@ const statisticItems = computed(() => [
   gap: 10px;
   min-height: 42px;
   padding: 8px 10px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--app-border);
 }
 .access-row:last-child {
   border-bottom: 0;

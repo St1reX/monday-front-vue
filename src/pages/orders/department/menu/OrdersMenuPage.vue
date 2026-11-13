@@ -290,7 +290,7 @@ const orderTypeOptions = [
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 16px 42px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 

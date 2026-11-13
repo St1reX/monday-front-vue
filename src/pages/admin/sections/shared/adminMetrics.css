@@ -12,13 +12,13 @@
   padding: 18px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .admin-metrics svg {
   color: var(--app-primary);
 }
 .admin-metrics span {
-  color: #6b778c;
+  color: var(--app-text-muted);
   font-size: 0.84rem;
 }
 .admin-metrics strong {

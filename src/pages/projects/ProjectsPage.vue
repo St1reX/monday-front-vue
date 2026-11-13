@@ -171,7 +171,7 @@ const {
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 

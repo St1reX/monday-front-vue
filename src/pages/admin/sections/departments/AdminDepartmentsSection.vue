@@ -334,7 +334,7 @@ function setColor(value: string): void {
 .departments-admin__header span {
   display: block;
   margin-top: 7px;
-  color: #68778f;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
 }
 .departments-admin__metrics {
@@ -347,14 +347,14 @@ function setColor(value: string): void {
   padding: 15px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .departments-admin__metrics article > svg {
   width: 39px;
   height: 39px;
   padding: 10px;
   border-radius: var(--app-radius-md);
-  background: #eef2ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .departments-admin__metrics small,
@@ -362,18 +362,18 @@ function setColor(value: string): void {
   display: block;
 }
 .departments-admin__metrics small {
-  color: #68778f;
+  color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 750;
 }
 .departments-admin__metrics strong {
   margin-top: 3px;
-  color: #1c2941;
+  color: var(--app-text-heading);
   font-size: 1.45rem;
 }
 .departments-admin__metrics .is-accent {
   border: 0;
-  background: linear-gradient(135deg, #172b85, #4356bd);
+  background: var(--app-accent-gradient);
 }
 .departments-admin__metrics .is-accent > svg {
   background: color-mix(in srgb, var(--color-white) 16%, transparent);
@@ -389,7 +389,7 @@ function setColor(value: string): void {
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .department-list {
   border-right: 1px solid var(--app-border);
@@ -412,7 +412,7 @@ function setColor(value: string): void {
   height: 24px;
   place-items: center;
   border-radius: var(--app-radius-pill);
-  background: #eef2ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.76rem;
   font-weight: 800;
@@ -429,7 +429,7 @@ function setColor(value: string): void {
 }
 .department-list__item:hover,
 .department-list__item.is-selected {
-  background: #f4f7ff;
+  background: var(--app-primary-bg);
 }
 .department-list__item.is-selected {
   box-shadow: inset 3px 0 0 var(--app-primary);
@@ -449,7 +449,7 @@ function setColor(value: string): void {
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--app-radius-md);
-  background: #edf2ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .department-list__status {
@@ -484,22 +484,22 @@ function setColor(value: string): void {
 .department-settings__active {
   padding: 5px 9px;
   border-radius: var(--app-radius-pill);
-  background: #e7f8ee;
+  background: var(--app-success-bg);
   color: #187942;
   font-size: 0.74rem;
   font-weight: 750;
 }
 .department-settings__active.is-inactive {
-  background: #f2f4f7;
-  color: #68778f;
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
 }
 .settings-group {
   display: grid;
   gap: 20px;
   padding: 22px;
-  border: 1px solid #e5eaf1;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: #fbfcfe;
+  background: var(--app-bg);
 }
 .settings-group__heading {
   align-items: flex-start;
@@ -541,11 +541,11 @@ function setColor(value: string): void {
 .department-color-picker :deep(.p-colorpicker-preview) {
   width: 100%;
   height: 38px;
-  border: 1px solid #dbe3ec;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
 }
 .settings-fields label > span {
-  color: #475569;
+  color: var(--app-text-soft);
   font-size: 0.82rem;
   font-weight: 700;
 }

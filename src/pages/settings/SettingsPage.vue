@@ -375,7 +375,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 18px 48px color-mix(in srgb, var(--app-primary) 8%, transparent);
 }
 
@@ -385,7 +385,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   align-items: flex-start;
   padding: 22px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .settings-page__card-header > span {
@@ -395,7 +395,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -467,7 +467,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 20%, transparent);
   border-radius: var(--app-radius-pill);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-primary);
   box-shadow: 0 10px 22px color-mix(in srgb, var(--color-primary-900) 18%, transparent);
 }
@@ -493,7 +493,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 16%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .settings-page__info-grid > div > span {
@@ -525,7 +525,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   border: 1px solid color-mix(in srgb, var(--color-primary-900) 16%, transparent);
   border-radius: var(--app-radius-md);
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-primary-900) 6%, transparent), color-mix(in srgb, var(--color-white) 92%, transparent)), var(--color-white);
+    linear-gradient(135deg, color-mix(in srgb, var(--app-primary) 6%, transparent), color-mix(in srgb, var(--app-surface) 92%, transparent)), var(--app-surface);
   box-shadow: 0 10px 22px color-mix(in srgb, var(--color-primary-900) 6%, transparent);
 }
 
@@ -536,7 +536,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   place-items: center;
   border-radius: var(--app-radius-md);
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
   box-shadow: 0 10px 18px color-mix(in srgb, var(--color-primary-900) 16%, transparent);
 }
 

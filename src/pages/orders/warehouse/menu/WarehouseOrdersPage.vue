@@ -422,9 +422,9 @@ function openDepartmentOrder(
 }
 .warehouse-orders-page__workspace {
   overflow: hidden;
-  border: 1px solid #dfe7f0;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 12px 28px rgb(15 23 42 / 7%);
 }
 .warehouse-orders-page__workspace-header {
@@ -453,16 +453,16 @@ function openDepartmentOrder(
   flex: 0 0 auto;
   border-radius: var(--app-radius-pill);
   padding: 0.34rem 0.62rem;
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.78rem;
   font-weight: 800;
 }
 .warehouse-orders-page__filters {
-  border-top: 1px solid #edf1f6;
-  border-bottom: 1px solid #edf1f6;
+  border-top: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
   padding: 12px 20px;
-  background: #fafcff;
+  background: var(--app-bg);
 }
 .warehouse-compact-table-wrap {
   overflow-x: auto;
@@ -511,7 +511,7 @@ function openDepartmentOrder(
   width: 120px;
 }
 .warehouse-compact-row:hover {
-  background: #f8fbff;
+  background: var(--app-surface-tinted);
 }
 .warehouse-sort-button {
   display: inline-flex;
@@ -539,8 +539,8 @@ function openDepartmentOrder(
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-sm);
-  border: 1px solid #e5eaf1;
-  background: var(--color-white);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
   box-shadow: 0 2px 8px rgba(26, 43, 68, 0.08);
   color: var(--app-text-muted);
   font-size: 0.78rem;
@@ -573,10 +573,10 @@ function openDepartmentOrder(
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border: 1px solid #fed7aa;
+  border: 1px solid var(--app-warning-border);
   border-radius: var(--app-radius-pill);
   padding: 0.16rem 0.42rem;
-  background: #fff7ed;
+  background: var(--app-warning-bg);
   color: var(--app-warning-strong);
   font-size: 0.68rem;
   font-weight: 800;
@@ -604,11 +604,11 @@ function openDepartmentOrder(
   display: flex;
   width: fit-content;
   margin: 0 auto 0.35rem;
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--app-success-border);
   border-radius: var(--app-radius-pill);
   padding: 0.14rem 0.42rem;
-  background: #ecfdf3;
-  color: #166534;
+  background: var(--app-success-bg);
+  color: var(--app-success-strong);
   font-size: 0.66rem;
   font-weight: 800;
   line-height: 1.2;
@@ -651,7 +651,7 @@ function openDepartmentOrder(
 .warehouse-progress-segments span {
   min-width: 0;
   height: 100%;
-  background: #e9edf5;
+  background: var(--app-surface-muted);
 }
 
 .warehouse-progress-segments span.is-clickable,
@@ -688,8 +688,8 @@ function openDepartmentOrder(
 .warehouse-progress-department.is-complete {
   border-radius: var(--app-radius-sm);
   padding-block: 0.22rem;
-  background: #ecfdf3;
-  box-shadow: inset 0 0 0 1px #bbf7d0;
+  background: var(--app-success-bg);
+  box-shadow: inset 0 0 0 1px var(--app-success-border);
 }
 .warehouse-progress-department i {
   width: 7px;

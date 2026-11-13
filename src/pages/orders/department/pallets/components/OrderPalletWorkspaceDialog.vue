@@ -310,7 +310,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 :global(.order-pallet-workspace .p-dialog-content) {
   overflow: hidden auto;
   padding: 18px 22px 24px;
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-pallet-workspace__header {
@@ -326,7 +326,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   place-items: center;
   border-radius: var(--app-radius);
   background: var(--app-primary);
-  color: var(--color-white);
+  color: var(--app-on-primary);
 }
 
 .order-pallet-workspace__header div,
@@ -370,7 +370,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 .order-pallet-workspace__warehouse {
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary-900) 7%, transparent);
 }
 
@@ -449,7 +449,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   padding: 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-neutral-50);
+  background: var(--app-bg);
 }
 
 .order-pallet-workspace__list-panel header {
@@ -502,7 +502,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
   padding: 6px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .order-pallet-workspace__transfer-item {
@@ -527,7 +527,7 @@ function filterPalletItems(items: PalletItem[], filter: string): PalletItem[] {
 
 .order-pallet-workspace__transfer-item:hover {
   border-color: color-mix(in srgb, var(--color-primary-900) 16%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 

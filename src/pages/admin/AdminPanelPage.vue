@@ -601,7 +601,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 <style scoped>
 .admin-shell {
   min-height: 100vh;
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .admin-main {
@@ -650,7 +650,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 }
 
 .admin-sidebar__group-label {
-  color: #516079;
+  color: var(--app-text-soft);
   font-size: 0.78rem;
   font-weight: 650;
   letter-spacing: 0;
@@ -683,14 +683,14 @@ function openEasterEggContextMenu(event: MouseEvent): void {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #516079;
+  color: var(--app-text-soft);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .admin-sidebar__sub-button:hover,
 .admin-sidebar__sub-button[data-active='true'] {
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
@@ -702,7 +702,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 
 .admin-sidebar__item:hover,
 .admin-sidebar__item[data-active='true'] {
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   box-shadow: inset 3px 0 0 var(--app-primary);
 }
@@ -718,7 +718,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 50%;
-  background: #eef2f7;
+  background: var(--app-surface-muted);
   color: #26364f;
   font-size: 0.76rem;
   font-weight: 750;
@@ -753,7 +753,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
 }
 
 .admin-sidebar__logout:hover {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
   opacity: 1;
 }

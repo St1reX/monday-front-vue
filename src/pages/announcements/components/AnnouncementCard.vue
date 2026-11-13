@@ -178,7 +178,7 @@ function forwardCommentSubmit(
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-left: 5px solid transparent;
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   box-shadow: var(--app-shadow-md);
 }
 
@@ -287,13 +287,13 @@ function forwardCommentSubmit(
 .announcement-card__reaction:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--color-primary-900) 26%, transparent);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
 .announcement-card__reaction.is-active {
   border-color: color-mix(in srgb, var(--color-danger-500) 26%, transparent);
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger-strong);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger-500) 8%, transparent);
 }

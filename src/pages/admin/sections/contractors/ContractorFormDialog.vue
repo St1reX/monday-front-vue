@@ -344,7 +344,7 @@ function submit(): void {
 
 .contractor-form__heading p {
   margin: 4px 0 0;
-  color: #69778d;
+  color: var(--app-text-muted);
   font-size: 0.88rem;
 }
 
@@ -390,7 +390,7 @@ function submit(): void {
   grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-  border: 1px dashed #cdd7e6;
+  border: 1px dashed var(--app-border-strong);
   border-radius: var(--app-radius-md);
   padding: 14px;
   background: var(--app-bg);
@@ -403,8 +403,8 @@ function submit(): void {
   place-items: center;
   overflow: hidden;
   border-radius: var(--app-radius-md);
-  background: #eaf0f7;
-  color: #516079;
+  background: var(--app-surface-muted);
+  color: var(--app-text-soft);
   font-weight: 850;
 }
 
@@ -430,9 +430,9 @@ function submit(): void {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 10px;
   padding: 10px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 
 .contractor-photo__upload :deep(.p-fileupload-file-info),
@@ -449,7 +449,7 @@ function submit(): void {
   height: 42px;
   object-fit: contain;
   border-radius: var(--app-radius-sm);
-  background: #eef3f8;
+  background: var(--app-surface-muted);
 }
 
 .contractor-photo__upload :deep(.p-fileupload-file-badge) {
@@ -499,7 +499,7 @@ function submit(): void {
 }
 
 .contractor-photo__picker > button:not(.p-button):hover {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 

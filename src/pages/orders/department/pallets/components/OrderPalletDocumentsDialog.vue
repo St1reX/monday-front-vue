@@ -106,7 +106,7 @@ function selectDocument(type: 'packingList' | 'palletLabel'): void {
   padding: 15px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-primary);
   text-align: left;
   cursor: pointer;
@@ -114,7 +114,7 @@ function selectDocument(type: 'packingList' | 'palletLabel'): void {
 
 .order-pallet-documents-dialog__option:hover {
   border-color: var(--app-primary);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
 }
 
 @media (max-width: 560px) {

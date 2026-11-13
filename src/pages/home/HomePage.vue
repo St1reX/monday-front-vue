@@ -443,7 +443,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   padding: 20px;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text);
   text-decoration: none;
   box-shadow: var(--app-shadow-md);
@@ -468,17 +468,17 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 }
 
 .home-page__tile.is-blue .home-page__tile-icon {
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 
 .home-page__tile.is-red .home-page__tile-icon {
-  background: var(--color-danger-50);
+  background: var(--app-danger-bg);
   color: var(--app-danger);
 }
 
 .home-page__tile.is-steel .home-page__tile-icon {
-  background: var(--color-neutral-100);
+  background: var(--app-surface-muted);
   color: var(--app-text-soft);
 }
 
@@ -509,7 +509,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   width: max-content;
   padding: 8px 10px;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.78rem;
   font-weight: 900;

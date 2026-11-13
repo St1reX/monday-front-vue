@@ -105,7 +105,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   justify-content: space-between;
   gap: 0.75rem;
   margin: 0 1.1rem 1rem;
-  border: 1px solid #e5ebf2;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
   padding: 0.65rem;
   background: var(--app-bg);
@@ -116,10 +116,10 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   flex: 1;
   align-items: center;
   gap: 8px;
-  border: 1px solid #dce4ee;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   padding: 0 10px;
-  background: var(--color-white);
+  background: var(--app-surface);
   color: var(--app-text-muted);
 }
 .warehouse-container-items__filterbar :deep(.p-inputtext) {
@@ -151,8 +151,8 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0.85rem;
-  border-bottom: 1px solid #e7edf4;
-  background: #fafcff;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
 }
 .warehouse-container-items__sections h3,
 .warehouse-container-items__sections header p {
@@ -176,7 +176,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   place-items: center;
   border-radius: var(--app-radius-pill);
   padding-inline: 0.35rem;
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   font-size: 0.75rem;
   font-weight: 850;
@@ -186,7 +186,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
 .warehouse-container-items__table-wrap th,
 .warehouse-container-items__table-wrap td {
   padding: 10px 12px;
-  border-bottom: 1px solid #edf1f6;
+  border-bottom: 1px solid var(--app-border);
   text-align: left;
   vertical-align: middle;
 }
@@ -207,7 +207,7 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
   border-radius: var(--app-radius-pill);
   padding: 0.16rem 0.42rem;
   background: var(--app-border);
-  color: #475569 !important;
+  color: var(--app-text-soft) !important;
   font-size: 0.66rem !important;
   font-weight: 800;
 }

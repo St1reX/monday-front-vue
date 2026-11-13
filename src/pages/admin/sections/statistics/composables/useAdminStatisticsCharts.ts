@@ -2,6 +2,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch, type ComputedRef, typ
 import { color as chartColor, graphic, init, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
+import { useAppColorScheme } from '@/composables/ui/useAppColorScheme'
 import { readCssColor } from '@/utils/styles/readCssColor'
 import { escapeHtml } from '@/utils/formatting/stringUtils'
 
@@ -21,6 +22,7 @@ type StatisticsChartsInput = {
 }
 
 export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
+  const colorScheme = useAppColorScheme()
   const productionChart = ref<HTMLElement>()
   const ordersChart = ref<HTMLElement>()
   const companiesChart = ref<HTMLElement>()
@@ -85,7 +87,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
     months: MonthlyStatistics[],
     metric: 'productQty' | 'orderCount',
   ): EChartsOption {
-    const color = readCssColor('--color-primary-900')
+    const color = readCssColor('--app-chart-primary')
 
     return {
       animationDuration: uiAnimationDurations.chart,
@@ -104,15 +106,15 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
         type: 'category',
         boundaryGap: false,
         data: months.map((item) => formatMonth(item.month)),
-        axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
+        axisLine: { lineStyle: { color: readCssColor('--app-chart-grid') } },
         axisTick: { show: false },
-        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
+        axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 11 },
       },
       yAxis: {
         type: 'value',
         splitNumber: 4,
-        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
-        splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
+        axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 11 },
+        splitLine: { lineStyle: { color: readCssColor('--app-chart-grid'), type: 'dashed' } },
       },
       series: [
         {
@@ -122,7 +124,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           symbol: 'circle',
           symbolSize: 7,
           lineStyle: { color, width: 3 },
-          itemStyle: { color, borderColor: readCssColor('--color-white'), borderWidth: 2 },
+          itemStyle: { color, borderColor: readCssColor('--app-surface'), borderWidth: 2 },
           areaStyle: {
             color: new graphic.LinearGradient(0, 0, 0, 1, [
               { offset: 0, color: chartColor.modifyAlpha(color, 0x55 / 255) },
@@ -151,18 +153,18 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
       },
       tooltip: {
         trigger: 'axis',
-        backgroundColor: readCssColor('--color-white'),
+        backgroundColor: readCssColor('--app-surface'),
         borderWidth: 0,
         padding: [10, 12],
-        textStyle: { color: '#27354d' },
-        extraCssText: 'box-shadow: 0 14px 34px color-mix(in srgb, var(--color-primary-900) 18%, transparent); border-radius: 9px;',
+        textStyle: { color: readCssColor('--app-text') },
+        extraCssText: 'box-shadow: 0 14px 34px color-mix(in srgb, var(--app-chart-primary) 18%, transparent); border-radius: 9px;',
         axisPointer: { type: 'shadow' },
         formatter: (params) => {
           const dataIndex = Array.isArray(params) ? params[0]?.dataIndex : params.dataIndex
           const value = Array.isArray(params) ? params[0]?.value : params.value
           const item = inputOption.labels[Number(dataIndex)]
           if (!item) return ''
-          return `<strong style="display:block;font-size:12px">${escapeHtml(item.label)}</strong>${item.secondaryLabel ? `<span style="display:block;margin-top:2px;color:var(--color-neutral-500);font-size:11px">SKU: ${escapeHtml(item.secondaryLabel)}</span>` : ''}<span style="display:block;margin-top:7px;color:var(--color-primary-900);font-size:12px;font-weight:700">${input.formatNumber(Number(value))} szt.</span>`
+          return `<strong style="display:block;font-size:12px">${escapeHtml(item.label)}</strong>${item.secondaryLabel ? `<span style="display:block;margin-top:2px;color:var(--app-chart-label);font-size:11px">SKU: ${escapeHtml(item.secondaryLabel)}</span>` : ''}<span style="display:block;margin-top:7px;color:var(--app-chart-primary);font-size:12px;font-weight:700">${input.formatNumber(Number(value))} szt.</span>`
         },
       },
       xAxis: { type: 'value', show: false },
@@ -174,7 +176,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
         axisTick: { show: false },
         axisLine: { show: false },
         axisLabel: {
-          color: '#27354d',
+          color: readCssColor('--app-text'),
           fontSize: 11,
           width: 235,
           overflow: 'truncate',
@@ -187,15 +189,15 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           data: inputOption.values,
           barWidth: 12,
           showBackground: true,
-          backgroundStyle: { color: readCssColor('--color-neutral-100'), borderRadius: 99 },
+          backgroundStyle: { color: readCssColor('--app-chart-grid'), borderRadius: 99 },
           itemStyle: {
             borderRadius: 99,
             color: new graphic.LinearGradient(0, 0, 1, 0, [
-              { offset: 0, color: readCssColor('--color-primary-900') },
-              { offset: 1, color: readCssColor('--color-primary-500') },
+              { offset: 0, color: readCssColor('--app-chart-primary') },
+              { offset: 1, color: readCssColor('--app-chart-secondary') },
             ]),
           },
-          label: { show: true, position: 'right', color: '#46536a', fontSize: 11 },
+          label: { show: true, position: 'right', color: readCssColor('--app-text'), fontSize: 11 },
         },
       ],
     }
@@ -217,13 +219,13 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
         type: 'category',
         data: weeks.map((item) => item.week.slice(5)),
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
-        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 10 },
+        axisLine: { lineStyle: { color: readCssColor('--app-chart-grid') } },
+        axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 10 },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 10 },
-        splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
+        axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 10 },
+        splitLine: { lineStyle: { color: readCssColor('--app-chart-grid'), type: 'dashed' } },
       },
       series: [
         {
@@ -232,7 +234,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           stack: 'wykonanie',
           data: weeks.map((item) => item.wholesaleQty),
           barWidth: 13,
-          itemStyle: { color: readCssColor('--color-primary-900'), borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: readCssColor('--app-chart-primary'), borderRadius: [3, 3, 0, 0] },
         },
         {
           name: 'Braki',
@@ -240,7 +242,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
           stack: 'wykonanie',
           data: weeks.map((item) => item.shortagesQty),
           barWidth: 13,
-          itemStyle: { color: readCssColor('--color-primary-500'), borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: readCssColor('--app-chart-secondary'), borderRadius: [3, 3, 0, 0] },
         },
       ],
     }
@@ -263,6 +265,7 @@ export function useAdminStatisticsCharts(input: StatisticsChartsInput) {
     },
     { flush: 'post' },
   )
+  watch(colorScheme, renderCharts, { flush: 'post' })
 
   onBeforeUnmount(() => {
     resizeObserver?.disconnect()

@@ -71,7 +71,7 @@ async function startCollection(): Promise<void> {
 <style scoped>
 .warehouse-order-start-dialog { display: grid; gap: .8rem; min-width: min(100%, 430px); }
 .warehouse-order-start-dialog > p { margin: 0; color: var(--app-text-muted); font-weight: 600; line-height: 1.5; }
-.warehouse-order-start-dialog__option { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; align-items: start; border: 1px solid var(--app-border-color, #dce4ee); border-radius: var(--app-radius-md); padding: .75rem; cursor: pointer; }
+.warehouse-order-start-dialog__option { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; align-items: start; border: 1px solid var(--app-border); border-radius: var(--app-radius-md); padding: .75rem; cursor: pointer; }
 .warehouse-order-start-dialog__option.is-disabled { opacity: var(--app-opacity-disabled); cursor: not-allowed; }
 .warehouse-order-start-dialog__option strong, .warehouse-order-start-dialog__option small { display: block; }
 .warehouse-order-start-dialog__option small { margin-top: .2rem; color: var(--app-text-muted); font-size: .78rem; font-weight: 700; line-height: 1.4; }

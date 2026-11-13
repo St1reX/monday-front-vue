@@ -255,7 +255,7 @@ function submit(): void {
 
 .location-form__heading p {
   margin: 4px 0 0;
-  color: #69778d;
+  color: var(--app-text-muted);
   font-size: 0.84rem;
   line-height: 1.45;
 }

@@ -199,9 +199,10 @@ function toRegisterInput(values: RegisterFormInput): LoginInput {
   background: linear-gradient(
     135deg,
     var(--color-primary-950),
-    var(--app-primary) 52%,
+    var(--color-primary-900) 52%,
     var(--color-danger-500)
   );
+  color: var(--color-white);
   font-weight: 900;
   box-shadow: 0 16px 34px color-mix(in srgb, var(--color-primary-900) 28%, transparent);
 }

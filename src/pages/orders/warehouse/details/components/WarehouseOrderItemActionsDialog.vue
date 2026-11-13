@@ -206,9 +206,9 @@ function addErrorItemToPallet(): void {
   gap: 0.75rem;
   align-items: center;
   padding: 0.85rem;
-  border: 1px solid #dce4ee;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  background: linear-gradient(135deg, #f8fbff, var(--color-white));
+  background: linear-gradient(135deg, var(--app-surface-tinted), var(--app-surface));
 }
 .warehouse-order-item-actions-dialog__icon {
   display: flex;
@@ -217,7 +217,7 @@ function addErrorItemToPallet(): void {
   width: 44px;
   height: 44px;
   border-radius: var(--app-radius-md);
-  background: var(--color-primary-100);
+  background: var(--app-primary-bg);
   color: var(--app-primary);
   line-height: 0;
 }
@@ -230,9 +230,9 @@ function addErrorItemToPallet(): void {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.warehouse-order-item-actions-dialog__summary strong { color: #0b2742; font-size: 0.95rem; }
+.warehouse-order-item-actions-dialog__summary strong { color: var(--app-text-heading); font-size: 0.95rem; }
 .warehouse-order-item-actions-dialog__summary span { margin-top: 0.12rem; color: var(--app-text-muted); font-size: 0.81rem; font-weight: 700; }
-.warehouse-order-item-actions-dialog__summary small { margin-top: 0.24rem; color: #8492a5; font-size: 0.72rem; font-weight: 750; }
+.warehouse-order-item-actions-dialog__summary small { margin-top: 0.24rem; color: var(--app-text-muted); font-size: 0.72rem; font-weight: 750; }
 .warehouse-order-item-actions-dialog__status,
 .warehouse-order-item-actions-dialog__status :deep(.p-tag-label) { color: var(--color-white) !important; font-weight: 800; white-space: nowrap; }
 .warehouse-order-item-actions-dialog__section,
@@ -245,13 +245,13 @@ function addErrorItemToPallet(): void {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: center;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--app-danger-border);
   border-radius: var(--app-radius-lg);
   padding: 0.85rem;
-  background: #fff8f8;
+  background: var(--app-danger-bg);
 }
-.warehouse-order-item-actions-dialog__danger-zone strong { display: block; color: #991b1b; font-size: 0.88rem; }
-.warehouse-order-item-actions-dialog__danger-zone p { margin: 0.2rem 0 0; color: #b45353; font-size: 0.75rem; font-weight: 650; line-height: 1.35; }
+.warehouse-order-item-actions-dialog__danger-zone strong { display: block; color: var(--app-danger-strong); font-size: 0.88rem; }
+.warehouse-order-item-actions-dialog__danger-zone p { margin: 0.2rem 0 0; color: var(--app-danger-strong); font-size: 0.75rem; font-weight: 650; line-height: 1.35; }
 .warehouse-order-item-actions-dialog__danger-zone :deep(.p-button) { width: auto; white-space: nowrap; }
 @media (max-width: 760px) {
   .warehouse-order-item-actions-dialog__content { min-width: 0; }

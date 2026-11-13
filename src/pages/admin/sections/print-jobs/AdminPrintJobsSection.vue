@@ -514,7 +514,7 @@ function closeJobDialog(): void {
 .print-jobs-list-panel__toolbar span,
 .print-clients-panel__heading span {
   margin: 0 0 4px;
-  color: #6c7a91;
+  color: var(--app-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -527,7 +527,7 @@ function closeJobDialog(): void {
 .print-jobs-admin__header > div > span {
   display: block;
   margin-top: 7px;
-  color: #68778f;
+  color: var(--app-text-muted);
   font-size: 0.9rem;
 }
 .print-jobs-metrics {
@@ -544,24 +544,24 @@ function closeJobDialog(): void {
   padding: 15px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .print-jobs-metrics svg {
   grid-row: span 2;
   color: var(--app-primary);
 }
 .print-jobs-metrics span {
-  color: #68778f;
+  color: var(--app-text-muted);
   font-size: 0.78rem;
   font-weight: 700;
 }
 .print-jobs-metrics strong {
-  color: #18243a;
+  color: var(--app-text-heading);
   font-size: 1.45rem;
 }
 .print-jobs-metrics__accent {
   border: 0 !important;
-  background: linear-gradient(135deg, #172b85, #4356bd) !important;
+  background: var(--app-accent-gradient) !important;
 }
 .print-jobs-metrics__accent svg,
 .print-jobs-metrics__accent span,
@@ -581,7 +581,7 @@ function closeJobDialog(): void {
   min-width: 0;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .print-clients-panel {
   padding: 16px;
@@ -595,7 +595,7 @@ function closeJobDialog(): void {
 .print-clients-panel h2,
 .print-jobs-list-panel h2 {
   margin: 0;
-  color: #1c2941;
+  color: var(--app-text-heading);
   font-size: 1.05rem;
 }
 .print-clients-panel__filter {
@@ -611,14 +611,14 @@ function closeJobDialog(): void {
   display: grid;
   gap: 5px;
   padding: 12px;
-  border: 1px solid #e6ebf3;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
-  background: #fbfcfe;
+  background: var(--app-bg);
   cursor: pointer;
 }
 .print-client-card.is-selected {
   border-color: var(--app-primary);
-  background: var(--color-primary-50);
+  background: var(--app-primary-bg);
   box-shadow: 0 0 0 1px var(--app-primary);
 }
 .print-client-card__top {
@@ -663,7 +663,7 @@ function closeJobDialog(): void {
   padding: 7px;
   border: 0;
   border-radius: 5px;
-  background: #edf1f8;
+  background: var(--app-surface-muted);
   color: #60708a;
   cursor: pointer;
 }
@@ -746,11 +746,11 @@ function closeJobDialog(): void {
   display: grid;
   place-items: center;
   border-radius: var(--app-radius-sm);
-  background: #eef2ff;
+  background: var(--app-primary-bg);
   color: var(--app-primary);
 }
 .print-job-file:hover {
-  background: #dfe6ff;
+  background: var(--app-primary-bg);
 }
 .print-job-no-file {
   opacity: var(--app-opacity-muted);
@@ -782,7 +782,7 @@ function closeJobDialog(): void {
 }
 .print-jobs-form__heading p {
   margin: 4px 0 0;
-  color: #69778d;
+  color: var(--app-text-muted);
   font-size: 0.84rem;
 }
 .print-jobs-form label {
@@ -838,9 +838,9 @@ function closeJobDialog(): void {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 9px;
   padding: 10px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: var(--color-white);
+  background: var(--app-surface);
 }
 .print-job-upload :deep(.p-fileupload-file-info),
 .print-job-upload :deep(.p-fileupload-file-name),

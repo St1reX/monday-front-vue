@@ -2,6 +2,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { color as chartColor, init, type BarSeriesOption, type ECharts, type EChartsOption } from 'echarts'
 
 import { uiAnimationDurations } from '@/constants/ui.constants'
+import { useAppColorScheme } from '@/composables/ui/useAppColorScheme'
 import { readCssColor } from '@/utils/styles/readCssColor'
 import type { DailyPerformanceStatistics } from '@/types/admin/responses/adminStatistics.response.types'
 
@@ -11,6 +12,7 @@ export function useAdminDailyPerformanceCharts(
   statistics: Ref<DailyPerformanceStatistics>,
   formatNumber: (value: number) => string,
 ) {
+  const colorScheme = useAppColorScheme()
   const workerCompletionChart = ref<HTMLElement>()
   const completedComparisonChart = ref<HTMLElement>()
   const cutComparisonChart = ref<HTMLElement>()
@@ -87,6 +89,7 @@ export function useAdminDailyPerformanceCharts(
     },
     { flush: 'post' },
   )
+  watch(colorScheme, renderCharts, { flush: 'post' })
 
   onBeforeUnmount(() => {
     resizeObserver?.disconnect()
@@ -106,25 +109,25 @@ function createWorkerCompletionChartOption(
     animationDuration: uiAnimationDurations.chart,
     animationEasing: 'cubicOut',
     animationDurationUpdate: uiAnimationDurations.chartUpdate,
-    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: readCssColor('--color-neutral-500'), fontSize: 11 } },
+    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: readCssColor('--app-chart-label'), fontSize: 11 } },
     grid: { top: 36, right: 12, bottom: 34, left: 38 },
     tooltip: createTooltipOption(formatNumber),
     xAxis: {
       type: 'category',
       data: workers.map((worker) => worker.username),
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
-      axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 10, interval: 0, width: 80, overflow: 'truncate' },
+      axisLine: { lineStyle: { color: readCssColor('--app-chart-grid') } },
+      axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 10, interval: 0, width: 80, overflow: 'truncate' },
     },
     yAxis: {
       type: 'value',
       min: 0,
-      axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 10 },
-      splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
+      axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 10 },
+      splitLine: { lineStyle: { color: readCssColor('--app-chart-grid'), type: 'dashed' } },
     },
     series: [
-      createWorkerBarSeries('Zamówienia hurtowe', workers.map((worker) => worker.wholesaleQty), readCssColor('--color-primary-900')),
-      createWorkerBarSeries('Braki', workers.map((worker) => worker.shortagesQty), readCssColor('--color-primary-500')),
+      createWorkerBarSeries('Zamówienia hurtowe', workers.map((worker) => worker.wholesaleQty), readCssColor('--app-chart-primary')),
+      createWorkerBarSeries('Braki', workers.map((worker) => worker.shortagesQty), readCssColor('--app-chart-secondary')),
     ],
   }
 }
@@ -143,15 +146,15 @@ function createComparisonChartOption(
       type: 'category',
       data: ['Zamówienia hurtowe', 'Braki'],
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: readCssColor('--color-neutral-100') } },
-      axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
+      axisLine: { lineStyle: { color: readCssColor('--app-chart-grid') } },
+      axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 11 },
     },
     yAxis: {
       type: 'value',
       min: 0,
       splitNumber: 4,
-      axisLabel: { color: readCssColor('--color-neutral-500'), fontSize: 11 },
-      splitLine: { lineStyle: { color: '#f0f2f6', type: 'dashed' } },
+      axisLabel: { color: readCssColor('--app-chart-label'), fontSize: 11 },
+      splitLine: { lineStyle: { color: readCssColor('--app-chart-grid'), type: 'dashed' } },
     },
     series: [createComparisonBarSeries([wholesaleValue, shortagesValue])],
   }
@@ -171,8 +174,8 @@ function createProductionRateChartOption(
       subtext: 'szt. / min',
       left: 'center',
       top: '38%',
-      textStyle: { color: '#17233d', fontSize: 32, fontWeight: 750 },
-      subtextStyle: { color: readCssColor('--color-neutral-500'), fontSize: 12, fontWeight: 700 },
+      textStyle: { color: readCssColor('--app-text'), fontSize: 32, fontWeight: 750 },
+      subtextStyle: { color: readCssColor('--app-chart-label'), fontSize: 12, fontWeight: 700 },
       itemGap: 7,
     },
     series: [
@@ -186,8 +189,8 @@ function createProductionRateChartOption(
         label: { show: false },
         labelLine: { show: false },
         data: [
-          { value: progress, itemStyle: { color: readCssColor('--color-primary-900'), borderRadius: 12 } },
-          { value: 100 - progress, itemStyle: { color: '#e9edf2' } },
+          { value: progress, itemStyle: { color: readCssColor('--app-chart-primary'), borderRadius: 12 } },
+          { value: 100 - progress, itemStyle: { color: readCssColor('--app-chart-grid') } },
         ],
       },
     ],
@@ -213,26 +216,26 @@ function createWorkerBarSeries(name: string, values: number[], color: string): B
     barWidth: 16,
     barGap: '35%',
     showBackground: true,
-    backgroundStyle: { color: readCssColor('--color-neutral-100'), borderRadius: [6, 6, 0, 0] },
+    backgroundStyle: { color: readCssColor('--app-chart-grid'), borderRadius: [6, 6, 0, 0] },
     itemStyle: { color, borderRadius: [6, 6, 0, 0] },
-    label: { show: true, position: 'top', color: '#46536a', fontSize: 10 },
+    label: { show: true, position: 'top', color: readCssColor('--app-text'), fontSize: 10 },
   }
 }
 
 function createComparisonBarSeries(values: number[]): BarSeriesOption {
-  const wholesaleColor = readCssColor('--color-primary-900')
-  const shortagesColor = readCssColor('--color-primary-500')
+  const wholesaleColor = readCssColor('--app-chart-primary')
+  const shortagesColor = readCssColor('--app-chart-secondary')
 
   return {
     type: 'bar',
     data: values,
     barWidth: 42,
     showBackground: true,
-    backgroundStyle: { color: readCssColor('--color-neutral-100'), borderRadius: [6, 6, 0, 0] },
+    backgroundStyle: { color: readCssColor('--app-chart-grid'), borderRadius: [6, 6, 0, 0] },
     itemStyle: {
       borderRadius: [6, 6, 0, 0],
       color: (params) => (params.dataIndex === 0 ? wholesaleColor : shortagesColor),
     },
-    label: { show: true, position: 'top', color: '#46536a', fontSize: 11 },
+    label: { show: true, position: 'top', color: readCssColor('--app-text'), fontSize: 11 },
   }
 }
