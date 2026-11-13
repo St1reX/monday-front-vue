@@ -42,6 +42,9 @@ declare module '@toast-ui/calendar' {
     }>
     week?: Record<string, unknown>
     month?: Record<string, unknown>
+    theme?: Partial<
+      Record<'common' | 'week' | 'month', Record<string, string | Record<string, string | number | null>>>
+    >
     template?: {
       time?: (event: ToastCalendarEvent) => string
       allday?: (event: ToastCalendarEvent) => string
