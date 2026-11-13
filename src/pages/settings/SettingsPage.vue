@@ -6,7 +6,7 @@ import Button from 'primevue/button'
 import InputPassword from 'primevue/inputpassword'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
-import { Building2, Camera, KeyRound, ShieldCheck, UserCircle } from '@lucide/vue'
+import { Building2, Camera, KeyRound, ShieldCheck, SlidersHorizontal, UserCircle } from '@lucide/vue'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
@@ -149,7 +149,7 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
       <div>
         <Tag class="settings-page__tag" value="Konto użytkownika" />
         <h1>Ustawienia konta</h1>
-        <p>Zarządzaj danymi profilu, zdjęciem użytkownika oraz bezpieczeństwem konta.</p>
+        <p>Zarządzaj profilem, bezpieczeństwem konta i preferencjami aplikacji.</p>
       </div>
     </section>
 
@@ -231,88 +231,101 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
         </div>
       </article>
 
-      <article class="settings-page__card">
-        <header class="settings-page__card-header">
-          <span>
-            <ShieldCheck :size="22" />
-          </span>
-          <div>
-            <h2>Bezpieczeństwo</h2>
-            <p>Zmień hasło do swojego konta.</p>
-          </div>
-        </header>
+      <div class="settings-page__account-options">
+        <article class="settings-page__card">
+          <header class="settings-page__card-header">
+            <span>
+              <ShieldCheck :size="22" />
+            </span>
+            <div>
+              <h2>Bezpieczeństwo</h2>
+              <p>Zmień hasło do swojego konta.</p>
+            </div>
+          </header>
 
-        <Form
-          v-slot="$form"
-          class="settings-page__form"
-          :initial-values="passwordInitialValues"
-          :resolver="zodResolver(changePasswordFormSchema)"
-          :validate-on-value-update="true"
-          :validate-on-blur="true"
-          @submit="handlePasswordSubmit"
-        >
-          <Message v-if="passwordMessage" severity="info">
-            {{ passwordMessage }}
-          </Message>
+          <Form
+            v-slot="$form"
+            class="settings-page__form"
+            :initial-values="passwordInitialValues"
+            :resolver="zodResolver(changePasswordFormSchema)"
+            :validate-on-value-update="true"
+            :validate-on-blur="true"
+            @submit="handlePasswordSubmit"
+          >
+            <Message v-if="passwordMessage" severity="info">
+              {{ passwordMessage }}
+            </Message>
 
-          <FormField v-slot="$field" name="currentPassword" class="settings-page__field">
-            <label for="currentPassword">Obecne hasło</label>
-            <InputPassword
-              id="currentPassword"
-              v-bind="$field.props"
-              autocomplete="current-password"
-              :feedback="false"
-              fluid
-              placeholder="Wpisz obecne hasło"
-              :invalid="$field.invalid"
-            />
-            <small v-if="$field.invalid">{{ $field.error?.message }}</small>
-          </FormField>
-
-          <div class="settings-page__form-grid">
-            <FormField v-slot="$field" name="newPassword" class="settings-page__field">
-              <label for="newPassword">Nowe hasło</label>
+            <FormField v-slot="$field" name="currentPassword" class="settings-page__field">
+              <label for="currentPassword">Obecne hasło</label>
               <InputPassword
-                id="newPassword"
+                id="currentPassword"
                 v-bind="$field.props"
-                autocomplete="new-password"
+                autocomplete="current-password"
                 :feedback="false"
                 fluid
-                placeholder="Minimum 4 znaki"
+                placeholder="Wpisz obecne hasło"
                 :invalid="$field.invalid"
               />
               <small v-if="$field.invalid">{{ $field.error?.message }}</small>
             </FormField>
 
-            <FormField v-slot="$field" name="confirmPassword" class="settings-page__field">
-              <label for="confirmPassword">Potwierdź hasło</label>
-              <InputPassword
-                id="confirmPassword"
-                v-bind="$field.props"
-                autocomplete="new-password"
-                :feedback="false"
-                fluid
-                placeholder="Powtórz nowe hasło"
-                :invalid="$field.invalid"
-              />
-              <small v-if="$field.invalid">{{ $field.error?.message }}</small>
-            </FormField>
-          </div>
+            <div class="settings-page__form-grid">
+              <FormField v-slot="$field" name="newPassword" class="settings-page__field">
+                <label for="newPassword">Nowe hasło</label>
+                <InputPassword
+                  id="newPassword"
+                  v-bind="$field.props"
+                  autocomplete="new-password"
+                  :feedback="false"
+                  fluid
+                  placeholder="Minimum 4 znaki"
+                  :invalid="$field.invalid"
+                />
+                <small v-if="$field.invalid">{{ $field.error?.message }}</small>
+              </FormField>
 
-          <div class="settings-page__actions">
-            <Button
-              type="submit"
-              label="Zmień hasło"
-              :loading="isChangingPassword"
-              :disabled="!$form.valid || isChangingPassword"
-            >
-              <template #icon>
-                <KeyRound :size="17" />
-              </template>
-            </Button>
-          </div>
-        </Form>
-      </article>
+              <FormField v-slot="$field" name="confirmPassword" class="settings-page__field">
+                <label for="confirmPassword">Potwierdź hasło</label>
+                <InputPassword
+                  id="confirmPassword"
+                  v-bind="$field.props"
+                  autocomplete="new-password"
+                  :feedback="false"
+                  fluid
+                  placeholder="Powtórz nowe hasło"
+                  :invalid="$field.invalid"
+                />
+                <small v-if="$field.invalid">{{ $field.error?.message }}</small>
+              </FormField>
+            </div>
+
+            <div class="settings-page__actions">
+              <Button
+                type="submit"
+                label="Zmień hasło"
+                :loading="isChangingPassword"
+                :disabled="!$form.valid || isChangingPassword"
+              >
+                <template #icon>
+                  <KeyRound :size="17" />
+                </template>
+              </Button>
+            </div>
+          </Form>
+        </article>
+
+        <article class="settings-page__card">
+          <header class="settings-page__card-header">
+            <span>
+              <SlidersHorizontal :size="22" />
+            </span>
+            <div>
+              <h2>Preferencje</h2>
+            </div>
+          </header>
+        </article>
+      </div>
     </section>
   </main>
 </template>
@@ -371,6 +384,11 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   align-items: start;
 }
 
+.settings-page__account-options {
+  display: grid;
+  gap: 18px;
+}
+
 .settings-page__card {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-500) 18%, transparent);
@@ -386,6 +404,11 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
   padding: 22px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-500) 14%, transparent);
   background: var(--app-bg);
+}
+
+.settings-page__card-header:only-child {
+  align-items: center;
+  border-bottom: 0;
 }
 
 .settings-page__card-header > span {

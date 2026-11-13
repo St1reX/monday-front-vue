@@ -8,7 +8,7 @@ export const userSettingsRoutes: RouteRecordRaw[] = [
     meta: {
       layout: 'app',
       pageTitle: 'Ustawienia',
-      pageSubtitle: 'Profil i bezpieczeństwo konta',
+      pageSubtitle: 'Profil, bezpieczeństwo i preferencje',
       navigationKey: 'settings',
       requiresAuth: true,
     },

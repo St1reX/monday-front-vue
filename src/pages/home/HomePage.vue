@@ -16,8 +16,7 @@ import {
   Zap,
   type LucideIcon,
 } from '@lucide/vue'
-import Tag from 'primevue/tag'
-
+import HomeWeatherTile from './HomeWeatherTile.vue'
 import {
   administrationAccess,
   announcementsAccess,
@@ -149,6 +148,11 @@ const systemTiles: HomeTile[] = [
 ]
 
 const userName = computed(() => authStore.user?.username ?? 'Użytkowniku')
+const welcomeMessage = computed(() =>
+  authStore.user?.role?.slug === 'administrator'
+    ? 'Skoro jesteś administratorem to znaczy, że nie tylko masz wielką wiedzę, ale również ogromnego zagonioca'
+    : 'Wybierz obszar pracy i przejdź od razu tam, gdzie dzieje się produkcja.',
+)
 const visibleProductionTiles = computed(() =>
   productionTiles.value.map((tile) => ({
     ...tile,
@@ -227,14 +231,14 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
   <main class="home-page">
     <section class="home-page__hero">
       <div class="home-page__hero-copy">
-        <Tag class="home-page__tag" value="Centrum operacyjne" />
         <h1>Witaj, {{ userName }}.</h1>
-        <p>Wybierz obszar pracy i przejdź od razu tam, gdzie dzieje się produkcja.</p>
+        <p>{{ welcomeMessage }}</p>
       </div>
 
-      <div class="home-page__summary" aria-label="Podsumowanie konta">
-        <div>
-          <RadioTower :size="20" />
+      <div class="home-page__summary">
+        <HomeWeatherTile />
+        <div class="home-page__status">
+          <RadioTower :size="18" aria-hidden="true" />
           <span>Status</span>
           <strong>Online</strong>
         </div>
@@ -317,81 +321,66 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 }
 
 .home-page__hero {
-  min-height: 320px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-  align-items: end;
-  gap: 26px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
   overflow: hidden;
-  padding: clamp(28px, 5vw, 54px);
-  border: 1px solid color-mix(in srgb, var(--color-primary-900) 12%, transparent);
-  border-radius: var(--app-radius-md);
-  background:
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--color-primary-900) 96%, transparent),
-      color-mix(in srgb, var(--color-primary-900) 78%, transparent) 48%,
-      color-mix(in srgb, var(--color-danger-500) 86%, transparent)
-    ),
-    radial-gradient(circle at 82% 20%, color-mix(in srgb, var(--color-white) 32%, transparent), transparent 22rem);
-  color: var(--color-white);
-  box-shadow: 0 26px 64px color-mix(in srgb, var(--color-primary-900) 20%, transparent);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-md);
 }
 
 .home-page__hero-copy {
-  max-width: 780px;
-}
-
-.home-page__tag {
-  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
-  background: color-mix(in srgb, var(--color-white) 13%, transparent);
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: clamp(24px, 5vw, 64px);
+  background:
+    radial-gradient(ellipse at top right, var(--color-primary-700), transparent 72%),
+    linear-gradient(135deg, var(--color-primary-950), var(--color-primary-900));
   color: var(--color-white);
 }
 
 .home-page__hero h1 {
-  margin: 22px 0 0;
-  font-size: clamp(2.6rem, 6vw, 5.2rem);
-  font-weight: 950;
-  line-height: 0.95;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  font-weight: 900;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .home-page__hero p {
-  max-width: 620px;
-  margin: 22px 0 0;
-  color: color-mix(in srgb, var(--color-white) 76%, transparent);
-  font-size: 1.08rem;
-  font-weight: 650;
-  line-height: 1.7;
+  max-width: 46ch;
+  margin: 0;
+  color: var(--color-primary-100);
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 .home-page__summary {
   display: grid;
-  gap: 10px;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 28px);
 }
 
-.home-page__summary div {
-  min-height: 72px;
-  display: grid;
-  grid-template-columns: auto 1fr;
+.home-page__status {
+  display: flex;
   align-items: center;
-  column-gap: 12px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--color-white) 16%, transparent);
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--color-white) 10%, transparent);
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
 }
 
-.home-page__summary span {
-  color: color-mix(in srgb, var(--color-white) 58%, transparent);
-  font-size: 0.76rem;
-  font-weight: 850;
-  text-transform: uppercase;
-}
-
-.home-page__summary strong {
-  grid-column: 2;
-  font-size: 1.05rem;
-  font-weight: 950;
+.home-page__status strong {
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-success-bg);
+  color: var(--app-success-strong);
 }
 
 .home-page__workbench {
@@ -530,8 +519,7 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 
 @media (max-width: 760px) {
   .home-page__hero {
-    grid-template-columns: 1fr;
-    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home-page__section-head {
