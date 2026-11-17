@@ -34,6 +34,7 @@ const {
   canEditOrders,
   canUseChat,
   canUseDepartment,
+  chatCounts,
   chatOrder,
   chatTitle,
   chatVisible,
@@ -65,7 +66,6 @@ const {
   selectedStatus,
   showStatusDetails,
   statusOptions,
-  unreadCounts,
 } = useOrdersMenuPage()
 
 const orderTypeOptions = [
@@ -210,7 +210,7 @@ const orderTypeOptions = [
           v-else
           :orders="filteredOrders"
           :items-by-order="itemsByOrder"
-          :unread-counts="unreadCounts"
+          :chat-counts="chatCounts"
           :can-use-chat="canUseChat"
           :can-edit-orders="canEditOrders"
           :can-delete-orders="canDeleteOrders"

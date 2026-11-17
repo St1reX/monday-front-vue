@@ -1,24 +1,15 @@
-import { computed, onScopeDispose, type Ref } from 'vue'
+import { onScopeDispose, type Ref } from 'vue'
 
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import type { ChatOrderMessage, ChatOrderTypingUser, ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
+import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/responses/chat.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
-import type { Order } from '@/types/orders/responses/orders.response.types'
 
 export const orderChatSocketEvents = {
   message: 'chat_order_message_created',
   messageDeleted: 'chat_order_message_deleted',
   typingStarted: 'chat_order_typing_started',
 } as const
-
-type UseOrdersMenuChatBadgesSocketOptions = {
-  chatOrder: Ref<Order | null>
-  chatVisible: Ref<boolean>
-  unreadCounts: Ref<ChatUnreadCounts>
-  user: Ref<AppUser | null>
-  refreshUnreadCounts: () => Promise<ChatUnreadCounts>
-}
 
 type UseOrderChatDialogSocketOptions = {
   orderId: Ref<string | null>
@@ -30,25 +21,9 @@ type UseOrderChatDialogSocketOptions = {
   typingUsers: Ref<ChatOrderTypingUser[]>
 }
 
-export function useOrdersMenuChatBadgesSocket({
-  chatOrder,
-  chatVisible,
-  unreadCounts,
-  user,
-  refreshUnreadCounts,
-}: UseOrdersMenuChatBadgesSocketOptions): void {
-  const activeChatOrderId = computed(() =>
-    chatVisible.value && chatOrder.value ? String(chatOrder.value.id) : null,
-  )
-
-  useSocketEvent<ChatOrderMessage>(orderChatSocketEvents.message, (message) => {
-    if (isCurrentUserMessage(message, user.value)) return
-    if (String(message.orderId) === activeChatOrderId.value) return
-
-    void refreshUnreadCounts().then((counts) => {
-      unreadCounts.value = counts
-    })
-  })
+export function useOrdersMenuChatBadgesSocket(refreshChatCounts: () => void): void {
+  useSocketEvent(orderChatSocketEvents.message, refreshChatCounts)
+  useSocketEvent(orderChatSocketEvents.messageDeleted, refreshChatCounts)
 }
 
 export function useOrderChatDialogSocket({

@@ -23,6 +23,11 @@ export type ChatOrderTypingUser = {
 
 export type ChatUnreadCounts = Record<string, number>
 
+export type ChatOrderMessageCounts = {
+  total: Record<string, number>
+  unread: ChatUnreadCounts
+}
+
 export type ChatActionResult = {
   message: string
 }

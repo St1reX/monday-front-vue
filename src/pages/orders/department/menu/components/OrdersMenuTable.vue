@@ -7,7 +7,7 @@ import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
-import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
+import type { ChatOrderMessageCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
@@ -35,7 +35,7 @@ export type OrderProgressSummary = {
 const props = defineProps<{
   orders: Order[]
   itemsByOrder: Record<number, OrderItem[]>
-  unreadCounts: ChatUnreadCounts
+  chatCounts: ChatOrderMessageCounts
   canUseChat: boolean
   canEditOrders: boolean
   canDeleteOrders: boolean
@@ -253,13 +253,26 @@ function isOrderReady(order: Order): boolean {
               text
               rounded
               title="Czat zamówienia"
-              aria-label="Czat zamówienia"
+              :aria-label="`Czat zamówienia. Wiadomości: ${chatCounts.total[order.id] ?? 0}, nieodczytane: ${chatCounts.unread[order.id] ?? 0}.`"
               @click="emit('chat', order)"
             >
               <MessageCircle :size="17" />
             </Button>
-            <span v-if="unreadCounts[String(order.id)]" class="orders-table__badge">
-              {{ unreadCounts[String(order.id)] }}
+            <span
+              v-if="chatCounts.total[order.id]"
+              class="orders-table__badge orders-table__badge--total"
+              title="Wszystkie wiadomości"
+              aria-hidden="true"
+            >
+              {{ chatCounts.total[order.id] }}
+            </span>
+            <span
+              v-if="chatCounts.unread[order.id]"
+              class="orders-table__badge orders-table__badge--unread"
+              title="Nieodczytane wiadomości"
+              aria-hidden="true"
+            >
+              {{ chatCounts.unread[order.id] }}
             </span>
           </span>
 
@@ -546,7 +559,6 @@ function isOrderReady(order: Order): boolean {
 .orders-table__badge {
   position: absolute;
   top: -7px;
-  right: -7px;
   z-index: 2;
   min-width: 18px;
   height: 18px;
@@ -555,10 +567,20 @@ function isOrderReady(order: Order): boolean {
   padding: 0 5px;
   border: 2px solid var(--color-white);
   border-radius: var(--app-radius-pill);
-  background: var(--app-danger);
-  color: var(--app-on-danger);
   font-size: 0.64rem;
   font-weight: 950;
+}
+
+.orders-table__badge--total {
+  left: -5px;
+  background: var(--color-neutral-600);
+  color: var(--color-white);
+}
+
+.orders-table__badge--unread {
+  right: -7px;
+  background: var(--app-danger);
+  color: var(--app-on-danger);
 }
 
 .orders-table__details {

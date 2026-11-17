@@ -5,8 +5,7 @@ import { zodResolver } from '@primevue/forms/resolvers/zod'
 import Button from 'primevue/button'
 import InputPassword from 'primevue/inputpassword'
 import Message from 'primevue/message'
-import Tag from 'primevue/tag'
-import { Building2, Camera, KeyRound, ShieldCheck, SlidersHorizontal, UserCircle } from '@lucide/vue'
+import { Building2, Camera, KeyRound, Settings2, ShieldCheck, SlidersHorizontal, UserCircle } from '@lucide/vue'
 
 import { authApiClient } from '@/api/auth/AuthApiClient'
 import { ApiError } from '@/api/errors'
@@ -15,6 +14,7 @@ import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 import AppImage from '@/components/common/AppImage.vue'
+import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import { getInitial } from '@/utils/formatting/stringUtils'
 import { changePasswordFormSchema, changePasswordSchema } from '@/types/auth/schemas/auth.schema'
 import type { ChangePasswordFormInput } from '@/types/auth/views/auth.view.types'
@@ -145,13 +145,12 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
 
 <template>
   <main class="settings-page">
-    <section class="settings-page__hero">
-      <div>
-        <Tag class="settings-page__tag" value="Konto użytkownika" />
-        <h1>Ustawienia konta</h1>
-        <p>Zarządzaj profilem, bezpieczeństwem konta i preferencjami aplikacji.</p>
-      </div>
-    </section>
+    <AppPageHeader
+      eyebrow="Konto użytkownika"
+      title="Ustawienia konta"
+      description="Zarządzaj profilem, bezpieczeństwem konta i preferencjami aplikacji."
+      :icon="Settings2"
+    />
 
     <section class="settings-page__layout">
       <article class="settings-page__card">
@@ -334,47 +333,6 @@ async function handlePasswordSubmit(event: FormSubmitEvent): Promise<void> {
 .settings-page {
   display: grid;
   gap: 22px;
-}
-
-.settings-page__hero {
-  min-height: 220px;
-  display: grid;
-  align-items: end;
-  padding: clamp(26px, 4vw, 44px);
-  border: 1px solid color-mix(in srgb, var(--color-primary-900) 12%, transparent);
-  border-radius: var(--app-radius-md);
-  background:
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--color-primary-900) 96%, transparent),
-      color-mix(in srgb, var(--color-primary-900) 72%, transparent) 58%,
-      color-mix(in srgb, var(--color-danger-500) 78%, transparent)
-    ),
-    radial-gradient(circle at 82% 15%, color-mix(in srgb, var(--color-white) 26%, transparent), transparent 22rem);
-  color: var(--color-white);
-  box-shadow: 0 24px 58px color-mix(in srgb, var(--color-primary-900) 18%, transparent);
-}
-
-.settings-page__tag {
-  border: 1px solid color-mix(in srgb, var(--color-white) 22%, transparent);
-  background: color-mix(in srgb, var(--color-white) 13%, transparent);
-  color: var(--color-white);
-}
-
-.settings-page__hero h1 {
-  margin: 18px 0 0;
-  font-size: clamp(2rem, 4vw, 3.8rem);
-  font-weight: 950;
-  line-height: 1;
-}
-
-.settings-page__hero p {
-  max-width: 620px;
-  margin: 18px 0 0;
-  color: color-mix(in srgb, var(--color-white) 74%, transparent);
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.7;
 }
 
 .settings-page__layout {

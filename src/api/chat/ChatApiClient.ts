@@ -1,7 +1,7 @@
 import { ApiClient } from '@/api/ApiClient'
 import type {
   ChatOrderMessage,
-  ChatUnreadCounts,
+  ChatOrderMessageCounts,
   ChatActionResult,
 } from '@/types/chat/responses/chat.response.types'
 import type {
@@ -9,8 +9,8 @@ import type {
 } from '@/types/chat/requests/chat.request.types'
 
 export class ChatApiClient extends ApiClient {
-  getOrderUnreadCounts(): Promise<ChatUnreadCounts> {
-    return this.get<ChatUnreadCounts>('/chat/orders/unread-counts')
+  getOrderMessageCounts(): Promise<ChatOrderMessageCounts> {
+    return this.get<ChatOrderMessageCounts>('/chat/orders/message-counts')
   }
 
   getOrderMessages(orderId: string, limit = 100): Promise<ChatOrderMessage[]> {

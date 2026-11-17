@@ -8,7 +8,7 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useAuthStore } from '@/stores/auth.store'
-import type { ChatUnreadCounts } from '@/types/chat/responses/chat.response.types'
+import type { ChatOrderMessageCounts } from '@/types/chat/responses/chat.response.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -29,10 +29,11 @@ export function useOrdersMenuPage() {
   const orders = ref<Order[]>([])
   const statuses = ref<StatusResponse[]>([])
   const itemsByOrder = ref<Record<number, OrderItem[]>>({})
-  const unreadCounts = ref<ChatUnreadCounts>({})
+  const chatCounts = ref<ChatOrderMessageCounts>({ total: {}, unread: {} })
   const showStatusDetails = ref(false)
   const hasLoadedInitialPageData = ref(false)
   let dataRevision = 0
+  let chatCountsRevision = 0
 
   const departmentSlug = computed(() => String(route.params.department || '').trim().toLowerCase())
   const {
@@ -71,7 +72,6 @@ export function useOrdersMenuPage() {
     chatOrder,
     chatTitle,
     chatVisible,
-    clearUnread,
     confirmDeleteOrder,
     duplicateDialogVisible,
     form,
@@ -84,7 +84,6 @@ export function useOrdersMenuPage() {
   } = useOrdersMenuDialogs({
     orders,
     itemsByOrder,
-    unreadCounts,
     upsertOrder,
   })
 
@@ -93,13 +92,7 @@ export function useOrdersMenuPage() {
   )
 
   useSocketPresence(computed(() => (departmentSlug.value ? `${departmentSlug.value}-orders-menu` : null)))
-  useOrdersMenuChatBadgesSocket({
-    chatOrder,
-    chatVisible,
-    unreadCounts,
-    user,
-    refreshUnreadCounts: () => chatApiClient.getOrderUnreadCounts(),
-  })
+  useOrdersMenuChatBadgesSocket(() => void refreshChatCounts())
   useOrdersMenuOrdersSocket({
     getCurrentDepartmentSlug: () => departmentSlug.value,
     hasOrder: (orderId) => orders.value.some((order) => order.id === orderId),
@@ -135,14 +128,14 @@ export function useOrdersMenuPage() {
         return
       }
 
-      const [orderRows, statusRows, unreadRows] = await Promise.all([
+      const [orderRows, statusRows] = await Promise.all([
         ordersApiClient.getOrders({
           departmentId: department.id,
           type: 'standard',
           isArchived: false,
         }),
         ordersApiClient.getStatuses(),
-        canUseChat.value ? chatApiClient.getOrderUnreadCounts() : Promise.resolve({}),
+        refreshChatCounts(),
       ])
       const orderItems = await ordersApiClient.getItemsBatch(orderRows.map((order) => order.id))
 
@@ -151,7 +144,6 @@ export function useOrdersMenuPage() {
       departments.value = departmentRows
       orders.value = orderRows
       statuses.value = statusRows
-      unreadCounts.value = unreadRows
       itemsByOrder.value = orderItems
     })
 
@@ -162,6 +154,22 @@ export function useOrdersMenuPage() {
 
   function isCurrentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {
     return requestRevision === dataRevision && targetDepartmentSlug === departmentSlug.value
+  }
+
+  async function refreshChatCounts(): Promise<void> {
+    const requestRevision = ++chatCountsRevision
+    if (!canUseChat.value) return
+
+    const counts = await chatApiClient.getOrderMessageCounts().catch(() => null)
+
+    if (counts && requestRevision === chatCountsRevision && canUseChat.value) {
+      chatCounts.value = counts
+    }
+  }
+
+  function clearUnread(orderId: string): void {
+    delete chatCounts.value.unread[orderId]
+    void refreshChatCounts()
   }
 
   async function upsertOrder(order: Order): Promise<void> {
@@ -216,6 +224,7 @@ export function useOrdersMenuPage() {
     canEditOrders,
     canUseChat,
     canUseDepartment,
+    chatCounts,
     chatOrder,
     chatTitle,
     chatVisible,
@@ -247,6 +256,5 @@ export function useOrdersMenuPage() {
     selectedStatus,
     showStatusDetails,
     statusOptions,
-    unreadCounts,
   }
 }
