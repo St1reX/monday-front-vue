@@ -152,7 +152,7 @@ function parseDate(value: string): Date | null {
         </label>
         <label>
           <span>Twardość</span>
-          <InputNumber v-model="form.hardness" :min="0.01" :max-fraction-digits="2" />
+          <InputNumber v-model="form.hardness" :min="0" :max-fraction-digits="2" />
         </label>
         <label>
           <span>Gatunek</span>

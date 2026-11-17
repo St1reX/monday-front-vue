@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { onUnmounted, reactive, ref } from 'vue'
 
 interface AuthShellProps {
   eyebrow: string
@@ -14,6 +14,18 @@ interface AuthShellProps {
 }
 
 defineProps<AuthShellProps>()
+
+const warehousePanelMediaQuery = window.matchMedia('(min-width: 1800px)')
+const showWarehousePanel = ref(warehousePanelMediaQuery.matches)
+
+function updateWarehousePanelVisibility(event: MediaQueryListEvent): void {
+  showWarehousePanel.value = event.matches
+}
+
+warehousePanelMediaQuery.addEventListener('change', updateWarehousePanelVisibility)
+onUnmounted(() => {
+  warehousePanelMediaQuery.removeEventListener('change', updateWarehousePanelVisibility)
+})
 
 const gradientPosition = reactive({
   x: 50,
@@ -54,7 +66,7 @@ function updateGradientPosition(event: MouseEvent): void {
         </div>
       </div>
 
-      <div class="warehouse-panel" aria-hidden="true">
+      <div v-if="showWarehousePanel" class="warehouse-panel" aria-hidden="true">
         <div class="warehouse-panel__header">
           <span />
           <span />
@@ -404,10 +416,6 @@ function updateGradientPosition(event: MouseEvent): void {
 
   .auth-content {
     min-height: auto;
-  }
-
-  .warehouse-panel {
-    display: none;
   }
 }
 

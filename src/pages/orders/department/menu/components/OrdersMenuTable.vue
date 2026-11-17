@@ -468,12 +468,12 @@ function isOrderReady(order: Order): boolean {
 }
 
 .orders-table__deadline.is-success {
-  border-left-color: #16a34a;
-  background: #f0fdf4;
+  border-left-color: var(--app-success);
+  background: var(--app-success-bg);
 }
 
 .orders-table__deadline.is-success span {
-  color: #15803d;
+  color: var(--app-success-strong);
 }
 
 .orders-table__deadline.is-warn {

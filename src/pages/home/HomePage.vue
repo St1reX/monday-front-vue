@@ -150,7 +150,7 @@ const systemTiles: HomeTile[] = [
 const userName = computed(() => authStore.user?.username ?? 'Użytkowniku')
 const welcomeMessage = computed(() =>
   authStore.user?.role?.slug === 'administrator'
-    ? 'Skoro jesteś administratorem to znaczy, że nie tylko masz wielką wiedzę, ale również ogromnego zagonioca'
+    ? 'Ty masz tu pełną władze, ale z wielkim uprawnieniem przychodzi wielka odpowiedzialność.'
     : 'Wybierz obszar pracy i przejdź od razu tam, gdzie dzieje się produkcja.',
 )
 const visibleProductionTiles = computed(() =>
@@ -261,7 +261,10 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
           :key="tile.key"
           v-bind="getTileNavigationProps(tile)"
           class="home-page__tile"
-          :class="[tile.accent ? `is-${tile.accent}` : 'is-department', { 'is-disabled': !tile.isAvailable }]"
+          :class="[
+            tile.accent ? `is-${tile.accent}` : 'is-department',
+            { 'is-disabled': !tile.isAvailable },
+          ]"
           :style="tile.color ? { '--department-color': tile.color } : undefined"
           :aria-disabled="!tile.isAvailable"
         >
@@ -472,7 +475,11 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
 }
 
 .home-page__tile.is-department .home-page__tile-icon {
-  background: color-mix(in srgb, var(--department-color, var(--app-default-entity-color)) 14%, var(--color-white));
+  background: color-mix(
+    in srgb,
+    var(--department-color, var(--app-default-entity-color)) 14%,
+    var(--color-white)
+  );
   color: var(--department-color, var(--app-default-entity-color));
 }
 
