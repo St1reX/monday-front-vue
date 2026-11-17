@@ -17,7 +17,6 @@ export type ProductCreateForm = {
   widthCm: number | null
   warehousePosition: string
   moq: number | null
-  currentStock: number | null
   minStock: number | null
   maxStock: number | null
   weightKg: number | null
@@ -58,7 +57,6 @@ export function useProductCreateStepper() {
     widthCm: null,
     warehousePosition: '',
     moq: null,
-    currentStock: null,
     minStock: null,
     maxStock: null,
     weightKg: null,
@@ -116,7 +114,6 @@ export function useProductCreateStepper() {
       widthCm: product?.widthCm ?? null,
       warehousePosition: product?.warehousePosition ?? '',
       moq: product?.moq ?? null,
-      currentStock: product?.currentStock ?? null,
       minStock: product?.minStock ?? null,
       maxStock: product?.maxStock ?? null,
       weightKg: product?.weightKg ?? null,

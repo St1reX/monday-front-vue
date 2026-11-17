@@ -135,6 +135,7 @@ function save(): void {
         <StepPanel v-slot="{ activateCallback }" :value="2"
           ><ProductStepperWarehouseStep
             :form="form"
+            :current-stock="product?.currentStock ?? null"
             :assignees="assignees"
             @back="activateCallback(1)"
             @next="activateCallback(3)"

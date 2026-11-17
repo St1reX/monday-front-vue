@@ -6,7 +6,11 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import type { ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { ProductCreateForm } from './useProductCreateStepper'
-defineProps<{ form: ProductCreateForm; assignees: ProductAssignee[] }>()
+defineProps<{
+  form: ProductCreateForm
+  currentStock: number | null
+  assignees: ProductAssignee[]
+}>()
 const emit = defineEmits<{ back: []; next: [] }>()
 </script>
 <template>
@@ -50,7 +54,11 @@ const emit = defineEmits<{ back: []; next: [] }>()
         ><span>MOQ</span><InputNumber v-model="form.moq" :min="0" :use-grouping="false" /></label
       ><label
         ><span>Stan obecny</span
-        ><InputNumber v-model="form.currentStock" :min="0" :use-grouping="false" /></label
+        ><InputNumber
+          :model-value="currentStock"
+          :use-grouping="false"
+          placeholder="—"
+          disabled /></label
       ><label
         ><span>Min. stan</span
         ><InputNumber v-model="form.minStock" :min="0" :use-grouping="false" /></label
