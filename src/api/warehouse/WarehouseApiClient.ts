@@ -49,6 +49,10 @@ export class WarehouseApiClient extends ApiClient {
     return this.get<WarehousePallet[]>(`/warehouse/orders/${orderId}/pallets`)
   }
 
+  getPalletStatuses(orderId: number): Promise<StatusResponse[]> {
+    return this.get<StatusResponse[]>(`/warehouse/orders/${orderId}/pallets/statuses`)
+  }
+
   addPallet(orderId: number, input: WarehousePalletInput): Promise<WarehousePallet> {
     return this.post<WarehousePallet, WarehousePalletInput>(
       `/warehouse/orders/${orderId}/pallets`,

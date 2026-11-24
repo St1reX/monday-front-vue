@@ -51,6 +51,7 @@ const assignmentDialogVisible = ref(false)
 const isPrintingPackageLabel = ref(false)
 const containerWeight = ref<number | null>(null)
 const palletType = ref<PalletType>(palletTypes.crate)
+const palletStatus = ref<string | null>(null)
 const departmentOrderId = ref<number | null>(null)
 const itemSearch = ref('')
 const warehousePrintClients = ref<Array<{ id: number; name: string }>>([])
@@ -70,6 +71,7 @@ const {
   orderId,
   packages,
   pallets,
+  palletStatuses,
   refreshContainers,
   selected,
   selectedId,
@@ -143,11 +145,12 @@ function updateActionDialogVisibility(visible: boolean): void {
   if (!isGeneratingPackageLabel.value && !isPrintingPackageLabel.value) actionDialogVisible.value = visible
 }
 function openEdit(): void {
-  if (!selected.value) return
+  if (!selected.value || !canManageContainers.value) return
   containerWeight.value = isPackages.value
     ? (selected.value as WarehousePackage).weightKg
     : (selected.value as WarehousePallet).manualWeightKg
   palletType.value = (selected.value as WarehousePallet).type ?? palletTypes.crate
+  palletStatus.value = isPackages.value ? null : selected.value.status.code
   actionDialogVisible.value = false
   editDialogVisible.value = true
 }
@@ -189,7 +192,8 @@ async function removePalletAssignment(departmentOrderId: number): Promise<void> 
   }
 }
 async function saveContainer(): Promise<void> {
-  if (!selected.value) return
+  if (!selected.value || !canManageContainers.value || isSaving.value) return
+  if (!isPackages.value && !palletStatus.value) return
   isSaving.value = true
   try {
     const saved = isPackages.value
@@ -199,6 +203,7 @@ async function saveContainer(): Promise<void> {
       : await warehouseApiClient.patchPallet(orderId.value, selected.value.id, {
           type: palletType.value,
           manualWeightKg: containerWeight.value,
+          status: palletStatus.value ?? undefined,
         })
     if (isPackages.value)
       packages.value = packages.value.map((item) =>
@@ -533,7 +538,7 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
         <button v-if="canManageContainers" type="button" @click="openEdit">
           <Pencil :size="18" /><span
             ><strong>Edytuj dane</strong
-            ><small>Zmień ręczną wagę {{ isPackages ? 'paczki' : 'palety' }}<template v-if="!isPackages"> oraz typ konstrukcji palety</template>.</small></span
+            ><small>Zmień ręczną wagę {{ isPackages ? 'paczki' : 'palety' }}<template v-if="!isPackages">, typ konstrukcji oraz status palety</template>.</small></span
           >
         </button>
         <button v-if="!isPackages && canManageContainers" type="button" @click="openAssignments">
@@ -605,6 +610,9 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
       :header="`Edytuj ${isPackages ? 'paczkę' : 'paletę'}`"
       :style="{ width: 'min(440px, 95vw)' }"
       ><div class="warehouse-containers-page__edit-form">
+        <label v-if="!isPackages">Status
+          <Select v-model="palletStatus" :options="palletStatuses" option-label="label" option-value="code" />
+        </label>
         <label v-if="!isPackages">Typ konstrukcji
           <Select v-model="palletType" :options="[
             { label: 'Europaleta', value: palletTypes.euroPallet },

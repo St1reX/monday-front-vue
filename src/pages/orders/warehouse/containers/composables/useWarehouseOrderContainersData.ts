@@ -6,6 +6,7 @@ import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { warehouseAccess } from '@/constants/access'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehousePackage, WarehousePallet } from '@/types/warehouse/responses/warehouse.response.types'
+import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 type Container = WarehousePallet | WarehousePackage
 
@@ -33,6 +34,7 @@ export function useWarehouseOrderContainersData() {
     return 'Edycja palet i paczek nie jest dostępna po przygotowaniu transportu.'
   })
   const pallets = ref<WarehousePallet[]>([])
+  const palletStatuses = ref<StatusResponse[]>([])
   const packages = ref<WarehousePackage[]>([])
   const selectedId = ref<number | null>(null)
   const isLoading = ref(false)
@@ -48,7 +50,13 @@ export function useWarehouseOrderContainersData() {
     isLoading.value = true
     try {
       order.value = await warehouseApiClient.getOrder(orderId.value)
-      await refreshContainers()
+      const [, statuses] = await Promise.all([
+        refreshContainers(),
+        !isInternalOrder.value && !isPackages.value
+          ? warehouseApiClient.getPalletStatuses(orderId.value)
+          : Promise.resolve([]),
+      ])
+      palletStatuses.value = statuses
     } finally { isLoading.value = false }
   }
 
@@ -69,5 +77,5 @@ export function useWarehouseOrderContainersData() {
     return container.status.color ? { background: `${container.status.color}1f`, color: container.status.color } : {}
   }
 
-  return { canManageContainers, containerManagementMessage, containerLabel, containers, isInternalOrder, isLoading, isPackages, order, orderId, packages, pallets, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
+  return { canManageContainers, containerManagementMessage, containerLabel, containers, isInternalOrder, isLoading, isPackages, order, orderId, packages, pallets, palletStatuses, refreshContainers, selected, selectedId, statusStyle, summary, loadPageData }
 }

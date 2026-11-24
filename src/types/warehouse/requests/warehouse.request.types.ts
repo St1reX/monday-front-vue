@@ -39,7 +39,9 @@ export type WarehousePalletInput = {
   manualWeightKg?: number | null
 }
 
-export type WarehousePalletPatchInput = Partial<WarehousePalletInput>
+export type WarehousePalletPatchInput = Partial<WarehousePalletInput> & {
+  status?: string
+}
 
 export type WarehousePackageInput = {
   name?: string
