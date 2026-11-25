@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Boxes, CalendarDays, CheckCircle2, Package, PackageCheck, PackageX } from '@lucide/vue'
+import { Boxes, CalendarDays, CheckCircle2, ExternalLink, Package, PackageCheck, PackageX } from '@lucide/vue'
 import ProgressSpinner from 'primevue/progressspinner'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { warehousePublicApiClient } from '@/api/warehouse/WarehousePublicApiClient'
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
+import { contractorCouriers } from '@/constants/contractors/contractorCouriers.const'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import { formatDate } from '@/utils/date/formatDate'
 import { publicWarehouseItemReadiness, type PublicWarehouseItemReadiness } from '@/constants/warehouse/warehouseWorkflow.const'
@@ -16,7 +17,16 @@ const order = ref<PublicWarehouseOrder | null>(null)
 const errorMessage = ref<string | null>(null)
 const isLoading = ref(true)
 const publicToken = computed(() => String(route.params.token ?? ''))
-const containers = computed(() => order.value?.isSmallOrder ? order.value.packages : order.value?.pallets ?? [])
+const containers = computed(() => {
+  if (order.value?.isSmallOrder) {
+    return order.value.packages.map((shipmentPackage) => ({
+      ...shipmentPackage,
+      trackingUrl: getPackageTrackingUrl(shipmentPackage),
+    }))
+  }
+
+  return (order.value?.pallets ?? []).map((pallet) => ({ ...pallet, trackingUrl: null }))
+})
 const containerName = computed(() => order.value?.isSmallOrder ? 'Paczki' : 'Palety')
 const readyContainers = computed(() => order.value?.isSmallOrder ? order.value.summary.readyPackageCount : order.value?.summary.readyPalletCount ?? 0)
 const totalContainers = computed(() => order.value?.isSmallOrder ? order.value.summary.packageCount : order.value?.summary.palletCount ?? 0)
@@ -54,6 +64,20 @@ function itemReadiness(readiness: PublicWarehouseItemReadiness): string {
 function containerLabel(name: string | null): string {
   if (name) return name
   return order.value?.isSmallOrder ? 'Bez paczki' : 'Bez palety'
+}
+
+function getPackageTrackingUrl(shipmentPackage: PublicWarehouseOrder['packages'][number]): string | null {
+  const trackingNumber = shipmentPackage.trackingNumber?.trim()
+  if (!shipmentPackage.hasLabel || !trackingNumber) return null
+
+  switch (shipmentPackage.labelProvider) {
+    case contractorCouriers.gls:
+      return `https://gls-group.com/PL/pl/sledzenie-paczek/?match=${encodeURIComponent(trackingNumber)}`
+    case contractorCouriers.inpost:
+      return `https://inpost.pl/sledzenie-przesylek?number=${encodeURIComponent(trackingNumber)}`
+    default:
+      return null
+  }
 }
 
 </script>
@@ -100,7 +124,18 @@ function containerLabel(name: string | null): string {
         <section v-if="!order.noPallets" class="warehouse-public-page__section">
           <header><div><h2>{{ containerName }} i waga</h2><p>Podsumowanie spakowanych jednostek.</p></div></header>
           <div v-if="containers.length" class="warehouse-public-page__containers">
-            <article v-for="container in containers" :key="container.name" :class="{ 'is-ready': container.ready }"><div><strong><Boxes :size="18" />{{ container.name }}</strong><p>{{ container.statusLabel }}</p></div><span>{{ formatWeight(container.totalWeightKg, { maximumFractionDigits: 1, unit: 'kg' }) }}</span></article>
+            <article v-for="container in containers" :key="container.name" :class="{ 'is-ready': container.ready }">
+              <div><strong><Boxes :size="18" />{{ container.name }}</strong><p>{{ container.statusLabel }}</p></div>
+              <span>{{ formatWeight(container.totalWeightKg, { maximumFractionDigits: 1, unit: 'kg' }) }}</span>
+              <a
+                v-if="container.trackingUrl"
+                :href="container.trackingUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="warehouse-public-page__tracking"
+                :aria-label="`Śledź paczkę ${container.name} (otwiera się w nowej karcie)`"
+              ><ExternalLink :size="16" />Śledź paczkę</a>
+            </article>
           </div>
           <p v-else class="warehouse-public-page__empty">Brak przypisanych {{ order.isSmallOrder ? 'paczek' : 'palet' }}.</p>
         </section>
@@ -110,6 +145,9 @@ function containerLabel(name: string | null): string {
 </template>
 
 <style scoped>
+.warehouse-public-page__tracking { display:inline-flex; align-items:center; justify-content:center; gap:8px; grid-column:1 / -1; justify-self:start; padding:8px 12px; border:1px solid var(--app-primary); border-radius:var(--app-radius-md); color:var(--app-primary); background:var(--app-surface); font-size:.86rem; font-weight:700; text-decoration:none; }
+.warehouse-public-page__tracking:hover { background:var(--app-bg); }
+.warehouse-public-page__tracking:focus-visible { outline:2px solid var(--app-primary); outline-offset:3px; }
 .warehouse-public-page { width:min(1180px,calc(100% - 32px)); margin:0 auto; padding:34px 0 42px; color:var(--app-text-heading); }
 .warehouse-public-page__hero,.warehouse-public-page__section,.warehouse-public-page__metrics article,.warehouse-public-page__state { border:1px solid var(--app-border); border-radius:var(--app-radius-md); background:var(--app-surface); box-shadow:0 12px 35px rgb(11 39 66 / 8%); }
 .warehouse-public-page__hero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px; padding:28px; }

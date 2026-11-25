@@ -1,3 +1,4 @@
+import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
 import type { PublicWarehouseItemReadiness, WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 
 export type { PublicWarehouseItemReadiness }
@@ -48,6 +49,8 @@ export type PublicWarehouseOrder = {
     statusLabel: string
     ready: boolean
     trackingNumber: string | null
+    labelProvider: OrderContractorCourier | null
+    hasLabel: boolean
     totalWeightKg: number
   }>
 }
