@@ -21,7 +21,7 @@ const containers = computed(() => {
   if (order.value?.isSmallOrder) {
     return order.value.packages.map((shipmentPackage) => ({
       ...shipmentPackage,
-      trackingUrl: getPackageTrackingUrl(shipmentPackage),
+      trackingUrl: shipmentPackage.hasLabel ? getPackageTrackingUrl(shipmentPackage) : null,
     }))
   }
 
@@ -68,7 +68,7 @@ function containerLabel(name: string | null): string {
 
 function getPackageTrackingUrl(shipmentPackage: PublicWarehouseOrder['packages'][number]): string | null {
   const trackingNumber = shipmentPackage.trackingNumber?.trim()
-  if (!shipmentPackage.hasLabel || !trackingNumber) return null
+  if (!trackingNumber) return null
 
   switch (shipmentPackage.labelProvider) {
     case contractorCouriers.gls:

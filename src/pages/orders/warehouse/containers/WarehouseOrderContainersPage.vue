@@ -21,6 +21,7 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
+import { contractorCouriers } from '@/constants/contractors/contractorCouriers.const'
 import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
@@ -103,6 +104,21 @@ const canReprintPackageLabel = computed(() =>
   && Boolean((selected.value as WarehousePackage | null)?.labelPath),
 )
 const canOpenActions = computed(() => canManageContainers.value || canReprintPackageLabel.value)
+const selectedPackageTrackingUrl = computed(() => {
+  if (!isPackages.value || !selected.value) return null
+  const shipmentPackage = selected.value as WarehousePackage
+  const trackingNumber = shipmentPackage.trackingNumber?.trim()
+  if (!trackingNumber) return null
+
+  switch (shipmentPackage.labelProvider) {
+    case contractorCouriers.gls:
+      return `https://gls-group.com/PL/pl/sledzenie-paczek/?match=${encodeURIComponent(trackingNumber)}`
+    case contractorCouriers.inpost:
+      return `https://inpost.pl/sledzenie-przesylek?number=${encodeURIComponent(trackingNumber)}`
+    default:
+      return null
+  }
+})
 const canManageContainerItems = computed(() =>
   canManageContainers.value && Boolean(selected.value) &&
   (isPackages.value || !(selected.value as WarehousePallet).locked),
@@ -430,6 +446,15 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
                   (selected as WarehousePackage).labelPath ? 'Etykieta gotowa' : 'Brak etykiety'
                 }}</strong
                 ><span>Etykieta</span>
+              </article>
+              <article>
+                <strong>
+                  <a v-if="selectedPackageTrackingUrl" :href="selectedPackageTrackingUrl" target="_blank" rel="noopener noreferrer">
+                    {{ (selected as WarehousePackage).trackingNumber }}
+                  </a>
+                  <template v-else>{{ (selected as WarehousePackage).trackingNumber || 'Brak' }}</template>
+                </strong>
+                <span>Numer śledzenia</span>
               </article></template
             >
             <template v-else
@@ -810,8 +835,10 @@ function palletConstructionWeight(pallet: WarehousePallet): number {
   padding: 1rem 1.1rem;
 }
 .warehouse-containers-page__stats--package {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.warehouse-containers-page__stats strong { overflow-wrap: anywhere; }
+.warehouse-containers-page__stats a { color: var(--app-primary); }
 .warehouse-containers-page__stats article {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);

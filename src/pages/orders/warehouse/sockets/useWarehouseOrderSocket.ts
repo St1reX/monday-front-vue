@@ -14,6 +14,7 @@ type Options = {
 }
 
 const eventMessages: Record<string, [string, string]> = {
+  packages_changed: ['Zmieniono paczki', 'zmienił dane paczek'],
   pallets_changed: ['Zmieniono palety', 'zmienił układ palet'],
   department_orders_changed: ['Zmieniono zamówienia działowe', 'zmienił zamówienia działowe'],
   orders_items_changed: ['Zmieniono pozycje działowe', 'zmienił pozycje działowe'],

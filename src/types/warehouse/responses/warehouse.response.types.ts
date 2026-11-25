@@ -1,5 +1,6 @@
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
+import type { OrderContractorCourier } from '@/constants/contractors/contractorCouriers.const'
 
 export type WarehouseDepartmentProgress = {
   orderId: number
@@ -144,6 +145,9 @@ export type WarehousePackage = {
   weightKg: number | null
   manualWeightKg: number | null
   labelPath: string | null
+  labelProvider: OrderContractorCourier | null
+  trackingNumber: string | null
+  pickedUpByCarrierAt: string | null
   errors: string[]
   ready: boolean
   status: StatusResponse
