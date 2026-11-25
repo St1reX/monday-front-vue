@@ -24,20 +24,25 @@ export function useTodoListPage() {
   const users = ref<TodoUser[]>([])
   const showArchive = ref(false)
   const search = ref('')
-  const editingTaskId = ref<string | null>(null)
-  const taskErrors = ref<Record<string, string>>({})
-  const createError = ref<string | null>(null)
+  const taskDialogVisible = ref(false)
+  const editedTask = ref<TodoTask | null>(null)
+  const formError = ref<string | null>(null)
   const loadError = ref<string | null>(null)
-  const isCreating = ref(false)
-  const createFormKey = ref(0)
+  const isSavingTask = ref(false)
   const pendingTaskIds = ref(new Set<string>())
   let loadRequestId = 0
 
   const canWrite = computed(() => canAccess(todoListAccess.write))
   const canManage = computed(() => canAccess(todoListAccess.manage))
+  const canManageAssignments = computed(() => !editedTask.value || canManageTask(editedTask.value))
   const isLoading = loader.isLoading
   const isLoadingVisible = loader.isVisible
   const doneCount = computed(() => tasks.value.filter((task) => task.isDone).length)
+  const assignedToMeCount = computed(
+    () =>
+      tasks.value.filter((task) => task.assignees.some((user) => user.id === authStore.user?.id))
+        .length,
+  )
   const filteredTasks = computed(() => {
     const query = search.value.trim().toLocaleLowerCase('pl')
     return tasks.value
@@ -59,8 +64,6 @@ export function useTodoListPage() {
     void loadPage()
   })
   watch(showArchive, () => {
-    editingTaskId.value = null
-    taskErrors.value = {}
     void loadTasks()
   })
 
@@ -95,57 +98,65 @@ export function useTodoListPage() {
     return canManage.value || task.createdBy === authStore.user?.id
   }
 
-  function startEditing(task: TodoTask): void {
-    delete taskErrors.value[task.id]
-    editingTaskId.value = task.id
+  function openCreateDialog(): void {
+    editedTask.value = null
+    formError.value = null
+    taskDialogVisible.value = true
   }
 
-  async function createTask(values: TodoTaskInput): Promise<void> {
-    if (isCreating.value || isLoading.value) return
+  function openEditDialog(task: TodoTask): void {
+    editedTask.value = task
+    formError.value = null
+    taskDialogVisible.value = true
+  }
+
+  async function saveTask(values: TodoTaskInput): Promise<void> {
+    if (isSavingTask.value) return
     const validation = todoTaskInputSchema.safeParse(values)
-    createError.value = null
+    formError.value = null
     if (!validation.success) {
-      createError.value = validation.error.issues[0]?.message ?? 'Uzupełnij zadanie.'
+      formError.value = validation.error.issues[0]?.message ?? 'Uzupełnij zadanie.'
       return
     }
 
-    isCreating.value = true
+    const task = editedTask.value
+    if (task && pendingTaskIds.value.has(task.id)) return
+    isSavingTask.value = true
+    if (task) pendingTaskIds.value.add(task.id)
     try {
-      const task = await todoListApiClient.createTask(validation.data)
-      updateList(task)
-      createFormKey.value += 1
-      toast.success('Zadanie dodane')
+      let savedTask: TodoTask
+      if (task) {
+        const input: TodoTaskPatch = { text: validation.data.text }
+        if (canManageTask(task)) input.assignees = validation.data.assignees
+        savedTask = await todoListApiClient.patchTask(task.id, input)
+      } else {
+        savedTask = await todoListApiClient.createTask(validation.data)
+      }
+      updateList(savedTask)
+      taskDialogVisible.value = false
+      toast.success(task ? 'Zadanie zapisane' : 'Zadanie dodane')
     } catch (error) {
-      createError.value = errorMessage(error)
+      formError.value = errorMessage(error)
     } finally {
-      isCreating.value = false
+      if (task) pendingTaskIds.value.delete(task.id)
+      isSavingTask.value = false
     }
   }
 
-  async function saveTask(task: TodoTask, values: TodoTaskInput): Promise<void> {
-    const validation = todoTaskInputSchema.safeParse(values)
-    if (!validation.success) {
-      taskErrors.value[task.id] = validation.error.issues[0]?.message ?? 'Uzupełnij zadanie.'
-      return
-    }
-
-    const input: TodoTaskPatch = { text: validation.data.text }
-    if (canManageTask(task)) input.assignees = validation.data.assignees
-    if ((await patchTask(task, input)) && editingTaskId.value === task.id) {
-      editingTaskId.value = null
-    }
-  }
-
-  async function patchTask(task: TodoTask, input: TodoTaskPatch): Promise<boolean> {
-    if (pendingTaskIds.value.has(task.id)) return false
+  async function patchTask(task: TodoTask, input: TodoTaskPatch): Promise<void> {
+    if (pendingTaskIds.value.has(task.id)) return
     pendingTaskIds.value.add(task.id)
-    delete taskErrors.value[task.id]
     try {
       updateList(await todoListApiClient.patchTask(task.id, input))
-      return true
+      if (input.isDone !== undefined) {
+        toast.success(
+          input.isDone ? 'Zadanie oznaczone jako zrobione' : 'Zadanie oznaczone jako niezrobione',
+        )
+      } else if (input.isArchived !== undefined) {
+        toast.success(input.isArchived ? 'Zadanie zarchiwizowane' : 'Zadanie przywrócone na listę')
+      }
     } catch (error) {
-      taskErrors.value[task.id] = errorMessage(error)
-      return false
+      toast.error('Nie udało się zmienić zadania', errorMessage(error))
     } finally {
       pendingTaskIds.value.delete(task.id)
     }
@@ -162,7 +173,6 @@ export function useTodoListPage() {
         try {
           await todoListApiClient.deleteTask(task.id)
           tasks.value = tasks.value.filter((row) => row.id !== task.id)
-          if (editingTaskId.value === task.id) editingTaskId.value = null
           toast.success('Zadanie usunięte')
         } catch {
           // Błąd usunięcia obsługuje globalny interceptor API.
@@ -187,24 +197,25 @@ export function useTodoListPage() {
   return {
     canWrite,
     canManageTask,
+    canManageAssignments,
     tasks,
     users,
     showArchive,
     search,
     filteredTasks,
     doneCount,
-    editingTaskId,
-    taskErrors,
-    createError,
+    assignedToMeCount,
+    taskDialogVisible,
+    editedTask,
+    formError,
     loadError,
-    isCreating,
-    createFormKey,
+    isSavingTask,
     pendingTaskIds,
     isLoading,
     isLoadingVisible,
     loadPage,
-    startEditing,
-    createTask,
+    openCreateDialog,
+    openEditDialog,
     saveTask,
     patchTask,
     confirmDeleteTask,
