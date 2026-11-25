@@ -6,7 +6,7 @@ export const modules = {
   lasers: 'lasers',
   administration: 'administration',
   announcements: 'announcements',
-  projects: 'projects',
+  todoList: 'todo-list',
   tickets: 'tickets',
   orderChat: 'order-chat',
   printJobs: 'print-jobs',

@@ -13,7 +13,7 @@ export type AppNavigationKey =
   | 'schedule'
   | 'archive'
   | 'announcements'
-  | 'projects'
+  | 'todo-list'
   | 'warehouse'
   | 'laser'
   | 'admin'

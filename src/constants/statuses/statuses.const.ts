@@ -5,7 +5,6 @@ export const statusScopeLabels: Readonly<Partial<Record<string, string>>> = {
   laser: 'Lasery',
   pallet: 'Palety',
   print_job: 'Zadania druku',
-  project: 'Projekty',
   shortage: 'Braki',
   ticket: 'Zgłoszenia',
   warehouse_item: 'Pozycje magazynowe',
