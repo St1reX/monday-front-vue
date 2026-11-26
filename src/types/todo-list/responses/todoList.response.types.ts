@@ -15,8 +15,17 @@ export type TodoTask = {
   createdBy: number
   creatorName: string
   assignees: TodoUser[]
+  departments: TodoDepartment[]
   createdAt: string
   updatedAt: string
 }
 
 export type TodoTaskActionResult = { message: string }
+
+export type TodoDepartment = {
+  id: number
+  slug: string
+  name: string
+  shortcut: string | null
+  color: string | null
+}

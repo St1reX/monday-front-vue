@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Circle,
+  Building2,
   ClipboardList,
   FilterX,
   ListTodo,
@@ -8,6 +9,7 @@ import {
   RefreshCw,
   Search,
   UserRound,
+  UsersRound,
 } from '@lucide/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -17,6 +19,8 @@ import Select from 'primevue/select'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
+import AppSourcePicker from '@/components/layout/AppSourcePicker.vue'
+import type { TodoSource } from '@/types/todo-list/requests/todoList.request.types'
 import TodoTaskDialog from './components/TodoTaskDialog.vue'
 import TodoTaskRow from './components/TodoTaskRow.vue'
 import { useTodoListPage } from './composables/useTodoListPage'
@@ -27,6 +31,11 @@ const {
   canManageAssignments,
   tasks,
   users,
+  departments,
+  departmentOptions,
+  source,
+  departmentFilter,
+  assignedToMyDepartmentsCount,
   showArchive,
   search,
   assigneeFilter,
@@ -34,6 +43,7 @@ const {
   sortBy,
   sortOptions,
   hasFilters,
+  resetFilters,
   filteredTasks,
   doneCount,
   assignedToMeCount,
@@ -59,7 +69,7 @@ const {
     <AppPageHeader
       eyebrow="Do zrobienia"
       title="Lista zadań"
-      description="Zapisz zadanie, przypisz osoby i odhacz, gdy będzie gotowe."
+      description="Zapisz zadanie, przypisz osoby lub działy i odhacz, gdy będzie gotowe."
       :icon="ListTodo"
     >
       <template #actions>
@@ -78,13 +88,36 @@ const {
           v-if="canWrite && !showArchive"
           type="button"
           label="Nowe zadanie"
-          :disabled="isLoading || !users.length"
+          :disabled="isLoading || (source === 'users' ? !users.length : !departments.length)"
           @click="openCreateDialog"
         >
           <template #icon><Plus :size="18" /></template>
         </Button>
       </template>
     </AppPageHeader>
+
+    <!-- @vue-generic {TodoSource} -->
+    <AppSourcePicker
+      :source="source"
+      :options="[
+        {
+          value: 'users',
+          label: 'Zadania dla osób',
+          description: 'Zadania przypisane do konkretnych osób',
+          icon: UsersRound,
+        },
+        {
+          value: 'departments',
+          label: 'Zadania działowe',
+          description: 'Wspólne zadania dla wybranych działów',
+          icon: Building2,
+        },
+      ]"
+      :disabled="isLoading || isSavingTask || pendingTaskIds.size > 0 || taskDialogVisible"
+      label="Źródło zadań"
+      select-label="Wybierz źródło zadań"
+      @select="source = $event"
+    />
 
     <AppStatistics
       aria-label="Podsumowanie wybranego widoku zadań"
@@ -95,7 +128,11 @@ const {
           value: tasks.length,
         },
         { icon: Circle, label: 'Niezrobione', value: tasks.length - doneCount },
-        { icon: UserRound, label: 'Przypisane do mnie', value: assignedToMeCount },
+        {
+          icon: source === 'users' ? UserRound : Building2,
+          label: source === 'users' ? 'Przypisane do mnie' : 'Dla moich działów',
+          value: source === 'users' ? assignedToMeCount : assignedToMyDepartmentsCount,
+        },
       ]"
     />
 
@@ -109,13 +146,23 @@ const {
         />
       </template>
       <Select
-        v-if="canWrite"
+        v-if="canWrite && source === 'users'"
         v-model="assigneeFilter"
         :options="assigneeOptions"
         option-label="label"
         option-value="value"
         placeholder="Wszystkie osoby"
         aria-label="Filtruj według przypisanej osoby"
+      />
+      <Select
+        v-else-if="canWrite"
+        v-model="departmentFilter"
+        :options="departmentOptions"
+        option-label="name"
+        option-value="id"
+        placeholder="Wszystkie działy"
+        show-clear
+        aria-label="Filtruj według przypisanego działu"
       />
       <Select
         v-model="sortBy"
@@ -153,11 +200,8 @@ const {
           outlined
           title="Wyczyść filtry"
           aria-label="Wyczyść filtry"
-          :disabled="!search && assigneeFilter === null"
-          @click="
-            search = '';
-            assigneeFilter = null
-          "
+          :disabled="!hasFilters"
+          @click="resetFilters"
         >
           <FilterX :size="17" />
         </Button>
@@ -211,6 +255,8 @@ const {
       v-model:visible="taskDialogVisible"
       :task="editedTask"
       :users="users"
+      :departments="departments"
+      :source="source"
       :can-manage-assignments="canManageAssignments"
       :is-saving="isSavingTask"
       :error="formError"

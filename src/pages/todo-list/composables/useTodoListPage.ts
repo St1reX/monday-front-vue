@@ -1,4 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { ApiError } from '@/api/errors'
 import { todoListApiClient } from '@/api/todo-list/TodoListApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
@@ -10,21 +12,36 @@ import { useAuthStore } from '@/stores/auth.store'
 import type {
   TodoTaskInput,
   TodoTaskPatch,
+  TodoSource,
 } from '@/types/todo-list/requests/todoList.request.types'
-import type { TodoTask, TodoUser } from '@/types/todo-list/responses/todoList.response.types'
+import type {
+  TodoDepartment,
+  TodoTask,
+  TodoUser,
+} from '@/types/todo-list/responses/todoList.response.types'
 import { todoTaskInputSchema } from '@/types/todo-list/schemas/todoList.schema'
 
 export function useTodoListPage() {
   const authStore = useAuthStore()
+  const route = useRoute()
+  const router = useRouter()
   const { canAccess } = useRequireAccess()
   const confirm = useAppConfirm()
   const toast = useAppToast()
   const loader = useLoadSpinner()
   const tasks = ref<TodoTask[]>([])
   const users = ref<TodoUser[]>([])
+  const departments = ref<TodoDepartment[]>([])
+  const source = computed<TodoSource>({
+    get: () => (route.query.source === 'departments' ? 'departments' : 'users'),
+    set: (value) => {
+      void router.replace({ query: { ...route.query, source: value } })
+    },
+  })
   const showArchive = ref(false)
   const search = ref('')
   const assigneeFilter = ref<number | 'me' | null>(null)
+  const departmentFilter = ref<number | null>(null)
   const sortBy = ref<'priority' | 'newest'>('priority')
   const sortOptions = [
     { label: 'Najwyższy priorytet', value: 'priority' },
@@ -49,7 +66,28 @@ export function useTodoListPage() {
     { label: 'Wszystkie osoby', value: null },
     ...users.value.map((user) => ({ label: user.username, value: user.id })),
   ])
-  const hasFilters = computed(() => !!search.value.trim() || assigneeFilter.value !== null)
+  const departmentOptions = computed(() => {
+    const allDepartments = new Map(
+      departments.value.map((department) => [department.id, department]),
+    )
+    for (const task of tasks.value) {
+      for (const department of task.departments) allDepartments.set(department.id, department)
+    }
+    return [...allDepartments.values()].sort((first, second) =>
+      first.name.localeCompare(second.name, 'pl'),
+    )
+  })
+  const hasFilters = computed(
+    () =>
+      !!search.value.trim() ||
+      (canWrite.value &&
+        (source.value === 'users'
+          ? assigneeFilter.value !== null
+          : departmentFilter.value !== null)),
+  )
+  const assignedToMyDepartmentsCount = computed(
+    () => tasks.value.filter(isAssignedToMyDepartment).length,
+  )
   const assignedToMeCount = computed(
     () =>
       tasks.value.filter((task) => task.assignees.some((user) => user.id === authStore.user?.id))
@@ -59,7 +97,13 @@ export function useTodoListPage() {
     const query = search.value.trim().toLocaleLowerCase('pl')
     const assigneeId = assigneeFilter.value === 'me' ? authStore.user?.id : assigneeFilter.value
     return tasks.value
-      .filter((task) => assigneeId === null || task.assignees.some((user) => user.id === assigneeId))
+      .filter((task) => {
+        if (!canWrite.value) return true
+        return source.value === 'users'
+          ? assigneeId === null || task.assignees.some((user) => user.id === assigneeId)
+          : departmentFilter.value === null ||
+              task.departments.some((department) => department.id === departmentFilter.value)
+      })
       .filter((task) => !query || task.text.toLocaleLowerCase('pl').includes(query))
       .sort(
         (first, second) =>
@@ -76,9 +120,22 @@ export function useTodoListPage() {
   watch(showArchive, () => {
     void loadTasks()
   })
+  watch(source, () => {
+    assigneeFilter.value = null
+    departmentFilter.value = null
+    void loadTasks()
+  })
 
   async function loadPage(): Promise<void> {
-    await Promise.all([loadTasks(), loadUsers()])
+    await Promise.all([loadTasks(), loadUsers(), loadDepartments()])
+  }
+
+  async function loadDepartments(): Promise<void> {
+    try {
+      departments.value = await departmentsApiClient.getDepartments()
+    } catch {
+      // Błąd pobierania działów obsługuje globalny interceptor API.
+    }
   }
 
   async function loadUsers(): Promise<void> {
@@ -92,11 +149,12 @@ export function useTodoListPage() {
   async function loadTasks(): Promise<void> {
     const requestId = ++loadRequestId
     const isArchived = showArchive.value
+    const taskSource = source.value
     tasks.value = []
     loadError.value = null
     await loader.run(async () => {
       try {
-        const rows = await todoListApiClient.getTasks({ isArchived })
+        const rows = await todoListApiClient.getTasks({ isArchived, source: taskSource })
         if (requestId === loadRequestId) tasks.value = rows
       } catch (error) {
         if (requestId === loadRequestId) loadError.value = errorMessage(error)
@@ -112,6 +170,12 @@ export function useTodoListPage() {
     editedTask.value = null
     formError.value = null
     taskDialogVisible.value = true
+  }
+
+  function resetFilters(): void {
+    search.value = ''
+    assigneeFilter.value = null
+    departmentFilter.value = null
   }
 
   function openEditDialog(task: TodoTask): void {
@@ -140,12 +204,17 @@ export function useTodoListPage() {
           text: validation.data.text,
           priority: validation.data.priority,
         }
-        if (canManageTask(task)) input.assignees = validation.data.assignees
+        if (canManageTask(task)) {
+          input.assignees = validation.data.assignees
+          input.departmentIds = validation.data.departmentIds
+        }
         savedTask = await todoListApiClient.patchTask(task.id, input)
       } else {
         savedTask = await todoListApiClient.createTask(validation.data)
       }
       updateList(savedTask)
+      const savedSource: TodoSource = savedTask.departments.length ? 'departments' : 'users'
+      if (savedSource !== source.value) source.value = savedSource
       taskDialogVisible.value = false
       toast.success(task ? 'Zadanie zapisane' : 'Zadanie dodane')
     } catch (error) {
@@ -207,8 +276,18 @@ export function useTodoListPage() {
   function updateList(task: TodoTask): void {
     tasks.value = tasks.value.filter((row) => row.id !== task.id)
     const hasAccess =
-      canManageTask(task) || task.assignees.some((user) => user.id === authStore.user?.id)
-    if (hasAccess && task.isArchived === showArchive.value) tasks.value.push(task)
+      canManageTask(task) ||
+      task.assignees.some((user) => user.id === authStore.user?.id) ||
+      isAssignedToMyDepartment(task)
+    const taskSource: TodoSource = task.departments.length ? 'departments' : 'users'
+    if (hasAccess && task.isArchived === showArchive.value && taskSource === source.value)
+      tasks.value.push(task)
+  }
+
+  function isAssignedToMyDepartment(task: TodoTask): boolean {
+    return task.departments.some((department) =>
+      authStore.user?.access.departments.some((access) => access.departmentId === department.id),
+    )
   }
 
   function errorMessage(error: unknown): string {
@@ -221,6 +300,11 @@ export function useTodoListPage() {
     canManageAssignments,
     tasks,
     users,
+    departments,
+    departmentOptions,
+    source,
+    departmentFilter,
+    assignedToMyDepartmentsCount,
     showArchive,
     search,
     assigneeFilter,
@@ -228,6 +312,7 @@ export function useTodoListPage() {
     sortBy,
     sortOptions,
     hasFilters,
+    resetFilters,
     filteredTasks,
     doneCount,
     assignedToMeCount,

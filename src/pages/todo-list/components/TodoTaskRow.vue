@@ -9,6 +9,7 @@ import AppImage from '@/components/common/AppImage.vue'
 import { TODO_PRIORITIES } from '@/constants/todo-list/todoPriority'
 import type { TodoTask } from '@/types/todo-list/responses/todoList.response.types'
 import { getInitial } from '@/utils/formatting/stringUtils'
+import { getDepartmentColor } from '@/utils/styles/departmentColor'
 import TodoPriorityLabel from './TodoPriorityLabel.vue'
 
 const props = defineProps<{
@@ -29,6 +30,9 @@ const maxVisibleAssignees = 3
 const actionsMenu = ref<InstanceType<typeof Menu> | null>(null)
 const visibleAssignees = computed(() => props.task.assignees.slice(0, maxVisibleAssignees))
 const remainingAssignees = computed(() => props.task.assignees.slice(maxVisibleAssignees))
+const maxVisibleDepartments = 2
+const visibleDepartments = computed(() => props.task.departments.slice(0, maxVisibleDepartments))
+const remainingDepartments = computed(() => props.task.departments.slice(maxVisibleDepartments))
 const menuItems = computed<MenuItem[]>(() => [
   {
     label: 'Edytuj zadanie',
@@ -76,7 +80,30 @@ const hasActions = computed(() => props.canWrite && menuItems.value.some((item) 
       <TodoPriorityLabel :priority="task.priority" />
     </div>
 
-    <div class="todo-row__assignees" role="group" aria-label="Przypisane osoby">
+    <div
+      v-if="task.departments.length"
+      class="todo-row__departments"
+      role="group"
+      aria-label="Przypisane działy"
+    >
+      <span
+        v-for="department in visibleDepartments"
+        :key="department.id"
+        class="todo-row__department"
+        :style="{ '--department-color': getDepartmentColor(department.color) }"
+        :title="department.name"
+        :aria-label="department.name"
+        >{{ department.shortcut || department.name }}</span
+      >
+      <span
+        v-if="remainingDepartments.length"
+        class="todo-row__more"
+        :title="remainingDepartments.map((department) => department.name).join(', ')"
+        :aria-label="`Pozostałe działy: ${remainingDepartments.map((department) => department.name).join(', ')}`"
+        >+{{ remainingDepartments.length }} więcej</span
+      >
+    </div>
+    <div v-else class="todo-row__assignees" role="group" aria-label="Przypisane osoby">
       <div class="todo-row__avatars">
         <AppImage
           v-for="user in visibleAssignees"
@@ -150,7 +177,9 @@ const hasActions = computed(() => props.canWrite && menuItems.value.some((item) 
   border-radius: var(--app-radius-md);
   background: color-mix(in srgb, var(--todo-priority-color) 7%, var(--app-surface));
   box-shadow: var(--app-shadow-sm);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 .todo-row:hover,
 .todo-row:focus-within {
@@ -160,12 +189,12 @@ const hasActions = computed(() => props.canWrite && menuItems.value.some((item) 
 .todo-row__text {
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   color: var(--app-text);
   font-size: 0.88rem;
   line-height: 1.5;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
 }
 .todo-row__priority {
   display: flex;
@@ -178,6 +207,30 @@ const hasActions = computed(() => props.canWrite && menuItems.value.some((item) 
   gap: 8px;
   min-width: 0;
   overflow: hidden;
+}
+.todo-row__departments {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+.todo-row__department {
+  flex: 0 1 64px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 5px 7px;
+  border: 1px solid color-mix(in srgb, var(--department-color) 35%, var(--app-border));
+  border-radius: var(--app-radius-sm);
+  background: color-mix(in srgb, var(--department-color) 10%, var(--app-surface));
+  color: var(--app-text);
+  font-size: 0.7rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.todo-row__departments .todo-row__more {
+  flex-shrink: 0;
 }
 .todo-row__avatars {
   display: flex;

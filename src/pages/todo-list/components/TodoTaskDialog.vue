@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { Check, Plus, X } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -8,21 +8,40 @@ import MultiSelect from 'primevue/multiselect'
 import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
 import { TODO_PRIORITY_OPTIONS } from '@/constants/todo-list/todoPriority'
-import type { TodoTaskInput } from '@/types/todo-list/requests/todoList.request.types'
-import type { TodoTask, TodoUser } from '@/types/todo-list/responses/todoList.response.types'
+import type { TodoSource, TodoTaskInput } from '@/types/todo-list/requests/todoList.request.types'
+import type {
+  TodoDepartment,
+  TodoTask,
+  TodoUser,
+} from '@/types/todo-list/responses/todoList.response.types'
 import TodoPriorityLabel from './TodoPriorityLabel.vue'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{
   task: TodoTask | null
   users: TodoUser[]
+  departments: TodoDepartment[]
+  source: TodoSource
   canManageAssignments: boolean
   isSaving: boolean
   error: string | null
 }>()
 
 const emit = defineEmits<{ submit: [input: TodoTaskInput] }>()
-const form = reactive<TodoTaskInput>({ text: '', priority: 1, assignees: [] })
+const form = reactive<TodoTaskInput>({ text: '', priority: 1, assignees: [], departmentIds: [] })
+const assignmentSource = ref<TodoSource>('users')
+const departmentOptions = computed(() => {
+  const options = new Map(props.departments.map((department) => [department.id, department]))
+  for (const department of props.task?.departments ?? []) options.set(department.id, department)
+  return [...options.values()].sort((first, second) => first.name.localeCompare(second.name, 'pl'))
+})
+
+function changeAssignmentSource(source: TodoSource): void {
+  if (source === assignmentSource.value) return
+  assignmentSource.value = source
+  form.assignees = []
+  form.departmentIds = []
+}
 
 watch(
   () => [visible.value, props.task] as const,
@@ -31,6 +50,12 @@ watch(
     form.text = props.task?.text ?? ''
     form.priority = props.task?.priority ?? 1
     form.assignees = props.task?.assignees.map((user) => user.id) ?? []
+    form.departmentIds = props.task?.departments.map((department) => department.id) ?? []
+    assignmentSource.value = props.task
+      ? props.task.departments.length
+        ? 'departments'
+        : 'users'
+      : props.source
   },
   { immediate: true },
 )
@@ -48,7 +73,13 @@ watch(
   >
     <form
       class="todo-dialog__form"
-      @submit.prevent="emit('submit', { ...form, assignees: [...form.assignees] })"
+      @submit.prevent="
+        emit('submit', {
+          ...form,
+          assignees: assignmentSource === 'users' ? [...form.assignees] : [],
+          departmentIds: assignmentSource === 'departments' ? [...form.departmentIds] : [],
+        })
+      "
     >
       <Message v-if="error" severity="error">{{ error }}</Message>
       <label>
@@ -81,7 +112,23 @@ watch(
           </template>
         </SelectButton>
       </div>
-      <label>
+      <div class="todo-dialog__field">
+        <span id="todo-assignment-label">Przypisanie</span>
+        <SelectButton
+          :model-value="assignmentSource"
+          :options="[
+            { value: 'users', label: 'Zadania dla osób' },
+            { value: 'departments', label: 'Zadania działowe' },
+          ]"
+          option-label="label"
+          option-value="value"
+          :allow-empty="false"
+          :disabled="!canManageAssignments || isSaving"
+          aria-labelledby="todo-assignment-label"
+          @update:model-value="changeAssignmentSource"
+        />
+      </div>
+      <label v-if="assignmentSource === 'users'">
         <span>Przypisani</span>
         <MultiSelect
           v-model="form.assignees"
@@ -94,6 +141,21 @@ watch(
           :show-toggle-all="false"
           :disabled="!canManageAssignments || isSaving"
           placeholder="Wybierz przynajmniej jedną osobę"
+        />
+      </label>
+      <label v-else>
+        <span>Działy</span>
+        <MultiSelect
+          v-model="form.departmentIds"
+          :options="departmentOptions"
+          option-label="name"
+          option-value="id"
+          display="chip"
+          filter
+          fluid
+          :show-toggle-all="false"
+          :disabled="!canManageAssignments || isSaving"
+          placeholder="Wybierz przynajmniej jeden dział"
         />
       </label>
       <div class="todo-dialog__actions">
@@ -111,7 +173,7 @@ watch(
           type="submit"
           :label="task ? 'Zapisz' : 'Dodaj zadanie'"
           :loading="isSaving"
-          :disabled="isSaving || !users.length"
+          :disabled="isSaving"
         >
           <template #icon><Check v-if="task" :size="17" /><Plus v-else :size="17" /></template>
         </Button>
