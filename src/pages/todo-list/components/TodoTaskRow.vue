@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { Archive, ArchiveRestore, Pencil, Trash2 } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { Archive, ArchiveRestore, Ellipsis, Pencil, Trash2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
+import Menu from 'primevue/menu'
+import type { MenuItem } from 'primevue/menuitem'
+import AppImage from '@/components/common/AppImage.vue'
+import { TODO_PRIORITIES } from '@/constants/todo-list/todoPriority'
 import type { TodoTask } from '@/types/todo-list/responses/todoList.response.types'
+import { getInitial } from '@/utils/formatting/stringUtils'
+import TodoPriorityLabel from './TodoPriorityLabel.vue'
 
-defineProps<{
+const props = defineProps<{
   task: TodoTask
   canWrite: boolean
   canManage: boolean
@@ -17,128 +24,211 @@ const emit = defineEmits<{
   toggleArchive: []
   delete: []
 }>()
+
+const maxVisibleAssignees = 3
+const actionsMenu = ref<InstanceType<typeof Menu> | null>(null)
+const visibleAssignees = computed(() => props.task.assignees.slice(0, maxVisibleAssignees))
+const remainingAssignees = computed(() => props.task.assignees.slice(maxVisibleAssignees))
+const menuItems = computed<MenuItem[]>(() => [
+  {
+    label: 'Edytuj zadanie',
+    icon: Pencil,
+    visible: !props.task.isArchived,
+    disabled: props.isSaving,
+    command: () => emit('edit'),
+  },
+  {
+    label: props.task.isArchived ? 'Przywróć na listę' : 'Archiwizuj zadanie',
+    icon: props.task.isArchived ? ArchiveRestore : Archive,
+    visible: props.task.isDone,
+    disabled: props.isSaving,
+    command: () => emit('toggleArchive'),
+  },
+  {
+    label: 'Usuń zadanie',
+    icon: Trash2,
+    visible: props.canManage,
+    disabled: props.isSaving,
+    command: () => emit('delete'),
+  },
+])
+const hasActions = computed(() => props.canWrite && menuItems.value.some((item) => item.visible))
 </script>
 
 <template>
-  <li class="todo-row" :class="{ 'todo-row--done': task.isDone }" :aria-busy="isSaving">
-    <div class="todo-row__content">
-      <Checkbox
-        :model-value="task.isDone"
-        binary
-        :disabled="!canWrite || isSaving || task.isArchived"
-        :aria-label="`${task.isDone ? 'Oznacz jako niezrobione' : 'Oznacz jako zrobione'}: ${task.text}`"
-        @update:model-value="emit('toggleDone')"
-      />
-      <p class="todo-row__text">{{ task.text }}</p>
-      <div class="todo-row__assignees" aria-label="Przypisane osoby">
-        <span v-for="user in task.assignees" :key="user.id">{{ user.username }}</span>
+  <li
+    class="todo-row"
+    :class="{ 'todo-row--done': task.isDone }"
+    :style="{ '--todo-priority-color': TODO_PRIORITIES[task.priority].color }"
+    :aria-busy="isSaving"
+  >
+    <Checkbox
+      :model-value="task.isDone"
+      binary
+      :disabled="!canWrite || isSaving || task.isArchived"
+      :aria-label="`${task.isDone ? 'Oznacz jako niezrobione' : 'Oznacz jako zrobione'}: ${task.text}`"
+      @update:model-value="emit('toggleDone')"
+    />
+
+    <p class="todo-row__text" :title="task.text">{{ task.text }}</p>
+
+    <div class="todo-row__priority" aria-label="Priorytet">
+      <TodoPriorityLabel :priority="task.priority" />
+    </div>
+
+    <div class="todo-row__assignees" role="group" aria-label="Przypisane osoby">
+      <div class="todo-row__avatars">
+        <AppImage
+          v-for="user in visibleAssignees"
+          :key="user.id"
+          class="todo-row__avatar"
+          :source="user.avatar"
+          :alt="user.username"
+          :title="user.username"
+          :fallback-text="getInitial(user.username)"
+          fit="cover"
+        />
       </div>
-      <div v-if="canWrite" class="todo-row__actions">
-        <Button
-          v-if="!task.isArchived"
-          type="button"
-          text
-          rounded
-          severity="secondary"
-          aria-label="Edytuj zadanie"
-          title="Edytuj zadanie"
-          :disabled="isSaving"
-          @click="emit('edit')"
-        >
-          <template #icon><Pencil :size="17" /></template>
-        </Button>
-        <Button
-          v-if="task.isDone"
-          type="button"
-          text
-          rounded
-          severity="secondary"
-          :aria-label="task.isArchived ? 'Przywróć na listę' : 'Archiwizuj zadanie'"
-          :title="task.isArchived ? 'Przywróć na listę' : 'Archiwizuj zadanie'"
-          :disabled="isSaving"
-          @click="emit('toggleArchive')"
-        >
-          <template #icon
-            ><ArchiveRestore v-if="task.isArchived" :size="17" /><Archive v-else :size="17"
-          /></template>
-        </Button>
-        <Button
-          v-if="canManage"
-          type="button"
-          text
-          rounded
-          severity="danger"
-          aria-label="Usuń zadanie"
-          title="Usuń zadanie"
-          :disabled="isSaving"
-          @click="emit('delete')"
-        >
-          <template #icon><Trash2 :size="17" /></template>
-        </Button>
-      </div>
+      <span
+        v-if="remainingAssignees.length"
+        class="todo-row__more"
+        :title="remainingAssignees.map((user) => user.username).join(', ')"
+        :aria-label="`Pozostałe przypisane osoby: ${remainingAssignees.map((user) => user.username).join(', ')}`"
+      >
+        +{{ remainingAssignees.length }} więcej
+      </span>
+    </div>
+
+    <div class="todo-row__actions">
+      <Button
+        v-if="hasActions"
+        type="button"
+        text
+        rounded
+        severity="secondary"
+        aria-label="Opcje zadania"
+        title="Opcje zadania"
+        aria-haspopup="menu"
+        :aria-controls="`todo-task-menu-${task.id}`"
+        :disabled="isSaving"
+        @click="actionsMenu?.toggle($event)"
+      >
+        <template #icon><Ellipsis :size="18" /></template>
+      </Button>
+      <Menu
+        v-if="hasActions"
+        :id="`todo-task-menu-${task.id}`"
+        ref="actionsMenu"
+        :model="menuItems"
+        popup
+      >
+        <template #item="{ item, props: itemProps }">
+          <a
+            v-bind="itemProps.action"
+            class="todo-row-menu__item"
+            :class="{ 'todo-row-menu__item--danger': item.icon === Trash2 }"
+          >
+            <component :is="item.icon" :size="16" aria-hidden="true" />
+            <span>{{ item.label }}</span>
+          </a>
+        </template>
+      </Menu>
     </div>
   </li>
 </template>
 
 <style scoped>
 .todo-row {
-  padding: 16px;
   display: grid;
-  gap: 10px;
-  border-bottom: 1px solid var(--app-border);
+  grid-template-columns: 22px minmax(0, 1fr) 136px 180px 32px;
+  align-items: center;
+  gap: 16px;
+  min-width: 640px;
+  min-height: 68px;
+  padding: 12px 18px;
+  border: 1px solid color-mix(in srgb, var(--todo-priority-color) 32%, var(--app-border));
+  border-radius: var(--app-radius-md);
+  background: color-mix(in srgb, var(--todo-priority-color) 7%, var(--app-surface));
+  box-shadow: var(--app-shadow-sm);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.todo-row:last-child {
-  border-bottom: 0;
-}
-.todo-row__content {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(140px, 0.45fr) auto;
-  align-items: start;
-  gap: 14px;
-}
-.todo-row__content > :first-child {
-  margin-top: 4px;
+.todo-row:hover,
+.todo-row:focus-within {
+  border-color: color-mix(in srgb, var(--todo-priority-color) 65%, var(--app-border));
+  box-shadow: var(--app-shadow-md);
 }
 .todo-row__text {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   color: var(--app-text);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.todo-row__priority {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.todo-row__assignees {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.todo-row__avatars {
+  display: flex;
+  flex: 0 0 auto;
+  padding-left: 8px;
+}
+.todo-row__avatar {
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  border: 2px solid var(--app-surface);
+  border-radius: 50%;
+  object-fit: cover;
+  --app-image-fallback-background: var(--app-primary-bg);
+  --app-image-fallback-color: var(--app-primary);
+}
+.todo-row__more {
+  overflow: hidden;
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.todo-row__actions {
+  width: 32px;
+}
+.todo-row__actions :deep(.p-button) {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.todo-row--done {
+  border-color: var(--app-border);
+  background: color-mix(in srgb, var(--todo-priority-color) 4%, var(--app-surface-muted));
+  box-shadow: none;
 }
 .todo-row--done .todo-row__text {
+  color: var(--app-text-muted);
   text-decoration: line-through;
-  color: var(--app-text-muted);
 }
-.todo-row__assignees,
-.todo-row__actions {
+.todo-row-menu__item {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
 }
-.todo-row__assignees span {
-  padding: 3px 9px;
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  color: var(--app-text-muted);
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
+.todo-row-menu__item--danger {
+  color: var(--app-danger);
 }
-.todo-row__actions {
-  justify-content: flex-end;
-}
-@media (max-width: 760px) {
-  .todo-row__content {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .todo-row__assignees {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .todo-row__actions {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    flex-direction: column;
+@media (prefers-reduced-motion: reduce) {
+  .todo-row {
+    transition: none;
   }
 }
 </style>

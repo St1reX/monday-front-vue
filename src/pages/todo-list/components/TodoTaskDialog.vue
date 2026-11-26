@@ -5,9 +5,12 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import MultiSelect from 'primevue/multiselect'
+import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
+import { TODO_PRIORITY_OPTIONS } from '@/constants/todo-list/todoPriority'
 import type { TodoTaskInput } from '@/types/todo-list/requests/todoList.request.types'
 import type { TodoTask, TodoUser } from '@/types/todo-list/responses/todoList.response.types'
+import TodoPriorityLabel from './TodoPriorityLabel.vue'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{
@@ -19,13 +22,14 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ submit: [input: TodoTaskInput] }>()
-const form = reactive<TodoTaskInput>({ text: '', assignees: [] })
+const form = reactive<TodoTaskInput>({ text: '', priority: 1, assignees: [] })
 
 watch(
   () => [visible.value, props.task] as const,
   () => {
     if (!visible.value) return
     form.text = props.task?.text ?? ''
+    form.priority = props.task?.priority ?? 1
     form.assignees = props.task?.assignees.map((user) => user.id) ?? []
   },
   { immediate: true },
@@ -44,7 +48,7 @@ watch(
   >
     <form
       class="todo-dialog__form"
-      @submit.prevent="emit('submit', { text: form.text, assignees: [...form.assignees] })"
+      @submit.prevent="emit('submit', { ...form, assignees: [...form.assignees] })"
     >
       <Message v-if="error" severity="error">{{ error }}</Message>
       <label>
@@ -60,6 +64,23 @@ watch(
           placeholder="Wpisz treść zadania…"
         />
       </label>
+      <div class="todo-dialog__field">
+        <span id="todo-priority-label">Priorytet</span>
+        <SelectButton
+          v-model="form.priority"
+          class="todo-dialog__priorities"
+          :options="TODO_PRIORITY_OPTIONS"
+          option-label="label"
+          option-value="value"
+          :disabled="isSaving"
+          :allow-empty="false"
+          aria-labelledby="todo-priority-label"
+        >
+          <template #option="{ option }">
+            <TodoPriorityLabel :priority="option.value" />
+          </template>
+        </SelectButton>
+      </div>
       <label>
         <span>Przypisani</span>
         <MultiSelect
@@ -104,7 +125,8 @@ watch(
   display: grid;
   gap: 14px;
 }
-.todo-dialog__form label {
+.todo-dialog__form label,
+.todo-dialog__field {
   min-width: 0;
   display: grid;
   gap: 6px;
@@ -117,5 +139,37 @@ watch(
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
+}
+.todo-dialog__priorities {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.todo-dialog__priorities :deep(.p-togglebutton) {
+  min-width: 0;
+  padding: 12px 4px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  box-shadow: none;
+}
+.todo-dialog__priorities :deep(.p-togglebutton-content) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.todo-dialog__priorities :deep(.p-togglebutton:not(:disabled):not(.p-togglebutton-checked):hover) {
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-muted);
+}
+.todo-dialog__priorities :deep(.p-togglebutton-checked) {
+  border-color: var(--app-primary);
+  background: var(--app-primary-bg);
+  box-shadow: 0 0 0 1px var(--app-primary);
+}
+@media (max-width: 420px) {
+  .todo-dialog__priorities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 </style>

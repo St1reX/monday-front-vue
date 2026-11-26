@@ -24,6 +24,12 @@ export function useTodoListPage() {
   const users = ref<TodoUser[]>([])
   const showArchive = ref(false)
   const search = ref('')
+  const assigneeFilter = ref<number | 'me' | null>(null)
+  const sortBy = ref<'priority' | 'newest'>('priority')
+  const sortOptions = [
+    { label: 'Najwyższy priorytet', value: 'priority' },
+    { label: 'Najnowsze', value: 'newest' },
+  ]
   const taskDialogVisible = ref(false)
   const editedTask = ref<TodoTask | null>(null)
   const formError = ref<string | null>(null)
@@ -38,6 +44,12 @@ export function useTodoListPage() {
   const isLoading = loader.isLoading
   const isLoadingVisible = loader.isVisible
   const doneCount = computed(() => tasks.value.filter((task) => task.isDone).length)
+  const assigneeOptions = computed(() => [
+    { label: 'Przypisane do mnie', value: 'me' },
+    { label: 'Wszystkie osoby', value: null },
+    ...users.value.map((user) => ({ label: user.username, value: user.id })),
+  ])
+  const hasFilters = computed(() => !!search.value.trim() || assigneeFilter.value !== null)
   const assignedToMeCount = computed(
     () =>
       tasks.value.filter((task) => task.assignees.some((user) => user.id === authStore.user?.id))
@@ -45,16 +57,14 @@ export function useTodoListPage() {
   )
   const filteredTasks = computed(() => {
     const query = search.value.trim().toLocaleLowerCase('pl')
+    const assigneeId = assigneeFilter.value === 'me' ? authStore.user?.id : assigneeFilter.value
     return tasks.value
-      .filter(
-        (task) =>
-          !query ||
-          task.text.toLocaleLowerCase('pl').includes(query) ||
-          task.assignees.some((user) => user.username.toLocaleLowerCase('pl').includes(query)),
-      )
+      .filter((task) => assigneeId === null || task.assignees.some((user) => user.id === assigneeId))
+      .filter((task) => !query || task.text.toLocaleLowerCase('pl').includes(query))
       .sort(
         (first, second) =>
           Number(first.isDone) - Number(second.isDone) ||
+          (sortBy.value === 'priority' ? second.priority - first.priority : 0) ||
           second.createdAt.localeCompare(first.createdAt) ||
           first.id.localeCompare(second.id),
       )
@@ -126,7 +136,10 @@ export function useTodoListPage() {
     try {
       let savedTask: TodoTask
       if (task) {
-        const input: TodoTaskPatch = { text: validation.data.text }
+        const input: TodoTaskPatch = {
+          text: validation.data.text,
+          priority: validation.data.priority,
+        }
         if (canManageTask(task)) input.assignees = validation.data.assignees
         savedTask = await todoListApiClient.patchTask(task.id, input)
       } else {
@@ -146,6 +159,13 @@ export function useTodoListPage() {
   async function patchTask(task: TodoTask, input: TodoTaskPatch): Promise<void> {
     if (pendingTaskIds.value.has(task.id)) return
     pendingTaskIds.value.add(task.id)
+    if (input.isDone !== undefined) {
+      updateList({
+        ...task,
+        isDone: input.isDone,
+        isArchived: input.isDone ? task.isArchived : false,
+      })
+    }
     try {
       updateList(await todoListApiClient.patchTask(task.id, input))
       if (input.isDone !== undefined) {
@@ -156,6 +176,7 @@ export function useTodoListPage() {
         toast.success(input.isArchived ? 'Zadanie zarchiwizowane' : 'Zadanie przywrócone na listę')
       }
     } catch (error) {
+      if (input.isDone !== undefined) updateList(task)
       toast.error('Nie udało się zmienić zadania', errorMessage(error))
     } finally {
       pendingTaskIds.value.delete(task.id)
@@ -202,6 +223,11 @@ export function useTodoListPage() {
     users,
     showArchive,
     search,
+    assigneeFilter,
+    assigneeOptions,
+    sortBy,
+    sortOptions,
+    hasFilters,
     filteredTasks,
     doneCount,
     assignedToMeCount,

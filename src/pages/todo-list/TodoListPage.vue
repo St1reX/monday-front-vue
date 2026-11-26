@@ -13,6 +13,7 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
+import Select from 'primevue/select'
 import AppFilterBar from '@/components/layout/AppFilterBar.vue'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
@@ -28,6 +29,11 @@ const {
   users,
   showArchive,
   search,
+  assigneeFilter,
+  assigneeOptions,
+  sortBy,
+  sortOptions,
+  hasFilters,
   filteredTasks,
   doneCount,
   assignedToMeCount,
@@ -93,15 +99,31 @@ const {
       ]"
     />
 
-    <AppFilterBar class="todo-page__filters" aria-label="Filtry zadań">
+    <AppFilterBar aria-label="Filtry zadań">
       <template #search>
         <Search :size="17" />
         <InputText
           v-model="search"
           aria-label="Szukaj zadań"
-          placeholder="Szukaj po treści lub osobie"
+          placeholder="Szukaj po treści zadania"
         />
       </template>
+      <Select
+        v-if="canWrite"
+        v-model="assigneeFilter"
+        :options="assigneeOptions"
+        option-label="label"
+        option-value="value"
+        placeholder="Wszystkie osoby"
+        aria-label="Filtruj według przypisanej osoby"
+      />
+      <Select
+        v-model="sortBy"
+        :options="sortOptions"
+        option-label="label"
+        option-value="value"
+        aria-label="Sortowanie zadań"
+      />
       <div class="todo-page__views" role="group" aria-label="Widok zadań">
         <Button
           type="button"
@@ -129,10 +151,13 @@ const {
           type="button"
           severity="secondary"
           outlined
-          title="Wyczyść wyszukiwanie"
-          aria-label="Wyczyść wyszukiwanie"
-          :disabled="!search"
-          @click="search = ''"
+          title="Wyczyść filtry"
+          aria-label="Wyczyść filtry"
+          :disabled="!search && assigneeFilter === null"
+          @click="
+            search = '';
+            assigneeFilter = null
+          "
         >
           <FilterX :size="17" />
         </Button>
@@ -156,11 +181,11 @@ const {
       <div v-else-if="!isLoading && !filteredTasks.length" class="todo-page__state">
         <ListTodo :size="44" />
         <strong>{{
-          search.trim() ? 'Brak wyników' : showArchive ? 'Archiwum jest puste' : 'Brak zadań'
+          hasFilters ? 'Brak wyników' : showArchive ? 'Archiwum jest puste' : 'Brak zadań'
         }}</strong>
         <span>{{
-          search.trim()
-            ? 'Nie ma zadań pasujących do wyszukiwania.'
+          hasFilters
+            ? 'Nie ma zadań pasujących do wybranych filtrów.'
             : showArchive
               ? 'Zarchiwizowane zadania pojawią się tutaj.'
               : 'Nie ma jeszcze zadań do wyświetlenia.'
@@ -198,9 +223,6 @@ const {
 .todo-page {
   display: grid;
   gap: 18px;
-}
-.todo-page__filters :deep(.app-filter-bar__controls) {
-  flex: 0 0 auto;
 }
 .todo-page__views {
   display: flex;
@@ -241,9 +263,13 @@ const {
   font-size: 0.85rem;
 }
 .todo-page__rows {
+  display: grid;
+  gap: 12px;
   list-style: none;
-  padding: 0;
+  padding: 16px;
   margin: 0;
+  overflow-x: auto;
+  background: var(--app-bg);
 }
 .todo-page__state {
   min-height: 320px;
