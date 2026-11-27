@@ -1,6 +1,6 @@
 import { ApiClient } from '@/api/ApiClient'
 import type { LaserInput } from '@/types/lasers/requests/lasers.request.types'
-import type { Laser, LaserQueueItem } from '@/types/lasers/responses/lasers.response.types'
+import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 
 export class LasersApiClient extends ApiClient {
   getLasers(): Promise<Laser[]> {
@@ -17,16 +17,6 @@ export class LasersApiClient extends ApiClient {
 
   deactivateLaser(id: number): Promise<{ message: string }> {
     return this.delete<{ message: string }>(`/lasers/${id}`)
-  }
-
-  getOrders(laserId: number): Promise<LaserQueueItem[]> {
-    return this.get<LaserQueueItem[]>(`/lasers/${laserId}/orders`)
-  }
-
-  getHistory(laserId: number, days = 1): Promise<LaserQueueItem[]> {
-    return this.get<LaserQueueItem[]>(`/lasers/${laserId}/history`, {
-      params: { days },
-    })
   }
 }
 

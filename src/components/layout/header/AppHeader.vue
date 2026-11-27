@@ -17,7 +17,6 @@ import {
   RadioTower,
   Sun,
   Warehouse,
-  Zap,
   type LucideIcon,
 } from '@lucide/vue'
 import Button from 'primevue/button'
@@ -27,7 +26,6 @@ import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
 import {
-  lasersAccess,
   materialsAccess,
   ordersAccess,
   shortagesAccess,
@@ -108,7 +106,6 @@ const navigationItems = computed<NavigationItem[]>(() => [
     to: '/archiwum',
     access: warehouseAccess.archive,
   },
-  { key: 'laser', label: 'Laser', icon: Zap, to: '/laser', access: lasersAccess.page },
   {
     key: 'warehouse',
     label: 'Magazyn',

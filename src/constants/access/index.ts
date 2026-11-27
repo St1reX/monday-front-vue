@@ -1,7 +1,7 @@
 export { administrationAccess } from './administration.access'
 export { announcementsAccess } from './announcements.access'
 export { dashboardAccess } from './dashboard.access'
-export { lasersAccess, materialsAccess } from './resources.access'
+export { materialsAccess } from './resources.access'
 export { ordersAccess } from './orders.access'
 export { todoListAccess } from './todoList.access'
 export { shortagesAccess } from './shortages.access'

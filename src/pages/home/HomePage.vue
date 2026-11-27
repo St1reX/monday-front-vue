@@ -13,7 +13,6 @@ import {
   RadioTower,
   ShieldCheck,
   Sparkles,
-  Zap,
   type LucideIcon,
 } from '@lucide/vue'
 import HomeWeatherTile from './HomeWeatherTile.vue'
@@ -21,7 +20,6 @@ import {
   administrationAccess,
   announcementsAccess,
   dashboardAccess,
-  lasersAccess,
   materialsAccess,
   ordersAccess,
   todoListAccess,
@@ -103,16 +101,6 @@ const systemTiles: HomeTile[] = [
     icon: Archive,
     href: '/archiwum',
     access: warehouseAccess.archive,
-    isSpaRoute: true,
-  },
-  {
-    key: 'laser',
-    title: 'Laser',
-    description: 'Agregacja zamówień oraz kolejka laserów.',
-    accent: 'blue',
-    icon: Zap,
-    href: '/laser',
-    access: lasersAccess.page,
     isSpaRoute: true,
   },
   {
