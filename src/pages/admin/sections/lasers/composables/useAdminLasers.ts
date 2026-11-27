@@ -1,15 +1,18 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { lasersApiClient } from '@/api/lasers/LasersApiClient'
+import { locationsApiClient } from '@/api/locations/LocationsApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { LaserInput } from '@/types/lasers/requests/lasers.request.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 
 export function useAdminLasers() {
   const confirm = useAppConfirm()
   const toast = useAppToast()
   const lasers = ref<Laser[]>([])
+  const productionSites = ref<LocationResponse[]>([])
   const isLoading = ref(false)
   const isSaving = ref(false)
   const dialogVisible = ref(false)
@@ -25,7 +28,12 @@ export function useAdminLasers() {
   async function loadLasers(): Promise<void> {
     isLoading.value = true
     try {
-      lasers.value = await lasersApiClient.getLasers()
+      const [laserList, productionSiteList] = await Promise.all([
+        lasersApiClient.getLasers(),
+        locationsApiClient.getProductionSites(),
+      ])
+      lasers.value = laserList
+      productionSites.value = productionSiteList
     } finally {
       isLoading.value = false
     }
@@ -86,6 +94,7 @@ export function useAdminLasers() {
     loadLasers,
     openCreateDialog,
     openEditDialog,
+    productionSites,
     saveLaser,
   }
 }

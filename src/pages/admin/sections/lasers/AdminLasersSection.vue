@@ -22,6 +22,7 @@ const {
   loadLasers,
   openCreateDialog,
   openEditDialog,
+  productionSites,
   saveLaser,
 } = useAdminLasers()
 const animatedLasersCount = useAnimatedNumber(computed(() => lasers.value.length))
@@ -81,6 +82,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
             <tr>
               <th>Laser</th>
               <th>Opis</th>
+              <th>Oddział produkcji</th>
               <th>Kolor</th>
               <th>Status</th>
               <th>Kolejność</th>
@@ -95,6 +97,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
                 </div>
               </td>
               <td class="lasers-table__description">{{ laser.description || '—' }}</td>
+              <td>{{ laser.productionSite?.name ?? 'Nieprzypisany' }}</td>
               <td>
                 <span
                   class="laser-color-dot"
@@ -143,6 +146,7 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
     <LaserFormDialog
       v-model:visible="dialogVisible"
       :laser="editedLaser"
+      :production-sites="productionSites"
       :saving="isSaving"
       @save="saveLaser"
     />

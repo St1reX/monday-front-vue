@@ -6,16 +6,19 @@ import ColorPicker from 'primevue/colorpicker'
 import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 
 import type { LaserInput } from '@/types/lasers/requests/lasers.request.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import { readCssColor } from '@/utils/styles/readCssColor'
 
 const props = defineProps<{
   visible: boolean
   laser: Laser | null
+  productionSites: LocationResponse[]
   saving: boolean
 }>()
 
@@ -26,6 +29,7 @@ const emit = defineEmits<{
 
 const form = reactive<LaserInput>({
   name: '',
+  productionSiteId: null,
   description: null,
   color: readCssColor('--app-default-entity-color'),
   active: true,
@@ -35,6 +39,16 @@ const form = reactive<LaserInput>({
 const dialogTitle = computed(() => (props.laser ? `Edytuj: ${props.laser.name}` : 'Nowy laser'))
 const submitLabel = computed(() => (props.laser ? 'Zapisz zmiany' : 'Dodaj laser'))
 const canSave = computed(() => form.name.trim().length > 0 && !props.saving)
+const productionSiteAddress = computed(() => {
+  const site = props.productionSites.find((site) => site.id === form.productionSiteId)
+  if (!site) return null
+
+  return [
+    [site.street, site.buildingNumber].filter(Boolean).join(' '),
+    [site.postalCode, site.city].filter(Boolean).join(' '),
+    site.countryCode,
+  ].filter(Boolean).join(', ')
+})
 
 watch(
   () => [props.visible, props.laser?.id],
@@ -42,6 +56,7 @@ watch(
     if (!visible) return
 
     form.name = props.laser?.name ?? ''
+    form.productionSiteId = props.laser?.productionSiteId ?? null
     form.description = props.laser?.description ?? null
     form.color = props.laser?.color ?? readCssColor('--app-default-entity-color')
     form.active = props.laser?.active ?? true
@@ -54,6 +69,7 @@ function submit(): void {
 
   emit('save', {
     name: form.name.trim(),
+    productionSiteId: form.productionSiteId,
     description: form.description?.trim() || null,
     color: form.color,
     active: form.active,
@@ -91,6 +107,19 @@ function setColor(value: string): void {
         <label>
           <span>Nazwa</span>
           <InputText v-model="form.name" autofocus placeholder="np. Laser Kamionka" />
+        </label>
+        <label>
+          <span>Oddział produkcji</span>
+          <Select
+            v-model="form.productionSiteId"
+            :options="productionSites"
+            option-label="name"
+            option-value="id"
+            placeholder="Wybierz oddział produkcji"
+            show-clear
+            fluid
+          />
+          <small v-if="productionSiteAddress">{{ productionSiteAddress }}</small>
         </label>
         <label>
           <span>Opis</span>
