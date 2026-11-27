@@ -65,7 +65,11 @@ const statusOptions = computed(() =>
   props.statuses.map((status) => ({
     label: status.label,
     value: status.code,
+    disabled: status.isCutStatus && !props.form.laserId,
   })),
+)
+const isCutStatusWithoutLaser = computed(() =>
+  !props.form.laserId && props.statuses.some((status) => status.code === props.form.status && status.isCutStatus),
 )
 const laserOptions = computed(() =>
   props.lasers
@@ -132,7 +136,7 @@ function selectProduct(option: ProductOption | string | null): void {
 }
 
 function save(): void {
-  if (hasPendingCatalogProduct.value) return
+  if (hasPendingCatalogProduct.value || isCutStatusWithoutLaser.value) return
 
   emit('save')
 }
@@ -159,6 +163,9 @@ function selectImage(event: Event): void {
       <Message v-if="error" severity="error">{{ error }}</Message>
       <Message v-if="hasPendingCatalogProduct" severity="warn">
         Wybierz produkt z listy albo wyczyść pole, aby dodać brak ręcznie.
+      </Message>
+      <Message v-if="isCutStatusWithoutLaser" severity="warn">
+        Przed ustawieniem statusu „wycięte” przypisz laser.
       </Message>
 
       <section class="shortage-form__grid">
@@ -213,8 +220,13 @@ function selectImage(event: Event): void {
             :options="statusOptions"
             option-label="label"
             option-value="value"
+            option-disabled="disabled"
             placeholder="Status"
-          />
+          >
+            <template #option="{ option }">
+              <span>{{ option.label }}<small v-if="option.disabled"> — najpierw przypisz laser</small></span>
+            </template>
+          </Select>
         </label>
 
         <label>
@@ -276,7 +288,7 @@ function selectImage(event: Event): void {
           outlined
           @click="visible = false"
         />
-        <Button type="submit" label="Zapisz" :loading="isSaving" :disabled="hasPendingCatalogProduct" />
+        <Button type="submit" label="Zapisz" :loading="isSaving" :disabled="hasPendingCatalogProduct || isCutStatusWithoutLaser" />
       </footer>
     </form>
   </Dialog>

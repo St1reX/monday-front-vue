@@ -31,7 +31,7 @@ const props = defineProps<{
   items: OrderItem[]
   laserOptions: Array<Option<number | null>>
   palletOptions: Array<Option<PalletOptionValue>>
-  statusOptions: Array<Option<string | null>>
+  statusOptions: Array<Option<string | null> & { isCutStatus: boolean }>
   userOptions: Array<Option<number | null>>
   columns: TableColumnDefinition[]
   tableHeight: number
@@ -54,6 +54,9 @@ const tableRenderKey = computed(() => [
   props.items.map((item) => item.id).join('-'),
   props.columns.map((column) => column.key).join('-'),
 ].join(':'))
+const laserAssignmentOptions = computed(() =>
+  props.laserOptions.map((option) => option.value === null ? { ...option, label: 'Ustaw laser' } : option),
+)
 const sortOrder = ref<1 | -1 | 0>(0)
 const sortedItems = computed(() => sortOrder.value
   ? [...props.items].sort((first, second) => (first.quantity - second.quantity) * sortOrder.value)
@@ -228,6 +231,7 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
         <Select
           :model-value="item.status?.code"
           :options="statusOptions"
+          :option-disabled="(option) => option.isCutStatus && !item.laserId"
           option-label="label"
           option-value="value"
           class="order-items-table__select"
@@ -241,6 +245,9 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
             :style="getStatusStyle(item.status)"
           />
           </template>
+          <template #option="{ option }">
+            <span>{{ option.label }}<small v-if="option.isCutStatus && !item.laserId"> — najpierw przypisz laser</small></span>
+          </template>
         </Select>
       </template>
     </Column>
@@ -249,10 +256,11 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
       <template #body="{ data: item }">
         <Select
           :model-value="item.laserId"
-          :options="laserOptions"
+          :options="laserAssignmentOptions"
           option-label="label"
           option-value="value"
           class="order-items-table__select"
+          :class="{ 'laser-select--unassigned': !item.laserId }"
           :disabled="isItemLocked(item)"
           @update:model-value="emit('updateLaser', item, $event)"
         />

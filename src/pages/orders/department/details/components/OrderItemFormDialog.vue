@@ -27,7 +27,7 @@ const props = defineProps<{
   isSaving: boolean
   laserOptions: Array<Option<number | null>>
   palletOptions: Array<Option<PalletOptionValue>>
-  statusOptions: Array<Option<string | null>>
+  statusOptions: Array<Option<string | null> & { isCutStatus: boolean }>
   userOptions: Array<Option<number | null>>
 }>()
 
@@ -36,6 +36,9 @@ const availablePalletOptions = computed(() =>
 )
 const isPalletLocked = computed(() =>
   Boolean(props.palletOptions.find((option) => option.value === props.form.palletId)?.locked),
+)
+const isCutStatusWithoutLaser = computed(() =>
+  !props.form.laserId && props.statusOptions.some((option) => option.value === props.form.status && option.isCutStatus),
 )
 
 const emit = defineEmits<{
@@ -65,7 +68,7 @@ function updatePallet(value: PalletOptionValue): void {
       <strong>Edytuj pozycję</strong>
     </template>
 
-    <form class="order-item-form-dialog__form" @submit.prevent="emit('save')">
+    <form class="order-item-form-dialog__form" @submit.prevent="!isCutStatusWithoutLaser && emit('save')">
       <Message v-if="error" severity="error">{{ error }}</Message>
 
       <label>
@@ -78,9 +81,15 @@ function updatePallet(value: PalletOptionValue): void {
         <Select
           v-model="form.status"
           :options="statusOptions"
+          :option-disabled="(option) => option.isCutStatus && !form.laserId"
           option-label="label"
           option-value="value"
-        />
+        >
+          <template #option="{ option }">
+            <span>{{ option.label }}<small v-if="option.isCutStatus && !form.laserId"> — najpierw przypisz laser</small></span>
+          </template>
+        </Select>
+        <small v-if="isCutStatusWithoutLaser">Przed ustawieniem statusu „wycięte” przypisz laser.</small>
       </label>
 
       <label>
@@ -128,7 +137,7 @@ function updatePallet(value: PalletOptionValue): void {
           outlined
           @click="visible = false"
         />
-        <Button type="submit" label="Zapisz" :disabled="!canSave" :loading="isSaving" />
+        <Button type="submit" label="Zapisz" :disabled="!canSave || isCutStatusWithoutLaser" :loading="isSaving" />
       </div>
     </form>
   </Dialog>

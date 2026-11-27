@@ -89,8 +89,8 @@ export function useShortagesFilters({
       .filter((shortage) => shortage.cutAt || shortage.status.code === 'CUT')
       .reduce((sum, shortage) => sum + shortage.quantity, 0),
   )
-  const manualCount = computed(
-    () => activeShortages.value.filter((shortage) => !shortage.productId).length,
+  const shortagesWithoutLaser = computed(
+    () => activeShortages.value.filter((shortage) => shortage.laserId === null).length,
   )
 
   function clearFilters(): void {
@@ -111,7 +111,7 @@ export function useShortagesFilters({
     cutQuantity,
     filteredShortages,
     laserOptions,
-    manualCount,
+    shortagesWithoutLaser,
     search,
     selectedLaserId,
     selectedStatus,

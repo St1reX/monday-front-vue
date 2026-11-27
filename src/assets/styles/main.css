@@ -64,6 +64,27 @@ select {
   flex-shrink: 0;
 }
 
+.p-select.laser-select--unassigned:not(.p-disabled) {
+  border-color: var(--app-warning);
+  background: var(--app-warning-bg);
+  animation: laser-select-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes laser-select-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-warning) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-select.laser-select--unassigned:not(.p-disabled) {
+    animation: none;
+  }
+}
+
 .driver-popover.app-tour-popover {
   color: var(--app-text);
   border: 1px solid var(--app-border);

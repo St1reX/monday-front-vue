@@ -4,7 +4,6 @@ import {
   CopyPlus,
   FileWarning,
   FilterX,
-  ImagePlus,
   PackageSearch,
   Plus,
   RefreshCw,
@@ -71,6 +70,7 @@ const {
   canEditShortages,
   canUseDepartment,
   changeShortageAssignment,
+  changeShortageLaser,
   changeStatus,
   clearFilters,
   confirmArchiveShortage,
@@ -94,7 +94,7 @@ const {
   loadPageData,
   lockedShortageIds,
   manualShortageBlockedVisible,
-  manualCount,
+  shortagesWithoutLaser,
   openCreateDialog,
   openEditDialog,
   openImagePreview,
@@ -189,7 +189,7 @@ function openShortageDetails(shortage: Shortage): void {
           { icon: FileWarning, label: 'Aktywne', value: activeShortages.length },
           { icon: PackageSearch, label: 'Sztuki', value: totalQuantity },
           { icon: Scissors, label: 'Wycięte szt.', value: cutQuantity },
-          { icon: ImagePlus, label: 'Ręczne zgłoszenia', value: manualCount },
+          { icon: Scissors, label: 'Bez przypisanego lasera', value: shortagesWithoutLaser, attention: shortagesWithoutLaser > 0 },
         ]"
       />
 
@@ -247,6 +247,7 @@ function openShortageDetails(shortage: Shortage): void {
           v-else
           :shortages="filteredShortages"
           :statuses="statuses"
+          :laser-options="laserOptions"
           :products-by-id="productsById"
           :assignees="assignees"
           :can-edit-shortages="canEditShortages"
@@ -262,6 +263,7 @@ function openShortageDetails(shortage: Shortage): void {
           @open-image="openImagePreview"
           @status="changeStatus"
           @assignment="changeShortageAssignment"
+          @laser="changeShortageLaser"
           @upload-dxf="uploadProductDxf"
         />
       </section>

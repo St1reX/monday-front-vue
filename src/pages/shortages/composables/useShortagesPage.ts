@@ -321,6 +321,21 @@ export function useShortagesPage() {
     }
   }
 
+  async function changeShortageLaser(shortage: Shortage, laserId: number | null): Promise<void> {
+    if (shortage.laserId === laserId) return
+
+    try {
+      const updatedShortage = await shortagesApiClient.patchShortage(shortage.id, {
+        laserId,
+        expectedUpdatedAt: shortage.updatedAt,
+      })
+      upsertShortage(updatedShortage)
+      showShortageFieldChanged('Laser', updatedShortage)
+    } catch (error) {
+      handleShortageUpdateError(error, shortage.id)
+    }
+  }
+
   async function changeShortageAssignment(shortage: Shortage, assignedToId: number | null): Promise<void> {
     if (!shortage.productId || getShortageAssigneeId(shortage) === assignedToId) return
 
@@ -507,6 +522,7 @@ export function useShortagesPage() {
     archiveShortage,
     canEditShortages,
     changeShortageAssignment,
+    changeShortageLaser,
     canUseDepartment,
     changeStatus,
     confirmArchiveShortage,

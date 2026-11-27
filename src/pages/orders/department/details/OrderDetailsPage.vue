@@ -168,6 +168,7 @@ const canUsePallets = computed(
 const orderStatistics = computed(() => [
   { icon: ClipboardList, label: 'Pozycje', value: summary.value.totalItems },
   { icon: Zap, label: 'Tempo wymagane', value: requiredPace.value },
+  { icon: Scissors, label: 'Bez przypisanego lasera', value: summary.value.itemsWithoutLaser, attention: summary.value.itemsWithoutLaser > 0 },
   ...(canUsePallets.value
     ? [{ icon: Boxes, label: 'Palety', value: summary.value.palletCount }]
     : []),

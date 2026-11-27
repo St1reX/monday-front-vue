@@ -7,7 +7,6 @@ import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { saveDownloadedFile } from '@/api/files/download'
 import { useImageAvailability, type ImagePreviewInput } from '@/composables/media/useImagePreview'
@@ -22,6 +21,7 @@ import AppImage from '@/components/common/AppImage.vue'
 const props = defineProps<{
   shortages: Shortage[]
   statuses: StatusResponse[]
+  laserOptions: Array<{ label: string; value: number }>
   productsById: Map<number, Product>
   assignees: ProductAssignee[]
   canEditShortages: boolean
@@ -40,6 +40,7 @@ const emit = defineEmits<{
   openImage: [preview: ImagePreviewInput]
   status: [shortage: Shortage, status: string]
   assignment: [shortage: Shortage, assignedToId: number | null]
+  laser: [shortage: Shortage, laserId: number | null]
   uploadDxf: [shortage: Shortage]
 }>()
 
@@ -47,11 +48,16 @@ const statusOptions = computed(() =>
   props.statuses.map((status) => ({
     label: status.label,
     value: status.code,
+    isCutStatus: status.isCutStatus,
   })),
 )
 const assigneeOptions = computed(() => [
   { label: 'Bez opiekuna', value: null },
   ...(props.assignees ?? []).map((assignee) => ({ label: assignee.username, value: assignee.id })),
+])
+const laserAssignmentOptions = computed(() => [
+  { label: 'Ustaw laser', value: null },
+  ...props.laserOptions,
 ])
 const tableRenderKey = computed(() => props.columns.map((column) => column.key).join('-'))
 const { isImageAvailable, markImageAsFailed } = useImageAvailability()
@@ -250,12 +256,17 @@ function isShortageLocked(shortage: Shortage): boolean {
             data-tour="shortages-status"
             :model-value="shortage.status.code"
             :options="statusOptions"
+            :option-disabled="(option) => option.isCutStatus && !shortage.laserId"
             option-label="label"
             option-value="value"
             class="shortages-table__status-select"
             :disabled="isShortageLocked(shortage)"
             @update:model-value="emit('status', shortage, $event)"
-          />
+          >
+            <template #option="{ option }">
+              <span>{{ option.label }}<small v-if="option.isCutStatus && !shortage.laserId"> — najpierw przypisz laser</small></span>
+            </template>
+          </Select>
           <Tag v-else :value="shortage.status.label" :style="getStatusStyle(shortage.status)" />
         </template>
       </Column>
@@ -281,11 +292,18 @@ function isShortageLocked(shortage: Shortage): boolean {
 
       <Column v-else-if="column.key === 'laser'" header="Laser">
         <template #body="{ data: shortage }">
-          <Tag
-            :value="shortage.laser?.name || 'Bez lasera'"
-            class="shortages-table__laser-badge"
-            :style="getLaserBadgeStyle(shortage.laser?.color)"
+          <Select
+            v-if="canEditShortages"
+            :model-value="shortage.laserId"
+            :options="laserAssignmentOptions"
+            option-label="label"
+            option-value="value"
+            class="shortages-table__laser-select"
+            :class="{ 'laser-select--unassigned': !shortage.laserId }"
+            :disabled="isShortageLocked(shortage)"
+            @update:model-value="emit('laser', shortage, $event)"
           />
+          <span v-else class="shortages-table__muted">{{ shortage.laser?.name ?? 'Bez lasera' }}</span>
         </template>
       </Column>
 
@@ -587,13 +605,9 @@ function isShortageLocked(shortage: Shortage): boolean {
   min-width: 160px;
 }
 
-.shortages-table__assignee-select {
+.shortages-table__assignee-select,
+.shortages-table__laser-select {
   min-width: 170px;
-}
-
-.shortages-table :deep(.shortages-table__laser-badge) {
-  border: 1px solid transparent;
-  white-space: nowrap;
 }
 
 .shortages-table__dxf {

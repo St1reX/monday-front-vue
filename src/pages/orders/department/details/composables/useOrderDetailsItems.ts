@@ -145,8 +145,8 @@ export function useOrderDetailsItems({
     { label: 'Dodaj nową paletę', value: addPalletOptionValue },
   ])
   const statusOptions = computed(() => [
-    { label: 'Bez statustu', value: null },
-    ...statuses.value.map((status) => ({ label: status.label, value: status.code })),
+    { label: 'Bez statusu', value: null, isCutStatus: false },
+    ...statuses.value.map((status) => ({ label: status.label, value: status.code, isCutStatus: status.isCutStatus })),
   ])
   const laserOptions = computed(() => [
     { label: 'Bez lasera', value: null },
@@ -193,6 +193,7 @@ export function useOrderDetailsItems({
 
     return {
       totalItems: items.value.length,
+      itemsWithoutLaser: items.value.filter((item) => item.laserId === null).length,
       totalQuantity,
       finishedQuantity,
       progress: totalQuantity ? Math.round((finishedQuantity / totalQuantity) * 100) : 0,
