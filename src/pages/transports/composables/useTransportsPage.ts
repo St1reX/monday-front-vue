@@ -1,4 +1,5 @@
-import { computed, onMounted, onScopeDispose, reactive, ref } from 'vue'
+import { computed, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
@@ -18,11 +19,14 @@ type TransportRouteGroup = {
 }
 
 export function useTransportsPage() {
+  const route = useRoute()
+  const router = useRouter()
   const { canAccess } = useRequireAccess()
   const toast = useAppToast()
   const confirm = useAppConfirm()
   const cancellingId = ref<number | null>(null)
   const canCreate = computed(() => canAccess(driversAccess.write))
+  const createDialogVisible = ref(false)
   const transports = ref<ActiveDriverTransport[]>([])
   const locations = ref<DriverLocationOption[]>([])
   const isLoading = ref(false)
@@ -119,6 +123,7 @@ export function useTransportsPage() {
         weightKg: null,
       })
       form.notes = ''
+      createDialogVisible.value = false
       toast.success('Zlecenie transportu zostało dodane.')
       await loadTransports()
     } catch (error) {
@@ -160,6 +165,24 @@ export function useTransportsPage() {
     })
   }
 
+  function openCreateDialog(): void {
+    if (!canCreate.value) return
+    saveError.value = ''
+    createDialogVisible.value = true
+  }
+
+  watch(
+    [() => route.query.create, canCreate],
+    ([create, allowed]) => {
+      if (create !== 'true' || !allowed) return
+      openCreateDialog()
+      const query = { ...route.query }
+      delete query.create
+      void router.replace({ query })
+    },
+    { immediate: true },
+  )
+
   useDriverTransportsSocket(loadTransports)
   onMounted(() => {
     void refresh()
@@ -169,6 +192,8 @@ export function useTransportsPage() {
   })
 
   return {
+    createDialogVisible,
+    openCreateDialog,
     cancellingId,
     canCancelTransport,
     confirmCancelTransport,

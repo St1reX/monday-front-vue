@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Clock, MapPin, RefreshCw, Send, Truck } from '@lucide/vue'
+import { Clock, MapPin, Plus, RefreshCw, Send, Truck } from '@lucide/vue'
 import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
@@ -12,6 +13,8 @@ import { getStatusStyle } from '@/utils/styles/statusUtils'
 import { useTransportsPage } from './composables/useTransportsPage'
 
 const {
+  createDialogVisible,
+  openCreateDialog,
   cancellingId,
   canCancelTransport,
   confirmCancelTransport,
@@ -42,6 +45,9 @@ const {
       :icon="Truck"
     >
       <template #actions>
+        <Button v-if="canCreate" label="Zleć transport" @click="openCreateDialog">
+          <template #icon><Plus :size="17" /></template>
+        </Button>
         <Button
           type="button"
           label="Odśwież"
@@ -65,12 +71,18 @@ const {
       ]"
     />
 
-    <section v-if="canCreate" class="transport-card">
-      <header class="transport-card__header">
-        <h2>Zleć transport</h2>
-        <p>Wybierz trasę i opisz, co kierowca ma przewieźć.</p>
-      </header>
+    <Dialog
+      v-if="canCreate"
+      v-model:visible="createDialogVisible"
+      header="Zleć transport"
+      modal
+      :draggable="false"
+      :closable="!isSaving"
+      :close-on-escape="!isSaving"
+      :style="{ width: 'min(680px, calc(100vw - 24px))' }"
+    >
       <form class="transport-form" @submit.prevent="saveTransport">
+        <p class="transport-form__description">Wybierz trasę i opisz, co kierowca ma przewieźć.</p>
         <Message v-if="optionsError" severity="error" :closable="false">{{ optionsError }}</Message>
         <Message v-if="saveError" severity="error" :closable="false">{{ saveError }}</Message>
         <DriverRouteFields
@@ -101,7 +113,7 @@ const {
           </Button>
         </div>
       </form>
-    </section>
+    </Dialog>
 
     <section class="transport-list" :aria-busy="isLoading">
       <header class="transport-list__header">
@@ -170,10 +182,6 @@ const {
   border-radius: var(--app-radius-lg);
   background: var(--app-surface);
 }
-.transport-card__header,
-.transport-list__header {
-  padding: 20px 24px 0;
-}
 .transport-list__header {
   padding: 0;
 }
@@ -182,7 +190,6 @@ h2 {
   color: var(--app-text-heading);
   font-size: 1.05rem;
 }
-.transport-card__header p,
 .transport-list__header p {
   margin: 6px 0 0;
   color: var(--app-text-muted);
@@ -191,7 +198,11 @@ h2 {
 .transport-form {
   display: grid;
   gap: 16px;
-  padding: 20px 24px 24px;
+}
+.transport-form__description {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.88rem;
 }
 .transport-form__notes {
   display: grid;
@@ -277,10 +288,6 @@ h2 {
   .transports-page {
     padding: 16px;
   }
-  .transport-card__header {
-    padding: 18px 18px 0;
-  }
-  .transport-form,
   .transport-route,
   .transport-items li {
     padding: 18px;

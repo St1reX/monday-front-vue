@@ -7,13 +7,10 @@ import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 import { useAuthStore } from '@/stores/auth.store'
+import { useTransportPrompt } from '@/components/transports/composables/useTransportPrompt'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
-import type {
-  Order,
-  OrderItem,
-  Pallet,
-} from '@/types/orders/responses/orders.response.types'
+import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
 import type { ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
@@ -76,6 +73,7 @@ export function useOrderDetailsItems({
   const router = useRouter()
   const toast = useAppToast()
   const authStore = useAuthStore()
+  const transportPrompt = useTransportPrompt()
   const dialogVisible = ref(false)
   const readyForWarehouseDialogVisible = ref(false)
   const readyForWarehouseConfirmed = ref(false)
@@ -146,7 +144,11 @@ export function useOrderDetailsItems({
   ])
   const statusOptions = computed(() => [
     { label: 'Bez statusu', value: null, isCutStatus: false },
-    ...statuses.value.map((status) => ({ label: status.label, value: status.code, isCutStatus: status.isCutStatus })),
+    ...statuses.value.map((status) => ({
+      label: status.label,
+      value: status.code,
+      isCutStatus: status.isCutStatus,
+    })),
   ])
   const laserOptions = computed(() => [
     { label: 'Bez lasera', value: null },
@@ -235,9 +237,8 @@ export function useOrderDetailsItems({
         return
       }
       const manualDimensions = form.manualDimensions.trim() || null
-      const assignedToId = form.assignedToId === getItemAssigneeId(previousItem)
-        ? undefined
-        : form.assignedToId
+      const assignedToId =
+        form.assignedToId === getItemAssigneeId(previousItem) ? undefined : form.assignedToId
       const payload = {
         status: form.status,
         laserId: form.laserId,
@@ -257,6 +258,7 @@ export function useOrderDetailsItems({
 
       dialogVisible.value = false
       showItemFieldChanged(getChangedItemFields(previousItem, manualDimensions), savedItem)
+      transportPrompt.askAfterStatusChange(previousItem.status, savedItem.status)
     } catch (error) {
       if (form.id && error instanceof ApiError && error.status === 409) {
         handleItemConflict(form.id)
@@ -280,6 +282,7 @@ export function useOrderDetailsItems({
       delayItemStatusSort(item)
       upsertItem(updatedItem)
       showItemFieldChanged('Status', item)
+      transportPrompt.askAfterStatusChange(item.status, updatedItem.status)
     } catch (error) {
       handleItemUpdateError(error, item.id)
     }
@@ -289,7 +292,12 @@ export function useOrderDetailsItems({
     if (!order.value || isOrderLocked.value) return
 
     try {
-      upsertItem(await ordersApiClient.patchItem(order.value.id, item.id, { laserId, expectedUpdatedAt: item.updatedAt }))
+      upsertItem(
+        await ordersApiClient.patchItem(order.value.id, item.id, {
+          laserId,
+          expectedUpdatedAt: item.updatedAt,
+        }),
+      )
       showItemFieldChanged('Laser', item)
     } catch (error) {
       handleItemUpdateError(error, item.id)
@@ -312,10 +320,12 @@ export function useOrderDetailsItems({
     if (!order.value || isOrderLocked.value) return
 
     try {
-      upsertItem(await ordersApiClient.patchItem(order.value.id, item.id, {
-        assignedToId: userId,
-        expectedUpdatedAt: item.updatedAt,
-      }))
+      upsertItem(
+        await ordersApiClient.patchItem(order.value.id, item.id, {
+          assignedToId: userId,
+          expectedUpdatedAt: item.updatedAt,
+        }),
+      )
       showItemFieldChanged('Osoba', item)
     } catch (error) {
       handleItemUpdateError(error, item.id)
@@ -395,7 +405,9 @@ export function useOrderDetailsItems({
     return getItemAssignee(item)?.id ?? null
   }
 
-  function getAssigneeFilterOptions(orderItems: OrderItem[]): Array<{ label: string; value: number }> {
+  function getAssigneeFilterOptions(
+    orderItems: OrderItem[],
+  ): Array<{ label: string; value: number }> {
     const assignees = new Map<number, { assignee: ProductAssignee; itemCount: number }>()
 
     orderItems.forEach((item) => {
@@ -465,7 +477,10 @@ export function useOrderDetailsItems({
       return
     }
 
-    toast.error('Nie udało się zapisać pozycji', error instanceof ApiError ? error.message : undefined)
+    toast.error(
+      'Nie udało się zapisać pozycji',
+      error instanceof ApiError ? error.message : undefined,
+    )
   }
 
   function getChangedItemFields(
@@ -477,7 +492,8 @@ export function useOrderDetailsItems({
     const fields: string[] = []
     if ((previousItem.status?.code ?? null) !== form.status) fields.push('Status')
     if (previousItem.laserId !== form.laserId) fields.push('Laser')
-    if ((previousItem.assignedToId ?? previousItem.product.assignedToId) !== form.assignedToId) fields.push('Osoba')
+    if ((previousItem.assignedToId ?? previousItem.product.assignedToId) !== form.assignedToId)
+      fields.push('Osoba')
     if (previousItem.notes !== (form.notes.trim() || null)) fields.push('Uwagi')
     if (previousItem.product.manualDimensions !== manualDimensions) fields.push('Wymiar')
 

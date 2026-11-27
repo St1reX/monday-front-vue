@@ -9,11 +9,15 @@ import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useImagePreview } from '@/composables/media/useImagePreview'
 import { useAuthStore } from '@/stores/auth.store'
+import { useTransportPrompt } from '@/components/transports/composables/useTransportPrompt'
 import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
-import type { ShortageInput, ShortagePatchInput } from '@/types/shortages/requests/shortages.request.types'
+import type {
+  ShortageInput,
+  ShortagePatchInput,
+} from '@/types/shortages/requests/shortages.request.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { useShortagesAccess } from './useShortagesAccess'
@@ -55,6 +59,7 @@ export function useShortagesPage() {
   const router = useRouter()
   const toast = useAppToast()
   const authStore = useAuthStore()
+  const transportPrompt = useTransportPrompt()
 
   const departments = ref<DepartmentResponse[]>([])
   const shortages = ref<Shortage[]>([])
@@ -69,7 +74,8 @@ export function useShortagesPage() {
   const manualShortageBlockedVisible = ref(false)
   const archiveConfirmVisible = ref(false)
   const shortageToArchive = ref<Shortage | null>(null)
-  const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } = useImagePreview()
+  const { imagePreviewTitle, imagePreviewUrl, imagePreviewVisible, openImagePreview } =
+    useImagePreview()
   const pendingDuplicateInput = ref<ShortageInput | null>(null)
   const isLoadingPage = ref(false)
   const isSaving = ref(false)
@@ -79,7 +85,9 @@ export function useShortagesPage() {
   let highlightTimeout: ReturnType<typeof window.setTimeout> | undefined
 
   const departmentSlug = computed(() => String(route.params.department ?? ''))
-  const productsById = computed(() => new Map(products.value.map((product) => [product.id, product])))
+  const productsById = computed(
+    () => new Map(products.value.map((product) => [product.id, product])),
+  )
   const {
     accessibleDepartments,
     canEditShortages,
@@ -166,7 +174,11 @@ export function useShortagesPage() {
   async function highlightShortageFromQuery(): Promise<void> {
     const rawShortageId = route.query.highlithtRow ?? route.query.highlightRow
     const shortageId = Number(rawShortageId)
-    if (!Number.isSafeInteger(shortageId) || shortageId <= 0 || !shortages.value.some((shortage) => shortage.id === shortageId)) {
+    if (
+      !Number.isSafeInteger(shortageId) ||
+      shortageId <= 0 ||
+      !shortages.value.some((shortage) => shortage.id === shortageId)
+    ) {
       highlightedShortageId.value = null
       return
     }
@@ -189,8 +201,13 @@ export function useShortagesPage() {
     }, 2_000)
   }
 
-  function isCurrentDepartmentRequest(requestRevision: number, targetDepartmentSlug: string): boolean {
-    return requestRevision === departmentDataRevision && targetDepartmentSlug === departmentSlug.value
+  function isCurrentDepartmentRequest(
+    requestRevision: number,
+    targetDepartmentSlug: string,
+  ): boolean {
+    return (
+      requestRevision === departmentDataRevision && targetDepartmentSlug === departmentSlug.value
+    )
   }
 
   function openCreateDialog(): void {
@@ -234,6 +251,8 @@ export function useShortagesPage() {
 
     try {
       const input = buildShortageInput(allowDuplicate)
+      const previousStatus =
+        shortages.value.find((shortage) => shortage.id === form.id)?.status ?? null
       let savedShortage = form.id
         ? await shortagesApiClient.patchShortage(
             form.id,
@@ -245,7 +264,10 @@ export function useShortagesPage() {
         : await shortagesApiClient.createShortage(input)
 
       if (form.imageFile && !form.productId) {
-        savedShortage = await shortagesApiClient.uploadShortageImage(savedShortage.id, form.imageFile)
+        savedShortage = await shortagesApiClient.uploadShortageImage(
+          savedShortage.id,
+          form.imageFile,
+        )
       }
 
       upsertShortage(savedShortage)
@@ -257,6 +279,7 @@ export function useShortagesPage() {
       } else {
         toast.success('Brak został dodany', getShortageLabel(savedShortage))
       }
+      transportPrompt.askAfterStatusChange(previousStatus, savedShortage.status)
     } catch (error) {
       if (isManualShortageBlockedByPrintingError(error)) {
         manualShortageBlockedVisible.value = true
@@ -292,6 +315,7 @@ export function useShortagesPage() {
       duplicateVisible.value = false
       pendingDuplicateInput.value = null
       toast.success('Dodano mimo duplikatu', getShortageLabel(savedShortage))
+      transportPrompt.askAfterStatusChange(null, savedShortage.status)
     } catch (error) {
       if (isManualShortageBlockedByPrintingError(error)) {
         duplicateVisible.value = false
@@ -316,6 +340,7 @@ export function useShortagesPage() {
       )
       upsertShortage(updatedShortage)
       showShortageFieldChanged('Status', updatedShortage)
+      transportPrompt.askAfterStatusChange(shortage.status, updatedShortage.status)
     } catch (error) {
       handleShortageUpdateError(error, shortage.id)
     }
@@ -336,7 +361,10 @@ export function useShortagesPage() {
     }
   }
 
-  async function changeShortageAssignment(shortage: Shortage, assignedToId: number | null): Promise<void> {
+  async function changeShortageAssignment(
+    shortage: Shortage,
+    assignedToId: number | null,
+  ): Promise<void> {
     if (!shortage.productId || getShortageAssigneeId(shortage) === assignedToId) return
 
     try {
@@ -413,15 +441,16 @@ export function useShortagesPage() {
       source: form.source,
       laserId: form.laserId,
       assignedToId:
-        product && form.assignedToId !== product.assignedToId
-          ? form.assignedToId
-          : null,
+        product && form.assignedToId !== product.assignedToId ? form.assignedToId : null,
       ...(form.status ? { status: form.status } : {}),
       allowDuplicate,
     }
   }
 
-  function buildShortagePatchInput(input: ShortageInput, expectedUpdatedAt?: string): ShortagePatchInput {
+  function buildShortagePatchInput(
+    input: ShortageInput,
+    expectedUpdatedAt?: string,
+  ): ShortagePatchInput {
     const { allowDuplicate, imagePath, ...patchInput } = input
 
     void allowDuplicate
@@ -433,7 +462,8 @@ export function useShortagesPage() {
   function isManualShortageBlockedByPrinting(): boolean {
     if (form.id || form.productId) return false
 
-    const selectedDepartmentSlug = form.departmentSlug || currentDepartment.value?.slug || departmentSlug.value
+    const selectedDepartmentSlug =
+      form.departmentSlug || currentDepartment.value?.slug || departmentSlug.value
     return departments.value.some(
       (department) =>
         department.slug === selectedDepartmentSlug && department.autoCreatePrintJobForShortage,
@@ -444,9 +474,11 @@ export function useShortagesPage() {
     if (!(error instanceof ApiError)) return false
 
     const details = error.details?.details
-    return typeof details === 'object'
-      && details !== null
-      && (details as Record<string, unknown>).reason === 'manual_shortage_printing_enabled'
+    return (
+      typeof details === 'object' &&
+      details !== null &&
+      (details as Record<string, unknown>).reason === 'manual_shortage_printing_enabled'
+    )
   }
 
   function getShortageAssigneeId(shortage: Shortage): number | null {
@@ -469,10 +501,14 @@ export function useShortagesPage() {
   }
 
   function getShortageLabel(shortage: Shortage): string {
-    return [
-      shortage.product?.skuCode ?? shortage.skuCode,
-      shortage.product?.model ?? shortage.productName,
-    ].filter(Boolean).join(' - ') || `Brak #${shortage.id}`
+    return (
+      [
+        shortage.product?.skuCode ?? shortage.skuCode,
+        shortage.product?.model ?? shortage.productName,
+      ]
+        .filter(Boolean)
+        .join(' - ') || `Brak #${shortage.id}`
+    )
   }
 
   function handleShortageUpdateError(error: unknown, shortageId: number): void {
@@ -482,7 +518,10 @@ export function useShortagesPage() {
       return
     }
 
-    toast.error('Nie udało się zapisać braku', error instanceof ApiError ? error.message : undefined)
+    toast.error(
+      'Nie udało się zapisać braku',
+      error instanceof ApiError ? error.message : undefined,
+    )
   }
 
   function showShortageUpdated(shortage: Shortage): void {

@@ -9,6 +9,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import UnreadAnnouncementsDialog from '@/components/announcements/UnreadAnnouncementsDialog.vue'
 import MondayConsolePanel from '@/components/console/MondayConsolePanel.vue'
 import DailyMemeOverlay from '@/components/daily-memes/DailyMemeOverlay.vue'
+import TransportRequestPrompt from '@/components/transports/TransportRequestPrompt.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { socketClient } from '@/sockets/SocketClient'
 import { appConfig } from '@/config/app.config'
@@ -46,6 +47,7 @@ watch(
   <UnreadAnnouncementsDialog v-if="authStore.isAuthenticated" />
   <MondayConsolePanel v-if="authStore.isAuthenticated" />
   <DailyMemeOverlay v-if="authStore.isAuthenticated" />
+  <TransportRequestPrompt v-if="authStore.isAuthenticated" />
   <AppLayout v-if="usesAppLayout">
     <RouterView />
   </AppLayout>
