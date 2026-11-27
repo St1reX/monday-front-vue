@@ -166,7 +166,7 @@ function confirmDeletePallet(pallet: CuttingPallet): void {
 }
 
 async function assignItem(item: OrderItem): Promise<void> {
-  if (!props.order || !activePallet.value || props.disabled || pendingItemIds.value.has(item.id)) return
+  if (!props.order || !activePallet.value || props.disabled || !item.laserId || pendingItemIds.value.has(item.id)) return
 
   setItemPending(item.id, true)
   applyLocalAssignment(item.id, activePallet.value.id)
@@ -430,7 +430,7 @@ function printActivePallet(): void {
                   </div>
                   <div class="cutting-pallets-dialog__item-actions">
                     <Tag v-if="item.status" :value="item.status.label" :style="{ background: item.status.color, color: 'var(--color-white)' }" />
-                    <Button type="button" rounded title="Dodaj do palety" aria-label="Dodaj do palety" :disabled="!canEdit || pendingItemIds.has(item.id)" @click="assignItem(item)">
+                    <Button type="button" rounded :title="!item.laserId ? 'Przed przypisaniem do palety cięcia przypisz laser' : 'Dodaj do palety'" aria-label="Dodaj do palety" :disabled="!canEdit || !item.laserId || pendingItemIds.has(item.id)" @click="assignItem(item)">
                       <ArrowRight :size="17" />
                     </Button>
                   </div>
