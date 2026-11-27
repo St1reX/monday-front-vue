@@ -81,11 +81,12 @@ function filterItems(items: WarehouseContainerItem[]): WarehouseContainerItem[] 
         </header>
         <div v-if="filterItems(selected.availableItems).length" class="warehouse-container-items__table-wrap">
           <table>
-            <thead><tr><th>Produkt</th><th>Ilość</th><th>Obecny kontener</th><th>Akcje</th></tr></thead>
+            <thead><tr><th>Produkt</th><th>Ilość</th><th>Waga</th><th>Obecny kontener</th><th>Akcje</th></tr></thead>
             <tbody>
               <tr v-for="item in filterItems(selected.availableItems)" :key="`${item.sourceType}:${item.id}`">
                 <td><strong>{{ itemLabel(item) }}</strong><small>{{ item.product?.model ?? item.model ?? '-' }}</small></td>
                 <td>{{ item.quantity }}</td>
+                <td>{{ (item.totalWeightKg ?? 0).toFixed(2) }} kg</td>
                 <td>-</td>
                 <td><Button text rounded severity="success" label="Dodaj" :disabled="isSaving || !canManage" @click="emit('move', item, true)"><Plus :size="16" /></Button></td>
               </tr>
