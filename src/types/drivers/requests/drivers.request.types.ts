@@ -1,4 +1,4 @@
-import type { DriverTransportSource } from '../drivers.types'
+import type { DriverTransportSource, DriverTransportType } from '../drivers.types'
 
 export type DriverTransportStatusInput = {
   status: string
@@ -12,11 +12,17 @@ export type DriverRouteInput = {
   deliveryProductionSiteId: number | null
 }
 export type ManualDriverTransportInput = DriverRouteInput & {
+  type?: DriverTransportType
+  palletIds?: number[]
+  orderItemIds?: number[]
+  shortageIds?: number[]
   departmentId: number | null
   notes: string
   weightKg: number | null
 }
 export type DriverTriggerInput = DriverRouteInput & {
+  type?: DriverTransportType
+  isCronTrigger?: boolean
   name: string
   active: boolean
   priority: number
@@ -26,6 +32,7 @@ export type DriverTriggerInput = DriverRouteInput & {
   maxWeightKg: number | null
 }
 export type DriverTransportsQuery = {
+  type?: DriverTransportType
   status?: string
   source?: DriverTransportSource
   departmentId?: number

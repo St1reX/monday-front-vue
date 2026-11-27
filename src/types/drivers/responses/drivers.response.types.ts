@@ -1,4 +1,4 @@
-import type { DriverTransportSource } from '../drivers.types'
+import type { DriverTransportSource, DriverTransportType } from '../drivers.types'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
@@ -18,16 +18,20 @@ export type DriverTransportLocation = {
 }
 export type ActiveDriverTransport = {
   id: number
+  type: DriverTransportType
   source: DriverTransportSource
   pickup: DriverTransportLocation | null
   delivery: DriverTransportLocation | null
   notes: string | null
   palletCount: number
+  orderItemCount: number
+  shortageCount: number
   status: Pick<StatusResponse, 'code' | 'label' | 'color'>
   createdAt: string
 }
 export type DriverTransport = DriverRouteResponse & {
   id: number
+  type: DriverTransportType
   source: DriverTransportSource
   departmentId: number | null
   department: DriverReference | null
@@ -49,6 +53,24 @@ export type DriverTransport = DriverRouteResponse & {
     type: string | null
     weightKg: number | null
     status: StatusResponse
+    releasedAt: string | null
+  }>
+  orderItems: Array<{
+    id: number
+    orderId: number
+    skuCode: string
+    name: string
+    quantity: number
+    releasedAt: string | null
+  }>
+  shortages: Array<{
+    id: number
+    departmentId: number
+    skuCode: string | null
+    name: string | null
+    quantity: number
+    stage: DriverTransportType
+    releasedAt: string | null
   }>
   acceptedAt: string | null
   pickedUpAt: string | null
@@ -58,6 +80,8 @@ export type DriverTransport = DriverRouteResponse & {
 }
 export type DriverTrigger = DriverRouteResponse & {
   id: number
+  type: DriverTransportType
+  isCronTrigger: boolean
   name: string
   active: boolean
   priority: number
