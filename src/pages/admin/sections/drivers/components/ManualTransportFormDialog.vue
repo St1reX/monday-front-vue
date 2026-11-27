@@ -1,74 +1,44 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
+import MultiSelect from 'primevue/multiselect'
 import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
 import DriverRouteFields from '@/pages/transports/components/DriverRouteFields.vue'
-import type { DriverLocationOption } from '@/types/drivers/drivers.types'
-import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
+import DriverTransportCargoTable from '@/components/transports/DriverTransportCargoTable.vue'
+import { useManualTransportForm } from '@/components/transports/composables/useManualTransportForm'
+import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
+import { formatWeight } from '@/utils/formatting/numberUtils'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
 
-const props = defineProps<{
-  visible: boolean
-  saving: boolean
-  error: string
-  departments: DepartmentResponse[]
-  locations: DriverLocationOption[]
-  optionsLoading: boolean
-  optionsError: string
-}>()
+const props = defineProps<{ visible: boolean; saving: boolean; error: string }>()
 const emit = defineEmits<{
   'update:visible': [value: boolean]
   save: [input: ManualDriverTransportInput]
 }>()
-const form = reactive({
-  departmentId: null as number | null,
-  pickupWarehouseId: null as number | null,
-  pickupProductionSiteId: null as number | null,
-  deliveryWarehouseId: null as number | null,
-  deliveryProductionSiteId: null as number | null,
-  notes: '',
-  weightKg: null as number | null,
-})
-const departmentOptions = computed(() =>
-  props.departments.filter((department) => department.active),
-)
-const canSave = computed(
-  () =>
-    !props.saving &&
-    !props.optionsLoading &&
-    !props.optionsError &&
-    form.notes.trim().length > 0 &&
-    (form.weightKg === null || form.weightKg >= 0) &&
-    (form.pickupWarehouseId !== null || form.pickupProductionSiteId !== null) &&
-    (form.deliveryWarehouseId !== null || form.deliveryProductionSiteId !== null),
-)
-watch(
-  () => props.visible,
-  (visible) => {
-    if (visible)
-      Object.assign(form, {
-        departmentId: null,
-        pickupWarehouseId: null,
-        pickupProductionSiteId: null,
-        deliveryWarehouseId: null,
-        deliveryProductionSiteId: null,
-        notes: '',
-        weightKg: null,
-      })
-  },
-)
-function submit(): void {
-  if (!canSave.value) return
-  emit('save', {
-    ...form,
-    departmentId: form.departmentId,
-    notes: form.notes.trim(),
-  })
-}
+const {
+  form,
+  orderOptions,
+  laserOptions,
+  departments,
+  locations,
+  cargo,
+  cargoQuery,
+  canSave,
+  totalQuantity,
+  totalWeight,
+  optionsLoading,
+  cargoLoading,
+  optionsError,
+  cargoError,
+  availabilityChanged,
+  refreshAvailability,
+  buildInput,
+} = useManualTransportForm(props)
+const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'pallet').length)
 </script>
 
 <template>
@@ -76,29 +46,97 @@ function submit(): void {
     :visible="visible"
     header="Nowe zlecenie przewozu"
     modal
+    :draggable="false"
     :closable="!saving"
     :close-on-escape="!saving"
-    :style="{ width: 'min(680px, 96vw)' }"
+    :style="{ width: 'min(850px, 96vw)' }"
     @update:visible="emit('update:visible', $event)"
   >
-    <form class="driver-form" @submit.prevent="submit">
-      <Message v-if="error || optionsError" severity="error" :closable="false">{{
-        error || optionsError
+    <form class="driver-form" @submit.prevent="canSave && emit('save', buildInput())">
+      <Message v-if="error || optionsError || cargoError" severity="error" :closable="false">{{
+        error || optionsError || cargoError
       }}</Message>
-      <label
-        ><span>Dział zlecający (opcjonalnie)</span
-        ><Select
-          v-model="form.departmentId"
-          :options="departmentOptions"
-          option-label="name"
+      <Button
+        v-if="optionsError"
+        type="button"
+        label="Ponów pobieranie opcji"
+        severity="secondary"
+        outlined
+        :disabled="saving"
+        @click="refreshAvailability"
+      />
+      <div class="driver-form-grid">
+        <label
+          ><span>Typ zlecenia</span
+          ><Select
+            v-model="form.type"
+            :options="driverTransportTypeOptions"
+            option-label="label"
+            option-value="value"
+            :disabled="saving"
+            fluid
+        /></label>
+        <label v-if="form.type === 'custom'"
+          ><span>Dział zlecający (opcjonalnie)</span>
+          <Select
+            v-model="form.departmentId"
+            :options="departments"
+            option-label="name"
+            option-value="id"
+            filter
+            show-clear
+            placeholder="Bez przypisanego działu"
+            :loading="optionsLoading"
+            :disabled="saving || optionsLoading"
+            fluid
+          />
+        </label>
+        <label v-else-if="form.type === 'cut_parts'"
+          ><span>Laser źródłowy</span
+          ><Select
+            v-model="form.laserId"
+            :options="laserOptions"
+            option-label="label"
+            option-value="id"
+            filter
+            placeholder="Wybierz laser"
+            :loading="optionsLoading"
+            :disabled="saving || optionsLoading"
+            fluid
+        /></label>
+        <label v-else-if="form.type === 'finished_shortages'"
+          ><span>Dział zlecający</span
+          ><Select
+            v-model="form.departmentId"
+            :options="departments"
+            option-label="name"
+            option-value="id"
+            filter
+            placeholder="Wybierz dział"
+            :loading="optionsLoading"
+            :disabled="saving || optionsLoading"
+            fluid
+        /></label>
+      </div>
+      <label v-if="form.type === 'container'"
+        ><span>Zamówienia do odbioru</span>
+        <MultiSelect
+          v-model="form.orderIds"
+          :options="orderOptions"
+          option-label="label"
           option-value="id"
           filter
-          show-clear
-          placeholder="Wybierz dział"
+          display="chip"
+          placeholder="Wybierz zamówienia"
           :loading="optionsLoading"
-          :disabled="saving"
+          :disabled="saving || optionsLoading"
           fluid
-      /></label>
+        />
+      </label>
+      <p v-if="form.type !== 'custom'" class="driver-form-help">
+        Zlecenie obejmie cały dostępny ładunek z wybranych zamówień, lasera lub działu. Dla formatek
+        punkt odbioru wynika z lokalizacji lasera.
+      </p>
       <DriverRouteFields
         v-model:pickup-warehouse-id="form.pickupWarehouseId"
         v-model:pickup-production-site-id="form.pickupProductionSiteId"
@@ -106,31 +144,63 @@ function submit(): void {
         v-model:delivery-production-site-id="form.deliveryProductionSiteId"
         :locations="locations"
         :loading="optionsLoading"
-        :disabled="saving"
+        :disabled="saving || optionsLoading"
+        :pickup-disabled="form.type === 'cut_parts'"
       />
-      <label
-        ><span>Co przewieźć</span
-        ><Textarea
-          v-model="form.notes"
-          rows="4"
-          auto-resize
-          :maxlength="5000"
-          placeholder="Opisz ładunek i miejsce odbioru"
-          :disabled="saving"
-          fluid
-      /></label>
-      <label
-        ><span>Waga (kg, opcjonalnie)</span
-        ><InputNumber
-          v-model="form.weightKg"
-          :min="0"
-          :max-fraction-digits="3"
-          :disabled="saving"
-          fluid
-      /></label>
-      <p class="driver-form-help">
-        Zlecenie trafi do kolejki kierowców. Nie wymaga przypisywania palet.
-      </p>
+      <section v-if="form.type !== 'custom'" class="driver-cargo-section">
+        <header>
+          <div>
+            <h3>Skład transportu</h3>
+            <p class="driver-secondary">
+              {{ cargo.length }} pozycji · {{ totalQuantity }} szt.<template v-if="palletCount">
+                · {{ formatWeight(totalWeight, { unit: 'kg' }) }}</template
+              >
+            </p>
+          </div>
+          <Button
+            type="button"
+            label="Odśwież skład"
+            severity="secondary"
+            outlined
+            :loading="cargoLoading || optionsLoading"
+            :disabled="saving"
+            @click="refreshAvailability"
+          />
+        </header>
+        <Message v-if="availabilityChanged" severity="warn" :closable="false"
+          >Dostępność zmieniła się. Sprawdź skład przed zapisaniem.</Message
+        >
+        <DriverTransportCargoTable v-if="cargoQuery" :cargo="cargo" :loading="cargoLoading" />
+        <p v-else class="driver-secondary">
+          Wybierz zakres ładunku, aby zobaczyć skład transportu.
+        </p>
+      </section>
+      <div class="driver-form-grid">
+        <label
+          ><span>{{
+            form.type === 'custom' ? 'Opis ładunku (wymagany)' : 'Uwagi dla kierowcy (opcjonalnie)'
+          }}</span>
+          <Textarea
+            v-model="form.notes"
+            rows="3"
+            auto-resize
+            :required="form.type === 'custom'"
+            :maxlength="5000"
+            :disabled="saving"
+            fluid
+          />
+        </label>
+        <label v-if="form.type !== 'container'"
+          ><span>Waga (kg, opcjonalnie)</span>
+          <InputNumber
+            v-model="form.weightKg"
+            :min="0"
+            :max-fraction-digits="3"
+            :disabled="saving"
+            fluid
+          />
+        </label>
+      </div>
       <footer class="driver-form-footer">
         <Button
           type="button"
@@ -139,8 +209,33 @@ function submit(): void {
           outlined
           :disabled="saving"
           @click="emit('update:visible', false)"
-        /><Button type="submit" label="Utwórz zlecenie" :loading="saving" :disabled="!canSave" />
+        />
+        <Button type="submit" label="Utwórz zlecenie" :loading="saving" :disabled="!canSave" />
       </footer>
     </form>
   </Dialog>
 </template>
+
+<style scoped>
+.driver-cargo-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface-tinted);
+}
+.driver-cargo-section header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.driver-cargo-section h3 {
+  margin: 0 0 4px;
+  color: var(--app-text-heading);
+  font-size: 0.9rem;
+}
+</style>

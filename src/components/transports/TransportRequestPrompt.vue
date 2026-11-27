@@ -14,7 +14,7 @@ watch(() => route.fullPath, dismiss)
 onScopeDispose(dismiss)
 
 async function requestTransport(): Promise<void> {
-  await router.push({ name: 'transports', query: { create: 'true' } })
+  await router.push({ name: 'transports', query: { create: 'true', type: 'cut_parts' } })
   dismiss()
 }
 </script>

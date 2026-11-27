@@ -10,7 +10,10 @@ import Message from 'primevue/message'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import { driverTransportSourceOptions } from '@/constants/drivers/drivers.const'
+import {
+  driverTransportSourceOptions,
+  driverTransportTypeLabels,
+} from '@/constants/drivers/drivers.const'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
@@ -19,8 +22,7 @@ import DriverTransportDetailsDialog from './components/DriverTransportDetailsDia
 import { useAdminDriverTransports } from './composables/useAdminDriverTransports'
 import { useDriverFormOptions } from './composables/useDriverFormOptions'
 
-const { departments, locations, isLoadingOptions, optionsError, loadOptions } =
-  useDriverFormOptions()
+const { departments, optionsError, loadOptions } = useDriverFormOptions()
 const {
   canManage,
   isSavingStatus,
@@ -213,12 +215,17 @@ async function refreshPanel(): Promise<void> {
               }}
               <div class="driver-secondary">
                 {{
-                  data.pallets.length
-                    ? `${data.pallets.length} palet / skrzyń`
-                    : 'Zlecenie bez palet'
+                  data.type === 'custom'
+                    ? 'Ładunek opisowy'
+                    : `${data.pallets.length} palet / skrzyń · ${data.orderItems.length} pozycji zamówień · ${data.shortages.length} braków`
                 }}
               </div></template
             ></Column
+          >
+          <Column header="Typ"
+            ><template #body="{ data }">{{
+              driverTransportTypeLabels[data.type as keyof typeof driverTransportTypeLabels]
+            }}</template></Column
           >
           <Column header="Źródło"
             ><template #body="{ data }">{{
@@ -257,10 +264,6 @@ async function refreshPanel(): Promise<void> {
       v-model:visible="createDialogVisible"
       :saving="isSaving"
       :error="saveError"
-      :departments="departments"
-      :locations="locations"
-      :options-loading="isLoadingOptions"
-      :options-error="optionsError"
       @save="saveManualTransport"
     />
     <DriverTransportDetailsDialog

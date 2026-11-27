@@ -3,14 +3,17 @@ import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Dialog from 'primevue/dialog'
-import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
-import { driverTransportSourceOptions } from '@/constants/drivers/drivers.const'
+import DriverTransportCargoTable from '@/components/transports/DriverTransportCargoTable.vue'
+import { driverTransportCargoRows } from '@/components/transports/utils/driverTransportCargoRows'
+import {
+  driverTransportSourceOptions,
+  driverTransportTypeLabels,
+} from '@/constants/drivers/drivers.const'
 import type {
   DriverTransport,
   DriverTransportUser,
@@ -63,6 +66,7 @@ const canSaveStatus = computed(
     (editedStatus.value !== props.transport?.status.code ||
       (requiresDriver.value && editedDriverId.value !== props.transport?.driverId)),
 )
+const cargo = computed(() => (props.transport ? driverTransportCargoRows(props.transport) : []))
 const timeline = computed(() =>
   props.transport
     ? [
@@ -149,7 +153,8 @@ const delivery = computed(
             <span>Zlecił</span><strong>{{ transport.creator?.username ?? 'Automat' }}</strong>
           </div>
           <div>
-            <span>Palety / skrzynie</span><strong>{{ transport.pallets.length }}</strong>
+            <span>Typ transportu</span
+            ><strong>{{ driverTransportTypeLabels[transport.type] }}</strong>
           </div>
         </section>
 
@@ -171,25 +176,12 @@ const delivery = computed(
         </section>
 
         <section
-          v-if="transport.pallets.length"
+          v-if="cargo.length"
           class="transport-details__section"
-          aria-label="Palety i skrzynie"
+          aria-label="Skład transportu"
         >
-          <h3>Palety / skrzynie</h3>
-          <DataTable :value="transport.pallets" data-key="id" scrollable>
-            <Column field="name" header="Paleta / skrzynia" />
-            <Column field="type" header="Typ" />
-            <Column header="Waga w transporcie">
-              <template #body="{ data }">{{
-                data.weightKg === null ? '—' : formatWeight(data.weightKg, { unit: 'kg' })
-              }}</template>
-            </Column>
-            <Column header="Status">
-              <template #body="{ data }"
-                ><Tag :value="data.status.label" :style="getStatusStyle(data.status)"
-              /></template>
-            </Column>
-          </DataTable>
+          <h3>Skład transportu</h3>
+          <DriverTransportCargoTable :cargo="cargo" />
         </section>
         <form
           v-if="canManage"

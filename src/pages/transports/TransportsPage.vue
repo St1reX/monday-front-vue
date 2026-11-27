@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import { Clock, MapPin, Plus, RefreshCw, Send, Truck } from '@lucide/vue'
+import { Clock, MapPin, Plus, RefreshCw, Truck, Eye } from '@lucide/vue'
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
-import Textarea from 'primevue/textarea'
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
-import DriverRouteFields from './components/DriverRouteFields.vue'
+import TransportFormDialog from './components/TransportFormDialog.vue'
+import TransportDetailsDialog from './components/TransportDetailsDialog.vue'
+import { driverTransportTypeLabels } from '@/constants/drivers/drivers.const'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
 import { useTransportsPage } from './composables/useTransportsPage'
 
 const {
+  initialType,
+  detailsVisible,
+  selectedTransport,
+  detailsLoading,
+  detailsError,
+  selectTransport,
   createDialogVisible,
   openCreateDialog,
   cancellingId,
@@ -20,17 +26,12 @@ const {
   confirmCancelTransport,
   canCreate,
   transports,
-  locations,
   isLoading,
-  isLoadingOptions,
   isSaving,
   loadError,
-  optionsError,
   saveError,
-  form,
   groupedTransports,
   waitingCount,
-  canSave,
   refresh,
   saveTransport,
 } = useTransportsPage()
@@ -53,7 +54,7 @@ const {
           label="Odśwież"
           severity="secondary"
           outlined
-          :loading="isLoading || isLoadingOptions"
+          :loading="isLoading"
           :disabled="isSaving"
           @click="refresh"
         >
@@ -71,49 +72,20 @@ const {
       ]"
     />
 
-    <Dialog
+    <TransportFormDialog
       v-if="canCreate"
       v-model:visible="createDialogVisible"
-      header="Zleć transport"
-      modal
-      :draggable="false"
-      :closable="!isSaving"
-      :close-on-escape="!isSaving"
-      :style="{ width: 'min(680px, calc(100vw - 24px))' }"
-    >
-      <form class="transport-form" @submit.prevent="saveTransport">
-        <p class="transport-form__description">Wybierz trasę i opisz, co kierowca ma przewieźć.</p>
-        <Message v-if="optionsError" severity="error" :closable="false">{{ optionsError }}</Message>
-        <Message v-if="saveError" severity="error" :closable="false">{{ saveError }}</Message>
-        <DriverRouteFields
-          v-model:pickup-warehouse-id="form.pickupWarehouseId"
-          v-model:pickup-production-site-id="form.pickupProductionSiteId"
-          v-model:delivery-warehouse-id="form.deliveryWarehouseId"
-          v-model:delivery-production-site-id="form.deliveryProductionSiteId"
-          :locations="locations"
-          :loading="isLoadingOptions"
-          :disabled="isSaving || isLoadingOptions || Boolean(optionsError)"
-        />
-        <label class="transport-form__notes">
-          <span>Co przewieźć? <small>(wymagane)</small></span>
-          <Textarea
-            v-model="form.notes"
-            rows="3"
-            auto-resize
-            required
-            :maxlength="5000"
-            :disabled="isSaving"
-            placeholder="Np. 3 kartony elementów z hali A do magazynu — czekają przy bramie."
-            fluid
-          />
-        </label>
-        <div class="transport-form__actions">
-          <Button type="submit" label="Zleć transport" :loading="isSaving" :disabled="!canSave">
-            <template #icon><Send :size="17" /></template>
-          </Button>
-        </div>
-      </form>
-    </Dialog>
+      :saving="isSaving"
+      :error="saveError"
+      :initial-type="initialType"
+      @save="saveTransport"
+    />
+    <TransportDetailsDialog
+      v-model:visible="detailsVisible"
+      :transport="selectedTransport"
+      :loading="detailsLoading"
+      :error="detailsError"
+    />
 
     <section class="transport-list" :aria-busy="isLoading">
       <header class="transport-list__header">
@@ -143,15 +115,20 @@ const {
           <li v-for="item in group.items" :key="item.id">
             <div class="transport-item__content">
               <p>
-                {{
-                  item.notes ??
-                  (item.palletCount
-                    ? `Transport palet / skrzyń: ${item.palletCount} szt.`
-                    : 'Transport bez komentarza')
-                }}
+                {{ item.notes ?? driverTransportTypeLabels[item.type] }}
               </p>
-              <small>#{{ item.id }} · {{ formatDateTime(item.createdAt) }}</small>
+              <small
+                >#{{ item.id }} · {{ driverTransportTypeLabels[item.type] }} ·
+                {{ formatDateTime(item.createdAt) }}</small
+              >
+              <small v-if="item.type !== 'custom'" class="transport-item__cargo"
+                >Palety / skrzynie: {{ item.palletCount }} · Pozycje zamówień:
+                {{ item.orderItemCount }} · Braki: {{ item.shortageCount }}</small
+              >
             </div>
+            <Button label="Szczegóły" text severity="secondary" @click="selectTransport(item.id)"
+              ><template #icon><Eye :size="16" /></template
+            ></Button>
             <Tag :value="item.status.label" :style="getStatusStyle(item.status)" />
             <Button
               v-if="canCancelTransport(item)"
@@ -194,29 +171,6 @@ h2 {
   margin: 6px 0 0;
   color: var(--app-text-muted);
   font-size: 0.88rem;
-}
-.transport-form {
-  display: grid;
-  gap: 16px;
-}
-.transport-form__description {
-  margin: 0;
-  color: var(--app-text-muted);
-  font-size: 0.88rem;
-}
-.transport-form__notes {
-  display: grid;
-  gap: 7px;
-  color: var(--app-text-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-.transport-form__notes small {
-  font-weight: 500;
-}
-.transport-form__actions {
-  display: flex;
-  justify-content: flex-end;
 }
 .transport-list {
   display: grid;
@@ -273,6 +227,10 @@ h2 {
   color: var(--app-text-muted);
   font-size: 0.76rem;
 }
+.transport-item__cargo {
+  display: block;
+  margin-top: 4px;
+}
 .transport-items :deep(.p-tag) {
   flex-shrink: 0;
 }
@@ -295,9 +253,6 @@ h2 {
   .transport-items li {
     flex-direction: column;
     gap: 10px;
-  }
-  .transport-form__actions :deep(.p-button) {
-    width: 100%;
   }
 }
 </style>

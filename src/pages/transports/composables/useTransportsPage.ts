@@ -1,4 +1,4 @@
-import { computed, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/errors'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
@@ -7,9 +7,13 @@ import { useDriverTransportsSocket } from '../sockets/useDriverTransportsSocket'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { driversAccess } from '@/constants/access'
-import type { DriverLocationOption } from '@/types/drivers/drivers.types'
-import type { DriverRouteInput } from '@/types/drivers/requests/drivers.request.types'
-import type { ActiveDriverTransport } from '@/types/drivers/responses/drivers.response.types'
+import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
+import type { DriverTransportType } from '@/types/drivers/drivers.types'
+import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
+import type {
+  ActiveDriverTransport,
+  DriverTransport,
+} from '@/types/drivers/responses/drivers.response.types'
 
 type TransportRouteGroup = {
   key: string
@@ -28,20 +32,17 @@ export function useTransportsPage() {
   const canCreate = computed(() => canAccess(driversAccess.write))
   const createDialogVisible = ref(false)
   const transports = ref<ActiveDriverTransport[]>([])
-  const locations = ref<DriverLocationOption[]>([])
   const isLoading = ref(false)
-  const isLoadingOptions = ref(false)
   const isSaving = ref(false)
   const loadError = ref('')
-  const optionsError = ref('')
   const saveError = ref('')
-  const form = reactive<DriverRouteInput & { notes: string }>({
-    pickupWarehouseId: null,
-    pickupProductionSiteId: null,
-    deliveryWarehouseId: null,
-    deliveryProductionSiteId: null,
-    notes: '',
-  })
+  const initialType = ref<DriverTransportType>('custom')
+  const detailsVisible = ref(false)
+  const selectedTransport = ref<DriverTransport | null>(null)
+  const detailsId = ref<number | null>(null)
+  const detailsLoading = ref(false)
+  const detailsError = ref('')
+  let detailRequest = 0
   let listRequest = 0
 
   const groupedTransports = computed(() => {
@@ -61,18 +62,6 @@ export function useTransportsPage() {
   const waitingCount = computed(
     () => transports.value.filter((item) => item.status.code === 'pending').length,
   )
-  const canSave = computed(
-    () =>
-      canCreate.value &&
-      !isSaving.value &&
-      !isLoadingOptions.value &&
-      !optionsError.value &&
-      (form.pickupWarehouseId !== null || form.pickupProductionSiteId !== null) &&
-      (form.deliveryWarehouseId !== null || form.deliveryProductionSiteId !== null) &&
-      form.notes.trim().length > 0 &&
-      form.notes.trim().length <= 5000,
-  )
-
   async function loadTransports(): Promise<void> {
     const request = ++listRequest
     isLoading.value = true
@@ -89,43 +78,45 @@ export function useTransportsPage() {
     }
   }
 
-  async function loadLocations(): Promise<void> {
-    isLoadingOptions.value = true
-    optionsError.value = ''
+  async function loadDetails(id: number): Promise<void> {
+    const request = ++detailRequest
+    detailsLoading.value = true
+    detailsError.value = ''
     try {
-      const items = await driversApiClient.getTransportLocations()
-      locations.value = items.map((location) => ({
-        id: location.id,
-        kind: location.kind,
-        label: `${location.kind === 'warehouse' ? 'Magazyn' : 'Produkcja'} · ${location.name}`,
-      }))
+      const loaded = await driversApiClient.getTransport(id)
+      if (request === detailRequest) selectedTransport.value = loaded
     } catch (error) {
-      optionsError.value =
-        error instanceof ApiError ? error.message : 'Nie udało się pobrać lokalizacji.'
+      if (request === detailRequest)
+        detailsError.value =
+          error instanceof Error ? error.message : 'Nie udało się pobrać szczegółów transportu.'
     } finally {
-      isLoadingOptions.value = false
+      if (request === detailRequest) detailsLoading.value = false
     }
   }
 
-  async function refresh(): Promise<void> {
-    await Promise.all([loadTransports(), ...(canCreate.value ? [loadLocations()] : [])])
+  function selectTransport(id: number): void {
+    selectedTransport.value = null
+    detailsId.value = id
+    detailsVisible.value = true
+    void loadDetails(id)
   }
 
-  async function saveTransport(): Promise<void> {
-    if (!canSave.value) return
+  async function refresh(): Promise<void> {
+    await Promise.all([
+      loadTransports(),
+      ...(detailsVisible.value && detailsId.value !== null ? [loadDetails(detailsId.value)] : []),
+    ])
+  }
+
+  async function saveTransport(input: ManualDriverTransportInput): Promise<void> {
+    if (!canCreate.value || isSaving.value) return
     isSaving.value = true
     saveError.value = ''
     try {
-      await driversApiClient.createManualTransport({
-        ...form,
-        notes: form.notes.trim(),
-        departmentId: null,
-        weightKg: null,
-      })
-      form.notes = ''
+      await driversApiClient.createManualTransport(input)
       createDialogVisible.value = false
       toast.success('Zlecenie transportu zostało dodane.')
-      await loadTransports()
+      await refresh()
     } catch (error) {
       saveError.value =
         error instanceof ApiError ? error.message : 'Nie udało się zlecić transportu.'
@@ -168,6 +159,7 @@ export function useTransportsPage() {
   function openCreateDialog(): void {
     if (!canCreate.value) return
     saveError.value = ''
+    initialType.value = 'custom'
     createDialogVisible.value = true
   }
 
@@ -176,22 +168,37 @@ export function useTransportsPage() {
     ([create, allowed]) => {
       if (create !== 'true' || !allowed) return
       openCreateDialog()
+      const type = driverTransportTypeOptions.find(
+        (option) => option.value === route.query.type,
+      )?.value
+      if (type) initialType.value = type
       const query = { ...route.query }
       delete query.create
+      delete query.type
       void router.replace({ query })
     },
     { immediate: true },
   )
 
-  useDriverTransportsSocket(loadTransports)
+  watch(detailsVisible, (visible) => {
+    if (!visible) detailRequest++
+  })
+  useDriverTransportsSocket(refresh)
   onMounted(() => {
     void refresh()
   })
   onScopeDispose(() => {
     listRequest++
+    detailRequest++
   })
 
   return {
+    initialType,
+    detailsVisible,
+    selectedTransport,
+    detailsLoading,
+    detailsError,
+    selectTransport,
     createDialogVisible,
     openCreateDialog,
     cancellingId,
@@ -199,17 +206,12 @@ export function useTransportsPage() {
     confirmCancelTransport,
     canCreate,
     transports,
-    locations,
     isLoading,
-    isLoadingOptions,
     isSaving,
     loadError,
-    optionsError,
     saveError,
-    form,
     groupedTransports,
     waitingCount,
-    canSave,
     refresh,
     saveTransport,
   }

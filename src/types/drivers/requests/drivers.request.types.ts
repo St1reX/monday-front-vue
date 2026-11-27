@@ -12,14 +12,23 @@ export type DriverRouteInput = {
   deliveryProductionSiteId: number | null
 }
 export type ManualDriverTransportInput = DriverRouteInput & {
+  expectedCargo?: Array<{
+    kind: 'pallet' | 'order_item' | 'shortage'
+    id: number
+    quantity: number
+  }>
   type?: DriverTransportType
   palletIds?: number[]
   orderItemIds?: number[]
   shortageIds?: number[]
   departmentId: number | null
-  notes: string
+  notes: string | null
   weightKg: number | null
 }
+export type DriverTransportCargoQuery =
+  | { type: 'container'; orderIds: string }
+  | { type: 'cut_parts'; laserId: number }
+  | { type: 'finished_shortages'; departmentId: number }
 export type DriverTriggerInput = DriverRouteInput & {
   type?: DriverTransportType
   isCronTrigger?: boolean

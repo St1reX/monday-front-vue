@@ -18,6 +18,7 @@ export function useDriverTransportsSocket(refresh: () => Promise<void>): void {
   }
   for (const event of Object.values(driverTransportSocketEvents))
     useSocketEvent(event, scheduleRefresh)
+  useSocketEvent('drivers:cargo_changed', scheduleRefresh)
   useSocketEvent('connect', () => {
     void socketClient.enterPresence(driversSocketPage, 'transports').then(scheduleRefresh)
   })

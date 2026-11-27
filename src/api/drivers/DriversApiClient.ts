@@ -4,7 +4,14 @@ import type {
   DriverTriggerInput,
   ManualDriverTransportInput,
   DriverTransportStatusInput,
+  DriverTransportCargoQuery,
 } from '@/types/drivers/requests/drivers.request.types'
+import type {
+  DriverTransportCargo,
+  DriverCargoOrder,
+  DriverCargoLaser,
+  DriverCargoDepartment,
+} from '@/types/drivers/responses/driverTransportCargo.response.types'
 import type {
   ActiveDriverTransport,
   DriverTransportLocation,
@@ -15,6 +22,18 @@ import type {
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class DriversApiClient extends ApiClient {
+  getCargoOrders(): Promise<DriverCargoOrder[]> {
+    return this.get<DriverCargoOrder[]>('/drivers/cargo/orders')
+  }
+  getCargoLasers(): Promise<DriverCargoLaser[]> {
+    return this.get<DriverCargoLaser[]>('/drivers/cargo/lasers')
+  }
+  getCargoDepartments(): Promise<DriverCargoDepartment[]> {
+    return this.get<DriverCargoDepartment[]>('/drivers/cargo/departments')
+  }
+  getAvailableCargo(query: DriverTransportCargoQuery): Promise<DriverTransportCargo[]> {
+    return this.get<DriverTransportCargo[]>('/drivers/cargo', { params: query })
+  }
   cancelTransport(id: number): Promise<DriverTransport> {
     return this.post<DriverTransport, Record<string, never>>(`/drivers/transports/${id}/cancel`, {})
   }

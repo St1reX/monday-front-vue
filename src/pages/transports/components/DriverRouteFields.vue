@@ -7,6 +7,7 @@ const props = defineProps<{
   locations: DriverLocationOption[]
   disabled?: boolean
   loading?: boolean
+  pickupDisabled?: boolean
 }>()
 const pickupWarehouseId = defineModel<number | null>('pickupWarehouseId', { required: true })
 const pickupProductionSiteId = defineModel<number | null>('pickupProductionSiteId', {
@@ -61,7 +62,7 @@ function selectDelivery(location: DriverLocationOption | null): void {
         option-label="label"
         filter
         placeholder="Wybierz lokalizację"
-        :disabled="disabled"
+        :disabled="disabled || pickupDisabled"
         :loading="loading"
         fluid
         @update:model-value="selectPickup"
