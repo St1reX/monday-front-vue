@@ -319,6 +319,7 @@ const {
 }
 
 .announcements-page__form label {
+  min-width: 0;
   display: grid;
   gap: 7px;
 }

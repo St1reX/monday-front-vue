@@ -30,6 +30,40 @@ select {
   min-height: 100vh;
 }
 
+/* Selection fields must fit their grid/flex cell regardless of the selected labels. */
+.p-multiselect,
+.p-select,
+.p-autocomplete {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.p-multiselect .p-multiselect-label-container {
+  min-width: 0;
+  width: 1%;
+}
+
+.p-multiselect-display-chip .p-multiselect-label {
+  flex-wrap: wrap;
+}
+
+.p-multiselect-chip-item,
+.p-multiselect-chip-item .p-chip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.p-multiselect-chip-item .p-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p-multiselect-chip-item .p-chip-remove-icon {
+  flex-shrink: 0;
+}
+
 .driver-popover.app-tour-popover {
   color: var(--app-text);
   border: 1px solid var(--app-border);
