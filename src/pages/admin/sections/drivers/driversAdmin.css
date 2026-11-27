@@ -53,8 +53,7 @@
   color: var(--app-text-muted);
   font-size: 0.85rem;
 }
-.driver-form,
-.driver-detail {
+.driver-form {
   display: grid;
   gap: 20px;
 }
@@ -65,8 +64,7 @@
   font-weight: 650;
   color: var(--app-text-muted);
 }
-.driver-form-grid,
-.driver-detail-grid {
+.driver-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -89,31 +87,11 @@
   font-size: 0.82rem;
   line-height: 1.5;
 }
-.driver-detail-grid {
-  margin: 0;
-}
-.driver-detail-grid dt {
-  font-size: 0.78rem;
-  color: var(--app-text-muted);
-}
-.driver-detail-grid dd {
-  margin: 6px 0 0;
-  font-weight: 600;
-  color: var(--app-text-heading);
-  overflow-wrap: anywhere;
-}
-.driver-notes {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0;
-  line-height: 1.6;
-}
 @media (max-width: 760px) {
   .drivers-admin {
     padding: 18px;
   }
-  .driver-form-grid,
-  .driver-detail-grid {
+  .driver-form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .drivers-pagination {
