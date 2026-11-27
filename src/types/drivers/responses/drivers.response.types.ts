@@ -18,6 +18,7 @@ export type DriverTransportLocation = {
 }
 export type ActiveDriverTransport = {
   id: number
+  source: DriverTransportSource
   pickup: DriverTransportLocation | null
   delivery: DriverTransportLocation | null
   notes: string | null

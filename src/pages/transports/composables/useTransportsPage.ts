@@ -4,6 +4,7 @@ import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useDriverTransportsSocket } from '../sockets/useDriverTransportsSocket'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
+import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { driversAccess } from '@/constants/access'
 import type { DriverLocationOption } from '@/types/drivers/drivers.types'
 import type { DriverRouteInput } from '@/types/drivers/requests/drivers.request.types'
@@ -19,6 +20,8 @@ type TransportRouteGroup = {
 export function useTransportsPage() {
   const { canAccess } = useRequireAccess()
   const toast = useAppToast()
+  const confirm = useAppConfirm()
+  const cancellingId = ref<number | null>(null)
   const canCreate = computed(() => canAccess(driversAccess.write))
   const transports = ref<ActiveDriverTransport[]>([])
   const locations = ref<DriverLocationOption[]>([])
@@ -126,6 +129,37 @@ export function useTransportsPage() {
     }
   }
 
+  function canCancelTransport(transport: ActiveDriverTransport): boolean {
+    return (
+      canCreate.value &&
+      transport.source === 'manual' &&
+      ['pending', 'accepted'].includes(transport.status.code)
+    )
+  }
+
+  function confirmCancelTransport(transport: ActiveDriverTransport): void {
+    if (!canCancelTransport(transport) || cancellingId.value !== null) return
+    confirm.require({
+      header: 'Anulować transport?',
+      message: `Czy na pewno anulować transport #${transport.id}? Zlecenie zniknie z aktywnych transportów.`,
+      acceptLabel: 'Anuluj transport',
+      rejectLabel: 'Wróć',
+      accept: async () => {
+        if (cancellingId.value !== null) return
+        cancellingId.value = transport.id
+        try {
+          await driversApiClient.cancelTransport(transport.id)
+          toast.success('Transport został anulowany.')
+          await loadTransports()
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : 'Nie udało się anulować transportu.')
+        } finally {
+          cancellingId.value = null
+        }
+      },
+    })
+  }
+
   useDriverTransportsSocket(loadTransports)
   onMounted(() => {
     void refresh()
@@ -135,6 +169,9 @@ export function useTransportsPage() {
   })
 
   return {
+    cancellingId,
+    canCancelTransport,
+    confirmCancelTransport,
     canCreate,
     transports,
     locations,

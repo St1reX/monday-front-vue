@@ -7,8 +7,10 @@ import { driverTransportSocketEvents } from './driverTransportSocketEvents'
 
 export function useDriverTransportsSocket(refresh: () => Promise<void>): void {
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  let disposed = false
   useSocketPresence(driversSocketPage, 'transports')
   function scheduleRefresh(): void {
+    if (disposed) return
     if (refreshTimer) clearTimeout(refreshTimer)
     refreshTimer = setTimeout(() => {
       void refresh()
@@ -17,10 +19,10 @@ export function useDriverTransportsSocket(refresh: () => Promise<void>): void {
   for (const event of Object.values(driverTransportSocketEvents))
     useSocketEvent(event, scheduleRefresh)
   useSocketEvent('connect', () => {
-    void socketClient.enterPresence(driversSocketPage, 'transports')
-    scheduleRefresh()
+    void socketClient.enterPresence(driversSocketPage, 'transports').then(scheduleRefresh)
   })
   onScopeDispose(() => {
+    disposed = true
     if (refreshTimer) clearTimeout(refreshTimer)
   })
 }

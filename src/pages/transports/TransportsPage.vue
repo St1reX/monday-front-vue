@@ -12,6 +12,9 @@ import { getStatusStyle } from '@/utils/styles/statusUtils'
 import { useTransportsPage } from './composables/useTransportsPage'
 
 const {
+  cancellingId,
+  canCancelTransport,
+  confirmCancelTransport,
   canCreate,
   transports,
   locations,
@@ -138,6 +141,15 @@ const {
               <small>#{{ item.id }} · {{ formatDateTime(item.createdAt) }}</small>
             </div>
             <Tag :value="item.status.label" :style="getStatusStyle(item.status)" />
+            <Button
+              v-if="canCancelTransport(item)"
+              label="Anuluj transport"
+              severity="danger"
+              text
+              :loading="cancellingId === item.id"
+              :disabled="cancellingId !== null"
+              @click="confirmCancelTransport(item)"
+            />
           </li>
         </ul>
       </article>

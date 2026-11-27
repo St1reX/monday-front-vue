@@ -3,6 +3,7 @@ import type {
   DriverTransportsQuery,
   DriverTriggerInput,
   ManualDriverTransportInput,
+  DriverTransportStatusInput,
 } from '@/types/drivers/requests/drivers.request.types'
 import type {
   ActiveDriverTransport,
@@ -14,6 +15,17 @@ import type {
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class DriversApiClient extends ApiClient {
+  cancelTransport(id: number): Promise<DriverTransport> {
+    return this.post<DriverTransport, Record<string, never>>(`/drivers/transports/${id}/cancel`, {})
+  }
+
+  updateTransportStatus(id: number, input: DriverTransportStatusInput): Promise<DriverTransport> {
+    return this.patch<DriverTransport, DriverTransportStatusInput>(
+      `/drivers/transports/${id}/status`,
+      input,
+    )
+  }
+
   getTransportLocations(): Promise<DriverTransportLocation[]> {
     return this.get<DriverTransportLocation[]>('/drivers/locations')
   }

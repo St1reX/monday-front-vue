@@ -1,5 +1,10 @@
 import type { DriverTransportSource } from '../drivers.types'
 
+export type DriverTransportStatusInput = {
+  status: string
+  driverId: number | null
+}
+
 export type DriverRouteInput = {
   pickupWarehouseId: number | null
   pickupProductionSiteId: number | null

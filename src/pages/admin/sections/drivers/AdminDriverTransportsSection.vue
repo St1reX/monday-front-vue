@@ -22,6 +22,10 @@ import { useDriverFormOptions } from './composables/useDriverFormOptions'
 const { departments, locations, isLoadingOptions, optionsError, loadOptions } =
   useDriverFormOptions()
 const {
+  canManage,
+  isSavingStatus,
+  statusSaveError,
+  saveTransportStatus,
   canRead,
   canCreate,
   transports,
@@ -187,7 +191,9 @@ async function refreshPanel(): Promise<void> {
             ></Column
           >
           <Column header="Dział">
-            <template #body="{ data }">{{ data.department?.name ?? 'Bez przypisanego działu' }}</template>
+            <template #body="{ data }">{{
+              data.department?.name ?? 'Bez przypisanego działu'
+            }}</template>
           </Column>
           <Column header="Status"
             ><template #body="{ data }"
@@ -262,6 +268,14 @@ async function refreshPanel(): Promise<void> {
       :transport="selectedTransport"
       :loading="detailsLoading"
       :error="detailsError"
+      :can-manage="canManage"
+      :statuses="statuses"
+      :drivers="drivers"
+      :saving="isSavingStatus"
+      :save-error="statusSaveError"
+      :options-loading="statusesLoading"
+      :options-error="statusesError || driversError"
+      @save-status="saveTransportStatus"
     />
   </main>
 </template>

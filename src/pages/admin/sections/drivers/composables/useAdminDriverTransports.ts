@@ -5,7 +5,10 @@ import type { DriverTransportSource } from '@/types/drivers/drivers.types'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { driversAccess } from '@/constants/access'
-import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
+import type {
+  ManualDriverTransportInput,
+  DriverTransportStatusInput,
+} from '@/types/drivers/requests/drivers.request.types'
 import type {
   DriverTransport,
   DriverTransportUser,
@@ -19,6 +22,9 @@ export function useAdminDriverTransports() {
   const { canAccess } = useRequireAccess()
   const canRead = computed(() => canAccess(driversAccess.read))
   const canCreate = computed(() => canAccess(driversAccess.write))
+  const canManage = computed(() => canAccess(driversAccess.manage))
+  const isSavingStatus = ref(false)
+  const statusSaveError = ref('')
   const transports = ref<DriverTransport[]>([])
   const drivers = ref<DriverTransportUser[]>([])
   const driversError = ref('')
@@ -83,6 +89,7 @@ export function useAdminDriverTransports() {
     }
   }
   function selectTransport(transport: DriverTransport): void {
+    statusSaveError.value = ''
     selectedTransport.value = transport
     detailsVisible.value = true
     void loadDetails(transport.id)
@@ -115,6 +122,25 @@ export function useAdminDriverTransports() {
       isSaving.value = false
     }
   }
+  async function saveTransportStatus(input: DriverTransportStatusInput): Promise<void> {
+    if (!canManage.value || isSavingStatus.value || !selectedTransport.value) return
+    const id = selectedTransport.value.id
+    isSavingStatus.value = true
+    statusSaveError.value = ''
+    detailRequest++
+    try {
+      const updated = await driversApiClient.updateTransportStatus(id, input)
+      if (selectedTransport.value?.id === id) selectedTransport.value = updated
+      toast.success('Status transportu został zapisany.')
+      await refresh()
+    } catch (error) {
+      statusSaveError.value =
+        error instanceof Error ? error.message : 'Nie udało się zapisać statusu.'
+    } finally {
+      isSavingStatus.value = false
+    }
+  }
+
   async function loadStatuses(): Promise<void> {
     if (!canRead.value) return
     statusesLoading.value = true
@@ -158,6 +184,10 @@ export function useAdminDriverTransports() {
     detailRequest++
   })
   return {
+    canManage,
+    isSavingStatus,
+    statusSaveError,
+    saveTransportStatus,
     canRead,
     canCreate,
     transports,
