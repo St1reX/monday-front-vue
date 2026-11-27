@@ -16,6 +16,7 @@ import {
   PackageSearch,
   RadioTower,
   Sun,
+  Truck,
   Warehouse,
   type LucideIcon,
 } from '@lucide/vue'
@@ -26,6 +27,7 @@ import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
 import {
+  driversAccess,
   materialsAccess,
   ordersAccess,
   shortagesAccess,
@@ -106,6 +108,7 @@ const navigationItems = computed<NavigationItem[]>(() => [
     to: '/archiwum',
     access: warehouseAccess.archive,
   },
+  { key: 'transports', label: 'Transporty', icon: Truck, to: '/transporty', access: driversAccess.read },
   {
     key: 'warehouse',
     label: 'Magazyn',

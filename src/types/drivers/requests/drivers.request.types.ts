@@ -7,7 +7,7 @@ export type DriverRouteInput = {
   deliveryProductionSiteId: number | null
 }
 export type ManualDriverTransportInput = DriverRouteInput & {
-  departmentId: number
+  departmentId: number | null
   notes: string
   weightKg: number | null
 }

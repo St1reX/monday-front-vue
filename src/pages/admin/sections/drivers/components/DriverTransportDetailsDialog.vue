@@ -53,7 +53,7 @@ const delivery = computed(
         <dl class="driver-detail-grid">
           <div>
             <dt>Dział</dt>
-            <dd>{{ transport.department.name }}</dd>
+            <dd>{{ transport.department?.name ?? 'Bez przypisanego działu' }}</dd>
           </div>
           <div>
             <dt>Kierowca</dt>

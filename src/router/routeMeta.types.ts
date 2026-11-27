@@ -15,6 +15,7 @@ export type AppNavigationKey =
   | 'announcements'
   | 'todo-list'
   | 'warehouse'
+  | 'transports'
   | 'admin'
   | 'settings'
 

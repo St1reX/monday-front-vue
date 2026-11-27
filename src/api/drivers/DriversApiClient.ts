@@ -5,6 +5,8 @@ import type {
   ManualDriverTransportInput,
 } from '@/types/drivers/requests/drivers.request.types'
 import type {
+  ActiveDriverTransport,
+  DriverTransportLocation,
   DriverTransport,
   DriverTrigger,
   DriverTransportUser,
@@ -12,6 +14,12 @@ import type {
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
 export class DriversApiClient extends ApiClient {
+  getTransportLocations(): Promise<DriverTransportLocation[]> {
+    return this.get<DriverTransportLocation[]>('/drivers/locations')
+  }
+  getActiveTransports(): Promise<ActiveDriverTransport[]> {
+    return this.get<ActiveDriverTransport[]>('/drivers/transports/active')
+  }
   getStatuses(): Promise<StatusResponse[]> {
     return this.get<StatusResponse[]>('/drivers/statuses')
   }

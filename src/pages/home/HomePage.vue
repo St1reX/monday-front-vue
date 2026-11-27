@@ -13,6 +13,7 @@ import {
   RadioTower,
   ShieldCheck,
   Sparkles,
+  Truck,
   type LucideIcon,
 } from '@lucide/vue'
 import HomeWeatherTile from './HomeWeatherTile.vue'
@@ -20,6 +21,7 @@ import {
   administrationAccess,
   announcementsAccess,
   dashboardAccess,
+  driversAccess,
   materialsAccess,
   ordersAccess,
   todoListAccess,
@@ -101,6 +103,16 @@ const systemTiles: HomeTile[] = [
     icon: Archive,
     href: '/archiwum',
     access: warehouseAccess.archive,
+    isSpaRoute: true,
+  },
+  {
+    key: 'transports',
+    title: 'Transporty',
+    description: 'Zleć przewóz kierowcy i sprawdź aktywne zlecenia.',
+    accent: 'blue',
+    icon: Truck,
+    href: '/transporty',
+    access: driversAccess.read,
     isSpaRoute: true,
   },
   {

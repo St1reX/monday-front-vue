@@ -83,3 +83,23 @@ function selectDelivery(location: DriverLocationOption | null): void {
     </label>
   </div>
 </template>
+
+<style scoped>
+.driver-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.driver-form-grid label {
+  display: grid;
+  gap: 7px;
+  color: var(--app-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .driver-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

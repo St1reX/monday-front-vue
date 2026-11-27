@@ -10,7 +10,7 @@ import type {
   DriverTransport,
   DriverTransportUser,
 } from '@/types/drivers/responses/drivers.response.types'
-import { useDriverTransportsSocket } from '../sockets/useDriverTransportsSocket'
+import { useDriverTransportsSocket } from '@/pages/transports/sockets/useDriverTransportsSocket'
 
 const pageSize = 50
 

@@ -186,7 +186,9 @@ async function refreshPanel(): Promise<void> {
               </div></template
             ></Column
           >
-          <Column field="department.name" header="Dział" />
+          <Column header="Dział">
+            <template #body="{ data }">{{ data.department?.name ?? 'Bez przypisanego działu' }}</template>
+          </Column>
           <Column header="Status"
             ><template #body="{ data }"
               ><Tag :value="data.status.label" :style="getStatusStyle(data.status)" /></template

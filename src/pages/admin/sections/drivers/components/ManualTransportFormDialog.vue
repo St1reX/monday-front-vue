@@ -6,7 +6,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
-import DriverRouteFields from './DriverRouteFields.vue'
+import DriverRouteFields from '@/pages/transports/components/DriverRouteFields.vue'
 import type { DriverLocationOption } from '@/types/drivers/drivers.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
@@ -41,7 +41,6 @@ const canSave = computed(
     !props.saving &&
     !props.optionsLoading &&
     !props.optionsError &&
-    form.departmentId !== null &&
     form.notes.trim().length > 0 &&
     (form.weightKg === null || form.weightKg >= 0) &&
     (form.pickupWarehouseId !== null || form.pickupProductionSiteId !== null) &&
@@ -63,7 +62,7 @@ watch(
   },
 )
 function submit(): void {
-  if (!canSave.value || form.departmentId === null) return
+  if (!canSave.value) return
   emit('save', {
     ...form,
     departmentId: form.departmentId,
@@ -87,13 +86,14 @@ function submit(): void {
         error || optionsError
       }}</Message>
       <label
-        ><span>Dział zlecający</span
+        ><span>Dział zlecający (opcjonalnie)</span
         ><Select
           v-model="form.departmentId"
           :options="departmentOptions"
           option-label="name"
           option-value="id"
           filter
+          show-clear
           placeholder="Wybierz dział"
           :loading="optionsLoading"
           :disabled="saving"

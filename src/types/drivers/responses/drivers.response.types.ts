@@ -11,11 +11,25 @@ type DriverRouteResponse = {
 
 export type DriverReference = { id: number; name: string; slug: string }
 export type DriverTransportUser = { id: number; username: string }
+export type DriverTransportLocation = {
+  id: number
+  name: string
+  kind: 'warehouse' | 'production-site'
+}
+export type ActiveDriverTransport = {
+  id: number
+  pickup: DriverTransportLocation | null
+  delivery: DriverTransportLocation | null
+  notes: string | null
+  palletCount: number
+  status: Pick<StatusResponse, 'code' | 'label' | 'color'>
+  createdAt: string
+}
 export type DriverTransport = DriverRouteResponse & {
   id: number
   source: DriverTransportSource
-  departmentId: number
-  department: DriverReference
+  departmentId: number | null
+  department: DriverReference | null
   triggerId: number | null
   status: StatusResponse
   createdById: number | null
