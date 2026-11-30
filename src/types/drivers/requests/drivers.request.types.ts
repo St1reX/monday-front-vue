@@ -32,10 +32,13 @@ export type DriverTransportCargoQuery =
 export type DriverTriggerInput = DriverRouteInput & {
   type?: DriverTransportType
   isCronTrigger?: boolean
+  laserId: number | null
+  scheduleDays: number[]
+  scheduleTimes: string[]
   name: string
   active: boolean
   priority: number
-  departmentId: number
+  departmentId: number | null
   contractorId: number | null
   maxPallets: number | null
   maxWeightKg: number | null

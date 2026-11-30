@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { driverTransportTypeLabels } from '@/constants/drivers/drivers.const'
 import { Activity, Pencil, Plus, Power, RefreshCw, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -16,7 +17,7 @@ import DriverTriggerFormDialog from './components/DriverTriggerFormDialog.vue'
 import { useAdminDriverTriggers } from './composables/useAdminDriverTriggers'
 import { useDriverFormOptions } from './composables/useDriverFormOptions'
 
-const { departments, contractors, locations, isLoadingOptions, optionsError, loadOptions } =
+const { departments, contractors, lasers, locations, isLoadingOptions, optionsError, loadOptions } =
   useDriverFormOptions(true)
 const {
   canManage,
@@ -37,6 +38,7 @@ const {
   saveTrigger,
   confirmDeactivateTrigger,
 } = useAdminDriverTriggers()
+const scheduleDayLabels = ['pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.', 'niedz.']
 const activityOptions = [
   { label: 'Aktywne', value: true },
   { label: 'Wyłączone', value: false },
@@ -55,7 +57,7 @@ const animatedInactiveCount = useAnimatedNumber(
     <AdminSectionHeader
       eyebrow="Transport"
       title="Triggery"
-      description="Reguły tworzenia transportów po zatwierdzeniu palet lub zamówień na dziale."
+      description="Automatyczne transporty według harmonogramu lub po zatwierdzeniu palet i zamówień."
     >
       <template #actions
         ><Button
@@ -132,13 +134,37 @@ const animatedInactiveCount = useAnimatedNumber(
           <Column header="Trigger"
             ><template #body="{ data }"
               ><strong>{{ data.name }}</strong>
-              <div class="driver-secondary">#{{ data.id }}</div></template
+              <div class="driver-secondary">
+                {{ driverTransportTypeLabels[data.type as keyof typeof driverTransportTypeLabels] }}
+              </div></template
             ></Column
           >
           <Column field="priority" header="Priorytet" />
-          <Column field="department.name" header="Dział" />
+          <Column header="Źródło"
+            ><template #body="{ data }"
+              >{{ data.department?.name ?? 'Wszystkie działy' }}
+              <div v-if="data.laser" class="driver-secondary">{{ data.laser.name }}</div>
+            </template></Column
+          >
+          <Column header="Uruchomienie"
+            ><template #body="{ data }">
+              <template v-if="data.isCronTrigger"
+                ><strong>Harmonogram</strong>
+                <div class="driver-secondary">
+                  {{
+                    data.scheduleDays.map((day: number) => scheduleDayLabels[day - 1]).join(', ')
+                  }}
+                </div>
+                <div class="driver-secondary">
+                  {{ data.scheduleTimes.join(', ') }} · Warszawa
+                </div> </template
+              ><span v-else>Przy zatwierdzaniu</span>
+            </template></Column
+          >
           <Column header="Kontrahent"
-            ><template #body="{ data }">{{ data.contractor?.name ?? 'Dowolny' }}</template></Column
+            ><template #body="{ data }">{{
+              data.type === 'container' ? (data.contractor?.name ?? 'Dowolny') : '—'
+            }}</template></Column
           >
           <Column header="Trasa"
             ><template #body="{ data }"
@@ -148,23 +174,46 @@ const animatedInactiveCount = useAnimatedNumber(
               </div></template
             ></Column
           >
-          <Column header="Limity"
+          <Column header="Ładunek"
             ><template #body="{ data }"
-              ><div>
-                {{
-                  data.maxPallets === null
-                    ? 'Bez limitu liczby'
-                    : `${data.maxPallets} palet / skrzyń`
-                }}
-              </div>
-              <div class="driver-secondary">
-                {{
-                  data.maxWeightKg === null
-                    ? 'Bez limitu wagi'
-                    : formatWeight(data.maxWeightKg, { unit: 'kg' })
-                }}
-              </div></template
+              ><span v-if="data.isCronTrigger">Cały dostępny</span
+              ><template v-else
+                ><div>
+                  {{
+                    data.maxPallets === null
+                      ? 'Bez limitu liczby'
+                      : `${data.maxPallets} palet / skrzyń`
+                  }}
+                </div>
+                <div class="driver-secondary">
+                  {{
+                    data.maxWeightKg === null
+                      ? 'Bez limitu wagi'
+                      : formatWeight(data.maxWeightKg, { unit: 'kg' })
+                  }}
+                </div></template
+              ></template
             ></Column
+          >
+          <Column header="Ostatnie wykonanie"
+            ><template #body="{ data }">
+              <template v-if="data.lastScheduledAt"
+                >{{
+                  new Date(data.lastScheduledAt).toLocaleString('pl-PL', {
+                    timeZone: 'Europe/Warsaw',
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                  })
+                }}
+                <div class="driver-secondary">
+                  {{
+                    data.lastScheduledTransportCount
+                      ? 'Utworzono transport'
+                      : 'Brak dostępnego ładunku'
+                  }}
+                </div> </template
+              ><span v-else>—</span>
+            </template></Column
           >
           <Column header="Status"
             ><template #body="{ data }"
@@ -204,6 +253,7 @@ const animatedInactiveCount = useAnimatedNumber(
       :error="saveError"
       :departments="departments"
       :contractors="contractors"
+      :lasers="lasers"
       :locations="locations"
       :options-loading="isLoadingOptions"
       :options-error="optionsError"

@@ -1,3 +1,7 @@
+import { useSocketPresence } from '@/composables/socket/useSocketPresence'
+import { useSocketEvent } from '@/composables/socket/useSocketEvent'
+import { socketClient } from '@/sockets/SocketClient'
+import { driversSocketPage } from '@/pages/transports/sockets/driverSocketPages'
 import { computed, onMounted, onScopeDispose, ref } from 'vue'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
@@ -29,7 +33,12 @@ export function useAdminDriverTriggers() {
         (departmentFilter.value === null || trigger.departmentId === departmentFilter.value) &&
         (activityFilter.value === null || trigger.active === activityFilter.value) &&
         (!search.value.trim() ||
-          [trigger.name, trigger.department.name, trigger.contractor?.name ?? ''].some((value) =>
+          [
+            trigger.name,
+            trigger.department?.name ?? '',
+            trigger.laser?.name ?? '',
+            trigger.contractor?.name ?? '',
+          ].some((value) =>
             value.toLocaleLowerCase('pl').includes(search.value.trim().toLocaleLowerCase('pl')),
           )),
     ),
@@ -92,6 +101,14 @@ export function useAdminDriverTriggers() {
       },
     })
   }
+  useSocketPresence(() => (canManage.value ? driversSocketPage : null), 'triggers')
+  useSocketEvent('drivers:triggers_changed', () => {
+    void loadTriggers()
+  })
+  useSocketEvent('connect', () => {
+    if (canManage.value)
+      void socketClient.enterPresence(driversSocketPage, 'triggers').then(loadTriggers)
+  })
   onMounted(() => {
     void loadTriggers()
   })

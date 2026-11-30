@@ -83,14 +83,20 @@ export type DriverTrigger = DriverRouteResponse & {
   id: number
   type: DriverTransportType
   isCronTrigger: boolean
+  laserId: number | null
+  laser: { id: number; name: string; productionSiteId: number | null } | null
+  scheduleDays: number[]
+  scheduleTimes: string[]
+  lastScheduledAt: string | null
+  lastScheduledTransportCount: number
   name: string
   active: boolean
   priority: number
-  departmentId: number
+  departmentId: number | null
   contractorId: number | null
   maxPallets: number | null
   maxWeightKg: number | null
-  department: DriverReference
+  department: DriverReference | null
   contractor: { id: number; name: string } | null
   pickupWarehouse: DriverReference | null
   pickupProductionSite: DriverReference | null
