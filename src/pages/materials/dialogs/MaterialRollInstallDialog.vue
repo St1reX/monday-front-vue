@@ -36,7 +36,8 @@ const form = reactive<{
 
 const canInstall = computed(() => {
   const roll = props.roll
-  if (!roll || form.installedMachineId === null || !form.installDate) return false
+  if (!roll || roll.archivedAt || roll.installedMachineId !== null || !form.installDate || props.saving) return false
+  if (!props.machines.some((machine) => machine.id === form.installedMachineId && machine.active)) return false
 
   return !form.isPartial
     || (form.partialWeight !== null && form.partialWeight > 0 && form.partialWeight < roll.weight)
@@ -81,11 +82,12 @@ function parseDate(value: string): Date | null {
     <form class="install-form" @submit.prevent="submit">
       <div v-if="roll" class="install-form__roll">
         <strong>{{ roll.number }}</strong>
+        <span>Przeznaczenie: {{ roll.assignedMachineName }}</span>
         <span>{{ roll.weight }} t · {{ roll.width }} × {{ roll.thickness }} mm</span>
       </div>
 
       <label>
-        <span>Maszyna</span>
+        <span>Faktyczne założenie na maszynę</span>
         <Select v-model="form.installedMachineId" :options="machines.filter((machine) => machine.active)" option-label="name" option-value="id" />
       </label>
       <label>

@@ -6,7 +6,6 @@ export const materialsAccess = {
   page: {
     modules: {
       [modules.materialInventory]: accessLevels.read,
-      [modules.lasers]: accessLevels.read,
     },
   },
   write: {

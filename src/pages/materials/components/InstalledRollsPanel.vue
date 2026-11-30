@@ -48,7 +48,11 @@ function getRolls(machine: number): MaterialRoll[] {
         <div v-if="getRolls(machine.id).length === 0" class="machine-card__empty">Brak założonego wałka</div>
         <ul v-else>
           <li v-for="roll in getRolls(machine.id)" :key="roll.id">
-            <div><strong>{{ roll.number }}</strong><span>{{ formatWeight(roll.weight) }} t · od {{ formatDate(roll.installDate || roll.installedAt || roll.receivedDate) }}</span></div>
+            <div>
+              <strong>{{ roll.number }}</strong>
+              <span>Przeznaczenie: {{ roll.assignedMachineName }}</span>
+              <span>{{ formatWeight(roll.weight) }} t · od {{ formatDate(roll.installDate || roll.installedAt || roll.receivedDate) }}</span>
+            </div>
             <small v-if="roll.partialInstall">Część wałka</small>
             <Button v-if="canWrite" type="button" severity="secondary" text rounded aria-label="Akcje wałka" @click="emit('action', roll)"><template #icon><Ellipsis :size="18" /></template></Button>
           </li>

@@ -10,7 +10,7 @@ export const materialsRoutes: RouteRecordRaw[] = [
     meta: {
       layout: 'app',
       pageTitle: 'Materiały',
-      pageSubtitle: 'Rejestr materiałów dla laserów',
+      pageSubtitle: 'Rejestr materiałów dla maszyn',
       navigationKey: 'materials',
       requiresAuth: true,
       access: materialsAccess.page,

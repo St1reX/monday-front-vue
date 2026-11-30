@@ -84,7 +84,7 @@ function openScannedRollInstall(): void {
   const roll = rolls.value.find((item) => item.id === rollId)
   hasHandledScannedRoll.value = true
 
-  if (canWriteMaterials.value && roll && roll.installedMachineId === null) {
+  if (canWriteMaterials.value && roll && !roll.archivedAt && roll.installedMachineId === null) {
     rollToInstall.value = roll
     installDialogVisible.value = true
   }

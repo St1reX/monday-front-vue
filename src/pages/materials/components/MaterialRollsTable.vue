@@ -6,7 +6,6 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
-import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
 import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import { formatShortDate as formatDate } from '@/utils/date/formatDate'
@@ -50,7 +49,7 @@ const filteredRolls = computed(() => {
     }
     if (!query) return true
 
-    return [roll.number, roll.grade, roll.assignedMachineName, roll.width, roll.thickness]
+    return [roll.number, roll.grade, roll.assignedMachineName, roll.installedMachineName, roll.width, roll.thickness]
       .filter((value) => value !== null)
       .some((value) => String(value).toLocaleLowerCase('pl-PL').includes(query))
   })
@@ -79,11 +78,12 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
         /></label>
         <Select
           v-model="selectedMachineId"
-          class="rolls-laser-filter"
+          class="rolls-machine-filter"
           :options="machines"
           option-label="name"
           option-value="id"
-          placeholder="Wszystkie maszyny"
+          placeholder="Przeznaczenie: wszystkie maszyny"
+          aria-label="Filtr przeznaczenia wałka"
           show-clear
         />
         <Select
@@ -112,6 +112,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
             <th>Wymiary</th>
             <th>Waga</th>
             <th>Przeznaczenie</th>
+            <th v-if="archiveMode">Faktyczne założenie</th>
             <th>Dokument</th>
             <th>Przyjęcie</th>
             <th aria-label="Akcje" />
@@ -136,9 +137,13 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
             <td>
               <Tag
                 :value="roll.assignedMachineName"
-                class="laser-badge"
-                :style="getLaserBadgeStyle(roll.assignedMachineColor)"
+                class="machine-badge"
+                :style="{ '--machine-color': roll.assignedMachineColor || 'var(--app-default-entity-color)' }"
               />
+            </td>
+            <td v-if="archiveMode">
+              <strong>{{ roll.installedMachineName ?? 'Nie założono' }}</strong>
+              <small v-if="roll.installDate || roll.installedAt">{{ formatDate(roll.installDate || roll.installedAt) }}</small>
             </td>
             <td>
               <div v-if="roll.documentPath" class="roll-document">
@@ -215,7 +220,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   width: 100%;
   padding-left: 38px;
 }
-.rolls-laser-filter,
+.rolls-machine-filter,
 .rolls-thickness-filter {
   flex: 0 0 220px;
 }
@@ -257,9 +262,14 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   font-size: 0.68rem;
   font-weight: 750;
 }
-.rolls-table :deep(.laser-badge),
+.rolls-table :deep(.machine-badge),
 .rolls-table :deep(.hardness-badge) {
   border: 1px solid transparent;
+}
+.rolls-table :deep(.machine-badge) {
+  background-color: color-mix(in srgb, var(--machine-color) 12%, var(--color-white));
+  border-color: color-mix(in srgb, var(--machine-color) 35%, var(--color-white));
+  color: var(--machine-color);
 }
 .rolls-table__actions {
   width: 64px;
@@ -310,7 +320,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
   .rolls-panel__filters {
     width: 100%;
   }
-  .rolls-laser-filter,
+  .rolls-machine-filter,
   .rolls-thickness-filter {
     flex-basis: auto;
     width: 100%;
