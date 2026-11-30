@@ -18,7 +18,7 @@ export function useOrderDetailsPage() {
     order: data.order,
     pallets: data.pallets,
     statuses: data.statuses,
-    lasers: data.lasers,
+    machines: data.machines,
     users: data.users,
     refreshItemsAndPallets: data.refreshItemsAndPallets,
     setOrder: (order) => {

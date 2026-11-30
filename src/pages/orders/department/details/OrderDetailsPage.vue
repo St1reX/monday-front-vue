@@ -31,6 +31,7 @@ import TableColumnSettingsDialog from '@/components/common/TableColumnSettingsDi
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import OrderItemFormDialog from './components/OrderItemFormDialog.vue'
+import OrderItemsMachineAssignmentDialog from './components/OrderItemsMachineAssignmentDialog.vue'
 import OrderItemsTable from './components/OrderItemsTable.vue'
 import OrderItemDuplicatesDialog, {
   type OrderItemDuplicate,
@@ -76,7 +77,7 @@ const orderItemsTableColumns: TableColumnDefinition[] = [
   { key: 'image', label: 'Zdjęcie' },
   { key: 'quantity', label: 'Ilość' },
   { key: 'status', label: 'Status' },
-  { key: 'laser', label: 'Laser' },
+  { key: 'laser', label: 'Laser / gilotyna' },
   { key: 'assignee', label: 'Osoba' },
   { key: 'pallet', label: 'Paleta' },
   { key: 'notes', label: 'Uwagi' },
@@ -97,6 +98,10 @@ const toast = useAppToast()
 const { printOrderItems } = useOrderItemsPrint()
 
 const {
+  assignMachineToUnassignedItems,
+  machineAssignmentDialogVisible,
+  isAssigningMachine,
+  machines,
   assigneeFilterOptions,
   canSaveForm,
   canSendToWarehouse,
@@ -122,7 +127,7 @@ const {
   readyForWarehouseErrors,
   isSaving,
   items,
-  laserOptions,
+  machineOptions,
   loadPageData,
   lockedOrderDialogVisible,
   openEditDialog,
@@ -168,7 +173,7 @@ const canUsePallets = computed(
 const orderStatistics = computed(() => [
   { icon: ClipboardList, label: 'Pozycje', value: summary.value.totalItems },
   { icon: Zap, label: 'Tempo wymagane', value: requiredPace.value },
-  { icon: Scissors, label: 'Bez przypisanego lasera', value: summary.value.itemsWithoutLaser, attention: summary.value.itemsWithoutLaser > 0 },
+  { icon: Scissors, label: 'Bez przypisanej maszyny', value: summary.value.itemsWithoutLaser, attention: summary.value.itemsWithoutLaser > 0 },
   ...(canUsePallets.value
     ? [{ icon: Boxes, label: 'Palety', value: summary.value.palletCount }]
     : []),
@@ -450,10 +455,10 @@ async function copySku(skuCode: string): Promise<void> {
           />
           <Select
             v-model="filters.laserId"
-            :options="laserOptions"
+            :options="machineOptions"
             option-label="label"
             option-value="value"
-            placeholder="Laser"
+            placeholder="Laser / gilotyna"
           />
           <Select
             v-if="canUsePallets"
@@ -484,6 +489,15 @@ async function copySku(skuCode: string): Promise<void> {
         </div>
 
         <div v-else-if="activePanel === 'actions'" class="order-details-page__panel-actions">
+          <button
+            type="button"
+            class="order-details-page__action-card"
+            :disabled="!canEditOrder || isOrderLocked || isAssigningMachine || summary.itemsWithoutLaser === 0"
+            @click="machineAssignmentDialogVisible = true"
+          >
+            <Zap :size="18" />
+            <strong>Przypisz laser seryjnie</strong>
+          </button>
           <button
             type="button"
             class="order-details-page__action-card"
@@ -556,7 +570,7 @@ async function copySku(skuCode: string): Promise<void> {
           :disabled="isOrderLocked"
           :items="filteredItems"
           :locked-item-ids="lockedItemIds"
-          :laser-options="laserOptions"
+          :machine-options="machineOptions"
           :pallet-options="palletAssignmentOptions"
           :status-options="statusOptions"
           :user-options="userOptions"
@@ -576,13 +590,23 @@ async function copySku(skuCode: string): Promise<void> {
       </section>
     </template>
 
+    <OrderItemsMachineAssignmentDialog
+      v-if="order"
+      v-model:visible="machineAssignmentDialogVisible"
+      :order-id="order.id"
+      :machines="machines"
+      :unassigned-count="summary.itemsWithoutLaser"
+      :saving="isAssigningMachine"
+      @assign="assignMachineToUnassignedItems"
+    />
+
     <OrderItemFormDialog
       v-model:visible="dialogVisible"
       :can-save="canEditOrder && canSaveForm && !isOrderLocked"
       :error="formError"
       :form="form"
       :is-saving="isSaving"
-      :laser-options="laserOptions"
+      :machine-options="machineOptions"
       :pallet-options="palletAssignmentOptions"
       :status-options="statusOptions"
       :user-options="userOptions"

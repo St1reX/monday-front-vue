@@ -29,7 +29,7 @@ const props = defineProps<{
   disabled?: boolean
   lockedItemIds?: ReadonlySet<number>
   items: OrderItem[]
-  laserOptions: Array<Option<number | null>>
+  machineOptions: Array<Option<number | null>>
   palletOptions: Array<Option<PalletOptionValue>>
   statusOptions: Array<Option<string | null> & { isCutStatus: boolean }>
   userOptions: Array<Option<number | null>>
@@ -54,8 +54,8 @@ const tableRenderKey = computed(() => [
   props.items.map((item) => item.id).join('-'),
   props.columns.map((column) => column.key).join('-'),
 ].join(':'))
-const laserAssignmentOptions = computed(() =>
-  props.laserOptions.map((option) => option.value === null ? { ...option, label: 'Ustaw laser' } : option),
+const machineAssignmentOptions = computed(() =>
+  props.machineOptions.map((option) => option.value === null ? { ...option, label: 'Ustaw maszynę' } : option),
 )
 const sortOrder = ref<1 | -1 | 0>(0)
 const sortedItems = computed(() => sortOrder.value
@@ -246,17 +246,17 @@ function updatePallet(item: OrderItem, value: PalletOptionValue): void {
           />
           </template>
           <template #option="{ option }">
-            <span>{{ option.label }}<small v-if="option.isCutStatus && !item.laserId"> — najpierw przypisz laser</small></span>
+            <span>{{ option.label }}<small v-if="option.isCutStatus && !item.laserId"> — najpierw przypisz maszynę</small></span>
           </template>
         </Select>
       </template>
     </Column>
 
-    <Column v-else-if="column.key === 'laser'" header="Laser">
+    <Column v-else-if="column.key === 'laser'" header="Laser / gilotyna">
       <template #body="{ data: item }">
         <Select
           :model-value="item.laserId"
-          :options="laserAssignmentOptions"
+          :options="machineAssignmentOptions"
           option-label="label"
           option-value="value"
           class="order-items-table__select"

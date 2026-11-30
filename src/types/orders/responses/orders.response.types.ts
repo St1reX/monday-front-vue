@@ -221,3 +221,7 @@ export type PalletReadyErrorDetails = {
   hasItems: boolean
   notReadyItems: number
 }
+
+export type AssignOrderItemsMachineResult = {
+  assignedCount: number
+}

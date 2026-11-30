@@ -50,7 +50,7 @@ type UseOrderDetailsItemsOptions = {
   order: Ref<Order | null>
   pallets: Ref<Pallet[]>
   statuses: Ref<StatusResponse[]>
-  lasers: Ref<Machine[]>
+  machines: Ref<Machine[]>
   users: Ref<ProductAssignee[]>
   refreshItemsAndPallets: (orderId: number) => Promise<void>
   setOrder: (order: Order) => void
@@ -63,7 +63,7 @@ export function useOrderDetailsItems({
   order,
   pallets,
   statuses,
-  lasers,
+  machines,
   users,
   refreshItemsAndPallets,
   setOrder,
@@ -75,6 +75,8 @@ export function useOrderDetailsItems({
   const authStore = useAuthStore()
   const transportPrompt = useTransportPrompt()
   const dialogVisible = ref(false)
+  const machineAssignmentDialogVisible = ref(false)
+  const isAssigningMachine = ref(false)
   const readyForWarehouseDialogVisible = ref(false)
   const readyForWarehouseConfirmed = ref(false)
   const readyForWarehouseErrors = ref<string[]>([])
@@ -150,9 +152,9 @@ export function useOrderDetailsItems({
       isCutStatus: status.isCutStatus,
     })),
   ])
-  const laserOptions = computed(() => [
-    { label: 'Bez lasera', value: null },
-    ...lasers.value
+  const machineOptions = computed(() => [
+    { label: 'Bez maszyny', value: null },
+    ...machines.value
       .filter((laser) => laser.active)
       .map((laser) => ({ label: laser.name, value: laser.id })),
   ])
@@ -258,7 +260,9 @@ export function useOrderDetailsItems({
 
       dialogVisible.value = false
       showItemFieldChanged(getChangedItemFields(previousItem, manualDimensions), savedItem)
-      transportPrompt.askAfterStatusChange(previousItem.status, savedItem.status)
+      if (machines.value.some((machine) => machine.id === savedItem.laserId && machine.type === 'LASER')) {
+        transportPrompt.askAfterStatusChange(previousItem.status, savedItem.status)
+      }
     } catch (error) {
       if (form.id && error instanceof ApiError && error.status === 409) {
         handleItemConflict(form.id)
@@ -282,9 +286,26 @@ export function useOrderDetailsItems({
       delayItemStatusSort(item)
       upsertItem(updatedItem)
       showItemFieldChanged('Status', item)
-      transportPrompt.askAfterStatusChange(item.status, updatedItem.status)
+      if (machines.value.some((machine) => machine.id === updatedItem.laserId && machine.type === 'LASER')) {
+        transportPrompt.askAfterStatusChange(item.status, updatedItem.status)
+      }
     } catch (error) {
       handleItemUpdateError(error, item.id)
+    }
+  }
+
+  async function assignMachineToUnassignedItems(machineId: number): Promise<void> {
+    if (!order.value || isOrderLocked.value || isAssigningMachine.value) return
+
+    const orderId = order.value.id
+    isAssigningMachine.value = true
+    try {
+      const result = await ordersApiClient.assignMachineToUnassignedItems(orderId, { machineId })
+      machineAssignmentDialogVisible.value = false
+      if (order.value?.id === orderId) await refreshItemsAndPallets(orderId)
+      toast.success('Przypisano maszynę seryjnie', `Liczba przypisanych pozycji: ${result.assignedCount}.`)
+    } finally {
+      isAssigningMachine.value = false
     }
   }
 
@@ -298,7 +319,7 @@ export function useOrderDetailsItems({
           expectedUpdatedAt: item.updatedAt,
         }),
       )
-      showItemFieldChanged('Laser', item)
+      showItemFieldChanged('Maszyna', item)
     } catch (error) {
       handleItemUpdateError(error, item.id)
     }
@@ -491,7 +512,7 @@ export function useOrderDetailsItems({
 
     const fields: string[] = []
     if ((previousItem.status?.code ?? null) !== form.status) fields.push('Status')
-    if (previousItem.laserId !== form.laserId) fields.push('Laser')
+    if (previousItem.laserId !== form.laserId) fields.push('Maszyna')
     if ((previousItem.assignedToId ?? previousItem.product.assignedToId) !== form.assignedToId)
       fields.push('Osoba')
     if (previousItem.notes !== (form.notes.trim() || null)) fields.push('Uwagi')
@@ -572,6 +593,9 @@ export function useOrderDetailsItems({
   }
 
   return {
+    assignMachineToUnassignedItems,
+    machineAssignmentDialogVisible,
+    isAssigningMachine,
     assigneeFilterOptions,
     canSaveForm,
     canSendToWarehouse,
@@ -591,7 +615,7 @@ export function useOrderDetailsItems({
     goToPallets,
     isOrderLocked,
     isSaving,
-    laserOptions,
+    machineOptions,
     lockedOrderDialogVisible,
     openEditDialog,
     palletAssignmentOptions,

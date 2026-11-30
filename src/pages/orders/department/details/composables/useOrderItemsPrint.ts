@@ -54,7 +54,7 @@ function buildPrintDocument({ order, items, pallets }: PrintOrderItemsInput): st
         <p class="meta">${escapeHtml(order.department.name)} · ${items.length} ${items.length === 1 ? 'pozycja' : 'pozycji'} · wydruk filtrowanej tabeli</p>
         <table>
           <thead>
-            <tr><th>#</th><th>Produkt</th><th>Ilość</th><th>Status</th><th>Laser</th><th>Osoba</th><th>Paleta</th><th>Uwagi</th></tr>
+            <tr><th>#</th><th>Produkt</th><th>Ilość</th><th>Status</th><th>Laser / gilotyna</th><th>Osoba</th><th>Paleta</th><th>Uwagi</th></tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>

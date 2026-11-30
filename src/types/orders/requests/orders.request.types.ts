@@ -59,3 +59,7 @@ export type OrderItemCuttingPalletAssignmentInput = {
   cuttingPalletId: number | null
   expectedUpdatedAt?: string
 }
+
+export type AssignOrderItemsMachineInput = {
+  machineId: number
+}

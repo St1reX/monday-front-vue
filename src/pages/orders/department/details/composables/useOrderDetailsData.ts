@@ -19,7 +19,7 @@ export function useOrderDetailsData() {
   const items = ref<OrderItem[]>([])
   const pallets = ref<Pallet[]>([])
   const statuses = ref<StatusResponse[]>([])
-  const lasers = ref<Machine[]>([])
+  const machines = ref<Machine[]>([])
   const users = ref<ProductAssignee[]>([])
   const isLoadingPage = ref(false)
   const hasLoadedPageData = ref(false)
@@ -52,21 +52,21 @@ export function useOrderDetailsData() {
       const loadedOrder = await loader.run(() => ordersApiClient.getOrder(orderId.value))
       order.value = loadedOrder
 
-      const [loadedItems, loadedPallets, loadedStatuses, loadedLasers, loadedUsers] =
+      const [loadedItems, loadedPallets, loadedStatuses, loadedMachines, loadedUsers] =
         await Promise.all([
           ordersApiClient.getItems(loadedOrder.id),
           loadedOrder.sourceWarehouseOrderType && !warehouseOrderUsesPallets(loadedOrder.sourceWarehouseOrderType)
             ? Promise.resolve([])
             : ordersApiClient.getPallets(loadedOrder.id),
           ordersApiClient.getItemStatuses(loadedOrder.departmentId),
-          machinesApiClient.getMachines({ type: 'LASER' }),
+          machinesApiClient.getMachines(),
           productsApiClient.getAssignees(),
         ])
 
       items.value = loadedItems
       pallets.value = loadedPallets
       statuses.value = loadedStatuses
-      lasers.value = loadedLasers
+      machines.value = loadedMachines
       users.value = loadedUsers
       hasLoadedPageData.value = true
       if (scrollPosition) {
@@ -125,7 +125,7 @@ export function useOrderDetailsData() {
   return {
     isPageLoadingVisible,
     items,
-    lasers,
+    machines,
     loadPageData,
     order,
     orderId,

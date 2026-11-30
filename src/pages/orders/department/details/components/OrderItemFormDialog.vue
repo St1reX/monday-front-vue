@@ -25,7 +25,7 @@ const props = defineProps<{
   error: string | null
   form: OrderItemForm
   isSaving: boolean
-  laserOptions: Array<Option<number | null>>
+  machineOptions: Array<Option<number | null>>
   palletOptions: Array<Option<PalletOptionValue>>
   statusOptions: Array<Option<string | null> & { isCutStatus: boolean }>
   userOptions: Array<Option<number | null>>
@@ -86,17 +86,17 @@ function updatePallet(value: PalletOptionValue): void {
           option-value="value"
         >
           <template #option="{ option }">
-            <span>{{ option.label }}<small v-if="option.isCutStatus && !form.laserId"> — najpierw przypisz laser</small></span>
+            <span>{{ option.label }}<small v-if="option.isCutStatus && !form.laserId"> — najpierw przypisz maszynę</small></span>
           </template>
         </Select>
-        <small v-if="isCutStatusWithoutLaser">Przed ustawieniem statusu „wycięte” przypisz laser.</small>
+        <small v-if="isCutStatusWithoutLaser">Przed ustawieniem statusu „wycięte” przypisz laser lub gilotynę.</small>
       </label>
 
       <label>
-        <span>Laser</span>
+        <span>Laser / gilotyna</span>
         <Select
           v-model="form.laserId"
-          :options="laserOptions"
+          :options="machineOptions"
           option-label="label"
           option-value="value"
         />

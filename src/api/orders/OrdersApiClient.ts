@@ -3,6 +3,7 @@ import type { DownloadedFile } from '@/api/files/download'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {
   DeleteOrderResult,
+  AssignOrderItemsMachineResult,
   Order,
   OrderItem,
   CuttingPallet,
@@ -12,6 +13,7 @@ import type {
 } from '@/types/orders/responses/orders.response.types'
 import type {
   OrderItemPatchInput,
+  AssignOrderItemsMachineInput,
   OrdersQuery,
   ImportPalletInput,
   CuttingPalletInput,
@@ -68,6 +70,10 @@ export class OrdersApiClient extends ApiClient {
     return this.get<Record<number, OrderItem[]>>('/orders/items/batch', {
       params: { orderIds: orderIds.join(',') },
     })
+  }
+
+  assignMachineToUnassignedItems(orderId: number, input: AssignOrderItemsMachineInput): Promise<AssignOrderItemsMachineResult> {
+    return this.post<AssignOrderItemsMachineResult, AssignOrderItemsMachineInput>(`/orders/${orderId}/items/assign-machine`, input)
   }
 
   patchItem(orderId: number, itemId: number, input: OrderItemPatchInput): Promise<OrderItem> {
