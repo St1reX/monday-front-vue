@@ -90,8 +90,8 @@ const AdminDepartmentsSection = defineAsyncComponent(
 const AdminStatusesSection = defineAsyncComponent(
   () => import('./sections/statuses/AdminStatusesSection.vue'),
 )
-const AdminLasersSection = defineAsyncComponent(
-  () => import('./sections/lasers/AdminLasersSection.vue'),
+const AdminMachinesSection = defineAsyncComponent(
+  () => import('./sections/machines/AdminMachinesSection.vue'),
 )
 
 const AdminDriverTransportsSection = defineAsyncComponent(
@@ -122,7 +122,7 @@ type AdminSection =
   | 'permission-roles'
   | 'departments'
   | 'statuses'
-  | 'lasers'
+  | 'machines'
   | (typeof driverAdminSections)[keyof typeof driverAdminSections]
 
 type AdminNavigationItem = {
@@ -214,7 +214,7 @@ const navigationGroups: AdminNavigationGroup[] = [
   {
     label: 'Operacje',
     items: [
-      { label: 'Lasery', icon: Zap, section: 'lasers' },
+      { label: 'Maszyny', icon: Zap, section: 'machines' },
       {
         label: 'Transport',
         icon: Truck,
@@ -580,7 +580,7 @@ function openEasterEggContextMenu(event: MouseEvent): void {
       />
       <AdminDepartmentsSection v-else-if="activeSection === 'departments'" />
       <AdminStatusesSection v-else-if="activeSection === 'statuses'" />
-      <AdminLasersSection v-else-if="activeSection === 'lasers'" />
+      <AdminMachinesSection v-else-if="activeSection === 'machines'" />
       <AdminDriverTransportsSection v-else-if="activeSection === driverAdminSections.transports" />
       <AdminDriverTriggersSection v-else-if="activeSection === driverAdminSections.triggers" />
       <AdminPermissionsSection

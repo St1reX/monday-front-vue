@@ -3,7 +3,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { ApiError } from '@/api/errors'
-import { lasersApiClient } from '@/api/lasers/LasersApiClient'
+import { machinesApiClient } from '@/api/machines/MachinesApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { shortagesApiClient } from '@/api/shortages/ShortagesApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useTransportPrompt } from '@/components/transports/composables/useTransportPrompt'
 import type { ShortageSourceCode } from '@/constants/shortages/shortages.const'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type {
   ShortageInput,
@@ -64,7 +64,7 @@ export function useShortagesPage() {
   const departments = ref<DepartmentResponse[]>([])
   const shortages = ref<Shortage[]>([])
   const statuses = ref<StatusResponse[]>([])
-  const lasers = ref<Laser[]>([])
+  const lasers = ref<Machine[]>([])
   const products = ref<Product[]>([])
   const assignees = ref<ProductAssignee[]>([])
   const form = reactive<ShortageFormState>({ ...emptyForm })
@@ -133,7 +133,7 @@ export function useShortagesPage() {
       const [departmentList, statusList, laserList, productList, assigneeList] = await Promise.all([
         departmentsApiClient.getDepartments(true),
         shortagesApiClient.getStatuses(),
-        lasersApiClient.getLasers(),
+        machinesApiClient.getMachines({ type: 'LASER' }),
         productsApiClient.getProducts(),
         productsApiClient.getAssignees(),
       ])

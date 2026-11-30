@@ -1,7 +1,7 @@
 import { computed, toRef, unref, type MaybeRef, type Ref } from 'vue'
 
 import { useLocalStorageState } from '@/composables/browser/useLocalStorageState'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { Product } from '@/types/products/responses/products.response.types'
 import type { Shortage } from '@/types/shortages/responses/shortages.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -11,7 +11,7 @@ import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 type UseShortagesFiltersOptions = {
   shortages: Ref<Shortage[]>
   statuses: Ref<StatusResponse[]>
-  lasers: Ref<Laser[]>
+  lasers: Ref<Machine[]>
   productsById: Ref<Map<number, Product>>
   departmentSlug: MaybeRef<string>
   userId: MaybeRef<number | null | undefined>

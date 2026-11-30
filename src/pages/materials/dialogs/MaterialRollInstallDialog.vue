@@ -7,18 +7,15 @@ import Dialog from 'primevue/dialog'
 import InputNumber from 'primevue/inputnumber'
 import Select from 'primevue/select'
 
-import {
-  materialRollMachineOptions,
-  materialRollMachines,
-  type MaterialRollMachine,
-} from '@/constants/material-inventory/materialInventory.const'
 import type { MaterialRollInstallPayload } from '@/types/material-inventory/requests/materialInventory.request.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 import { formatDateKey as formatDate } from '@/utils/date/formatDate'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{
   roll: MaterialRoll | null
+  machines: Machine[]
   saving: boolean
 }>()
 const emit = defineEmits<{
@@ -26,12 +23,12 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<{
-  machine: MaterialRollMachine
+  installedMachineId: number | null
   installDate: string
   isPartial: boolean
   partialWeight: number | null
 }>({
-  machine: materialRollMachines.laser,
+  installedMachineId: null,
   installDate: new Date().toISOString().slice(0, 10),
   isPartial: false,
   partialWeight: null,
@@ -39,7 +36,7 @@ const form = reactive<{
 
 const canInstall = computed(() => {
   const roll = props.roll
-  if (!roll) return false
+  if (!roll || form.installedMachineId === null || !form.installDate) return false
 
   return !form.isPartial
     || (form.partialWeight !== null && form.partialWeight > 0 && form.partialWeight < roll.weight)
@@ -51,16 +48,16 @@ const installDate = computed<Date | null>({
 
 watch(visible, (isVisible) => {
   if (!isVisible) return
-  form.machine = materialRollMachines.laser
+  form.installedMachineId = props.machines.find((machine) => machine.active && machine.id === props.roll?.assignedMachineId)?.id ?? null
   form.installDate = new Date().toISOString().slice(0, 10)
   form.isPartial = false
   form.partialWeight = null
 })
 
 function submit(): void {
-  if (!canInstall.value) return
+  if (!canInstall.value || form.installedMachineId === null) return
   emit('install', {
-    machine: form.machine,
+    installedMachineId: form.installedMachineId,
     installDate: form.installDate,
     isPartial: form.isPartial,
     partialWeight: form.isPartial ? form.partialWeight ?? undefined : undefined,
@@ -89,7 +86,7 @@ function parseDate(value: string): Date | null {
 
       <label>
         <span>Maszyna</span>
-        <Select v-model="form.machine" :options="materialRollMachineOptions" option-label="label" option-value="value" />
+        <Select v-model="form.installedMachineId" :options="machines.filter((machine) => machine.active)" option-label="name" option-value="id" />
       </label>
       <label>
         <span>Data założenia</span>

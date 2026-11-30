@@ -9,7 +9,7 @@ import { normalizeSearchText } from '@/utils/formatting/stringUtils'
 import { useAuthStore } from '@/stores/auth.store'
 import { useTransportPrompt } from '@/components/transports/composables/useTransportPrompt'
 import { orderStatusCodes } from '@/constants/orders/orders.const'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
 import type { ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -50,7 +50,7 @@ type UseOrderDetailsItemsOptions = {
   order: Ref<Order | null>
   pallets: Ref<Pallet[]>
   statuses: Ref<StatusResponse[]>
-  lasers: Ref<Laser[]>
+  lasers: Ref<Machine[]>
   users: Ref<ProductAssignee[]>
   refreshItemsAndPallets: (orderId: number) => Promise<void>
   setOrder: (order: Order) => void

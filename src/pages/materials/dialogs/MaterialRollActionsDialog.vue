@@ -55,7 +55,7 @@ function run(action: 'install' | 'edit' | 'archive' | 'unarchive' | 'delete' | '
         <Button v-if="canWrite" type="button" label="Przywróć do rejestru" severity="secondary" outlined @click="run('unarchive')"><template #icon><RotateCcw :size="16" /></template></Button>
         <Button v-if="canManage" type="button" label="Usuń trwale" severity="danger" outlined @click="run('delete')"><template #icon><Trash2 :size="16" /></template></Button>
       </template>
-      <template v-else-if="roll?.machine">
+      <template v-else-if="roll?.installedMachineId">
         <Button v-if="canWrite" type="button" label="Archiwizuj wałek" severity="secondary" outlined @click="run('archive')"><template #icon><Archive :size="16" /></template></Button>
       </template>
       <template v-else>

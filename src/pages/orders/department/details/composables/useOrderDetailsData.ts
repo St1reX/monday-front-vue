@@ -1,12 +1,12 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { lasersApiClient } from '@/api/lasers/LasersApiClient'
+import { machinesApiClient } from '@/api/machines/MachinesApiClient'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { productsApiClient } from '@/api/products/ProductsApiClient'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import { warehouseOrderUsesPallets } from '@/constants/warehouse/warehouseWorkflow.const'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { Order, OrderItem, Pallet } from '@/types/orders/responses/orders.response.types'
 import type { ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -19,7 +19,7 @@ export function useOrderDetailsData() {
   const items = ref<OrderItem[]>([])
   const pallets = ref<Pallet[]>([])
   const statuses = ref<StatusResponse[]>([])
-  const lasers = ref<Laser[]>([])
+  const lasers = ref<Machine[]>([])
   const users = ref<ProductAssignee[]>([])
   const isLoadingPage = ref(false)
   const hasLoadedPageData = ref(false)
@@ -59,7 +59,7 @@ export function useOrderDetailsData() {
             ? Promise.resolve([])
             : ordersApiClient.getPallets(loadedOrder.id),
           ordersApiClient.getItemStatuses(loadedOrder.departmentId),
-          lasersApiClient.getLasers(),
+          machinesApiClient.getMachines({ type: 'LASER' }),
           productsApiClient.getAssignees(),
         ])
 

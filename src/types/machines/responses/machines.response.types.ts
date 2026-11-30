@@ -1,6 +1,9 @@
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 
-export type Laser = {
+export type MachineType = 'LASER' | 'GUILLOTINE'
+
+export type Machine = {
+  type: MachineType
   id: number
   name: string
   productionSiteId: number | null

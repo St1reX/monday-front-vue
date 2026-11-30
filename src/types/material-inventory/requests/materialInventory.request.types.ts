@@ -6,15 +6,14 @@ export type MaterialRollCreatePayload = {
   thickness: number
   grade: string | null
   hardness: number
-  laserId: number
+  assignedMachineId?: number
 }
 
 export type MaterialRollUpdatePayload = Partial<MaterialRollCreatePayload>
 
 export type MaterialRollInstallPayload = {
-  machine: MaterialRollMachine
+  installedMachineId: number
   installDate: string
   isPartial: boolean
   partialWeight?: number
 }
-import type { MaterialRollMachine } from '@/constants/material-inventory/materialInventory.const'

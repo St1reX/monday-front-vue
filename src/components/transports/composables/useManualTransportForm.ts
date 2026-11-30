@@ -1,3 +1,5 @@
+import type { Machine } from '@/types/machines/responses/machines.response.types'
+import { machinesApiClient } from '@/api/machines/MachinesApiClient'
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
@@ -9,7 +11,6 @@ import type {
 } from '@/types/drivers/requests/drivers.request.types'
 import type {
   DriverCargoDepartment,
-  DriverCargoLaser,
   DriverCargoOrder,
   DriverTransportCargo,
 } from '@/types/drivers/responses/driverTransportCargo.response.types'
@@ -35,7 +36,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     weightKg: null as number | null,
   })
   const orders = ref<DriverCargoOrder[]>([])
-  const lasers = ref<DriverCargoLaser[]>([])
+  const lasers = ref<Machine[]>([])
   const departments = ref<DriverCargoDepartment[]>([])
   const locations = ref<DriverLocationOption[]>([])
   const loadedCargo = ref<DriverTransportCargo[]>([])
@@ -69,7 +70,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
   const laserOptions = computed(() =>
     lasers.value.map((laser) => ({
       ...laser,
-      label: `${laser.name} · ${laser.productionSiteName ?? 'Brak lokalizacji'}`,
+      label: `${laser.name} · ${laser.productionSite?.name ?? 'Brak lokalizacji'}`,
     })),
   )
   const cargoQuery = computed<DriverTransportCargoQuery | null>(() => {
@@ -144,7 +145,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     try {
       const [loadedOrders, loadedLasers, loadedDepartments, loadedLocations] = await Promise.all([
         form.type === 'container' ? driversApiClient.getCargoOrders() : Promise.resolve([]),
-        driversApiClient.getCargoLasers(),
+        machinesApiClient.getMachines({ type: 'LASER', active: true }),
         driversApiClient.getCargoDepartments(),
         driversApiClient.getTransportLocations(),
       ])
@@ -157,7 +158,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
         if (JSON.stringify(previousPallets) !== JSON.stringify(selectedPallets.value))
           availabilityChanged.value = true
       }
-      lasers.value = loadedLasers
+      lasers.value = loadedLasers.filter((laser) => laser.productionSiteId !== null)
       departments.value = loadedDepartments
       locations.value = loadedLocations.map((location) => ({
         id: location.id,

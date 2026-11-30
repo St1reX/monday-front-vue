@@ -10,24 +10,26 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 
-import type { LaserInput } from '@/types/lasers/requests/lasers.request.types'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import { machineTypeOptions } from '@/constants/machines/machines.const'
+import type { MachineInput } from '@/types/machines/requests/machines.request.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
 import { readCssColor } from '@/utils/styles/readCssColor'
 
 const props = defineProps<{
   visible: boolean
-  laser: Laser | null
+  machine: Machine | null
   productionSites: LocationResponse[]
   saving: boolean
 }>()
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
-  save: [input: LaserInput]
+  save: [input: MachineInput]
 }>()
 
-const form = reactive<LaserInput>({
+const form = reactive<MachineInput>({
+  type: 'LASER',
   name: '',
   productionSiteId: null,
   description: null,
@@ -36,8 +38,8 @@ const form = reactive<LaserInput>({
   sortOrder: 0,
 })
 
-const dialogTitle = computed(() => (props.laser ? `Edytuj: ${props.laser.name}` : 'Nowy laser'))
-const submitLabel = computed(() => (props.laser ? 'Zapisz zmiany' : 'Dodaj laser'))
+const dialogTitle = computed(() => (props.machine ? `Edytuj: ${props.machine.name}` : 'Nowa maszyna'))
+const submitLabel = computed(() => (props.machine ? 'Zapisz zmiany' : 'Dodaj maszynę'))
 const canSave = computed(() => form.name.trim().length > 0 && !props.saving)
 const productionSiteAddress = computed(() => {
   const site = props.productionSites.find((site) => site.id === form.productionSiteId)
@@ -51,16 +53,17 @@ const productionSiteAddress = computed(() => {
 })
 
 watch(
-  () => [props.visible, props.laser?.id],
+  () => [props.visible, props.machine?.id],
   ([visible]) => {
     if (!visible) return
 
-    form.name = props.laser?.name ?? ''
-    form.productionSiteId = props.laser?.productionSiteId ?? null
-    form.description = props.laser?.description ?? null
-    form.color = props.laser?.color ?? readCssColor('--app-default-entity-color')
-    form.active = props.laser?.active ?? true
-    form.sortOrder = props.laser?.sortOrder ?? 0
+    form.type = props.machine?.type ?? 'LASER'
+    form.name = props.machine?.name ?? ''
+    form.productionSiteId = props.machine?.productionSiteId ?? null
+    form.description = props.machine?.description ?? null
+    form.color = props.machine?.color ?? readCssColor('--app-default-entity-color')
+    form.active = props.machine?.active ?? true
+    form.sortOrder = props.machine?.sortOrder ?? 0
   },
 )
 
@@ -68,6 +71,7 @@ function submit(): void {
   if (!canSave.value) return
 
   emit('save', {
+    type: form.type,
     name: form.name.trim(),
     productionSiteId: form.productionSiteId,
     description: form.description?.trim() || null,
@@ -94,16 +98,20 @@ function setColor(value: string): void {
     :style="{ width: 'min(580px, calc(100vw - 32px))' }"
     @update:visible="emit('update:visible', $event)"
   >
-    <form class="laser-form" @submit.prevent="submit">
-      <section class="laser-form__section">
-        <div class="laser-form__heading">
+    <form class="machine-form" @submit.prevent="submit">
+      <section class="machine-form__section">
+        <div class="machine-form__heading">
           <Settings2 :size="18" />
           <div>
-            <h3>Dane lasera</h3>
+            <h3>Dane maszyny</h3>
             <p>Nazwa jest widoczna podczas przypisywania pozycji i materiałów.</p>
           </div>
         </div>
 
+        <label>
+          <span>Typ maszyny</span>
+          <Select v-model="form.type" :options="machineTypeOptions" option-label="label" option-value="value" fluid />
+        </label>
         <label>
           <span>Nazwa</span>
           <InputText v-model="form.name" autofocus placeholder="np. Laser Kamionka" />
@@ -130,12 +138,12 @@ function setColor(value: string): void {
             placeholder="Opcjonalna informacja o maszynie"
           />
         </label>
-        <div class="laser-form__color">
+        <div class="machine-form__color">
           <span>Kolor</span>
           <ColorPicker
             :model-value="getColorValue()"
             format="hex"
-            :pt="{ preview: { 'aria-label': 'Zmień kolor lasera' } }"
+            :pt="{ preview: { 'aria-label': 'Zmień kolor maszyny' } }"
             @update:model-value="setColor"
           />
         </div>
@@ -145,15 +153,15 @@ function setColor(value: string): void {
         </label>
       </section>
 
-      <section class="laser-form__active">
+      <section class="machine-form__active">
         <div>
-          <strong>Aktywny laser</strong>
-          <span>Aktywne lasery można przypisywać do pozycji i materiałów.</span>
+          <strong>Aktywna maszyna</strong>
+          <span>Aktywne maszyny można przypisywać do materiałów, a lasery również do pozycji.</span>
         </div>
         <ToggleSwitch v-model="form.active" />
       </section>
 
-      <footer class="laser-form__actions">
+      <footer class="machine-form__actions">
         <Button
           type="button"
           label="Anuluj"
@@ -168,51 +176,51 @@ function setColor(value: string): void {
 </template>
 
 <style scoped>
-.laser-form,
-.laser-form__section {
+.machine-form,
+.machine-form__section {
   display: grid;
   gap: 18px;
 }
-.laser-form__heading {
+.machine-form__heading {
   display: flex;
   align-items: flex-start;
   gap: 11px;
 }
-.laser-form__heading svg {
+.machine-form__heading svg {
   margin-top: 3px;
   color: var(--app-primary);
 }
-.laser-form__heading h3 {
+.machine-form__heading h3 {
   margin: 0;
   color: var(--app-text-heading);
   font-size: 1rem;
 }
-.laser-form__heading p,
-.laser-form__active span {
+.machine-form__heading p,
+.machine-form__active span {
   margin: 4px 0 0;
   color: var(--app-text-muted);
   font-size: 0.84rem;
   line-height: 1.45;
 }
-.laser-form label {
+.machine-form label {
   display: grid;
   gap: 7px;
   color: var(--app-text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
-.laser-form :deep(.p-inputtext),
-.laser-form :deep(.p-textarea),
-.laser-form :deep(.p-inputnumber) {
+.machine-form :deep(.p-inputtext),
+.machine-form :deep(.p-textarea),
+.machine-form :deep(.p-inputnumber) {
   width: 100%;
 }
-.laser-form :deep(.p-colorpicker-preview) {
+.machine-form :deep(.p-colorpicker-preview) {
   width: 42px;
   height: 34px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
 }
-.laser-form__color {
+.machine-form__color {
   width: max-content;
   display: grid;
   gap: 7px;
@@ -220,7 +228,7 @@ function setColor(value: string): void {
   font-size: 0.82rem;
   font-weight: 700;
 }
-.laser-form__active {
+.machine-form__active {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -230,21 +238,21 @@ function setColor(value: string): void {
   padding: 14px;
   background: var(--app-bg);
 }
-.laser-form__active div {
+.machine-form__active div {
   min-width: 0;
 }
-.laser-form__active strong,
-.laser-form__active span {
+.machine-form__active strong,
+.machine-form__active span {
   display: block;
 }
-.laser-form__active strong {
+.machine-form__active strong {
   color: #34435a;
   font-size: 0.9rem;
 }
-.laser-form__active :deep(.p-toggleswitch) {
+.machine-form__active :deep(.p-toggleswitch) {
   flex: 0 0 auto;
 }
-.laser-form__actions {
+.machine-form__actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;

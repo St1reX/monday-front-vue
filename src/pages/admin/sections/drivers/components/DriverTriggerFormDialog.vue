@@ -15,7 +15,7 @@ import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
 import type { DriverLocationOption, DriverTransportType } from '@/types/drivers/drivers.types'
 import type { DriverTriggerInput } from '@/types/drivers/requests/drivers.request.types'
 import type { DriverTrigger } from '@/types/drivers/responses/drivers.response.types'
-import type { DriverCargoLaser } from '@/types/drivers/responses/driverTransportCargo.response.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
 
 const props = defineProps<{
@@ -25,7 +25,7 @@ const props = defineProps<{
   error: string
   departments: DepartmentResponse[]
   contractors: { id: number; name: string }[]
-  lasers: DriverCargoLaser[]
+  lasers: Machine[]
   locations: DriverLocationOption[]
   optionsLoading: boolean
   optionsError: string

@@ -27,10 +27,4 @@ export type DriverCargoOrder = {
   } | null
   pallets: DriverTransportCargo[]
 }
-export type DriverCargoLaser = {
-  id: number
-  name: string
-  productionSiteId: number | null
-  productionSiteName: string | null
-}
 export type DriverCargoDepartment = { id: number; name: string }

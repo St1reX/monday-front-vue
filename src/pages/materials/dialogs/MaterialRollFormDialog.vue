@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import DatePicker from 'primevue/datepicker'
@@ -8,19 +8,15 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
-import {
-  defaultMaterialRollLaserName,
-  materialRollAutomaticLaserRules,
-} from '@/constants/material-inventory/materialInventory.const'
 import type { MaterialRollCreatePayload } from '@/types/material-inventory/requests/materialInventory.request.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import { formatDateKey as formatDate } from '@/utils/date/formatDate'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{
   roll: MaterialRoll | null
-  lasers: Laser[]
+  machines: Machine[]
   saving: boolean
 }>()
 const emit = defineEmits<{
@@ -29,7 +25,7 @@ const emit = defineEmits<{
 
 const document = ref<File | null>(null)
 
-const form = reactive<MaterialRollCreatePayload>({
+const form = reactive<Omit<MaterialRollCreatePayload, 'assignedMachineId'> & { assignedMachineId: number | null }>({
   number: '',
   receivedDate: new Date().toISOString().slice(0, 10),
   weight: 0,
@@ -37,20 +33,21 @@ const form = reactive<MaterialRollCreatePayload>({
   thickness: 0,
   grade: null,
   hardness: 0,
-  laserId: 0,
+  assignedMachineId: null,
 })
 
 const title = computed(() => (props.roll ? 'Edytuj wałek' : 'Dodaj wałek'))
-const laserOptions = computed(() => props.lasers.filter((laser) => laser.active))
+const machineOptions = computed(() => props.machines
+  .filter((machine) => machine.active || machine.id === props.roll?.assignedMachineId)
+  .map((machine) => ({ ...machine, disabled: !machine.active })))
 const isCreating = computed(() => props.roll === null)
 const receivedDate = computed<Date | null>({
   get: () => parseDate(form.receivedDate),
   set: (value) => { form.receivedDate = value ? formatDate(value) : '' },
 })
-let laserAssignmentTimeout: ReturnType<typeof setTimeout> | undefined
 
 watch(
-  () => [visible.value, props.roll, laserOptions.value.length] as const,
+  () => [visible.value, props.roll, machineOptions.value.length] as const,
   ([isVisible, roll]) => {
     if (!isVisible) return
 
@@ -61,48 +58,19 @@ watch(
     form.thickness = roll?.thickness ?? 0
     form.grade = roll?.grade ?? null
     form.hardness = roll?.hardness ?? 0
-    form.laserId = roll?.laserId ?? laserOptions.value[0]?.id ?? 0
+    form.assignedMachineId = roll?.assignedMachineId ?? null
     document.value = null
   },
   { immediate: true },
 )
 
-watch(
-  [() => visible.value, () => form.width, () => form.hardness, () => laserOptions.value],
-  () => {
-    if (!visible.value || !isCreating.value) return
-
-    if (laserAssignmentTimeout) clearTimeout(laserAssignmentTimeout)
-    laserAssignmentTimeout = setTimeout(assignAutomaticLaser, 250)
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  if (laserAssignmentTimeout) clearTimeout(laserAssignmentTimeout)
-})
-
 function submit(): void {
   emit('save', {
     ...form,
+    assignedMachineId: form.assignedMachineId ?? undefined,
     number: form.number.trim(),
     grade: form.grade?.trim() || null,
   }, document.value)
-}
-
-function assignAutomaticLaser(): void {
-  const laserName = getAutomaticLaserName(form.width, form.hardness)
-  form.laserId = laserOptions.value.find((laser) => laser.name === laserName)?.id ?? 0
-}
-
-function getAutomaticLaserName(width: number, hardness: number): string {
-  const matchingRule = materialRollAutomaticLaserRules.find((rule) => (
-    width >= rule.minimumWidth
-    && width <= rule.maximumWidth
-    && hardness <= rule.maximumHardness
-  ))
-
-  return matchingRule?.laserName ?? defaultMaterialRollLaserName
 }
 
 function selectDocument(event: FileUploadSelectEvent): void {
@@ -159,17 +127,17 @@ function parseDate(value: string): Date | null {
           <InputText v-model="form.grade" autocomplete="off" placeholder="np. DX51D" />
         </label>
         <label>
-          <span>{{ isCreating ? 'Laser (dobierany automatycznie)' : 'Laser' }}</span>
+          <span>Przeznaczenie</span>
           <Select
-            v-model="form.laserId"
-            :options="laserOptions"
+            v-model="form.assignedMachineId"
+            :options="machineOptions"
             option-label="name"
             option-value="id"
-            placeholder="Wybierz laser"
-            :disabled="isCreating"
-            required
+            :placeholder="isCreating ? 'Automatyczny dobór lasera' : 'Wybierz maszynę'"
+            option-disabled="disabled"
+            :show-clear="isCreating"
           />
-          <small v-if="isCreating">Laser zostanie dobrany po zmianie szerokości lub twardości.</small>
+          <small v-if="isCreating">Bez wyboru maszyny laser zostanie dobrany według szerokości i twardości. Możesz wybrać konkretny laser lub gilotynę.</small>
         </label>
       </div>
 

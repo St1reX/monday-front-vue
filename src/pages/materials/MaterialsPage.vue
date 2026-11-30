@@ -3,8 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Box, Layers3, Plus, Settings2, Weight } from '@lucide/vue'
 import Button from 'primevue/button'
 import { useRoute } from 'vue-router'
+import { machinesApiClient } from '@/api/machines/MachinesApiClient'
 import { materialInventoryApiClient } from '@/api/material-inventory/MaterialInventoryApiClient'
-import { lasersApiClient } from '@/api/lasers/LasersApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
@@ -13,8 +13,8 @@ import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import type { MaterialRollCreatePayload, MaterialRollInstallPayload } from '@/types/material-inventory/requests/materialInventory.request.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import InstalledRollsPanel from './components/InstalledRollsPanel.vue'
 import MaterialRollsTable from './components/MaterialRollsTable.vue'
 import MaterialRollActionsDialog from './dialogs/MaterialRollActionsDialog.vue'
@@ -27,9 +27,9 @@ const toast = useAppToast()
 const route = useRoute()
 const { canAccess } = useRequireAccess()
 const rolls = ref<MaterialRoll[]>([])
-const lasers = ref<Laser[]>([])
+const machines = ref<Machine[]>([])
 const search = ref('')
-const selectedLaserId = ref<number | null>(null)
+const selectedMachineId = ref<number | null>(null)
 const selectedThicknessRange = ref<string | null>(null)
 const isLoading = ref(false)
 const isSaving = ref(false)
@@ -44,8 +44,8 @@ const hasHandledScannedRoll = ref(false)
 const canWriteMaterials = computed(() => canAccess(materialsAccess.write))
 const canManageMaterials = computed(() => canAccess(materialsAccess.manage))
 
-const availableRolls = computed(() => rolls.value.filter((roll) => roll.machine === null))
-const installedRolls = computed(() => rolls.value.filter((roll) => roll.machine !== null))
+const availableRolls = computed(() => rolls.value.filter((roll) => roll.installedMachineId === null))
+const installedRolls = computed(() => rolls.value.filter((roll) => roll.installedMachineId !== null))
 const displayedRolls = computed(() => archiveMode.value ? rolls.value : availableRolls.value)
 const availableWeight = computed(() => availableRolls.value.reduce((sum, roll) => sum + roll.weight, 0))
 const statistics = computed(() => [
@@ -55,14 +55,14 @@ const statistics = computed(() => [
 ])
 
 onMounted(() => { void loadData() })
-watch(archiveMode, () => { search.value = ''; selectedLaserId.value = null; selectedThicknessRange.value = null; void loadData() })
+watch(archiveMode, () => { search.value = ''; selectedMachineId.value = null; selectedThicknessRange.value = null; void loadData() })
 
 async function loadData(): Promise<void> {
   isLoading.value = true
   try {
-    const [rollRows, laserRows] = await Promise.all([materialInventoryApiClient.getRolls(archiveMode.value), lasersApiClient.getLasers()])
+    const [rollRows, machineRows] = await Promise.all([materialInventoryApiClient.getRolls(archiveMode.value), machinesApiClient.getMachines()])
     rolls.value = rollRows
-    lasers.value = laserRows
+    machines.value = machineRows
     openScannedRollInstall()
   } finally { isLoading.value = false }
 }
@@ -84,7 +84,7 @@ function openScannedRollInstall(): void {
   const roll = rolls.value.find((item) => item.id === rollId)
   hasHandledScannedRoll.value = true
 
-  if (canWriteMaterials.value && roll && roll.machine === null) {
+  if (canWriteMaterials.value && roll && roll.installedMachineId === null) {
     rollToInstall.value = roll
     installDialogVisible.value = true
   }
@@ -152,7 +152,7 @@ function confirmDeleteDocument(roll: MaterialRoll): void {
 
 <template>
   <main class="materials-page">
-    <AppPageHeader eyebrow="Katalog" title="Materiały" :description="archiveMode ? 'Zarchiwizowane wałki materiału.' : 'Samodzielny rejestr materiału dostępnego dla laserów.'" :icon="Layers3">
+    <AppPageHeader eyebrow="Katalog" title="Materiały" :description="archiveMode ? 'Zarchiwizowane wałki materiału.' : 'Samodzielny rejestr materiału dostępnego dla maszyn.'" :icon="Layers3">
       <template #actions>
         <div class="materials-page__header-actions">
           <Button type="button" :label="archiveMode ? 'Przejdź do rejestru' : 'Pokaż archiwum'" severity="secondary" outlined @click="archiveMode = !archiveMode" />
@@ -162,10 +162,10 @@ function confirmDeleteDocument(roll: MaterialRoll): void {
       </template>
     </AppPageHeader>
     <AppStatistics v-if="!archiveMode" :items="statistics" />
-    <InstalledRollsPanel v-if="!archiveMode" :rolls="installedRolls" :can-write="canWriteMaterials" @action="openActionsDialog" />
-    <MaterialRollsTable class="materials-page__rolls-table" :class="{ 'materials-page__rolls-table--archive': archiveMode }" v-model:search="search" v-model:selected-laser-id="selectedLaserId" v-model:selected-thickness-range="selectedThicknessRange" :rolls="displayedRolls" :lasers="lasers" :is-loading="isLoading" :archive-mode="archiveMode" :can-write="canWriteMaterials" @action="openActionsDialog" @delete-document="confirmDeleteDocument" />
-    <MaterialRollFormDialog v-model:visible="formDialogVisible" :roll="editedRoll" :lasers="lasers" :saving="isSaving" @save="saveRoll" />
-    <MaterialRollInstallDialog v-model:visible="installDialogVisible" :roll="rollToInstall" :saving="isSaving" @install="installRoll" />
+    <InstalledRollsPanel v-if="!archiveMode" :rolls="installedRolls" :machines="machines" :can-write="canWriteMaterials" @action="openActionsDialog" />
+    <MaterialRollsTable class="materials-page__rolls-table" :class="{ 'materials-page__rolls-table--archive': archiveMode }" v-model:search="search" v-model:selected-machine-id="selectedMachineId" v-model:selected-thickness-range="selectedThicknessRange" :rolls="displayedRolls" :machines="machines" :is-loading="isLoading" :archive-mode="archiveMode" :can-write="canWriteMaterials" @action="openActionsDialog" @delete-document="confirmDeleteDocument" />
+    <MaterialRollFormDialog v-model:visible="formDialogVisible" :roll="editedRoll" :machines="machines" :saving="isSaving" @save="saveRoll" />
+    <MaterialRollInstallDialog v-model:visible="installDialogVisible" :roll="rollToInstall" :machines="machines" :saving="isSaving" @install="installRoll" />
     <MaterialRollActionsDialog v-model:visible="actionDialogVisible" :roll="rollForAction" :archive-view="archiveMode" :can-write="canWriteMaterials" :can-manage="canManageMaterials" @print="printRollLabel" @install="openActionInstall" @edit="openActionEdit" @archive="archiveRoll" @unarchive="unarchiveRoll" @delete="rollForAction && confirmDeleteRoll(rollForAction)" />
   </main>
 </template>

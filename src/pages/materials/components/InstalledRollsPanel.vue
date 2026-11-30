@@ -5,30 +5,32 @@ import { formatWeight } from '@/utils/formatting/numberUtils'
 import { Ellipsis, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 
-import {
-  materialRollMachineOptions,
-  type MaterialRollMachine,
-} from '@/constants/material-inventory/materialInventory.const'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
 
 const props = defineProps<{
   canWrite: boolean
   rolls: MaterialRoll[]
+  machines: Machine[]
 }>()
 const emit = defineEmits<{
   action: [roll: MaterialRoll]
 }>()
 
+const visibleMachines = computed(() => props.machines.filter(
+  (machine) => machine.active || props.rolls.some((roll) => roll.installedMachineId === machine.id),
+))
+
 const rollsByMachine = computed(() =>
   new Map(
-    materialRollMachineOptions.map((machine) => [
-      machine.value,
-      props.rolls.filter((roll) => roll.machine === machine.value),
+    visibleMachines.value.map((machine) => [
+      machine.id,
+      props.rolls.filter((roll) => roll.installedMachineId === machine.id),
     ]),
   ),
 )
 
-function getRolls(machine: MaterialRollMachine): MaterialRoll[] {
+function getRolls(machine: number): MaterialRoll[] {
   return rollsByMachine.value.get(machine) ?? []
 }
 
@@ -41,11 +43,11 @@ function getRolls(machine: MaterialRollMachine): MaterialRoll[] {
       <span>Pełne i częściowe założenia</span>
     </header>
     <div class="machine-grid">
-      <article v-for="machine in materialRollMachineOptions" :key="machine.value" class="machine-card">
-        <header><Settings2 :size="17" /><strong>{{ machine.label }}</strong><span>{{ getRolls(machine.value).length }}</span></header>
-        <div v-if="getRolls(machine.value).length === 0" class="machine-card__empty">Brak założonego wałka</div>
+      <article v-for="machine in visibleMachines" :key="machine.id" class="machine-card">
+        <header><Settings2 :size="17" /><strong>{{ machine.name }}</strong><span>{{ getRolls(machine.id).length }}</span></header>
+        <div v-if="getRolls(machine.id).length === 0" class="machine-card__empty">Brak założonego wałka</div>
         <ul v-else>
-          <li v-for="roll in getRolls(machine.value)" :key="roll.id">
+          <li v-for="roll in getRolls(machine.id)" :key="roll.id">
             <div><strong>{{ roll.number }}</strong><span>{{ formatWeight(roll.weight) }} t · od {{ formatDate(roll.installDate || roll.installedAt || roll.receivedDate) }}</span></div>
             <small v-if="roll.partialInstall">Część wałka</small>
             <Button v-if="canWrite" type="button" severity="secondary" text rounded aria-label="Akcje wałka" @click="emit('action', roll)"><template #icon><Ellipsis :size="18" /></template></Button>

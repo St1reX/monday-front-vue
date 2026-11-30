@@ -11,7 +11,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 
 import type { DepartmentResponse } from '@/types/departments/responses/departments.response.types'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { Product, ProductAssignee } from '@/types/products/responses/products.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type { ShortageFormState } from '../composables/useShortagesPage'
@@ -30,7 +30,7 @@ const props = defineProps<{
   assignees: ProductAssignee[]
   canEditAssignments: boolean
   statuses: StatusResponse[]
-  lasers: Laser[]
+  lasers: Machine[]
   departments: DepartmentResponse[]
   error: string | null
   isSaving: boolean

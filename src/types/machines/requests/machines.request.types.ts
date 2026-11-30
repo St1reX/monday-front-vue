@@ -1,4 +1,7 @@
-export type LaserInput = {
+import type { MachineType } from '../responses/machines.response.types'
+
+export type MachineInput = {
+  type: MachineType
   name: string
   productionSiteId: number | null
   description: string | null

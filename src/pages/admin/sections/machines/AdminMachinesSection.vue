@@ -3,136 +3,142 @@ import { computed } from 'vue'
 import { Activity, Pencil, Plus, Power, RefreshCw, Settings2, Zap } from '@lucide/vue'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
+import Select from 'primevue/select'
+import { machineTypeOptions } from '@/constants/machines/machines.const'
 
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
-import LaserFormDialog from './LaserFormDialog.vue'
-import { useAdminLasers } from './composables/useAdminLasers'
+import MachineFormDialog from './MachineFormDialog.vue'
+import { useAdminMachines } from './composables/useAdminMachines'
 
 const {
-  activeLasersCount,
-  confirmDeactivateLaser,
+  selectedType,
+  activeMachinesCount,
+  confirmDeactivateMachine,
   dialogVisible,
-  editedLaser,
-  inactiveLasersCount,
+  editedMachine,
+  inactiveMachinesCount,
   isLoading,
   isSaving,
-  lasers,
-  loadLasers,
+  machines,
+  loadMachines,
   openCreateDialog,
   openEditDialog,
   productionSites,
-  saveLaser,
-} = useAdminLasers()
-const animatedLasersCount = useAnimatedNumber(computed(() => lasers.value.length))
-const animatedActiveLasersCount = useAnimatedNumber(activeLasersCount)
-const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
+  saveMachine,
+} = useAdminMachines()
+const animatedMachinesCount = useAnimatedNumber(computed(() => machines.value.length))
+const animatedActiveMachinesCount = useAnimatedNumber(activeMachinesCount)
+const animatedInactiveMachinesCount = useAnimatedNumber(inactiveMachinesCount)
 </script>
 
 <template>
-  <main class="lasers-admin">
+  <main class="machines-admin">
     <AdminSectionHeader
       eyebrow="Operacje"
-      title="Lasery"
+      title="Maszyny"
       description="Zarządzaj maszynami dostępnymi podczas planowania produkcji i obsługi materiałów."
     >
       <template #actions>
-        <div class="lasers-admin__actions">
+        <div class="machines-admin__actions">
+          <Select v-model="selectedType" :options="machineTypeOptions" option-label="label" option-value="value" placeholder="Wszystkie typy" show-clear />
           <Button
             type="button"
             label="Odśwież"
             severity="secondary"
             outlined
             :loading="isLoading"
-            @click="loadLasers"
+            @click="loadMachines"
           >
             <template #icon><RefreshCw :size="16" /></template>
           </Button>
-          <Button type="button" label="Dodaj laser" @click="openCreateDialog">
+          <Button type="button" label="Dodaj maszynę" @click="openCreateDialog">
             <template #icon><Plus :size="16" /></template>
           </Button>
         </div>
       </template>
 
       <template #metrics>
-        <section class="lasers-metrics" aria-label="Podsumowanie laserów">
+        <section class="machines-metrics" aria-label="Podsumowanie maszyn">
           <AdminMetricCard :index="0">
-            <Zap :size="19" /><span>Wszystkie</span><strong>{{ animatedLasersCount }}</strong>
+            <Zap :size="19" /><span>Wszystkie</span><strong>{{ animatedMachinesCount }}</strong>
           </AdminMetricCard>
           <AdminMetricCard :index="1">
-            <Activity :size="19" /><span>Aktywne</span><strong>{{ animatedActiveLasersCount }}</strong>
+            <Activity :size="19" /><span>Aktywne</span><strong>{{ animatedActiveMachinesCount }}</strong>
           </AdminMetricCard>
-          <AdminMetricCard class="lasers-metrics__accent" :index="2">
-            <Settings2 :size="19" /><span>Wyłączone</span><strong>{{ animatedInactiveLasersCount }}</strong>
+          <AdminMetricCard class="machines-metrics__accent" :index="2">
+            <Settings2 :size="19" /><span>Wyłączone</span><strong>{{ animatedInactiveMachinesCount }}</strong>
           </AdminMetricCard>
         </section>
       </template>
     </AdminSectionHeader>
 
-    <section class="lasers-table-card">
-      <div v-if="isLoading" class="lasers-table__state">Ładowanie laserów…</div>
-      <div v-else-if="lasers.length === 0" class="lasers-table__state">
+    <section class="machines-table-card">
+      <div v-if="isLoading" class="machines-table__state">Ładowanie maszyn…</div>
+      <div v-else-if="machines.length === 0" class="machines-table__state">
         <Zap :size="28" />
-        <strong>Brak skonfigurowanych laserów.</strong>
+        <strong>Brak skonfigurowanych maszyn.</strong>
       </div>
-      <div v-else class="lasers-table-wrap">
-        <table class="lasers-table">
+      <div v-else class="machines-table-wrap">
+        <table class="machines-table">
           <thead>
             <tr>
-              <th>Laser</th>
+              <th>Maszyna</th>
+              <th>Typ</th>
               <th>Opis</th>
               <th>Oddział produkcji</th>
               <th>Kolor</th>
               <th>Status</th>
               <th>Kolejność</th>
-              <th class="lasers-table__actions">Akcje</th>
+              <th class="machines-table__actions">Akcje</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="laser in lasers" :key="laser.id">
+            <tr v-for="machine in machines" :key="machine.id">
               <td>
-                <div class="laser-name">
-                  <span><Zap :size="16" /></span><strong>{{ laser.name }}</strong>
+                <div class="machine-name">
+                  <span><Zap :size="16" /></span><strong>{{ machine.name }}</strong>
                 </div>
               </td>
-              <td class="lasers-table__description">{{ laser.description || '—' }}</td>
-              <td>{{ laser.productionSite?.name ?? 'Nieprzypisany' }}</td>
+              <td>{{ machine.type === 'LASER' ? 'Laser' : 'Gilotyna' }}</td>
+              <td class="machines-table__description">{{ machine.description || '—' }}</td>
+              <td>{{ machine.productionSite?.name ?? 'Nieprzypisany' }}</td>
               <td>
                 <span
-                  class="laser-color-dot"
-                  :style="{ '--laser-color': laser.color ?? '#94a3b8' }"
-                  :title="laser.color ?? 'Kolor domyślny'"
+                  class="machine-color-dot"
+                  :style="{ '--machine-color': machine.color ?? '#94a3b8' }"
+                  :title="machine.color ?? 'Kolor domyślny'"
                 />
               </td>
               <td>
                 <Tag
-                  :value="laser.active ? 'Aktywny' : 'Wyłączony'"
-                  :severity="laser.active ? 'success' : 'secondary'"
+                  :value="machine.active ? 'Aktywny' : 'Wyłączony'"
+                  :severity="machine.active ? 'success' : 'secondary'"
                 />
               </td>
-              <td>{{ laser.sortOrder }}</td>
-              <td class="lasers-table__actions">
-                <div class="laser-actions">
+              <td>{{ machine.sortOrder }}</td>
+              <td class="machines-table__actions">
+                <div class="machine-actions">
                   <Button
                     type="button"
                     severity="secondary"
                     text
                     rounded
-                    aria-label="Edytuj laser"
+                    aria-label="Edytuj maszynę"
                     title="Edytuj"
-                    @click="openEditDialog(laser)"
+                    @click="openEditDialog(machine)"
                     ><template #icon><Pencil :size="16" /></template
                   ></Button>
                   <Button
-                    v-if="laser.active"
+                    v-if="machine.active"
                     type="button"
                     severity="danger"
                     text
                     rounded
-                    aria-label="Wyłącz laser"
+                    aria-label="Wyłącz maszynę"
                     title="Wyłącz"
-                    @click="confirmDeactivateLaser(laser)"
+                    @click="confirmDeactivateMachine(machine)"
                     ><template #icon><Power :size="16" /></template
                   ></Button>
                 </div>
@@ -143,18 +149,18 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
       </div>
     </section>
 
-    <LaserFormDialog
+    <MachineFormDialog
       v-model:visible="dialogVisible"
-      :laser="editedLaser"
+      :machine="editedMachine"
       :production-sites="productionSites"
       :saving="isSaving"
-      @save="saveLaser"
+      @save="saveMachine"
     />
   </main>
 </template>
 
 <style scoped>
-.lasers-admin {
+.machines-admin {
   min-height: 100vh;
   display: grid;
   align-content: start;
@@ -162,18 +168,18 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   padding: 28px;
   background: var(--app-bg);
 }
-.lasers-admin__actions,
-.laser-actions {
+.machines-admin__actions,
+.machine-actions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.lasers-metrics {
+.machines-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
-.lasers-metrics article {
+.machines-metrics article {
   min-height: 92px;
   display: grid;
   grid-template-columns: 24px 1fr;
@@ -184,44 +190,44 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   border-radius: var(--app-radius-lg);
   background: var(--app-surface);
 }
-.lasers-metrics svg {
+.machines-metrics svg {
   color: var(--app-primary);
 }
-.lasers-metrics span {
+.machines-metrics span {
   color: var(--app-text-muted);
   font-size: 0.84rem;
 }
-.lasers-metrics strong {
+.machines-metrics strong {
   grid-column: 2;
   color: var(--app-text-heading);
   font-size: 1.5rem;
 }
-.lasers-metrics__accent {
+.machines-metrics__accent {
   border-color: var(--color-primary-100) !important;
   background: linear-gradient(135deg, var(--color-primary-900), var(--color-primary-600)) !important;
 }
-.lasers-metrics__accent svg,
-.lasers-metrics__accent strong {
+.machines-metrics__accent svg,
+.machines-metrics__accent strong {
   color: var(--color-white);
 }
-.lasers-metrics__accent span {
+.machines-metrics__accent span {
   color: color-mix(in srgb, var(--color-white) 74%, transparent);
 }
-.lasers-table-card {
+.machines-table-card {
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
   background: var(--app-surface);
 }
-.lasers-table-wrap {
+.machines-table-wrap {
   overflow: auto;
 }
-.lasers-table {
+.machines-table {
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
 }
-.lasers-table th {
+.machines-table th {
   padding: 12px 16px;
   color: var(--app-text-muted);
   font-size: 0.7rem;
@@ -230,20 +236,20 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   text-align: left;
   text-transform: uppercase;
 }
-.lasers-table td {
+.machines-table td {
   padding: 14px 16px;
   border-top: 1px solid var(--app-border);
   color: var(--app-text-soft);
   font-size: 0.84rem;
   font-weight: 600;
 }
-.laser-name {
+.machine-name {
   display: flex;
   align-items: center;
   gap: 10px;
   color: var(--app-text-heading);
 }
-.laser-name span {
+.machine-name span {
   display: grid;
   width: 32px;
   height: 32px;
@@ -252,29 +258,29 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   background: var(--app-primary-bg);
   color: var(--app-primary);
 }
-.laser-color-dot {
+.machine-color-dot {
   width: 10px;
   height: 10px;
   display: inline-block;
   border-radius: 50%;
-  background: var(--laser-color);
+  background: var(--machine-color);
   box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.16);
 }
-.lasers-table__description {
+.machines-table__description {
   max-width: 420px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lasers-table__actions {
+.machines-table__actions {
   width: 1%;
   text-align: right !important;
   white-space: nowrap;
 }
-.laser-actions {
+.machine-actions {
   justify-content: flex-end;
 }
-.lasers-table__state {
+.machines-table__state {
   min-height: 220px;
   display: grid;
   place-content: center;
@@ -283,23 +289,23 @@ const animatedInactiveLasersCount = useAnimatedNumber(inactiveLasersCount)
   font-size: 0.85rem;
   text-align: center;
 }
-.lasers-table__state svg {
+.machines-table__state svg {
   justify-self: center;
 }
-.lasers-table__state strong {
+.machines-table__state strong {
   color: var(--app-text-soft);
 }
 @media (max-width: 700px) {
-  .lasers-admin {
+  .machines-admin {
     padding: 18px;
   }
-  .lasers-admin__actions {
+  .machines-admin__actions {
     width: 100%;
   }
-  .lasers-admin__actions :deep(.p-button) {
+  .machines-admin__actions :deep(.p-button) {
     flex: 1;
   }
-  .lasers-metrics {
+  .machines-metrics {
     grid-template-columns: 1fr;
   }
 }

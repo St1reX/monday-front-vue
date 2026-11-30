@@ -9,7 +9,6 @@ import type {
 import type {
   DriverTransportCargo,
   DriverCargoOrder,
-  DriverCargoLaser,
   DriverCargoDepartment,
 } from '@/types/drivers/responses/driverTransportCargo.response.types'
 import type {
@@ -25,9 +24,7 @@ export class DriversApiClient extends ApiClient {
   getCargoOrders(): Promise<DriverCargoOrder[]> {
     return this.get<DriverCargoOrder[]>('/drivers/cargo/orders')
   }
-  getCargoLasers(): Promise<DriverCargoLaser[]> {
-    return this.get<DriverCargoLaser[]>('/drivers/cargo/lasers')
-  }
+
   getCargoDepartments(): Promise<DriverCargoDepartment[]> {
     return this.get<DriverCargoDepartment[]>('/drivers/cargo/departments')
   }

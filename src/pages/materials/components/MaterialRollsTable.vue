@@ -7,20 +7,20 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 
 import { getLaserBadgeStyle } from '@/constants/lasers/lasers.const'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { MaterialRoll } from '@/types/material-inventory/responses/materialInventory.response.types'
-import type { Laser } from '@/types/lasers/responses/lasers.response.types'
 import { formatShortDate as formatDate } from '@/utils/date/formatDate'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
 
 const search = defineModel<string>('search', { required: true })
-const selectedLaserId = defineModel<number | null>('selectedLaserId', { required: true })
+const selectedMachineId = defineModel<number | null>('selectedMachineId', { required: true })
 const selectedThicknessRange = defineModel<string | null>('selectedThicknessRange', {
   required: true,
 })
 const props = defineProps<{
   rolls: MaterialRoll[]
-  lasers: Laser[]
+  machines: Machine[]
   isLoading: boolean
   archiveMode: boolean
   canWrite: boolean
@@ -40,7 +40,7 @@ const filteredRolls = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('pl-PL')
 
   return props.rolls.filter((roll) => {
-    if (selectedLaserId.value !== null && roll.laserId !== selectedLaserId.value) return false
+    if (selectedMachineId.value !== null && roll.assignedMachineId !== selectedMachineId.value) return false
     if (selectedThicknessRange.value) {
       const [minimumThickness, maximumThickness] = selectedThicknessRange.value
         .split('-')
@@ -50,7 +50,7 @@ const filteredRolls = computed(() => {
     }
     if (!query) return true
 
-    return [roll.number, roll.grade, roll.laserName, roll.width, roll.thickness]
+    return [roll.number, roll.grade, roll.assignedMachineName, roll.width, roll.thickness]
       .filter((value) => value !== null)
       .some((value) => String(value).toLocaleLowerCase('pl-PL').includes(query))
   })
@@ -75,15 +75,15 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
         <label class="rolls-search"
           ><Search :size="16" /><InputText
             v-model="search"
-            placeholder="Szukaj po numerze, gatunku lub laserze"
+            placeholder="Szukaj po numerze, gatunku lub maszynie"
         /></label>
         <Select
-          v-model="selectedLaserId"
+          v-model="selectedMachineId"
           class="rolls-laser-filter"
-          :options="lasers"
+          :options="machines"
           option-label="name"
           option-value="id"
-          placeholder="Wszystkie lasery"
+          placeholder="Wszystkie maszyny"
           show-clear
         />
         <Select
@@ -111,7 +111,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
             <th>Twardość</th>
             <th>Wymiary</th>
             <th>Waga</th>
-            <th>Laser</th>
+            <th>Przeznaczenie</th>
             <th>Dokument</th>
             <th>Przyjęcie</th>
             <th aria-label="Akcje" />
@@ -135,9 +135,9 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
             </td>
             <td>
               <Tag
-                :value="roll.laserName"
+                :value="roll.assignedMachineName"
                 class="laser-badge"
-                :style="getLaserBadgeStyle(roll.laserColor)"
+                :style="getLaserBadgeStyle(roll.assignedMachineColor)"
               />
             </td>
             <td>
@@ -149,7 +149,7 @@ function getHardnessBadgeStyle(hardness: number): Record<string, string> {
                   :title="roll.documentOriginalName || 'Otwórz dokument'"
                   ><FileText :size="15" /><span>{{ roll.documentOriginalName }}</span></a
                 ><Button
-                  v-if="canWrite && !archiveMode && roll.machine === null"
+                  v-if="canWrite && !archiveMode && roll.installedMachineId === null"
                   type="button"
                   severity="secondary"
                   text

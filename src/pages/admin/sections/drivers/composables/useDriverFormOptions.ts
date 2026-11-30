@@ -1,5 +1,5 @@
-import { driversApiClient } from '@/api/drivers/DriversApiClient'
-import type { DriverCargoLaser } from '@/types/drivers/responses/driverTransportCargo.response.types'
+import { machinesApiClient } from '@/api/machines/MachinesApiClient'
+import type { Machine } from '@/types/machines/responses/machines.response.types'
 import { onMounted, ref } from 'vue'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { locationsApiClient } from '@/api/locations/LocationsApiClient'
@@ -10,7 +10,7 @@ import type { Contractor } from '@/types/contractors/responses/contractors.respo
 
 export function useDriverFormOptions(withTriggerReferences = false) {
   const departments = ref<DepartmentResponse[]>([])
-  const lasers = ref<DriverCargoLaser[]>([])
+  const lasers = ref<Machine[]>([])
   const contractors = ref<Contractor[]>([])
   const locations = ref<DriverLocationOption[]>([])
   const isLoadingOptions = ref(false)
@@ -33,7 +33,7 @@ export function useDriverFormOptions(withTriggerReferences = false) {
         locationsApiClient.getWarehouses(),
         locationsApiClient.getProductionSites(),
         withTriggerReferences ? contractorsApiClient.getContractors() : Promise.resolve([]),
-        withTriggerReferences ? driversApiClient.getCargoLasers() : Promise.resolve([]),
+        withTriggerReferences ? machinesApiClient.getMachines({ type: 'LASER', active: true }) : Promise.resolve([]),
       ])
       departments.value = [...activeDepartments, ...inactiveDepartments].sort((left, right) =>
         left.name.localeCompare(right.name, 'pl'),
@@ -51,7 +51,7 @@ export function useDriverFormOptions(withTriggerReferences = false) {
         })),
       ].sort((left, right) => left.label.localeCompare(right.label, 'pl'))
       contractors.value = loadedContractors
-      lasers.value = loadedLasers
+      lasers.value = loadedLasers.filter((laser) => laser.productionSiteId !== null)
     } catch (error) {
       optionsError.value =
         error instanceof Error ? error.message : 'Nie udało się pobrać działów i lokalizacji.'
