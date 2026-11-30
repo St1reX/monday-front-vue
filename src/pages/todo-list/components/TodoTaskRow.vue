@@ -9,7 +9,7 @@ import AppImage from '@/components/common/AppImage.vue'
 import { TODO_PRIORITIES } from '@/constants/todo-list/todoPriority'
 import type { TodoTask } from '@/types/todo-list/responses/todoList.response.types'
 import { getInitial } from '@/utils/formatting/stringUtils'
-import { getDepartmentColor } from '@/utils/styles/departmentColor'
+import { getDepartmentBadgeStyle } from '@/utils/styles/departmentColor'
 import TodoPriorityLabel from './TodoPriorityLabel.vue'
 
 const props = defineProps<{
@@ -90,7 +90,7 @@ const hasActions = computed(() => props.canWrite && menuItems.value.some((item) 
         v-for="department in visibleDepartments"
         :key="department.id"
         class="todo-row__department"
-        :style="{ '--department-color': getDepartmentColor(department.color) }"
+        :style="getDepartmentBadgeStyle(department.color)"
         :title="department.name"
         :aria-label="department.name"
         >{{ department.shortcut || department.name }}</span
@@ -210,22 +210,22 @@ const hasActions = computed(() => props.canWrite && menuItems.value.some((item) 
 }
 .todo-row__departments {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
-  overflow: hidden;
 }
 .todo-row__department {
-  flex: 0 1 64px;
+  display: inline-block;
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  padding: 5px 7px;
-  border: 1px solid color-mix(in srgb, var(--department-color) 35%, var(--app-border));
-  border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, var(--department-color) 10%, var(--app-surface));
-  color: var(--app-text);
-  font-size: 0.7rem;
+  padding: 4px 9px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.72rem;
   font-weight: 750;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

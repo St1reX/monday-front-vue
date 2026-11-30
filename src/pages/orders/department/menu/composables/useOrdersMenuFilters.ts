@@ -158,10 +158,10 @@ export function useOrdersMenuFilters({
   }
 
   function getOrderTypeRank(order: Order): number {
-    if (order.sourceWarehouseOrderType === warehouseOrderTypes.small) return 1
+    if (order.sourceWarehouseOrderType === warehouseOrderTypes.small) return 0
     if (order.sourceWarehouseOrderType === warehouseOrderTypes.internal) return 2
 
-    return 0
+    return 1
   }
 
   function isOrderReady(order: Order): boolean {
