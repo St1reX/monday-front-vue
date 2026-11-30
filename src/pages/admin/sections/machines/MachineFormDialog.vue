@@ -28,7 +28,7 @@ const emit = defineEmits<{
   save: [input: MachineInput]
 }>()
 
-const form = reactive<MachineInput>({
+const form = reactive<Omit<MachineInput, 'productionSiteId'> & { productionSiteId: number | null }>({
   type: 'LASER',
   name: '',
   productionSiteId: null,
@@ -40,7 +40,7 @@ const form = reactive<MachineInput>({
 
 const dialogTitle = computed(() => (props.machine ? `Edytuj: ${props.machine.name}` : 'Nowa maszyna'))
 const submitLabel = computed(() => (props.machine ? 'Zapisz zmiany' : 'Dodaj maszynę'))
-const canSave = computed(() => form.name.trim().length > 0 && !props.saving)
+const canSave = computed(() => form.name.trim().length > 0 && form.productionSiteId !== null && !props.saving)
 const productionSiteAddress = computed(() => {
   const site = props.productionSites.find((site) => site.id === form.productionSiteId)
   if (!site) return null
@@ -68,7 +68,7 @@ watch(
 )
 
 function submit(): void {
-  if (!canSave.value) return
+  if (!canSave.value || form.productionSiteId === null) return
 
   emit('save', {
     type: form.type,
@@ -117,16 +117,17 @@ function setColor(value: string): void {
           <InputText v-model="form.name" autofocus placeholder="np. Laser Kamionka" />
         </label>
         <label>
-          <span>Oddział produkcji</span>
+          <span>Oddział produkcji *</span>
           <Select
             v-model="form.productionSiteId"
             :options="productionSites"
             option-label="name"
             option-value="id"
             placeholder="Wybierz oddział produkcji"
-            show-clear
+            required
             fluid
           />
+          <small v-if="form.productionSiteId === null">Wybierz oddział produkcji — pole wymagane.</small>
           <small v-if="productionSiteAddress">{{ productionSiteAddress }}</small>
         </label>
         <label>
