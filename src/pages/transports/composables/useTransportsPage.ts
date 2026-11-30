@@ -36,7 +36,7 @@ export function useTransportsPage() {
   const isSaving = ref(false)
   const loadError = ref('')
   const saveError = ref('')
-  const initialType = ref<DriverTransportType>('custom')
+  const initialType = ref<DriverTransportType>('cut_parts')
   const detailsVisible = ref(false)
   const selectedTransport = ref<DriverTransport | null>(null)
   const detailsId = ref<number | null>(null)
@@ -159,7 +159,7 @@ export function useTransportsPage() {
   function openCreateDialog(): void {
     if (!canCreate.value) return
     saveError.value = ''
-    initialType.value = 'custom'
+    initialType.value = 'cut_parts'
     createDialogVisible.value = true
   }
 

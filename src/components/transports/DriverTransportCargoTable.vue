@@ -34,11 +34,12 @@ const hasReservation = computed(() => props.cargo.some((item) => item.releasedAt
     <template #empty>Brak dostępnego ładunku dla wybranego zakresu.</template>
     <Column header="Ładunek">
       <template #body="{ data }">
-        <strong>{{ data.name ?? `#${data.id}` }}</strong>
-        <small
-          >{{ kindLabels[data.kind as keyof typeof kindLabels] }} #{{ data.id
-          }}<template v-if="data.skuCode"> · {{ data.skuCode }}</template
-          ><template v-if="data.orderId"> · zam. #{{ data.orderId }}</template></small
+        <strong>{{
+          data.name ?? data.skuCode ?? kindLabels[data.kind as keyof typeof kindLabels]
+        }}</strong>
+        <small v-if="data.name || data.skuCode"
+          >{{ kindLabels[data.kind as keyof typeof kindLabels]
+          }}<template v-if="data.skuCode"> · {{ data.skuCode }}</template></small
         >
       </template>
     </Column>

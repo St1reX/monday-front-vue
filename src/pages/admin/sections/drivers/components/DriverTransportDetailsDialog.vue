@@ -89,7 +89,7 @@ const delivery = computed(
 <template>
   <Dialog
     v-model:visible="visible"
-    :header="transport ? `Transport #${transport.id}` : 'Szczegóły transportu'"
+    header="Szczegóły transportu"
     modal
     :draggable="false"
     :closable="!saving"

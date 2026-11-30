@@ -114,31 +114,49 @@ const {
         <ul class="transport-items">
           <li v-for="item in group.items" :key="item.id">
             <div class="transport-item__content">
-              <p>
-                {{ item.notes ?? driverTransportTypeLabels[item.type] }}
-              </p>
-              <small
-                >#{{ item.id }} · {{ driverTransportTypeLabels[item.type] }} ·
-                {{ formatDateTime(item.createdAt) }}</small
-              >
-              <small v-if="item.type !== 'custom'" class="transport-item__cargo"
-                >Palety / skrzynie: {{ item.palletCount }} · Pozycje zamówień:
-                {{ item.orderItemCount }} · Braki: {{ item.shortageCount }}</small
-              >
+              <header class="transport-item__header">
+                <strong>{{ driverTransportTypeLabels[item.type] }}</strong>
+                <Tag :value="item.status.label" :style="getStatusStyle(item.status)" />
+              </header>
+              <p v-if="item.notes">{{ item.notes }}</p>
+              <div v-if="item.type !== 'custom'" class="transport-item__cargo">
+                <span v-if="item.palletCount">Palety / skrzynie: {{ item.palletCount }}</span>
+                <span v-if="item.orderItemCount">Pozycje zamówień: {{ item.orderItemCount }}</span>
+                <span v-if="item.shortageCount">Braki: {{ item.shortageCount }}</span>
+              </div>
+              <div class="transport-item__meta">
+                <span
+                  >Utworzono przez:
+                  <strong>{{
+                    item.creator?.username ??
+                    (item.source === 'automatic' ? 'Automat' : 'Usunięty użytkownik')
+                  }}</strong></span
+                >
+                <time :datetime="item.createdAt">{{ formatDateTime(item.createdAt) }}</time>
+              </div>
             </div>
-            <Button label="Szczegóły" text severity="secondary" @click="selectTransport(item.id)"
-              ><template #icon><Eye :size="16" /></template
-            ></Button>
-            <Tag :value="item.status.label" :style="getStatusStyle(item.status)" />
-            <Button
-              v-if="canCancelTransport(item)"
-              label="Anuluj transport"
-              severity="danger"
-              text
-              :loading="cancellingId === item.id"
-              :disabled="cancellingId !== null"
-              @click="confirmCancelTransport(item)"
-            />
+            <div class="transport-item__actions">
+              <Button
+                label="Szczegóły"
+                size="small"
+                outlined
+                severity="secondary"
+                @click="selectTransport(item.id)"
+              >
+                <template #icon><Eye :size="16" /></template>
+              </Button>
+              <Button
+                v-if="canCancelTransport(item)"
+                label="Anuluj"
+                aria-label="Anuluj transport"
+                size="small"
+                severity="danger"
+                text
+                :loading="cancellingId === item.id"
+                :disabled="cancellingId !== null"
+                @click="confirmCancelTransport(item)"
+              />
+            </div>
           </li>
         </ul>
       </article>
@@ -206,30 +224,58 @@ h2 {
 }
 .transport-items li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
+  gap: 20px;
+  padding: 20px 24px;
 }
 .transport-items li + li {
   border-top: 1px solid var(--app-border);
 }
 .transport-item__content {
+  display: grid;
+  flex: 1;
   min-width: 0;
+  gap: 8px;
+}
+.transport-item__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.transport-item__header > strong {
+  color: var(--app-text-heading);
+  font-size: 0.9rem;
 }
 .transport-item__content p {
-  margin: 0 0 7px;
+  margin: 0;
   color: var(--app-text);
+  font-size: 0.86rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.transport-item__content small {
+.transport-item__meta,
+.transport-item__cargo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
   color: var(--app-text-muted);
   font-size: 0.76rem;
+  line-height: 1.5;
 }
-.transport-item__cargo {
-  display: block;
-  margin-top: 4px;
+.transport-item__meta strong {
+  color: var(--app-text);
+  font-weight: 600;
+}
+.transport-item__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 8px;
 }
 .transport-items :deep(.p-tag) {
   flex-shrink: 0;
@@ -250,9 +296,14 @@ h2 {
   .transport-items li {
     padding: 18px;
   }
+  .transport-item__actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
   .transport-items li {
     flex-direction: column;
-    gap: 10px;
+    align-items: stretch;
+    gap: 14px;
   }
 }
 </style>

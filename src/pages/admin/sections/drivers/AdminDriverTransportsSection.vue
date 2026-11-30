@@ -179,11 +179,14 @@ async function refreshPanel(): Promise<void> {
           <template #empty
             ><div class="drivers-state">Brak transportów dla wybranych filtrów.</div></template
           >
-          <Column field="id" header="Nr"
-            ><template #body="{ data }"
-              ><strong>#{{ data.id }}</strong></template
-            ></Column
-          >
+          <Column header="Utworzono przez">
+            <template #body="{ data }"
+              ><strong>{{
+                data.creator?.username ??
+                (data.source === 'automatic' ? 'Automat' : 'Usunięty użytkownik')
+              }}</strong></template
+            >
+          </Column>
           <Column header="Trasa"
             ><template #body="{ data }"
               ><strong>{{ (data.pickupWarehouse ?? data.pickupProductionSite)?.name }}</strong>

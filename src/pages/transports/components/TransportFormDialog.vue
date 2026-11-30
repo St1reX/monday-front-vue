@@ -3,10 +3,10 @@ import { Send, RefreshCw } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
-import MultiSelect from 'primevue/multiselect'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import DriverRouteFields from './DriverRouteFields.vue'
+import DriverTransportPalletPicker from '@/components/transports/DriverTransportPalletPicker.vue'
 import DriverTransportCargoTable from '@/components/transports/DriverTransportCargoTable.vue'
 import { useManualTransportForm } from '@/components/transports/composables/useManualTransportForm'
 import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
@@ -25,7 +25,7 @@ const emit = defineEmits<{
 }>()
 const {
   form,
-  orderOptions,
+  orders,
   laserOptions,
   departments,
   locations,
@@ -78,22 +78,14 @@ const {
           fluid
         />
       </label>
-      <label v-if="form.type === 'container'"
-        ><span>Zamówienia</span>
-        <MultiSelect
-          v-model="form.orderIds"
-          :options="orderOptions"
-          option-label="label"
-          option-value="id"
-          filter
-          display="chip"
-          placeholder="Wybierz zamówienia"
+      <section v-if="form.type === 'container'" aria-label="Zamówienia, działy i palety">
+        <DriverTransportPalletPicker
+          v-model:pallet-ids="form.palletIds"
+          :orders="orders"
           :loading="optionsLoading"
           :disabled="saving || optionsLoading"
-          fluid
         />
-        <small>Zabierzemy wszystkie dostępne, gotowe palety i skrzynie z wybranych zamówień.</small>
-      </label>
+      </section>
       <label v-else-if="form.type === 'cut_parts'"
         ><span>Laser</span>
         <Select
@@ -145,7 +137,9 @@ const {
         <header>
           <div>
             <h3>Ładunek do przewiezienia</h3>
-            <small v-if="cargoQuery">{{ cargo.length }} pozycji · {{ totalQuantity }} szt.</small>
+            <small v-if="cargoQuery || form.type === 'container'"
+              >{{ cargo.length }} pozycji · {{ totalQuantity }} szt.</small
+            >
           </div>
           <Button
             type="button"
@@ -162,16 +156,19 @@ const {
         <Message v-if="availabilityChanged" severity="warn" :closable="false"
           >Dostępność ładunku zmieniła się. Sprawdź aktualne podsumowanie przed zapisaniem.</Message
         >
-        <DriverTransportCargoTable v-if="cargoQuery" :cargo="cargo" :loading="cargoLoading" />
+        <DriverTransportCargoTable
+          v-if="cargoQuery || (form.type === 'container' && cargo.length > 0)"
+          :cargo="cargo"
+          :loading="cargoLoading"
+        />
         <p v-else>
-          Wybierz
           {{
             form.type === 'container'
-              ? 'zamówienia'
+              ? 'Zaznacz palety lub skrzynie na liście powyżej.'
               : form.type === 'cut_parts'
-                ? 'laser'
-                : 'dział'
-          }}, aby zobaczyć dostępny ładunek.
+                ? 'Wybierz laser, aby zobaczyć dostępny ładunek.'
+                : 'Wybierz dział, aby zobaczyć dostępny ładunek.'
+          }}
         </p>
       </section>
       <label

@@ -2,8 +2,8 @@ import type { DriverTransportSource, DriverTransportType } from '@/types/drivers
 
 export const driverRoleSlug = 'driver'
 export const driverTransportTypeLabels: Record<DriverTransportType, string> = {
-  container: 'Palety / skrzynie',
   cut_parts: 'Formatki',
+  container: 'Palety / skrzynie',
   finished_shortages: 'Gotowe braki',
   custom: 'Inny transport',
 }

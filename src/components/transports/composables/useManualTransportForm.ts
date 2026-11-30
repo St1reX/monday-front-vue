@@ -24,7 +24,7 @@ type FormProps = {
 export function useManualTransportForm(props: Readonly<FormProps>) {
   const form = reactive({
     type: 'custom' as DriverTransportType,
-    orderIds: [] as number[],
+    palletIds: [] as number[],
     laserId: null as number | null,
     departmentId: null as number | null,
     pickupWarehouseId: null as number | null,
@@ -38,7 +38,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
   const lasers = ref<DriverCargoLaser[]>([])
   const departments = ref<DriverCargoDepartment[]>([])
   const locations = ref<DriverLocationOption[]>([])
-  const cargo = ref<DriverTransportCargo[]>([])
+  const loadedCargo = ref<DriverTransportCargo[]>([])
   const optionsLoading = ref(false)
   const cargoLoading = ref(false)
   const optionsError = ref('')
@@ -49,11 +49,22 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
   let cargoRequest = 0
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
-  const orderOptions = computed(() =>
-    orders.value.map((order) => ({
-      ...order,
-      label: `${order.name ?? `Zamówienie #${order.id}`} · ${order.department.name} (#${order.id})`,
-    })),
+  const availablePallets = computed(
+    () =>
+      new Map(
+        orders.value.flatMap((order) =>
+          order.pallets.map((pallet) => [pallet.id, pallet] as const),
+        ),
+      ),
+  )
+  const selectedPallets = computed(() =>
+    form.palletIds.flatMap((id) => {
+      const pallet = availablePallets.value.get(id)
+      return pallet ? [pallet] : []
+    }),
+  )
+  const cargo = computed(() =>
+    form.type === 'container' ? selectedPallets.value : loadedCargo.value,
   )
   const laserOptions = computed(() =>
     lasers.value.map((laser) => ({
@@ -62,8 +73,6 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     })),
   )
   const cargoQuery = computed<DriverTransportCargoQuery | null>(() => {
-    if (form.type === 'container' && form.orderIds.length)
-      return { type: 'container', orderIds: [...form.orderIds].sort((a, b) => a - b).join(',') }
     if (form.type === 'cut_parts' && form.laserId !== null)
       return { type: 'cut_parts', laserId: form.laserId }
     if (form.type === 'finished_shortages' && form.departmentId !== null)
@@ -117,11 +126,13 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       (form.weightKg === null || (Number.isFinite(form.weightKg) && form.weightKg >= 0)) &&
       (form.type === 'custom'
         ? Boolean(form.notes.trim())
-        : Boolean(cargoQuery.value) &&
-          !cargoLoading.value &&
-          !cargoError.value &&
-          loadedKey.value === queryKey.value &&
-          cargo.value.length > 0)
+        : form.type === 'container'
+          ? form.palletIds.length > 0 && selectedPallets.value.length === form.palletIds.length
+          : Boolean(cargoQuery.value) &&
+            !cargoLoading.value &&
+            !cargoError.value &&
+            loadedKey.value === queryKey.value &&
+            cargo.value.length > 0)
     )
   })
 
@@ -132,13 +143,20 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     optionsError.value = ''
     try {
       const [loadedOrders, loadedLasers, loadedDepartments, loadedLocations] = await Promise.all([
-        driversApiClient.getCargoOrders(),
+        form.type === 'container' ? driversApiClient.getCargoOrders() : Promise.resolve([]),
         driversApiClient.getCargoLasers(),
         driversApiClient.getCargoDepartments(),
         driversApiClient.getTransportLocations(),
       ])
       if (request !== optionsRequest || !props.visible) return
+      const previousPallets = selectedPallets.value
       orders.value = loadedOrders
+      if (form.type === 'container') {
+        const remainingIds = form.palletIds.filter((id) => availablePallets.value.has(id))
+        form.palletIds = remainingIds
+        if (JSON.stringify(previousPallets) !== JSON.stringify(selectedPallets.value))
+          availabilityChanged.value = true
+      }
       lasers.value = loadedLasers
       departments.value = loadedDepartments
       locations.value = loadedLocations.map((location) => ({
@@ -161,7 +179,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     const key = queryKey.value
     cargoError.value = ''
     if (!props.visible || !query) {
-      cargo.value = []
+      loadedCargo.value = []
       cargoLoading.value = false
       loadedKey.value = ''
       availabilityChanged.value = false
@@ -170,7 +188,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     const previousKey = loadedKey.value
     const previousCargo = cargo.value
     if (previousKey !== key) {
-      cargo.value = []
+      loadedCargo.value = []
       availabilityChanged.value = false
     }
     cargoLoading.value = true
@@ -179,7 +197,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       if (request !== cargoRequest || !props.visible || key !== queryKey.value) return
       if (previousKey === key && JSON.stringify(previousCargo) !== JSON.stringify(loaded))
         availabilityChanged.value = true
-      cargo.value = loaded
+      loadedCargo.value = loaded
       loadedKey.value = key
     } catch (error) {
       if (request === cargoRequest) {
@@ -221,7 +239,10 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
   watch(
     () => form.type,
     () => {
-      form.orderIds = []
+      form.palletIds = []
+      availabilityChanged.value = false
+      loadedCargo.value = []
+      loadedKey.value = ''
       form.laserId = null
       form.departmentId = null
       form.weightKg = null
@@ -253,7 +274,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       }
       Object.assign(form, {
         type: props.initialType ?? 'custom',
-        orderIds: [],
+        palletIds: [],
         laserId: null,
         departmentId: null,
         pickupWarehouseId: null,
@@ -263,7 +284,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
         notes: '',
         weightKg: null,
       })
-      cargo.value = []
+      loadedCargo.value = []
       loadedKey.value = ''
       cargoError.value = ''
       availabilityChanged.value = false
@@ -277,6 +298,9 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       if (error && props.visible) void refreshAvailability()
     },
   )
+  watch([() => props.visible, () => form.type], ([visible, type], [wasVisible, previousType]) => {
+    if (visible && wasVisible && type !== previousType) void refreshAvailability()
+  })
 
   function scheduleRefresh(): void {
     if (!props.visible || props.saving) return
@@ -296,7 +320,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
 
   return {
     form,
-    orderOptions,
+    orders,
     laserOptions,
     departments,
     locations,

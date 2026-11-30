@@ -3,11 +3,11 @@ import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
-import MultiSelect from 'primevue/multiselect'
 import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
 import DriverRouteFields from '@/pages/transports/components/DriverRouteFields.vue'
+import DriverTransportPalletPicker from '@/components/transports/DriverTransportPalletPicker.vue'
 import DriverTransportCargoTable from '@/components/transports/DriverTransportCargoTable.vue'
 import { useManualTransportForm } from '@/components/transports/composables/useManualTransportForm'
 import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>()
 const {
   form,
-  orderOptions,
+  orders,
   laserOptions,
   departments,
   locations,
@@ -118,24 +118,17 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
             fluid
         /></label>
       </div>
-      <label v-if="form.type === 'container'"
-        ><span>Zamówienia do odbioru</span>
-        <MultiSelect
-          v-model="form.orderIds"
-          :options="orderOptions"
-          option-label="label"
-          option-value="id"
-          filter
-          display="chip"
-          placeholder="Wybierz zamówienia"
+      <section v-if="form.type === 'container'" aria-label="Zamówienia, działy i palety">
+        <DriverTransportPalletPicker
+          v-model:pallet-ids="form.palletIds"
+          :orders="orders"
           :loading="optionsLoading"
           :disabled="saving || optionsLoading"
-          fluid
         />
-      </label>
+      </section>
       <p v-if="form.type !== 'custom'" class="driver-form-help">
-        Zlecenie obejmie cały dostępny ładunek z wybranych zamówień, lasera lub działu. Dla formatek
-        punkt odbioru wynika z lokalizacji lasera.
+        Zaznacz konkretne palety lub skrzynie. Dla formatek i gotowych braków zlecenie obejmie cały
+        dostępny ładunek z wybranego lasera lub działu.
       </p>
       <DriverRouteFields
         v-model:pickup-warehouse-id="form.pickupWarehouseId"
@@ -170,9 +163,17 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
         <Message v-if="availabilityChanged" severity="warn" :closable="false"
           >Dostępność zmieniła się. Sprawdź skład przed zapisaniem.</Message
         >
-        <DriverTransportCargoTable v-if="cargoQuery" :cargo="cargo" :loading="cargoLoading" />
+        <DriverTransportCargoTable
+          v-if="cargoQuery || (form.type === 'container' && cargo.length > 0)"
+          :cargo="cargo"
+          :loading="cargoLoading"
+        />
         <p v-else class="driver-secondary">
-          Wybierz zakres ładunku, aby zobaczyć skład transportu.
+          {{
+            form.type === 'container'
+              ? 'Zaznacz palety lub skrzynie na liście powyżej.'
+              : 'Wybierz zakres ładunku, aby zobaczyć skład transportu.'
+          }}
         </p>
       </section>
       <div class="driver-form-grid">

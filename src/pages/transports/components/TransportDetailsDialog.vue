@@ -18,7 +18,7 @@ const cargo = computed(() => (props.transport ? driverTransportCargoRows(props.t
 <template>
   <Dialog
     v-model:visible="visible"
-    :header="transport ? `Transport #${transport.id}` : 'Szczegóły transportu'"
+    header="Szczegóły transportu"
     modal
     :draggable="false"
     :style="{ width: 'min(760px, calc(100vw - 24px))' }"
