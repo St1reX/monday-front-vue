@@ -7,6 +7,8 @@ import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 
 import AnimatedProgressBar from '@/components/common/AnimatedProgressBar.vue'
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { ordersAccess } from '@/constants/access'
 import type { ChatOrderMessageCounts } from '@/types/chat/responses/chat.response.types'
 import type { Order, OrderItem } from '@/types/orders/responses/orders.response.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
@@ -41,6 +43,9 @@ const props = defineProps<{
   canDeleteOrders: boolean
   showStatusDetails: boolean
 }>()
+
+const { canAccess } = useRequireAccess()
+const canManageOrders = computed(() => canAccess(ordersAccess.manage))
 
 const expandedRows = computed<Record<number, boolean>>(() =>
   props.showStatusDetails ? Object.fromEntries(props.orders.map((order) => [order.id, true])) : {},
@@ -140,6 +145,10 @@ function getOrderProgress(order: Order): OrderProgressSummary {
   return orderProgressById.value.get(order.id)!
 }
 
+function hasUnassignedLaser(order: Order): boolean {
+  return (props.itemsByOrder[order.id] ?? []).some((item) => item.laserId === null)
+}
+
 function getDeadlineState(order: Order): {
   date: string
   label: string
@@ -180,11 +189,21 @@ function isOrderReady(order: Order): boolean {
   <DataTable class="orders-table" :value="orders" data-key="id" :expanded-rows="expandedRows">
     <Column header="Status">
       <template #body="{ data: order }">
-        <Tag
-          :value="order.status?.label ?? '-'"
-          :severity="isOrderReady(order) ? 'success' : 'warn'"
-          :style="getStatusStyle(order.status)"
-        />
+        <div class="orders-table__status">
+          <Tag
+            :value="order.status?.label ?? '-'"
+            :severity="isOrderReady(order) ? 'success' : 'warn'"
+            :style="getStatusStyle(order.status)"
+          />
+          <span
+            v-if="canManageOrders && hasUnassignedLaser(order)"
+            class="orders-table__unplanned-badge"
+            title="Co najmniej jedna pozycja nie ma przypisanego lasera"
+          >
+            <span class="orders-table__unplanned-dot" aria-hidden="true" />
+            Do rozpisania
+          </span>
+        </div>
       </template>
     </Column>
 
@@ -417,6 +436,52 @@ function isOrderReady(order: Order): boolean {
   color: var(--app-text-muted);
   font-size: 0.76rem;
   font-weight: 750;
+}
+
+.orders-table__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.orders-table__unplanned-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--app-danger-border);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-danger-bg);
+  color: var(--app-danger-strong);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  animation: unplanned-order-pulse 2.4s ease-in-out infinite;
+}
+
+.orders-table__unplanned-dot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--app-danger);
+}
+
+@keyframes unplanned-order-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-danger) 18%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orders-table__unplanned-badge {
+    animation: none;
+  }
 }
 
 .orders-table__order .orders-table__source-badge {

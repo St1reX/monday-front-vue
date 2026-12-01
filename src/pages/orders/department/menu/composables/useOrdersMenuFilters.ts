@@ -144,11 +144,11 @@ export function useOrdersMenuFilters({
   }
 
   function sortOrders(left: Order, right: Order): number {
-    const typeDiff = getOrderTypeRank(left) - getOrderTypeRank(right)
-    if (typeDiff !== 0) return typeDiff
-
     const readyDiff = Number(isOrderReady(left)) - Number(isOrderReady(right))
     if (readyDiff !== 0) return readyDiff
+
+    const typeDiff = getOrderTypeRank(left) - getOrderTypeRank(right)
+    if (typeDiff !== 0) return typeDiff
 
     const leftDate = left.dateTo ? moment(left.dateTo).valueOf() : Number.MAX_SAFE_INTEGER
     const rightDate = right.dateTo ? moment(right.dateTo).valueOf() : Number.MAX_SAFE_INTEGER
