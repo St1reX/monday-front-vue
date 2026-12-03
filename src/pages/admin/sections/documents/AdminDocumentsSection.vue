@@ -272,7 +272,7 @@ async function openDetails(operationId: string): Promise<void> {
       header="Szczegóły PWP"
       modal
       :draggable="false"
-      :style="{ width: 'min(660px, calc(100vw - 24px))' }"
+      :style="{ width: 'min(900px, calc(100vw - 24px))' }"
     >
       <div :aria-busy="detailsLoading">
         <Message v-if="detailsError" severity="error" :closable="false">{{ detailsError }}</Message>
@@ -316,7 +316,7 @@ async function openDetails(operationId: string): Promise<void> {
             <dd>
               <DataTable :value="selectedDocument.items" data-key="productId" scrollable>
                 <template #empty>Brak zapisanych pozycji dla tego PWP.</template>
-                <Column field="skuCode" header="SKU" />
+                <Column field="skuCode" header="SKU" :body-style="{ whiteSpace: 'nowrap' }" />
                 <Column field="model" header="Produkt" />
                 <Column
                   field="quantity"
@@ -457,6 +457,7 @@ async function openDetails(operationId: string): Promise<void> {
   margin: 0;
 }
 .document-details > div {
+  min-width: 0;
   padding: 12px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-md);
