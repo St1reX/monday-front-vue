@@ -1,7 +1,7 @@
 import { io, type ManagerOptions, type SocketOptions } from 'socket.io-client'
 
 import { appConfig } from '@/config/app.config'
-import { presenceActions } from './socket.constants'
+import { presenceActions, presenceSocketEvents } from './socket.constants'
 import type {
   AppSocket,
   PresenceAcknowledge,
@@ -62,7 +62,7 @@ export class SocketClient {
   }
 
   enterPresence(page: string, tab: string): Promise<PresenceAcknowledge> {
-    return this.emitPresence('page_presence', {
+    return this.emitPresence(presenceSocketEvents.update, {
       action: presenceActions.enter,
       page,
       tab,
@@ -71,7 +71,7 @@ export class SocketClient {
   }
 
   leavePresence(page?: string, tab?: string): Promise<PresenceAcknowledge> {
-    return this.emitPresence('page_presence', {
+    return this.emitPresence(presenceSocketEvents.update, {
       action: presenceActions.leave,
       page,
       tab,
@@ -80,7 +80,7 @@ export class SocketClient {
   }
 
   subscribePresence(page: string, tab: string): Promise<PresenceAcknowledge> {
-    return this.emitPresence('page_presence_subscribe', {
+    return this.emitPresence(presenceSocketEvents.subscribe, {
       action: presenceActions.enter,
       page,
       tab,

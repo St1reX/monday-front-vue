@@ -18,6 +18,7 @@ import Paginator from 'primevue/paginator'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 
+import { orderSocketEvents } from '@/sockets/orders/ordersSocketEvents.const'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
@@ -25,7 +26,13 @@ import { escapeHtml } from '@/utils/formatting/stringUtils'
 import { readCssColor } from '@/utils/styles/readCssColor'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
-import type { CuttingPallet, CuttingPalletItem, CuttingPalletItemUpdate, Order, OrderItem } from '@/types/orders/responses/orders.response.types'
+import type {
+  CuttingPallet,
+  CuttingPalletItem,
+  CuttingPalletItemUpdate,
+  Order,
+  OrderItem,
+} from '@/types/orders/responses/orders.response.types'
 import type { CuttingPalletSocketEvent } from '@/types/orders/sockets/orders.socket.types'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -104,7 +111,7 @@ watch([filteredAvailableItems, filteredPalletItems], () => {
   palletFirst.value = normalizeFirst(palletFirst.value, filteredPalletItems.value.length)
 })
 
-useSocketEvent<CuttingPalletSocketEvent>('cutting_pallets_changed', handleExternalChange)
+useSocketEvent<CuttingPalletSocketEvent>(orderSocketEvents.cuttingPalletsChanged, handleExternalChange)
 
 async function loadWorkspace(showLoader = true): Promise<void> {
   if (!props.order) return

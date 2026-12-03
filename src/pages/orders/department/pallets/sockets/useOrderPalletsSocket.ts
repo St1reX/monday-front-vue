@@ -1,5 +1,7 @@
 import { onScopeDispose, type Ref } from 'vue'
 
+import { orderSocketEvents } from '@/sockets/orders/ordersSocketEvents.const'
+import { palletSocketEvents } from '@/sockets/pallets/palletsSocketEvents.const'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
@@ -21,11 +23,11 @@ export function useOrderPalletsSocket({ orderId, refresh }: UseOrderPalletsSocke
   useSocketPresence(orderPalletsSocketPage, () => String(orderId.value || ''))
 
   useSocketEvent<WarehouseSocketEvent | { orderId: number; actor: WarehouseSocketEvent['actor'] }>(
-    'pallets_changed',
+    palletSocketEvents.changed,
     handleExternalPalletChange,
   )
-  useSocketEvent<OrderSocketEvent>('orders_items_changed', handleExternalOrderItemCompleted)
-  useSocketEvent<OrderSocketEvent>('department_orders_changed', handleExternalOrderReadyForWarehouse)
+  useSocketEvent<OrderSocketEvent>(orderSocketEvents.itemsChanged, handleExternalOrderItemCompleted)
+  useSocketEvent<OrderSocketEvent>(orderSocketEvents.ordersChanged, handleExternalOrderReadyForWarehouse)
   function handleExternalPalletChange(event: WarehouseSocketEvent | { orderId: number; actor: WarehouseSocketEvent['actor'] }): void {
     const changedOrderId = 'orderId' in event ? event.orderId : event.departmentOrderId
     if (changedOrderId !== orderId.value) return

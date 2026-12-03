@@ -1,9 +1,13 @@
 import { onScopeDispose } from 'vue'
+
+import {
+  driverTransportSocketEvents,
+  driverSocketEvents,
+} from '@/sockets/drivers/driversSocketEvents.const'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { socketClient } from '@/sockets/SocketClient'
 import { driversSocketPage } from './driverSocketPages'
-import { driverTransportSocketEvents } from './driverTransportSocketEvents'
 
 export function useDriverTransportsSocket(refresh: () => Promise<void>): void {
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
@@ -18,7 +22,7 @@ export function useDriverTransportsSocket(refresh: () => Promise<void>): void {
   }
   for (const event of Object.values(driverTransportSocketEvents))
     useSocketEvent(event, scheduleRefresh)
-  useSocketEvent('drivers:cargo_changed', scheduleRefresh)
+  useSocketEvent(driverSocketEvents.cargoChanged, scheduleRefresh)
   useSocketEvent('connect', () => {
     void socketClient.enterPresence(driversSocketPage, 'transports').then(scheduleRefresh)
   })

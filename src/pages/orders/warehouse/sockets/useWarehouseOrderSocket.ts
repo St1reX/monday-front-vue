@@ -1,5 +1,9 @@
 import { onScopeDispose, type MaybeRefOrGetter, toValue } from 'vue'
 
+import { orderSocketEvents } from '@/sockets/orders/ordersSocketEvents.const'
+import { packageSocketEvents } from '@/sockets/package/packageSocketEvents.const'
+import { palletSocketEvents } from '@/sockets/pallets/palletsSocketEvents.const'
+import { warehouseSocketEvents } from '@/sockets/warehouse/warehouseSocketEvents.const'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
@@ -14,11 +18,11 @@ type Options = {
 }
 
 const eventMessages: Record<string, [string, string]> = {
-  warehouse_orders_merged: ['Scalono zamówienia', 'scalił zamówienia magazynowe'],
-  packages_changed: ['Zmieniono paczki', 'zmienił dane paczek'],
-  pallets_changed: ['Zmieniono palety', 'zmienił układ palet'],
-  department_orders_changed: ['Zmieniono zamówienia działowe', 'zmienił zamówienia działowe'],
-  orders_items_changed: ['Zmieniono pozycje działowe', 'zmienił pozycje działowe'],
+  [warehouseSocketEvents.ordersMerged]: ['Scalono zamówienia', 'scalił zamówienia magazynowe'],
+  [packageSocketEvents.changed]: ['Zmieniono paczki', 'zmienił dane paczek'],
+  [palletSocketEvents.changed]: ['Zmieniono palety', 'zmienił układ palet'],
+  [orderSocketEvents.ordersChanged]: ['Zmieniono zamówienia działowe', 'zmienił zamówienia działowe'],
+  [orderSocketEvents.itemsChanged]: ['Zmieniono pozycje działowe', 'zmienił pozycje działowe'],
 }
 
 export function useWarehouseOrderSocket({ page, warehouseOrderId, refresh }: Options): void {

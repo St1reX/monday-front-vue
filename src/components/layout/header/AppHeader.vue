@@ -26,6 +26,7 @@ import Drawer from 'primevue/drawer'
 import OverlayBadge from 'primevue/overlaybadge'
 import { useToast } from 'primevue/usetoast'
 
+import { notificationSocketEvents } from '@/sockets/notifications/notificationsSocketEvents.const'
 import {
   driversAccess,
   materialsAccess,
@@ -158,7 +159,7 @@ onMounted(() => {
   void loadUnreadNotifications()
 })
 
-useSocketEvent('notification_created', () => {
+useSocketEvent(notificationSocketEvents.created, () => {
   void loadUnreadNotifications(true)
 })
 

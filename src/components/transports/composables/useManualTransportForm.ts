@@ -1,12 +1,15 @@
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 
+import {
+  driverTransportSocketEvents,
+  driverSocketEvents,
+} from '@/sockets/drivers/driversSocketEvents.const'
 import { machineTypes } from '@/constants/machines/machines.const'
 import { driverTransportTypes } from '@/constants/drivers/drivers.const'
 import type { Machine } from '@/types/machines/responses/machines.response.types'
 import { machinesApiClient } from '@/api/machines/MachinesApiClient'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import { driverTransportSocketEvents } from '@/pages/transports/sockets/driverTransportSocketEvents'
 import type { DriverLocationOption, DriverTransportType } from '@/types/drivers/drivers.types'
 import type {
   DriverTransportCargoQuery,
@@ -313,7 +316,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       void refreshAvailability()
     }, 150)
   }
-  for (const event of [...Object.values(driverTransportSocketEvents), 'drivers:cargo_changed'])
+  for (const event of [...Object.values(driverTransportSocketEvents), driverSocketEvents.cargoChanged])
     useSocketEvent(event, scheduleRefresh)
   useSocketEvent('connect', scheduleRefresh)
   onScopeDispose(() => {

@@ -1,8 +1,10 @@
+import { computed, onMounted, onScopeDispose, ref } from 'vue'
+
+import { driverSocketEvents } from '@/sockets/drivers/driversSocketEvents.const'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { socketClient } from '@/sockets/SocketClient'
 import { driversSocketPage } from '@/pages/transports/sockets/driverSocketPages'
-import { computed, onMounted, onScopeDispose, ref } from 'vue'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
@@ -102,7 +104,7 @@ export function useAdminDriverTriggers() {
     })
   }
   useSocketPresence(() => (canManage.value ? driversSocketPage : null), 'triggers')
-  useSocketEvent('drivers:triggers_changed', () => {
+  useSocketEvent(driverSocketEvents.triggersChanged, () => {
     void loadTriggers()
   })
   useSocketEvent('connect', () => {

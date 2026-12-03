@@ -1,5 +1,7 @@
 import { computed, onScopeDispose, ref, type Ref } from 'vue'
 
+import { orderSocketEvents } from '@/sockets/orders/ordersSocketEvents.const'
+import { palletSocketEvents } from '@/sockets/pallets/palletsSocketEvents.const'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
@@ -38,15 +40,15 @@ export function useOrderDetailsSocket({
   )
   useSocketPresence(orderDetailsSocketPage, orderSocketTab)
 
-  useSocketEvent<OrderItemsSocketEvent>('orders_items_changed', handleExternalItemChange)
+  useSocketEvent<OrderItemsSocketEvent>(orderSocketEvents.itemsChanged, handleExternalItemChange)
   useSocketEvent<
     WarehouseSocketEvent | { orderId: number; itemIds?: number[]; actor: WarehouseSocketEvent['actor'] }
   >(
-    'pallets_changed',
+    palletSocketEvents.changed,
     handleExternalPalletChange,
   )
-  useSocketEvent<OrderSocketEvent>('department_orders_changed', handleExternalOrderMetadataChange)
-  useSocketEvent<WarehouseSocketEvent>('department_orders_changed', handleWarehouseDepartmentOrdersChange)
+  useSocketEvent<OrderSocketEvent>(orderSocketEvents.ordersChanged, handleExternalOrderMetadataChange)
+  useSocketEvent<WarehouseSocketEvent>(orderSocketEvents.ordersChanged, handleWarehouseDepartmentOrdersChange)
 
   function handleItemConflict(itemId: number): void {
     lockItem(itemId)

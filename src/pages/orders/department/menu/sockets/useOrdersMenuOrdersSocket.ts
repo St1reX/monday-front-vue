@@ -1,8 +1,12 @@
 import { onScopeDispose } from 'vue'
 
+import { orderSocketEvents } from '@/sockets/orders/ordersSocketEvents.const'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
-import type { OrderItemsSocketEvent, OrderSocketEvent } from '@/types/orders/sockets/orders.socket.types'
+import type {
+  OrderItemsSocketEvent,
+  OrderSocketEvent,
+} from '@/types/orders/sockets/orders.socket.types'
 import type { WarehouseSocketEvent } from '@/types/warehouse/sockets/warehouse.socket.types'
 
 const refreshDelayMs = 3_000
@@ -28,7 +32,7 @@ export function useOrdersMenuOrdersSocket({
   let metadataRefreshDepartmentSlug: string | null = null
   let ordersRefreshDepartmentSlug: string | null = null
 
-  useSocketEvent<OrderSocketEvent>('department_orders_changed', ({ orderId, actor }) => {
+  useSocketEvent<OrderSocketEvent>(orderSocketEvents.ordersChanged, ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
 
     if (!metadataRefreshTimer) {
@@ -51,11 +55,11 @@ export function useOrdersMenuOrdersSocket({
     }, refreshDelayMs)
   })
 
-  useSocketEvent<WarehouseSocketEvent>('department_orders_changed', ({ actor }) => {
+  useSocketEvent<WarehouseSocketEvent>(orderSocketEvents.ordersChanged, ({ actor }) => {
     scheduleOrdersRefresh('Zmieniono zamówienia działowe', 'zmienił zamówienia działowe', actor)
   })
 
-  useSocketEvent<OrderItemsSocketEvent>('orders_items_changed', ({ orderId, actor }) => {
+  useSocketEvent<OrderItemsSocketEvent>(orderSocketEvents.itemsChanged, ({ orderId, actor }) => {
     if (!hasOrder(orderId)) return
 
     showSocketRefreshToast({

@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, ref, type Ref } from 'vue'
 
+import { shortageSocketEvents } from '@/sockets/shortages/shortagesSocketEvents.const'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useSocketPresence } from '@/composables/socket/useSocketPresence'
 import { useSocketRefreshToast } from '@/composables/socket/useSocketRefreshToast'
@@ -25,7 +26,7 @@ export function useShortagesSocket({ departmentSlug, refresh }: UseShortagesSock
   )
   useSocketPresence(shortageSocketPage)
 
-  useSocketEvent<ShortageSocketEvent>('shortages_changed', handleExternalShortageChange)
+  useSocketEvent<ShortageSocketEvent>(shortageSocketEvents.changed, handleExternalShortageChange)
 
   function handleShortageConflict(shortageId: number): void {
     lockShortage(shortageId)

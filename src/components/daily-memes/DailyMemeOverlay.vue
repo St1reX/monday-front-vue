@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import Dialog from 'primevue/dialog'
 
+import { dailyMemeSocketEvents } from '@/sockets/daily-memes/dailyMemesSocketEvents.const'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { useAuthStore } from '@/stores/auth.store'
 import { resolveBackendAssetUrl } from '@/utils/media/resolveBackendAssetUrl'
@@ -13,7 +14,7 @@ const meme = ref<DailyMemeEvent | null>(null)
 const imageFailed = ref(false)
 const imageUrl = computed(() => resolveBackendAssetUrl(meme.value?.filePath))
 
-useSocketEvent<DailyMemeEvent>('daily_meme', (event) => {
+useSocketEvent<DailyMemeEvent>(dailyMemeSocketEvents.broadcast, (event) => {
   if (!authStore.user || meme.value?.date === event.date) return
 
   const storageKey = `monday:daily-meme:seen:${authStore.user.id}`

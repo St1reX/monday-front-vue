@@ -1,15 +1,13 @@
 import { onScopeDispose, type Ref } from 'vue'
 
+import { chatSocketEvents } from '@/sockets/chat/chatSocketEvents.const'
 import { chatApiClient } from '@/api/chat/ChatApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
-import type { ChatOrderMessage, ChatOrderTypingUser } from '@/types/chat/responses/chat.response.types'
+import type {
+  ChatOrderMessage,
+  ChatOrderTypingUser,
+} from '@/types/chat/responses/chat.response.types'
 import type { AppUser } from '@/types/globals/types/appUser.types'
-
-export const orderChatSocketEvents = {
-  message: 'chat_order_message_created',
-  messageDeleted: 'chat_order_message_deleted',
-  typingStarted: 'chat_order_typing_started',
-} as const
 
 type UseOrderChatDialogSocketOptions = {
   orderId: Ref<string | null>
@@ -22,8 +20,8 @@ type UseOrderChatDialogSocketOptions = {
 }
 
 export function useOrdersMenuChatBadgesSocket(refreshChatCounts: () => void): void {
-  useSocketEvent(orderChatSocketEvents.message, refreshChatCounts)
-  useSocketEvent(orderChatSocketEvents.messageDeleted, refreshChatCounts)
+  useSocketEvent(chatSocketEvents.messageCreated, refreshChatCounts)
+  useSocketEvent(chatSocketEvents.messageDeleted, refreshChatCounts)
 }
 
 export function useOrderChatDialogSocket({
@@ -37,7 +35,7 @@ export function useOrderChatDialogSocket({
 }: UseOrderChatDialogSocketOptions): void {
   const typingTimers = new Map<number, ReturnType<typeof window.setTimeout>>()
 
-  useSocketEvent<ChatOrderTypingUser>(orderChatSocketEvents.typingStarted, (typing) => {
+  useSocketEvent<ChatOrderTypingUser>(chatSocketEvents.typingStarted, (typing) => {
     if (!visible.value || typing.orderId !== orderId.value || typing.userId === user.value?.id) return
 
     typingUsers.value = [...typingUsers.value.filter((item) => item.userId !== typing.userId), typing]
@@ -46,7 +44,7 @@ export function useOrderChatDialogSocket({
     typingTimers.set(typing.userId, window.setTimeout(() => removeTypingUser(typing.userId), 1_500))
   })
 
-  useSocketEvent<ChatOrderMessage>(orderChatSocketEvents.message, (message) => {
+  useSocketEvent<ChatOrderMessage>(chatSocketEvents.messageCreated, (message) => {
     if (!visible.value || String(message.orderId) !== orderId.value) return
 
     removeTypingUser(message.userId)
@@ -55,7 +53,7 @@ export function useOrderChatDialogSocket({
     void scrollToBottom()
   })
 
-  useSocketEvent<ChatOrderMessage>(orderChatSocketEvents.messageDeleted, (message) => {
+  useSocketEvent<ChatOrderMessage>(chatSocketEvents.messageDeleted, (message) => {
     if (!visible.value || String(message.orderId) !== orderId.value) return
 
     upsertMessage(messages, normalizeMessage(message, user.value))

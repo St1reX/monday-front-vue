@@ -6,3 +6,8 @@ export const driverTransportSocketEvents = {
   cancelled: 'drivers:transport_cancelled',
   statusChanged: 'drivers:transport_status_changed',
 } as const
+
+export const driverSocketEvents = {
+  cargoChanged: 'drivers:cargo_changed',
+  triggersChanged: 'drivers:triggers_changed',
+} as const

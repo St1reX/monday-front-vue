@@ -5,6 +5,7 @@ import { TriangleAlert } from '@lucide/vue'
 import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
 
+import { authSocketEvents } from '@/sockets/auth/authSocketEvents.const'
 import AppLayout from '@/layouts/AppLayout.vue'
 import UnreadAnnouncementsDialog from '@/components/announcements/UnreadAnnouncementsDialog.vue'
 import MondayConsolePanel from '@/components/console/MondayConsolePanel.vue'
@@ -24,7 +25,7 @@ watch(
   (isAuthenticated, _previous, onCleanup) => {
     if (!isAuthenticated) return
 
-    const unsubscribe = socketClient.on('auth:logout', () => {
+    const unsubscribe = socketClient.on(authSocketEvents.logout, () => {
       authStore.clearUser()
       void router.replace(appConfig.loginRoute)
     })

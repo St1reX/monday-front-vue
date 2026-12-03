@@ -4,6 +4,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 
+import { announcementSocketEvents } from '@/sockets/announcements/announcementsSocketEvents.const'
 import { announcementsApiClient } from '@/api/announcements/AnnouncementsApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import type { Announcement } from '@/types/announcements/responses/announcements.response.types'
@@ -34,7 +35,7 @@ onBeforeUnmount(() => {
   clearCooldown()
 })
 
-useSocketEvent<{ announcementId: number }>('announcement_created', () => {
+useSocketEvent<{ announcementId: number }>(announcementSocketEvents.created, () => {
   void loadUnreadAnnouncements()
 })
 
