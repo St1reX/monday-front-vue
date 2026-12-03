@@ -16,3 +16,12 @@ export type PwpPageResponse = {
   page: number
   pageSize: number
 }
+
+export type PwpDocumentDetails = PwpDocument & {
+  items: {
+    productId: number
+    skuCode: string
+    model: string
+    quantity: number
+  }[]
+}

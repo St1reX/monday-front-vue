@@ -23,6 +23,7 @@ import {
   pwpStateLabels,
   pwpStateSeverities,
   pwpKindLabels,
+  pwpKinds,
   type PwpState,
 } from '@/constants/documents/pwp.const'
 import { documentsApiClient } from '@/api/documents/DocumentsApiClient'
@@ -32,7 +33,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import type { PwpDocument } from '@/types/documents/responses/pwp.response.types'
+import type { PwpDocument, PwpDocumentDetails } from '@/types/documents/responses/pwp.response.types'
 import { formatDateTime } from '@/utils/date/formatDate'
 
 const authStore = useAuthStore()
@@ -45,7 +46,7 @@ const total = ref(0)
 const loading = ref(false)
 const loadError = ref('')
 const detailsVisible = ref(false)
-const selectedDocument = ref<PwpDocument | null>(null)
+const selectedDocument = ref<PwpDocumentDetails | null>(null)
 const detailsLoading = ref(false)
 const detailsError = ref('')
 let detailsRequest = 0
@@ -309,6 +310,20 @@ async function openDetails(operationId: string): Promise<void> {
           <div>
             <dt>Zakończono</dt>
             <dd>{{ formatDateTime(selectedDocument.finishedAt) }}</dd>
+          </div>
+          <div class="document-details__wide">
+            <dt>Pozycje PWP</dt>
+            <dd>
+              <DataTable :value="selectedDocument.items" data-key="productId" scrollable>
+                <template #empty>Brak zapisanych pozycji dla tego PWP.</template>
+                <Column field="skuCode" header="SKU" />
+                <Column field="model" header="Produkt" />
+                <Column
+                  field="quantity"
+                  :header="selectedDocument.kind === pwpKinds.set ? 'Stan docelowy (szt.)' : 'Ilość (szt.)'"
+                />
+              </DataTable>
+            </dd>
           </div>
         </dl>
       </div>
