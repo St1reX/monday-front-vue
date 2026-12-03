@@ -10,7 +10,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 
-import { machineTypeOptions } from '@/constants/machines/machines.const'
+import { machineTypeOptions, machineTypes } from '@/constants/machines/machines.const'
 import type { MachineInput } from '@/types/machines/requests/machines.request.types'
 import type { Machine } from '@/types/machines/responses/machines.response.types'
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<Omit<MachineInput, 'productionSiteId'> & { productionSiteId: number | null }>({
-  type: 'LASER',
+  type: machineTypes.LASER,
   name: '',
   productionSiteId: null,
   description: null,
@@ -57,7 +57,7 @@ watch(
   ([visible]) => {
     if (!visible) return
 
-    form.type = props.machine?.type ?? 'LASER'
+    form.type = props.machine?.type ?? machineTypes.LASER
     form.name = props.machine?.name ?? ''
     form.productionSiteId = props.machine?.productionSiteId ?? null
     form.description = props.machine?.description ?? null

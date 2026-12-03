@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { formatDateTimeWithComma as formatDate } from '@/utils/date/formatDate'
 import {
   CheckCircle2,
   Clipboard,
   Download,
   FileText,
   LoaderCircle,
-  Package,
   Plus,
   Printer,
   RefreshCw,
@@ -28,6 +26,8 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import ToggleSwitch from 'primevue/toggleswitch'
 
+import { printJobStatusCodes, printSizes } from '@/constants/print-jobs/printJobs.const'
+import { formatDateTimeWithComma as formatDate } from '@/utils/date/formatDate'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import { copyTextToClipboard } from '@/utils/browser/copyTextToClipboard'
@@ -79,10 +79,10 @@ const animatedSourceClientsCount = useAnimatedNumber(computed(() => sourceClient
 
 function getStatusSeverity(job: PrintJob): 'warn' | 'info' | 'success' | 'danger' | undefined {
   const severityByCode = {
-    PENDING: 'warn',
-    CLAIMED: 'info',
-    COMPLETED: 'success',
-    FAILED: 'danger',
+    [printJobStatusCodes.pending]: 'warn',
+    [printJobStatusCodes.claimed]: 'info',
+    [printJobStatusCodes.completed]: 'success',
+    [printJobStatusCodes.failed]: 'danger',
   } as const
   return severityByCode[job.status.code as keyof typeof severityByCode]
 }
@@ -425,9 +425,9 @@ function closeJobDialog(): void {
               ><Select
                 v-model="jobForm.printSize"
                 :options="[
-                  { label: 'Mały', value: 'small' },
-                  { label: 'Średni', value: 'medium' },
-                  { label: 'Duży', value: 'large' },
+                  { label: 'Mały', value: printSizes.small },
+                  { label: 'Średni', value: printSizes.medium },
+                  { label: 'Duży', value: printSizes.large },
                 ]"
                 option-label="label"
                 option-value="value"

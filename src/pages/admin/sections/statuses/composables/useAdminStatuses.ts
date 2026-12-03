@@ -3,18 +3,25 @@ import { computed, onMounted, ref } from 'vue'
 import { statusesApiClient } from '@/api/statuses/StatusesApiClient'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
-import { statusScopeLabels } from '@/constants/statuses/statuses.const'
-import type { CreateEditableStatusInput, UpdateEditableStatusInput } from '@/types/statuses/requests/statuses.request.types'
+import {
+  statusScopeLabels,
+  statusScopes,
+  editableStatusScopes,
+  type EditableStatusScope,
+} from '@/constants/statuses/statuses.const'
+import type {
+  CreateEditableStatusInput,
+  UpdateEditableStatusInput,
+} from '@/types/statuses/requests/statuses.request.types'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 
-export const editableScopes = new Set(['shortage', 'department_item'])
+const editableScopes = new Set<string>(editableStatusScopes)
 
-type EditableScope = 'shortage' | 'department_item'
 type DepartmentStatusGroup = { departmentId: number | null; departmentName: string; statuses: StatusResponse[] }
 type ScopeStatusGroup = { scope: string; label: string; departments: DepartmentStatusGroup[] }
-type StatusDialogContext = { scope: EditableScope; departmentId: number | null; departmentName: string | null }
+type StatusDialogContext = { scope: EditableStatusScope; departmentId: number | null; departmentName: string | null }
 
-function isEditableScope(scope: string): scope is EditableScope {
+function isEditableScope(scope: string): scope is EditableStatusScope {
   return editableScopes.has(scope)
 }
 
@@ -48,11 +55,11 @@ export function useAdminStatuses() {
     })
 
     if (!search.value.trim()) {
-      const departmentItemStatuses = scopes.get('department_item') ?? new Map<number | null, StatusResponse[]>()
+      const departmentItemStatuses = scopes.get(statusScopes.department_item) ?? new Map<number | null, StatusResponse[]>()
       departmentsById.value.forEach((_name, id) => {
         if (!departmentItemStatuses.has(id)) departmentItemStatuses.set(id, [])
       })
-      if (departmentItemStatuses.size > 0) scopes.set('department_item', departmentItemStatuses)
+      if (departmentItemStatuses.size > 0) scopes.set(statusScopes.department_item, departmentItemStatuses)
     }
 
     return [...scopes.entries()].map(([scope, departments]) => ({
@@ -82,11 +89,11 @@ export function useAdminStatuses() {
 
   function canEditStatus(status: StatusResponse): boolean {
     return isEditableScope(status.scope)
-      && (status.scope === 'shortage' || status.departmentId !== null)
+      && (status.scope === statusScopes.shortage || status.departmentId !== null)
   }
 
   function canAddStatus(scope: string, departmentId: number | null): boolean {
-    return isEditableScope(scope) && (scope === 'shortage' || departmentId !== null)
+    return isEditableScope(scope) && (scope === statusScopes.shortage || departmentId !== null)
   }
 
   function openCreateDialog(scope: string, departmentId: number | null, departmentName: string): void {

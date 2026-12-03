@@ -1,10 +1,14 @@
+
+
+import { printSizes, type PrintSize } from '@/constants/print-jobs/printJobs.const'
+
 export type PrintJobForm = {
   clientId: number | null
   skuCode: string
   productName: string
   quantity: number
   isColor: boolean
-  printSize: 'small' | 'medium' | 'large'
+  printSize: PrintSize
   file: File | null
 }
 
@@ -15,7 +19,7 @@ export function createPrintJobForm(): PrintJobForm {
     productName: '',
     quantity: 1,
     isColor: false,
-    printSize: 'medium',
+    printSize: printSizes.medium,
     file: null,
   }
 }

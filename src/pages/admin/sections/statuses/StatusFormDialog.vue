@@ -8,6 +8,7 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import ToggleSwitch from 'primevue/toggleswitch'
 
+import { statusScopes, type EditableStatusScope } from '@/constants/statuses/statuses.const'
 import type {
   CreateEditableStatusInput,
   UpdateEditableStatusInput,
@@ -15,12 +16,10 @@ import type {
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import { readCssColor } from '@/utils/styles/readCssColor'
 
-type EditableScope = 'shortage' | 'department_item'
-
 const props = defineProps<{
   visible: boolean
   status: StatusResponse | null
-  scope: EditableScope | null
+  scope: EditableStatusScope | null
   departmentId: number | null
   departmentName: string | null
   saving: boolean
@@ -42,11 +41,11 @@ const form = reactive({
   isArchiveStatus: false,
 })
 
-const isShortage = computed(() => props.scope === 'shortage')
+const isShortage = computed(() => props.scope === statusScopes.shortage)
 const isEdit = computed(() => props.status !== null)
 const title = computed(() => {
   if (props.status) return `Edytuj: ${props.status.label}`
-  return props.scope === 'shortage' ? 'Nowy status braków' : `Nowy status: ${props.departmentName}`
+  return props.scope === statusScopes.shortage ? 'Nowy status braków' : `Nowy status: ${props.departmentName}`
 })
 const canSave = computed(() => form.label.trim().length > 0 && !props.saving)
 

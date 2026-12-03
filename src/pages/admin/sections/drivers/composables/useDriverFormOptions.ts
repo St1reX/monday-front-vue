@@ -1,6 +1,8 @@
+import { onMounted, ref } from 'vue'
+
+import { machineTypes } from '@/constants/machines/machines.const'
 import { machinesApiClient } from '@/api/machines/MachinesApiClient'
 import type { Machine } from '@/types/machines/responses/machines.response.types'
-import { onMounted, ref } from 'vue'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { locationsApiClient } from '@/api/locations/LocationsApiClient'
 import { contractorsApiClient } from '@/api/contractors/ContractorsApiClient'
@@ -33,7 +35,7 @@ export function useDriverFormOptions(withTriggerReferences = false) {
         locationsApiClient.getWarehouses(),
         locationsApiClient.getProductionSites(),
         withTriggerReferences ? contractorsApiClient.getContractors() : Promise.resolve([]),
-        withTriggerReferences ? machinesApiClient.getMachines({ type: 'LASER', active: true }) : Promise.resolve([]),
+        withTriggerReferences ? machinesApiClient.getMachines({ type: machineTypes.LASER, active: true }) : Promise.resolve([]),
       ])
       departments.value = [...activeDepartments, ...inactiveDepartments].sort((left, right) =>
         left.name.localeCompare(right.name, 'pl'),

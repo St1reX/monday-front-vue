@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { driverTransportTypeLabels } from '@/constants/drivers/drivers.const'
 import { Activity, Pencil, Plus, Power, RefreshCw, Settings2 } from '@lucide/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -9,6 +8,8 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
+
+import { driverTransportTypeLabels, driverTransportTypes } from '@/constants/drivers/drivers.const'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
@@ -163,7 +164,7 @@ const animatedInactiveCount = useAnimatedNumber(
           >
           <Column header="Kontrahent"
             ><template #body="{ data }">{{
-              data.type === 'container' ? (data.contractor?.name ?? 'Dowolny') : '—'
+              data.type === driverTransportTypes.container ? (data.contractor?.name ?? 'Dowolny') : '—'
             }}</template></Column
           >
           <Column header="Trasa"

@@ -1,10 +1,9 @@
-export type PwpState =
-  'Queued' | 'Validating' | 'CreatingPwp' | 'Completed' | 'Failed' | 'NeedsReconciliation'
+import type { PwpKind, PwpState } from '@/constants/documents/pwp.const'
 
 export type PwpDocument = {
   id: number
   operationId: string
-  kind: 'add' | 'set'
+  kind: PwpKind
   state: PwpState
   createdAt: string
   updatedAt: string

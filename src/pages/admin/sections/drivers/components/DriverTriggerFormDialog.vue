@@ -10,8 +10,9 @@ import InputNumber from 'primevue/inputnumber'
 import ToggleSwitch from 'primevue/toggleswitch'
 import Message from 'primevue/message'
 import { Plus, X } from '@lucide/vue'
+
 import DriverRouteFields from '@/pages/transports/components/DriverRouteFields.vue'
-import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
+import { driverTransportTypeOptions, driverTransportTypes } from '@/constants/drivers/drivers.const'
 import type { DriverLocationOption, DriverTransportType } from '@/types/drivers/drivers.types'
 import type { DriverTriggerInput } from '@/types/drivers/requests/drivers.request.types'
 import type { DriverTrigger } from '@/types/drivers/responses/drivers.response.types'
@@ -38,7 +39,7 @@ const form = reactive({
   name: '',
   active: true,
   priority: 0 as number | null,
-  type: 'container' as DriverTransportType,
+  type: driverTransportTypes.container as DriverTransportType,
   isCronTrigger: false,
   departmentId: null as number | null,
   contractorId: null as number | null,
@@ -65,7 +66,7 @@ const modeOptions = [
   { label: 'Przy zatwierdzaniu palet / zamówienia', value: false },
   { label: 'Według harmonogramu', value: true },
 ]
-const typeOptions = driverTransportTypeOptions.filter((option) => option.value !== 'custom')
+const typeOptions = driverTransportTypeOptions.filter((option) => option.value !== driverTransportTypes.custom)
 const contractorOptions = computed(() =>
   props.trigger?.contractor &&
   !props.contractors.some((item) => item.id === props.trigger?.contractorId)
@@ -112,7 +113,7 @@ const canSave = computed(() => {
     form.name.trim().length > 0 &&
     form.priority !== null &&
     form.priority >= 0 &&
-    (form.type === 'cut_parts' ? form.laserId !== null : form.departmentId !== null) &&
+    (form.type === driverTransportTypes.cut_parts ? form.laserId !== null : form.departmentId !== null) &&
     (form.pickupWarehouseId !== null || form.pickupProductionSiteId !== null) &&
     (form.deliveryWarehouseId !== null || form.deliveryProductionSiteId !== null) &&
     differentLocations &&
@@ -132,7 +133,7 @@ watch(
       name: trigger?.name ?? '',
       active: trigger?.active ?? true,
       priority: trigger?.priority ?? 0,
-      type: trigger?.type ?? 'container',
+      type: trigger?.type ?? driverTransportTypes.container,
       isCronTrigger: trigger?.isCronTrigger ?? false,
       departmentId: trigger?.departmentId ?? null,
       contractorId: trigger?.contractorId ?? null,
@@ -150,14 +151,14 @@ watch(
 )
 function changeMode(isCron: boolean): void {
   form.isCronTrigger = isCron
-  if (!isCron) changeType('container')
+  if (!isCron) changeType(driverTransportTypes.container)
 }
 function changeType(type: DriverTransportType): void {
-  const wasCutParts = form.type === 'cut_parts'
+  const wasCutParts = form.type === driverTransportTypes.cut_parts
   form.type = type
-  if (type !== 'container') form.contractorId = null
-  if (type !== 'cut_parts') form.laserId = null
-  if (type === 'cut_parts') {
+  if (type !== driverTransportTypes.container) form.contractorId = null
+  if (type !== driverTransportTypes.cut_parts) form.laserId = null
+  if (type === driverTransportTypes.cut_parts) {
     form.departmentId = null
     form.pickupWarehouseId = null
     form.pickupProductionSiteId = null
@@ -180,8 +181,8 @@ function submit(): void {
     ...form,
     name: form.name.trim(),
     priority: form.priority,
-    laserId: form.type === 'cut_parts' ? form.laserId : null,
-    contractorId: form.type === 'container' ? form.contractorId : null,
+    laserId: form.type === driverTransportTypes.cut_parts ? form.laserId : null,
+    contractorId: form.type === driverTransportTypes.container ? form.contractorId : null,
     scheduleDays: form.isCronTrigger ? form.scheduleDays : [],
     scheduleTimes: form.isCronTrigger
       ? [...new Set(form.scheduleTimes.filter(Boolean))].sort()
@@ -235,7 +236,7 @@ function submit(): void {
         /></label>
       </div>
       <div class="driver-form-grid">
-        <label v-if="form.type === 'cut_parts'"
+        <label v-if="form.type === driverTransportTypes.cut_parts"
           ><span>Laser</span
           ><Select
             :model-value="form.laserId"
@@ -250,20 +251,20 @@ function submit(): void {
             @update:model-value="changeLaser"
         /></label>
         <label
-          ><span>{{ form.type === 'cut_parts' ? 'Dział (opcjonalnie)' : 'Dział' }}</span
+          ><span>{{ form.type === driverTransportTypes.cut_parts ? 'Dział (opcjonalnie)' : 'Dział' }}</span
           ><Select
             v-model="form.departmentId"
             :options="departments"
             option-label="name"
             option-value="id"
             filter
-            :show-clear="form.type === 'cut_parts'"
-            :placeholder="form.type === 'cut_parts' ? 'Wszystkie działy' : 'Wybierz dział'"
+            :show-clear="form.type === driverTransportTypes.cut_parts"
+            :placeholder="form.type === driverTransportTypes.cut_parts ? 'Wszystkie działy' : 'Wybierz dział'"
             :loading="optionsLoading"
             :disabled="saving"
             fluid
         /></label>
-        <label v-if="form.type === 'container'"
+        <label v-if="form.type === driverTransportTypes.container"
           ><span>Kontrahent (opcjonalnie)</span
           ><Select
             v-model="form.contractorId"
@@ -285,7 +286,7 @@ function submit(): void {
         :locations="locations"
         :loading="optionsLoading"
         :disabled="saving"
-        :pickup-disabled="form.type === 'cut_parts'"
+        :pickup-disabled="form.type === driverTransportTypes.cut_parts"
       />
       <section v-if="form.isCronTrigger" class="driver-schedule">
         <label

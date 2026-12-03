@@ -4,8 +4,8 @@ import { Activity, Pencil, Plus, Power, RefreshCw, Settings2, Zap } from '@lucid
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Select from 'primevue/select'
-import { machineTypeOptions } from '@/constants/machines/machines.const'
 
+import { machineTypeOptions, machineTypes } from '@/constants/machines/machines.const'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
@@ -101,7 +101,7 @@ const animatedInactiveMachinesCount = useAnimatedNumber(inactiveMachinesCount)
                   <span><Zap :size="16" /></span><strong>{{ machine.name }}</strong>
                 </div>
               </td>
-              <td>{{ machine.type === 'LASER' ? 'Laser' : 'Gilotyna' }}</td>
+              <td>{{ machine.type === machineTypes.LASER ? 'Laser' : 'Gilotyna' }}</td>
               <td class="machines-table__description">{{ machine.description || '—' }}</td>
               <td>{{ machine.productionSite?.name ?? 'Nieprzypisany' }}</td>
               <td>

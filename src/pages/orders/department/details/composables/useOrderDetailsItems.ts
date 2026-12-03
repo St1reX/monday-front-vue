@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, reactive, ref, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { machineTypes } from '@/constants/machines/machines.const'
 import { ApiError } from '@/api/errors'
 import type { ReadyForWarehouseErrorDetails } from '@/types/orders/responses/orders.response.types'
 import { ordersApiClient } from '@/api/orders/OrdersApiClient'
@@ -260,7 +261,7 @@ export function useOrderDetailsItems({
 
       dialogVisible.value = false
       showItemFieldChanged(getChangedItemFields(previousItem, manualDimensions), savedItem)
-      if (machines.value.some((machine) => machine.id === savedItem.laserId && machine.type === 'LASER')) {
+      if (machines.value.some((machine) => machine.id === savedItem.laserId && machine.type === machineTypes.LASER)) {
         transportPrompt.askAfterStatusChange(previousItem.status, savedItem.status)
       }
     } catch (error) {
@@ -286,7 +287,7 @@ export function useOrderDetailsItems({
       delayItemStatusSort(item)
       upsertItem(updatedItem)
       showItemFieldChanged('Status', item)
-      if (machines.value.some((machine) => machine.id === updatedItem.laserId && machine.type === 'LASER')) {
+      if (machines.value.some((machine) => machine.id === updatedItem.laserId && machine.type === machineTypes.LASER)) {
         transportPrompt.askAfterStatusChange(item.status, updatedItem.status)
       }
     } catch (error) {

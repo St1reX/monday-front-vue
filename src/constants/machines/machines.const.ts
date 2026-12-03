@@ -1,6 +1,7 @@
-import type { MachineType } from '@/types/machines/responses/machines.response.types'
+export const machineTypes = { LASER: 'LASER', GUILLOTINE: 'GUILLOTINE' } as const
+export type MachineType = (typeof machineTypes)[keyof typeof machineTypes]
 
 export const machineTypeOptions: Array<{ label: string; value: MachineType }> = [
-  { label: 'Laser', value: 'LASER' },
-  { label: 'Gilotyna', value: 'GUILLOTINE' },
+  { label: 'Laser', value: machineTypes.LASER },
+  { label: 'Gilotyna', value: machineTypes.GUILLOTINE },
 ]

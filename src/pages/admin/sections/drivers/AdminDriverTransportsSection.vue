@@ -7,12 +7,15 @@ import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
+
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
 import {
   driverTransportSourceOptions,
   driverTransportTypeLabels,
+  driverTransportTypes,
+  driverTransportSources,
 } from '@/constants/drivers/drivers.const'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { formatWeight } from '@/utils/formatting/numberUtils'
@@ -183,7 +186,7 @@ async function refreshPanel(): Promise<void> {
             <template #body="{ data }"
               ><strong>{{
                 data.creator?.username ??
-                (data.source === 'automatic' ? 'Automat' : 'Usunięty użytkownik')
+                (data.source === driverTransportSources.automatic ? 'Automat' : 'Usunięty użytkownik')
               }}</strong></template
             >
           </Column>
@@ -218,7 +221,7 @@ async function refreshPanel(): Promise<void> {
               }}
               <div class="driver-secondary">
                 {{
-                  data.type === 'custom'
+                  data.type === driverTransportTypes.custom
                     ? 'Ładunek opisowy'
                     : `${data.pallets.length} palet / skrzyń · ${data.orderItems.length} pozycji zamówień · ${data.shortages.length} braków`
                 }}

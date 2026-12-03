@@ -1,6 +1,9 @@
+import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+
+import { machineTypes } from '@/constants/machines/machines.const'
+import { driverTransportTypes } from '@/constants/drivers/drivers.const'
 import type { Machine } from '@/types/machines/responses/machines.response.types'
 import { machinesApiClient } from '@/api/machines/MachinesApiClient'
-import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useSocketEvent } from '@/composables/socket/useSocketEvent'
 import { driverTransportSocketEvents } from '@/pages/transports/sockets/driverTransportSocketEvents'
@@ -24,7 +27,7 @@ type FormProps = {
 
 export function useManualTransportForm(props: Readonly<FormProps>) {
   const form = reactive({
-    type: 'custom' as DriverTransportType,
+    type: driverTransportTypes.custom as DriverTransportType,
     palletIds: [] as number[],
     laserId: null as number | null,
     departmentId: null as number | null,
@@ -65,7 +68,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     }),
   )
   const cargo = computed(() =>
-    form.type === 'container' ? selectedPallets.value : loadedCargo.value,
+    form.type === driverTransportTypes.container ? selectedPallets.value : loadedCargo.value,
   )
   const laserOptions = computed(() =>
     lasers.value.map((laser) => ({
@@ -74,10 +77,10 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     })),
   )
   const cargoQuery = computed<DriverTransportCargoQuery | null>(() => {
-    if (form.type === 'cut_parts' && form.laserId !== null)
-      return { type: 'cut_parts', laserId: form.laserId }
-    if (form.type === 'finished_shortages' && form.departmentId !== null)
-      return { type: 'finished_shortages', departmentId: form.departmentId }
+    if (form.type === driverTransportTypes.cut_parts && form.laserId !== null)
+      return { type: driverTransportTypes.cut_parts, laserId: form.laserId }
+    if (form.type === driverTransportTypes.finished_shortages && form.departmentId !== null)
+      return { type: driverTransportTypes.finished_shortages, departmentId: form.departmentId }
     return null
   })
   const queryKey = computed(() => JSON.stringify(cargoQuery.value))
@@ -107,7 +110,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       form.departmentId === null ||
       departments.value.some((department) => department.id === form.departmentId)
     const validLaser =
-      form.type !== 'cut_parts' ||
+      form.type !== driverTransportTypes.cut_parts ||
       lasers.value.some(
         (laser) =>
           laser.id === form.laserId && laser.productionSiteId === form.pickupProductionSiteId,
@@ -125,9 +128,9 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       validLaser &&
       form.notes.trim().length <= 5000 &&
       (form.weightKg === null || (Number.isFinite(form.weightKg) && form.weightKg >= 0)) &&
-      (form.type === 'custom'
+      (form.type === driverTransportTypes.custom
         ? Boolean(form.notes.trim())
-        : form.type === 'container'
+        : form.type === driverTransportTypes.container
           ? form.palletIds.length > 0 && selectedPallets.value.length === form.palletIds.length
           : Boolean(cargoQuery.value) &&
             !cargoLoading.value &&
@@ -144,15 +147,15 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     optionsError.value = ''
     try {
       const [loadedOrders, loadedLasers, loadedDepartments, loadedLocations] = await Promise.all([
-        form.type === 'container' ? driversApiClient.getCargoOrders() : Promise.resolve([]),
-        machinesApiClient.getMachines({ type: 'LASER', active: true }),
+        form.type === driverTransportTypes.container ? driversApiClient.getCargoOrders() : Promise.resolve([]),
+        machinesApiClient.getMachines({ type: machineTypes.LASER, active: true }),
         driversApiClient.getCargoDepartments(),
         driversApiClient.getTransportLocations(),
       ])
       if (request !== optionsRequest || !props.visible) return
       const previousPallets = selectedPallets.value
       orders.value = loadedOrders
-      if (form.type === 'container') {
+      if (form.type === driverTransportTypes.container) {
         const remainingIds = form.palletIds.filter((id) => availablePallets.value.has(id))
         form.palletIds = remainingIds
         if (JSON.stringify(previousPallets) !== JSON.stringify(selectedPallets.value))
@@ -217,17 +220,17 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
   }
 
   function buildInput(): ManualDriverTransportInput {
-    const selectedCargo = form.type === 'custom' ? [] : cargo.value
+    const selectedCargo = form.type === driverTransportTypes.custom ? [] : cargo.value
     return {
       type: form.type,
       departmentId:
-        form.type === 'cut_parts' || form.type === 'container' ? null : form.departmentId,
+        form.type === driverTransportTypes.cut_parts || form.type === driverTransportTypes.container ? null : form.departmentId,
       pickupWarehouseId: form.pickupWarehouseId,
       pickupProductionSiteId: form.pickupProductionSiteId,
       deliveryWarehouseId: form.deliveryWarehouseId,
       deliveryProductionSiteId: form.deliveryProductionSiteId,
       notes: form.notes.trim() || null,
-      weightKg: form.type === 'container' ? null : form.weightKg,
+      weightKg: form.type === driverTransportTypes.container ? null : form.weightKg,
       palletIds: selectedCargo.filter((item) => item.kind === 'pallet').map((item) => item.id),
       orderItemIds: selectedCargo
         .filter((item) => item.kind === 'order_item')
@@ -247,7 +250,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
       form.laserId = null
       form.departmentId = null
       form.weightKg = null
-      if (form.type === 'cut_parts') {
+      if (form.type === driverTransportTypes.cut_parts) {
         form.pickupWarehouseId = null
         form.pickupProductionSiteId = null
       }
@@ -255,7 +258,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
     { flush: 'sync' },
   )
   watch([() => form.laserId, lasers], ([id]) => {
-    if (form.type !== 'cut_parts') return
+    if (form.type !== driverTransportTypes.cut_parts) return
     form.pickupWarehouseId = null
     form.pickupProductionSiteId =
       lasers.value.find((laser) => laser.id === id)?.productionSiteId ?? null
@@ -274,7 +277,7 @@ export function useManualTransportForm(props: Readonly<FormProps>) {
         return
       }
       Object.assign(form, {
-        type: props.initialType ?? 'custom',
+        type: props.initialType ?? driverTransportTypes.custom,
         palletIds: [],
         laserId: null,
         departmentId: null,

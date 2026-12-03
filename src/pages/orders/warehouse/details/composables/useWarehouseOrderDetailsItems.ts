@@ -1,7 +1,7 @@
 import { computed, reactive, type Ref } from 'vue'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
-import { warehouseItemStatusCodes, warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
+import { warehouseOrderStatusCodes } from '@/constants/warehouse/warehouseWorkflow.const'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {

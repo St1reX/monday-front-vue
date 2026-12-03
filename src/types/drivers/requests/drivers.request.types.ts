@@ -1,3 +1,4 @@
+import type { driverTransportTypes } from '@/constants/drivers/drivers.const'
 import type { DriverTransportSource, DriverTransportType } from '../drivers.types'
 
 export type DriverTransportStatusInput = {
@@ -26,9 +27,9 @@ export type ManualDriverTransportInput = DriverRouteInput & {
   weightKg: number | null
 }
 export type DriverTransportCargoQuery =
-  | { type: 'container'; orderIds: string }
-  | { type: 'cut_parts'; laserId: number }
-  | { type: 'finished_shortages'; departmentId: number }
+  | { type: typeof driverTransportTypes.container; orderIds: string }
+  | { type: typeof driverTransportTypes.cut_parts; laserId: number }
+  | { type: typeof driverTransportTypes.finished_shortages; departmentId: number }
 export type DriverTriggerInput = DriverRouteInput & {
   type?: DriverTransportType
   isCronTrigger?: boolean

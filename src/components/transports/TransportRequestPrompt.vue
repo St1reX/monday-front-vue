@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { Truck } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+
+import { driverTransportTypes } from '@/constants/drivers/drivers.const'
 import { useTransportPrompt } from '@/components/transports/composables/useTransportPrompt'
 
 const { visible, dismiss, snooze } = useTransportPrompt()
@@ -14,7 +16,7 @@ watch(() => route.fullPath, dismiss)
 onScopeDispose(dismiss)
 
 async function requestTransport(): Promise<void> {
-  await router.push({ name: 'transports', query: { create: 'true', type: 'cut_parts' } })
+  await router.push({ name: 'transports', query: { create: 'true', type: driverTransportTypes.cut_parts } })
   dismiss()
 }
 </script>

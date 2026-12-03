@@ -1,3 +1,5 @@
+import type { PrintSize, PrintJobStatusCode } from '@/constants/print-jobs/printJobs.const'
+
 export type CreatePrintClientInput = {
   name?: string
   productionSiteId?: number
@@ -5,7 +7,7 @@ export type CreatePrintClientInput = {
 }
 
 export type UpdatePrintJobStatusInput = {
-  status: 'PENDING' | 'CLAIMED' | 'COMPLETED' | 'FAILED'
+  status: PrintJobStatusCode
 }
 
 export type PrintJobsQuery = {
@@ -18,7 +20,7 @@ export type CreatePrintJobInput = {
   printClientId: number
   quantity: number
   isColor: boolean
-  printSize: 'small' | 'medium' | 'large'
+  printSize: PrintSize
   skuCode?: string
   productName?: string
   file?: File | null

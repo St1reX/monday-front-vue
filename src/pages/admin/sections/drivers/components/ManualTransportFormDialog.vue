@@ -6,11 +6,12 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
+
 import DriverRouteFields from '@/pages/transports/components/DriverRouteFields.vue'
 import DriverTransportPalletPicker from '@/components/transports/DriverTransportPalletPicker.vue'
 import DriverTransportCargoTable from '@/components/transports/DriverTransportCargoTable.vue'
 import { useManualTransportForm } from '@/components/transports/composables/useManualTransportForm'
-import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
+import { driverTransportTypeOptions, driverTransportTypes } from '@/constants/drivers/drivers.const'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
 
@@ -76,7 +77,7 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
             :disabled="saving"
             fluid
         /></label>
-        <label v-if="form.type === 'custom'"
+        <label v-if="form.type === driverTransportTypes.custom"
           ><span>Dział zlecający (opcjonalnie)</span>
           <Select
             v-model="form.departmentId"
@@ -91,7 +92,7 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
             fluid
           />
         </label>
-        <label v-else-if="form.type === 'cut_parts'"
+        <label v-else-if="form.type === driverTransportTypes.cut_parts"
           ><span>Laser źródłowy</span
           ><Select
             v-model="form.laserId"
@@ -104,7 +105,7 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
             :disabled="saving || optionsLoading"
             fluid
         /></label>
-        <label v-else-if="form.type === 'finished_shortages'"
+        <label v-else-if="form.type === driverTransportTypes.finished_shortages"
           ><span>Dział zlecający</span
           ><Select
             v-model="form.departmentId"
@@ -118,7 +119,7 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
             fluid
         /></label>
       </div>
-      <section v-if="form.type === 'container'" aria-label="Zamówienia, działy i palety">
+      <section v-if="form.type === driverTransportTypes.container" aria-label="Zamówienia, działy i palety">
         <DriverTransportPalletPicker
           v-model:pallet-ids="form.palletIds"
           :orders="orders"
@@ -126,7 +127,7 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
           :disabled="saving || optionsLoading"
         />
       </section>
-      <p v-if="form.type !== 'custom'" class="driver-form-help">
+      <p v-if="form.type !== driverTransportTypes.custom" class="driver-form-help">
         Zaznacz konkretne palety lub skrzynie. Dla formatek i gotowych braków zlecenie obejmie cały
         dostępny ładunek z wybranego lasera lub działu.
       </p>
@@ -138,9 +139,9 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
         :locations="locations"
         :loading="optionsLoading"
         :disabled="saving || optionsLoading"
-        :pickup-disabled="form.type === 'cut_parts'"
+        :pickup-disabled="form.type === driverTransportTypes.cut_parts"
       />
-      <section v-if="form.type !== 'custom'" class="driver-cargo-section">
+      <section v-if="form.type !== driverTransportTypes.custom" class="driver-cargo-section">
         <header>
           <div>
             <h3>Skład transportu</h3>
@@ -164,13 +165,13 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
           >Dostępność zmieniła się. Sprawdź skład przed zapisaniem.</Message
         >
         <DriverTransportCargoTable
-          v-if="cargoQuery || (form.type === 'container' && cargo.length > 0)"
+          v-if="cargoQuery || (form.type === driverTransportTypes.container && cargo.length > 0)"
           :cargo="cargo"
           :loading="cargoLoading"
         />
         <p v-else class="driver-secondary">
           {{
-            form.type === 'container'
+            form.type === driverTransportTypes.container
               ? 'Zaznacz palety lub skrzynie na liście powyżej.'
               : 'Wybierz zakres ładunku, aby zobaczyć skład transportu.'
           }}
@@ -179,19 +180,19 @@ const palletCount = computed(() => cargo.value.filter((item) => item.kind === 'p
       <div class="driver-form-grid">
         <label
           ><span>{{
-            form.type === 'custom' ? 'Opis ładunku (wymagany)' : 'Uwagi dla kierowcy (opcjonalnie)'
+            form.type === driverTransportTypes.custom ? 'Opis ładunku (wymagany)' : 'Uwagi dla kierowcy (opcjonalnie)'
           }}</span>
           <Textarea
             v-model="form.notes"
             rows="3"
             auto-resize
-            :required="form.type === 'custom'"
+            :required="form.type === driverTransportTypes.custom"
             :maxlength="5000"
             :disabled="saving"
             fluid
           />
         </label>
-        <label v-if="form.type !== 'container'"
+        <label v-if="form.type !== driverTransportTypes.container"
           ><span>Waga (kg, opcjonalnie)</span>
           <InputNumber
             v-model="form.weightKg"

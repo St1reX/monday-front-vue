@@ -1,5 +1,6 @@
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
 import { ApiError } from '@/api/errors'
 import { driversApiClient } from '@/api/drivers/DriversApiClient'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
@@ -7,7 +8,12 @@ import { useDriverTransportsSocket } from '../sockets/useDriverTransportsSocket'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { driversAccess } from '@/constants/access'
-import { driverTransportTypeOptions } from '@/constants/drivers/drivers.const'
+import {
+  driverTransportTypeOptions,
+  driverTransportTypes,
+  driverTransportStatusCodes,
+  driverTransportSources,
+} from '@/constants/drivers/drivers.const'
 import type { DriverTransportType } from '@/types/drivers/drivers.types'
 import type { ManualDriverTransportInput } from '@/types/drivers/requests/drivers.request.types'
 import type {
@@ -36,7 +42,7 @@ export function useTransportsPage() {
   const isSaving = ref(false)
   const loadError = ref('')
   const saveError = ref('')
-  const initialType = ref<DriverTransportType>('cut_parts')
+  const initialType = ref<DriverTransportType>(driverTransportTypes.cut_parts)
   const detailsVisible = ref(false)
   const selectedTransport = ref<DriverTransport | null>(null)
   const detailsId = ref<number | null>(null)
@@ -60,7 +66,7 @@ export function useTransportsPage() {
     return [...groups.values()]
   })
   const waitingCount = computed(
-    () => transports.value.filter((item) => item.status.code === 'pending').length,
+    () => transports.value.filter((item) => item.status.code === driverTransportStatusCodes.pending).length,
   )
   async function loadTransports(): Promise<void> {
     const request = ++listRequest
@@ -128,8 +134,8 @@ export function useTransportsPage() {
   function canCancelTransport(transport: ActiveDriverTransport): boolean {
     return (
       canCreate.value &&
-      transport.source === 'manual' &&
-      ['pending', 'accepted'].includes(transport.status.code)
+      transport.source === driverTransportSources.manual &&
+      [driverTransportStatusCodes.pending, driverTransportStatusCodes.accepted].some((status) => status === transport.status.code)
     )
   }
 
@@ -159,7 +165,7 @@ export function useTransportsPage() {
   function openCreateDialog(): void {
     if (!canCreate.value) return
     saveError.value = ''
-    initialType.value = 'cut_parts'
+    initialType.value = driverTransportTypes.cut_parts
     createDialogVisible.value = true
   }
 

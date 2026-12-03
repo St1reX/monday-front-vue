@@ -1,6 +1,7 @@
 import { computed, nextTick, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { machineTypes } from '@/constants/machines/machines.const'
 import { departmentsApiClient } from '@/api/departments/DepartmentsApiClient'
 import { ApiError } from '@/api/errors'
 import { machinesApiClient } from '@/api/machines/MachinesApiClient'
@@ -133,7 +134,7 @@ export function useShortagesPage() {
       const [departmentList, statusList, laserList, productList, assigneeList] = await Promise.all([
         departmentsApiClient.getDepartments(true),
         shortagesApiClient.getStatuses(),
-        machinesApiClient.getMachines({ type: 'LASER' }),
+        machinesApiClient.getMachines({ type: machineTypes.LASER }),
         productsApiClient.getProducts(),
         productsApiClient.getAssignees(),
       ])

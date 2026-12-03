@@ -3,11 +3,16 @@ import { Clock, MapPin, Plus, RefreshCw, Truck, Eye } from '@lucide/vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
+
 import AppPageHeader from '@/components/layout/AppPageHeader.vue'
 import AppStatistics from '@/components/layout/AppStatistics.vue'
 import TransportFormDialog from './components/TransportFormDialog.vue'
 import TransportDetailsDialog from './components/TransportDetailsDialog.vue'
-import { driverTransportTypeLabels } from '@/constants/drivers/drivers.const'
+import {
+  driverTransportTypeLabels,
+  driverTransportTypes,
+  driverTransportSources,
+} from '@/constants/drivers/drivers.const'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
 import { useTransportsPage } from './composables/useTransportsPage'
@@ -119,7 +124,7 @@ const {
                 <Tag :value="item.status.label" :style="getStatusStyle(item.status)" />
               </header>
               <p v-if="item.notes">{{ item.notes }}</p>
-              <div v-if="item.type !== 'custom'" class="transport-item__cargo">
+              <div v-if="item.type !== driverTransportTypes.custom" class="transport-item__cargo">
                 <span v-if="item.palletCount">Palety / skrzynie: {{ item.palletCount }}</span>
                 <span v-if="item.orderItemCount">Pozycje zamówień: {{ item.orderItemCount }}</span>
                 <span v-if="item.shortageCount">Braki: {{ item.shortageCount }}</span>
@@ -129,7 +134,7 @@ const {
                   >Utworzono przez:
                   <strong>{{
                     item.creator?.username ??
-                    (item.source === 'automatic' ? 'Automat' : 'Usunięty użytkownik')
+                    (item.source === driverTransportSources.automatic ? 'Automat' : 'Usunięty użytkownik')
                   }}</strong></span
                 >
                 <time :datetime="item.createdAt">{{ formatDateTime(item.createdAt) }}</time>

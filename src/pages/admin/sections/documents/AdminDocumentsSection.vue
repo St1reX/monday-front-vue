@@ -18,6 +18,13 @@ import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 
+import {
+  pwpStates,
+  pwpStateLabels,
+  pwpStateSeverities,
+  pwpKindLabels,
+  type PwpState,
+} from '@/constants/documents/pwp.const'
 import { documentsApiClient } from '@/api/documents/DocumentsApiClient'
 import { accessLevels } from '@/constants/accessLevels'
 import { modules } from '@/constants/modules'
@@ -25,7 +32,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import type { PwpDocument, PwpState } from '@/types/documents/responses/pwp.response.types'
+import type { PwpDocument } from '@/types/documents/responses/pwp.response.types'
 import { formatDateTime } from '@/utils/date/formatDate'
 
 const authStore = useAuthStore()
@@ -45,38 +52,26 @@ let detailsRequest = 0
 
 const inProgressCount = computed(
   () =>
-    documents.value.filter(({ state }) => ['Queued', 'Validating', 'CreatingPwp'].includes(state))
-      .length,
+    documents.value.filter(
+      ({ state }) =>
+        state === pwpStates.Queued ||
+        state === pwpStates.Validating ||
+        state === pwpStates.CreatingPwp,
+    ).length,
 )
 const completedCount = computed(
-  () => documents.value.filter(({ state }) => state === 'Completed').length,
+  () => documents.value.filter(({ state }) => state === pwpStates.Completed).length,
 )
 const attentionCount = computed(
   () =>
-    documents.value.filter(({ state }) => ['Failed', 'NeedsReconciliation'].includes(state)).length,
+    documents.value.filter(
+      ({ state }) => state === pwpStates.Failed || state === pwpStates.NeedsReconciliation,
+    ).length,
 )
 const animatedTotal = useAnimatedNumber(total)
 const animatedInProgressCount = useAnimatedNumber(inProgressCount)
 const animatedCompletedCount = useAnimatedNumber(completedCount)
 const animatedAttentionCount = useAnimatedNumber(attentionCount)
-
-const stateLabels: Record<PwpState, string> = {
-  Queued: 'W kolejce',
-  Validating: 'Weryfikacja',
-  CreatingPwp: 'Tworzenie PWP',
-  Completed: 'Zakończono',
-  Failed: 'Błąd',
-  NeedsReconciliation: 'Wymaga uzgodnienia',
-}
-const stateSeverities = {
-  Queued: 'secondary',
-  Validating: 'info',
-  CreatingPwp: 'info',
-  Completed: 'success',
-  Failed: 'danger',
-  NeedsReconciliation: 'warn',
-} as const
-const kindLabels = { add: 'Dodanie do stanu', set: 'Ustawienie stanu docelowego' }
 
 async function loadDocuments(): Promise<void> {
   if (loading.value || !canReadPwp.value) return
@@ -238,13 +233,13 @@ async function openDetails(operationId: string): Promise<void> {
         <Column field="id" header="ID" />
         <Column field="operationId" header="Identyfikator operacji" />
         <Column header="Typ operacji">
-          <template #body="{ data }">{{ kindLabels[data.kind as PwpDocument['kind']] }}</template>
+          <template #body="{ data }">{{ pwpKindLabels[data.kind as PwpDocument['kind']] }}</template>
         </Column>
         <Column header="Status">
           <template #body="{ data }"
             ><Tag
-              :value="stateLabels[data.state as PwpState]"
-              :severity="stateSeverities[data.state as PwpState]"
+              :value="pwpStateLabels[data.state as PwpState]"
+              :severity="pwpStateSeverities[data.state as PwpState]"
           /></template>
         </Column>
         <Column header="Utworzono">
@@ -290,8 +285,8 @@ async function openDetails(operationId: string): Promise<void> {
             <dt>Status</dt>
             <dd>
               <Tag
-                :value="stateLabels[selectedDocument.state]"
-                :severity="stateSeverities[selectedDocument.state]"
+                :value="pwpStateLabels[selectedDocument.state]"
+                :severity="pwpStateSeverities[selectedDocument.state]"
               />
             </dd>
           </div>
@@ -301,7 +296,7 @@ async function openDetails(operationId: string): Promise<void> {
           </div>
           <div class="document-details__wide">
             <dt>Typ operacji</dt>
-            <dd>{{ kindLabels[selectedDocument.kind] }}</dd>
+            <dd>{{ pwpKindLabels[selectedDocument.kind] }}</dd>
           </div>
           <div>
             <dt>Utworzono</dt>

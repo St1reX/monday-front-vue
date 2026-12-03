@@ -5,6 +5,7 @@ import Select from 'primevue/select'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
+
 import { formatDateTime } from '@/utils/date/formatDate'
 import { formatWeight } from '@/utils/formatting/numberUtils'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
@@ -13,6 +14,7 @@ import { driverTransportCargoRows } from '@/components/transports/utils/driverTr
 import {
   driverTransportSourceOptions,
   driverTransportTypeLabels,
+  driverTransportStatusCodes,
 } from '@/constants/drivers/drivers.const'
 import type {
   DriverTransport,
@@ -51,7 +53,7 @@ watch(
   { immediate: true },
 )
 const requiresDriver = computed(() =>
-  ['accepted', 'picked_up', 'delivered'].includes(editedStatus.value),
+  [driverTransportStatusCodes.accepted, driverTransportStatusCodes.pickedUp, driverTransportStatusCodes.delivered].some((status) => status === editedStatus.value),
 )
 const canSaveStatus = computed(
   () =>

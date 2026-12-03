@@ -1,4 +1,5 @@
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
+import type { PrintSize, PrintSourceKind } from '@/constants/print-jobs/printJobs.const'
 
 export type { PrintSourceKind }
 
@@ -44,7 +45,7 @@ export type PrintJob = {
   productName: string | null
   quantity: number | null
   isColor: boolean
-  printSize: string
+  printSize: PrintSize
   filePath: string | null
   status: StatusResponse
   claimedAt: string | null
@@ -64,4 +65,3 @@ export type PrintJobsPage = {
     completedToday: number
   }
 }
-import type { PrintSourceKind } from '@/constants/print-jobs/printJobs.const'

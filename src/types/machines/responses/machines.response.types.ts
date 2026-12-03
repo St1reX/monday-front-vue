@@ -1,6 +1,7 @@
 import type { LocationResponse } from '@/types/locations/responses/locations.response.types'
+import type { MachineType } from '@/constants/machines/machines.const'
 
-export type MachineType = 'LASER' | 'GUILLOTINE'
+export type { MachineType } from '@/constants/machines/machines.const'
 
 export type Machine = {
   type: MachineType

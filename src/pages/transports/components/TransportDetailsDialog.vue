@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
+
 import DriverTransportCargoTable from '@/components/transports/DriverTransportCargoTable.vue'
 import { driverTransportCargoRows } from '@/components/transports/utils/driverTransportCargoRows'
-import { driverTransportTypeLabels } from '@/constants/drivers/drivers.const'
+import { driverTransportTypeLabels, driverTransportTypes } from '@/constants/drivers/drivers.const'
 import { formatDateTime } from '@/utils/date/formatDate'
 import { getStatusStyle } from '@/utils/styles/statusUtils'
 import type { DriverTransport } from '@/types/drivers/responses/drivers.response.types'
@@ -63,7 +64,7 @@ const cargo = computed(() => (props.transport ? driverTransportCargoRows(props.t
           </div>
         </dl>
         <section v-if="transport.notes">
-          <h3>{{ transport.type === 'custom' ? 'Opis ładunku' : 'Uwagi dla kierowcy' }}</h3>
+          <h3>{{ transport.type === driverTransportTypes.custom ? 'Opis ładunku' : 'Uwagi dla kierowcy' }}</h3>
           <p>{{ transport.notes }}</p>
         </section>
         <section v-if="cargo.length">

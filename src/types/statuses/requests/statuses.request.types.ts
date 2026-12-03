@@ -1,4 +1,6 @@
-export type EditableStatusScope = 'shortage' | 'department_item'
+import type { EditableStatusScope } from '@/constants/statuses/statuses.const'
+
+export type { EditableStatusScope } from '@/constants/statuses/statuses.const'
 
 export type StatusBusinessRolesInput = {
   isCutStatus: boolean

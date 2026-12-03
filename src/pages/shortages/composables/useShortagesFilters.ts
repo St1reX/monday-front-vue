@@ -86,7 +86,7 @@ export function useShortagesFilters({
   )
   const cutQuantity = computed(() =>
     activeShortages.value
-      .filter((shortage) => shortage.cutAt || shortage.status.code === 'CUT')
+      .filter((shortage) => shortage.cutAt || shortage.status.isCutStatus)
       .reduce((sum, shortage) => sum + shortage.quantity, 0),
   )
   const shortagesWithoutLaser = computed(
