@@ -36,6 +36,7 @@ import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.respo
 import { getAcronym } from '@/utils/formatting/stringUtils'
 import { getStatusColor } from '@/utils/styles/statusUtils'
 import WarehouseOrderImportDialog from './components/WarehouseOrderImportDialog.vue'
+import WarehouseOrderMergeDialog from './components/WarehouseOrderMergeDialog.vue'
 import { useWarehouseOrderProgress } from './composables/useWarehouseOrderProgress'
 import { useWarehouseOrdersPage } from './composables/useWarehouseOrdersPage'
 import { useWarehouseOrderSocket } from '../sockets/useWarehouseOrderSocket'
@@ -76,6 +77,7 @@ const sortDirection = ref<'asc' | 'desc'>('asc')
 const router = useRouter()
 const { canAccess } = useRequireAccess()
 const canWriteWarehouse = computed(() => canAccess(warehouseAccess.write))
+const canManageWarehouse = computed(() => canAccess(warehouseAccess.manage))
 const { logisticsProgress, orderProgress, progressSegments } = useWarehouseOrderProgress()
 
 const overview = computed(() => {
@@ -167,6 +169,7 @@ function openDepartmentOrder(
     >
       <template #actions>
         <WarehouseOrderImportDialog v-if="canWriteWarehouse" @created="loadPageData" />
+        <WarehouseOrderMergeDialog v-if="canManageWarehouse" @merged="loadPageData" />
         <Button
           type="button"
           severity="secondary"

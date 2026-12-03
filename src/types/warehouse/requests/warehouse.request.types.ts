@@ -1,6 +1,10 @@
 import type { PalletType } from '@/constants/pallets/pallets.const'
 import type { WarehouseOrderType } from '@/constants/warehouse/warehouseWorkflow.const'
 
+export type MergeWarehouseOrdersRequest = {
+  sourceOrderId: number
+}
+
 export type WarehouseOrderImportMapping = {
   sheetIndex: number
   dataStartRow: number

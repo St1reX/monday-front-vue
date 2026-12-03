@@ -26,6 +26,7 @@ export type WarehouseLogisticsProgress = {
 export type WarehouseOrder = {
   id: number
   orderNumber: string
+  contractorId: number | null
   company: string | null
   orderType: WarehouseOrderType
   isSmallOrder: boolean

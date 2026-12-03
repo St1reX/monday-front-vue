@@ -18,6 +18,12 @@ export function installPrimeVue(app: App): void {
     locale: {
       pending: 'Do zapisu',
       completed: 'Zapisano',
+      emptyMessage: 'Brak dostępnych opcji',
+      emptyFilterMessage: 'Brak wyników wyszukiwania',
+      emptySearchMessage: 'Brak wyników wyszukiwania',
+      searchMessage: 'Liczba dostępnych wyników: {0}',
+      selectionMessage: 'Liczba wybranych elementów: {0}',
+      emptySelectionMessage: 'Nie wybrano żadnego elementu',
     },
     license: import.meta.env.VITE_PRIMEVUE_LICENSE_KEY ?? '',
   })

@@ -11,6 +11,7 @@ import type {
 import type { StatusResponse } from '@/types/statuses/responses/statuses.response.types'
 import type {
   WarehouseOrderImportRequest,
+  MergeWarehouseOrdersRequest,
   WarehouseOrderImportValidation,
   WarehouseOrderItemInput,
   WarehouseItemIdInput,
@@ -36,6 +37,13 @@ export class WarehouseApiClient extends ApiClient {
 
   getOrder(id: number): Promise<WarehouseOrder> {
     return this.get<WarehouseOrder>(`/warehouse/orders/${id}`)
+  }
+
+  mergeOrders(targetOrderId: number, input: MergeWarehouseOrdersRequest): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, MergeWarehouseOrdersRequest>(
+      `/warehouse/orders/${targetOrderId}/merge`,
+      input,
+    )
   }
 
   addItem(orderId: number, input: WarehouseOrderItemInput): Promise<WarehouseOrder> {
