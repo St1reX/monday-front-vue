@@ -23,6 +23,10 @@ export type WarehouseLogisticsProgress = {
   ready: number
 }
 
+export type WarehouseOrderMergeResponse = WarehouseOrder & {
+  filesError: string | null
+}
+
 export type WarehouseOrder = {
   id: number
   orderNumber: string

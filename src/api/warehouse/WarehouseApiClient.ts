@@ -2,6 +2,7 @@ import { ApiClient } from '@/api/ApiClient'
 import type { DownloadedFile } from '@/api/files/download'
 import type {
   WarehouseOrder,
+  WarehouseOrderMergeResponse,
   WarehouseOrderFilesUploadResponse,
   WarehouseOrderItem,
   WarehousePackage,
@@ -39,8 +40,8 @@ export class WarehouseApiClient extends ApiClient {
     return this.get<WarehouseOrder>(`/warehouse/orders/${id}`)
   }
 
-  mergeOrders(targetOrderId: number, input: MergeWarehouseOrdersRequest): Promise<WarehouseOrder> {
-    return this.post<WarehouseOrder, MergeWarehouseOrdersRequest>(
+  mergeOrders(targetOrderId: number, input: MergeWarehouseOrdersRequest): Promise<WarehouseOrderMergeResponse> {
+    return this.post<WarehouseOrderMergeResponse, MergeWarehouseOrdersRequest>(
       `/warehouse/orders/${targetOrderId}/merge`,
       input,
     )

@@ -170,7 +170,14 @@ async function merge(): Promise<void> {
       sourceOrderId: sourceOrderId.value,
     })
     visible.value = false
-    toast.success('Scalono zamówienia', `Pozycje znajdują się w zamówieniu ${order.orderNumber}.`)
+    if (order.filesError) {
+      toast.warning('Scalono zamówienia — problem z plikami', order.filesError)
+    } else {
+      toast.success(
+        'Scalono zamówienia',
+        `Pozycje i pliki znajdują się w zamówieniu ${order.orderNumber}.`,
+      )
+    }
     emit('merged')
   } catch (error) {
     errorMessage.value =
@@ -227,8 +234,8 @@ async function merge(): Promise<void> {
         dostępnego przed rozpoczęciem zbierania.
       </Message>
       <Message severity="info">
-        Na tym etapie zamówienie źródłowe nie może zawierać plików. System sprawdzi to przy
-        scalaniu.
+        Załączniki źródła zostaną przeniesione do zamówienia docelowego. Powstanie aktualny XLSX z
+        pełną listą pozycji. Błąd obsługi plików nie cofnie scalania zamówień.
       </Message>
       <Message v-if="errorMessage" severity="error">{{ errorMessage }}</Message>
       <p v-if="isPreviewLoading" role="status">Ładowanie podglądu…</p>
