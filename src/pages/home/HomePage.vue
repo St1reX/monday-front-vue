@@ -16,7 +16,8 @@ import {
   Truck,
   type LucideIcon,
 } from '@lucide/vue'
-import HomeWeatherTile from './HomeWeatherTile.vue'
+import HomeWeatherTile from './components/HomeWeatherTile.vue'
+import HomeOverview from './components/HomeOverview.vue'
 import {
   administrationAccess,
   announcementsAccess,
@@ -244,6 +245,8 @@ function getTileNavigationProps(tile: HomeTile & { isAvailable: boolean }) {
         </div>
       </div>
     </section>
+
+    <HomeOverview />
 
     <section class="home-page__workbench">
       <div class="home-page__section-head">
