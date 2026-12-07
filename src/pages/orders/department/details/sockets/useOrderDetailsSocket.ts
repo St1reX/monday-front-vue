@@ -108,6 +108,8 @@ export function useOrderDetailsSocket({
 
   function handleExternalRowsChange(itemId: number, actor: OrderSocketEvent['actor']): void {
     const isRefreshAlreadyScheduled = Boolean(refreshTimer)
+    // Wiersz pozostaje zablokowany do pobrania aktualnych danych, aby użytkownik
+    // nie wykonał kolejnej operacji na stanie sprzed zewnętrznej zmiany.
     lockItem(itemId)
     if (!isRefreshAlreadyScheduled) {
       showSocketRefreshToast({
@@ -125,6 +127,8 @@ export function useOrderDetailsSocket({
   }
 
   function scheduleRefresh(): void {
+    // Kolejne zdarzenia przesuwają wspólne odświeżenie. Zebrane blokady wierszy
+    // zdejmujemy dopiero po udanym pobraniu danych; przy błędzie przeładowujemy stronę.
     if (refreshTimer) {
       window.clearTimeout(refreshTimer)
     }

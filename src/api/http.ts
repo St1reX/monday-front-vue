@@ -22,6 +22,8 @@ function createHttpClient(baseURL: string): AxiosInstance {
   })
 
   http.interceptors.request.use((config) => {
+    // Ten sam identyfikator trafia do socketu, aby backend mógł pominąć autora
+    // zmiany przy rozsyłaniu zdarzenia i uniknąć ponownej obsługi własnej operacji.
     config.headers.set('X-Client-Id', socketClient.getClientId())
 
     return config
