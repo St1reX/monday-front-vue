@@ -2,6 +2,7 @@
 import {
   Boxes,
   CheckCircle2,
+  Download,
   FileArchive,
   ImageOff,
   Images,
@@ -382,6 +383,7 @@ function getProductFilesCount(product: {
           :class="{ 'is-danger': item.label === 'Usuń produkt' }"
         >
           <Pencil v-if="item.label === 'Edytuj produkt'" :size="15" />
+          <Download v-else-if="item.label === 'Pobierz pliki produktu'" :size="15" />
           <Trash2 v-else :size="15" />
           <span>{{ item.label }}</span>
         </a>
