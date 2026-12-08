@@ -307,9 +307,9 @@ function openDepartmentOrder(
                         })
                       }}
                     </div>
-                    <div v-if="order.noPallets || order.invertedPacking" class="warehouse-order-mode-badges">
-                      <span v-if="order.noPallets" class="warehouse-order-mode-badge" title="Zbieranie bez palet">
-                        <PackageX :size="13" /> Bez palet
+                    <div v-if="order.noContainers || order.invertedPacking" class="warehouse-order-mode-badges">
+                      <span v-if="order.noContainers" class="warehouse-order-mode-badge">
+                        <PackageX :size="13" /> {{ order.isSmallOrder ? 'Bez paczek' : 'Bez palet' }}
                       </span>
                       <span v-if="order.invertedPacking" class="warehouse-order-mode-badge" title="Tryb odwróconego zbierania">
                         <RotateCcw :size="13" /> Inwersja pakowania

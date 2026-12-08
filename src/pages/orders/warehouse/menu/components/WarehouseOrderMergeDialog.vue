@@ -58,7 +58,7 @@ const sourceOptions = computed(() => {
       order.id !== target.id &&
       order.contractorId === target.contractorId &&
       order.orderType === target.orderType &&
-      order.noPallets === target.noPallets &&
+      (order.noContainers ?? false) === (target.noContainers ?? false) &&
       order.invertedPacking === target.invertedPacking,
   )
 })
@@ -143,7 +143,7 @@ watch([targetOrderId, sourceOrderId, visible], async ([targetId, sourceId, isVis
       !isEligible(source) ||
       target.contractorId !== source.contractorId ||
       target.orderType !== source.orderType ||
-      target.noPallets !== source.noPallets ||
+      (target.noContainers ?? false) !== (source.noContainers ?? false) ||
       target.invertedPacking !== source.invertedPacking
     ) {
       errorMessage.value =

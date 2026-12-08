@@ -266,8 +266,6 @@ export function useWarehouseOrderImport() {
       ...(isInternalOrder.value ? {} : { contractorId: selectedContractorId.value! }),
       orderType: orderType.value,
       dateTo: toRequiredIsoDate(dateTo.value),
-      noPallets: false,
-      invertedPacking: false,
       mapping: isManualOrder.value
         ? {
             sheetIndex: 0,

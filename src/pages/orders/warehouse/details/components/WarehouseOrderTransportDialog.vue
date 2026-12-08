@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Plus, Trash2, Weight } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -27,9 +27,10 @@ const palletWeights = ref<TransportPallet[]>([])
 const packageWeights = ref<Array<{ packageId: number; packageName: string; manualWeightKg: number | null }>>([])
 const warehousePrintClients = ref<Array<{ id: number; name: string }>>([])
 const selectedPrintClientId = ref<number | null>(null)
+const usesVirtualPackage = computed(() => props.order?.isSmallOrder && props.order.noContainers)
 
 watch(visible, async (isVisible) => {
-  if (!isVisible || !props.order) return
+  if (!isVisible || !props.order || usesVirtualPackage.value) return
 
   if (props.order.isSmallOrder) {
     const [packages, clients] = await Promise.all([
@@ -46,7 +47,7 @@ watch(visible, async (isVisible) => {
     return
   }
 
-  if (props.order.noPallets) {
+  if (props.order.noContainers) {
     noPalletRows.value = [{ manualWeightKg: null }]
     return
   }
@@ -76,8 +77,22 @@ function isTransportPallet(pallet: TransportPallet | NewTransportPallet): pallet
 }
 
 function submit(): void {
-  if (!props.order) return
-  const pallets = props.order.noPallets ? noPalletRows.value : palletWeights.value
+  const order = props.order
+  if (!order) return
+  if (usesVirtualPackage.value) {
+    confirm.require({
+      header: 'Przygotować transport?',
+      message: 'Wszystkie pozycje zostaną przypisane do P01, a zamówienie przejdzie do oczekiwania na transport.',
+      acceptLabel: 'Przygotuj transport',
+      accept: async () => {
+        emit('updated', await warehouseApiClient.markReadyForTransport(order.id, []))
+        visible.value = false
+        toast.success('Zamówienie oczekuje na transport')
+      },
+    })
+    return
+  }
+  const pallets = order.noContainers ? noPalletRows.value : palletWeights.value
   if (props.order.isSmallOrder && (!packageWeights.value.length || packageWeights.value.some((warehousePackage) => !Number.isFinite(warehousePackage.manualWeightKg) || warehousePackage.manualWeightKg! <= 0))) {
     toast.warning('Uzupełnij dodatnie ręczne wagi wszystkich paczek przed przygotowaniem transportu.')
     return
@@ -120,11 +135,12 @@ function submit(): void {
       <header class="warehouse-order-transport-dialog__intro">
         <span><Weight :size="22" /></span>
         <div>
-          <strong>{{ order?.isSmallOrder ? 'Weryfikacja paczek' : 'Deklaracja wag palet' }}</strong>
-          <p>{{ order?.isSmallOrder ? 'Przed przekazaniem do transportu sprawdzimy paczki i etykiety.' : order?.noPallets ? 'Podaj wagi palet, które zostaną utworzone na potrzeby transportu.' : 'Podaj ręczną wagę każdej palety przypisanej do tego zamówienia.' }}</p>
+          <strong>{{ usesVirtualPackage ? 'Paczka P01' : order?.isSmallOrder ? 'Weryfikacja paczek' : 'Deklaracja wag palet' }}</strong>
+          <p v-if="usesVirtualPackage">Przygotowanie transportu przypisze wszystkie pozycje do P01.</p>
+          <p v-else>{{ order?.isSmallOrder ? 'Przed przekazaniem do transportu sprawdzimy paczki i etykiety.' : order?.noContainers ? 'Podaj wagi palet, które zostaną utworzone na potrzeby transportu.' : 'Podaj ręczną wagę każdej palety przypisanej do tego zamówienia.' }}</p>
         </div>
       </header>
-      <template v-if="order?.isSmallOrder">
+      <template v-if="order?.isSmallOrder && !usesVirtualPackage">
         <Message severity="info">Potwierdzenie zakończy paczki, wygeneruje brakujące etykiety i wyśle je do wybranego klienta druku.</Message>
         <label class="warehouse-order-transport-dialog__print-client"><span>Klient druku</span><Select v-model="selectedPrintClientId" :options="warehousePrintClients" option-label="name" option-value="id" placeholder="Wybierz klienta druku" filter fluid /></label>
         <Message v-if="!warehousePrintClients.length" severity="warn">Brak aktywnych klientów druku przypisanych do magazynu.</Message>
@@ -136,7 +152,7 @@ function submit(): void {
         </div>
         <Message v-else severity="warn">Dodaj co najmniej jedną paczkę przed przygotowaniem transportu.</Message>
       </template>
-      <template v-else-if="order?.noPallets">
+      <template v-else-if="!order?.isSmallOrder && order?.noContainers">
         <div class="warehouse-order-transport-dialog__list">
           <article v-for="(pallet, index) in noPalletRows" :key="index">
             <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>Paleta {{ index + 1 }}</strong><small>Paleta zostanie utworzona</small></div></div>
@@ -146,7 +162,7 @@ function submit(): void {
         </div>
         <Button class="warehouse-order-transport-dialog__add" label="Dodaj paletę" severity="secondary" outlined @click="addPallet"><Plus :size="17" /></Button>
       </template>
-      <template v-else>
+      <template v-else-if="!order?.isSmallOrder">
         <div v-if="palletWeights.length" class="warehouse-order-transport-dialog__list">
           <article v-for="(pallet, index) in palletWeights" :key="pallet.palletId">
             <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>{{ pallet.palletName }}</strong><small>Istniejąca paleta</small></div></div>

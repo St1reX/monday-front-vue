@@ -1,10 +1,11 @@
+import { getPalletConstructionWeight } from '@/constants/pallets/pallets.const'
 import type { Order, Pallet, PalletItem } from '@/types/orders/responses/orders.response.types'
 import { readCssColor } from '@/utils/styles/readCssColor'
 import { escapeHtml } from '@/utils/formatting/stringUtils'
 
 export function usePalletDocuments() {
-  function printPackingList(order: Order, pallet: Pallet): void {
-    openPrintDocument('Packing list', buildPackingListHtml(order, pallet))
+  function printPackingList(order: Order, pallet: Pallet, orderWeightKg: number): void {
+    openPrintDocument('Packing list', buildPackingListHtml(order, pallet, orderWeightKg))
   }
 
   function printPalletLabel(order: Order, pallet: Pallet): void {
@@ -52,7 +53,11 @@ function openPrintDocument(title: string, body: string): void {
   printWindow.print()
 }
 
-function buildPackingListHtml(order: Order, pallet: Pallet): string {
+function buildPackingListHtml(order: Order, pallet: Pallet, orderWeightKg: number): string {
+  const estimatedPalletWeightKg = pallet.summary.productsWeightKg
+    + getPalletConstructionWeight(pallet.type)
+    + (pallet.extraWeight ?? 0)
+
   return `
     <h1>Packing list</h1>
     <div class="meta">
@@ -60,6 +65,8 @@ function buildPackingListHtml(order: Order, pallet: Pallet): string {
       <div><span class="label">Paleta</span><span class="value">${escapeHtml(pallet.name)}</span></div>
       <div><span class="label">Pozycje</span><span class="value">${pallet.summary.itemCount}</span></div>
       <div><span class="label">Ilość</span><span class="value">${pallet.summary.quantity} szt.</span></div>
+      <div><span class="label">Przewidywana waga palety</span><span class="value">${estimatedPalletWeightKg.toFixed(2)} kg</span></div>
+      <div><span class="label">Przewidywana waga całego zamówienia</span><span class="value">${orderWeightKg.toFixed(2)} kg</span></div>
     </div>
     ${buildItemsTable(pallet.items)}
   `

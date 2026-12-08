@@ -3,11 +3,9 @@ import { ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
-import Message from 'primevue/message'
 
 import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
-import { warehouseOrderTypeLabel, warehouseOrderTypes } from '@/constants/warehouse/warehouseWorkflow.const'
 import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -15,26 +13,26 @@ const props = defineProps<{ order: WarehouseOrder | null }>()
 const emit = defineEmits<{ updated: [order: WarehouseOrder] }>()
 
 const toast = useAppToast()
-const noPallets = ref(false)
+const noContainers = ref(false)
 const invertedPacking = ref(false)
 
 watch(visible, (isVisible) => {
   if (!isVisible || !props.order) return
-  noPallets.value = props.order.noPallets
+  noContainers.value = props.order.noContainers ?? false
   invertedPacking.value = props.order.invertedPacking
 })
 
 function disableInvertedPackingWhenPalletsEnabled(): void {
-  if (!noPallets.value) invertedPacking.value = false
+  if (!noContainers.value) invertedPacking.value = false
 }
 
 async function startCollection(): Promise<void> {
-  if (!props.order) return
+  if (!props.order || props.order.noContainers !== null) return
 
   const updatedOrder = await warehouseApiClient.startCollection(props.order.id, {
     createSession: false,
-    noPallets: props.order.isSmallOrder ? false : noPallets.value,
-    invertedPacking: props.order.isSmallOrder ? false : invertedPacking.value,
+    noContainers: noContainers.value,
+    invertedPacking: invertedPacking.value,
   })
   emit('updated', updatedOrder)
   visible.value = false
@@ -46,20 +44,18 @@ async function startCollection(): Promise<void> {
   <Dialog v-model:visible="visible" modal header="Rozpocznij zbieranie" :draggable="false">
     <div class="warehouse-order-start-dialog">
       <p>Zamówienie przejdzie do aktywnego zbierania. Z panelu administratora nie tworzymy sesji pakowania.</p>
-      <template v-if="!order?.isSmallOrder">
-        <label class="warehouse-order-start-dialog__option" for="no-pallets">
-          <Checkbox v-model="noPallets" input-id="no-pallets" binary @update:model-value="disableInvertedPackingWhenPalletsEnabled" />
-          <span><strong>Tryb bez palet</strong><small>System utworzy techniczną paletę M01 i przypisze do niej zbierane pozycje.</small></span>
-        </label>
-        <label class="warehouse-order-start-dialog__option" :class="{ 'is-disabled': !noPallets }" for="inverted-packing">
-          <Checkbox v-model="invertedPacking" input-id="inverted-packing" binary :disabled="!noPallets" />
-          <span><strong>Inwersja pakowania</strong><small>Wszystkie pozycje od razu będą oznaczone jako zebrane i przypisane do M01.</small></span>
-        </label>
-      </template>
-      <Message v-else severity="info">
-        {{ warehouseOrderTypeLabel(warehouseOrderTypes.small) }} zamówienie używa paczek,
-        dlatego tryby paletowe nie są dostępne.
-      </Message>
+      <label class="warehouse-order-start-dialog__option" for="no-containers">
+        <Checkbox v-model="noContainers" input-id="no-containers" binary @update:model-value="disableInvertedPackingWhenPalletsEnabled" />
+        <span>
+          <strong>{{ order?.isSmallOrder ? 'Tryb bez paczek' : 'Tryb bez palet' }}</strong>
+          <small v-if="order?.isSmallOrder">System utworzy techniczną paczkę P01 i przypisze do niej zbierane pozycje.</small>
+          <small v-else>System utworzy techniczną paletę M01 i przypisze do niej zbierane pozycje.</small>
+        </span>
+      </label>
+      <label v-if="!order?.isSmallOrder" class="warehouse-order-start-dialog__option" :class="{ 'is-disabled': !noContainers }" for="inverted-packing">
+        <Checkbox v-model="invertedPacking" input-id="inverted-packing" binary :disabled="!noContainers" />
+        <span><strong>Inwersja pakowania</strong><small>Wszystkie pozycje od razu będą oznaczone jako zebrane i przypisane do M01.</small></span>
+      </label>
     </div>
     <template #footer>
       <Button label="Anuluj" severity="secondary" text @click="visible = false" />

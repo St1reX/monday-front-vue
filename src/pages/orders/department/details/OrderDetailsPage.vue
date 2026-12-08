@@ -654,14 +654,14 @@ async function copySku(skuCode: string): Promise<void> {
       title="Zamówienie zostanie przekazane do magazynu"
       confirm-label="Zgłoś do magazynu"
       :confirmation-label="
-        order?.sourceWarehouseOrderNoPallets
+        !canUsePallets || order?.sourceWarehouseOrderNoContainers
           ? 'Potwierdzam, że wszystkie pozycje są skończone.'
           : 'Potwierdzam, że wszystkie pozycje są skończone, przypisane do palet, a palety są zgłoszone do odbioru.'
       "
       :warnings="[
         'Po zatwierdzeniu zamówienie przejdzie w status wysłany na magazyn.',
         'Backend odrzuci zgłoszenie, jeśli jakakolwiek pozycja nie ma terminalnego statusu.',
-        ...(order?.sourceWarehouseOrderNoPallets
+        ...(!canUsePallets ? [] : order?.sourceWarehouseOrderNoContainers
           ? ['Brakujące przypisania zostaną automatycznie uzupełnione pierwszą paletą działu.']
           : [
               'Backend odrzuci zgłoszenie, jeśli produkt nie ma palety albo paleta nie jest zgłoszona do odbioru.',

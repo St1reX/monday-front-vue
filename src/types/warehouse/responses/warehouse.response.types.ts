@@ -40,7 +40,7 @@ export type WarehouseOrder = {
   packingStartedAt: string | null
   readyAt: string | null
   dateTo: string | null
-  noPallets: boolean
+  noContainers: boolean | null
   invertedPacking: boolean
   archivedAt: string | null
   publicShareToken: string

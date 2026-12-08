@@ -9,7 +9,7 @@ export type PublicWarehouseOrder = {
   orderType: WarehouseOrderType
   isSmallOrder: boolean
   isInternalOrder: boolean
-  noPallets: boolean
+  noContainers: boolean
   status: string
   statusLabel: string
   dateTo: string | null

@@ -269,8 +269,8 @@ function goToPacking(): void {
               >{{ order.isInternalOrder ? 'Zarchiwizowane' : 'Wysłane' }}
               <strong>{{ formatDateTime(order.archivedAt) }}</strong></span
             >
-            <span v-if="order.noPallets" class="warehouse-order-details-page__meta-badge is-mode"
-              >Bez palet</span
+            <span v-if="order.noContainers" class="warehouse-order-details-page__meta-badge is-mode"
+              >{{ order.isSmallOrder ? 'Bez paczek' : 'Bez palet' }}</span
             >
             <span
               v-if="order.invertedPacking"
@@ -278,11 +278,12 @@ function goToPacking(): void {
               >Inwersja pakowania</span
             >
           </div>
-          <div v-if="order.noPallets" class="warehouse-order-details-page__no-pallets">
+          <div v-if="order.noContainers" class="warehouse-order-details-page__no-pallets">
             <span><TriangleAlert :size="19" /></span>
             <div>
-              <strong>Zamówienie zbierane bez palet</strong>
-              <p>Pozycje będą przypisane do M01, a wagi kolejnych palet wpisywane ręcznie.</p>
+              <strong>{{ order.isSmallOrder ? 'Zamówienie zbierane bez paczek' : 'Zamówienie zbierane bez palet' }}</strong>
+              <p v-if="order.isSmallOrder">Przygotowanie transportu przypisze wszystkie pozycje do P01.</p>
+              <p v-else>Pozycje będą przypisane do M01, a wagi kolejnych palet wpisywane ręcznie.</p>
             </div>
           </div>
           <div class="warehouse-order-details-page__status-toolbar">

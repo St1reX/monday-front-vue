@@ -57,7 +57,7 @@ const statusOptions = computed<Array<{ label: string; value: ItemStatusCode }>>(
     { label: 'Gotowe na produkcji', value: warehouseItemStatusCodes.productionReady },
   ]
 })
-const requiresCarrier = computed(() => !props.order.isInternalOrder && !props.order.noPallets && [warehouseItemStatusCodes.collected, warehouseItemStatusCodes.productionReady].includes(selectedStatusCode.value as never))
+const requiresCarrier = computed(() => !props.order.isInternalOrder && !props.order.noContainers && [warehouseItemStatusCodes.collected, warehouseItemStatusCodes.productionReady].includes(selectedStatusCode.value as never))
 const carrierOptions = computed(() => props.order.isSmallOrder
   ? packages.value.map((warehousePackage) => ({ label: warehousePackage.name, value: warehousePackage.id }))
   : pallets.value.map((pallet) => ({ label: pallet.name, value: pallet.id })))
@@ -67,14 +67,18 @@ const selectedCarrierId = computed({
 })
 const effectMessage = computed(() => {
   if (!selectedStatusCode.value) return null
-  const carrierLabel = props.order.isInternalOrder ? 'bez przypisywania do nośnika' : props.order.noPallets ? 'na automatyczną paletę M01' : `do wybranego ${props.order.isSmallOrder ? 'paczki' : 'palety'}`
+  const carrierLabel = props.order.isInternalOrder ? 'bez przypisywania do nośnika' : props.order.noContainers ? (props.order.isSmallOrder ? 'do paczki P01' : 'na automatyczną paletę M01') : (props.order.isSmallOrder ? 'do wybranej paczki' : 'do wybranej palety')
   const transportWillBeReopened = props.order.status.code === warehouseOrderStatusCodes.waitingForTransport
     ? ' Zamówienie magazynowe wróci do etapu produkcji braków i będzie wymagało ponownego przygotowania transportu.' : ''
   switch (selectedStatusCode.value) {
     case warehouseItemStatusCodes.notCollected: return 'Pozycja zostanie dodana jako niezebrana. Nie będzie przypisana do nośnika ani przekazana do działu.'
     case warehouseItemStatusCodes.collected: return `Pozycja zostanie oznaczona jako zebrana i przypisana ${carrierLabel}.${transportWillBeReopened}`
     case warehouseItemStatusCodes.inProduction: return `Pozycja zostanie przekazana do realizacji w dziale ${selectedProductData.value?.department.name ?? ''}.${transportWillBeReopened}`
-    case warehouseItemStatusCodes.productionReady: return `Pozycja zostanie dodana jako gotowa na produkcji, przypisana ${carrierLabel} i dopięta do terminalnego zamówienia działowego.${transportWillBeReopened}`
+    case warehouseItemStatusCodes.productionReady:
+      if (props.order.isSmallOrder && props.order.noContainers) {
+        return `Pozycja zostanie dodana jako gotowa na produkcji. Przygotowanie transportu przypisze ją do P01.${transportWillBeReopened}`
+      }
+      return `Pozycja zostanie dodana jako gotowa na produkcji, przypisana ${carrierLabel} i dopięta do terminalnego zamówienia działowego.${transportWillBeReopened}`
   }
 })
 const canSave = computed(() => Boolean(selectedProductData.value && selectedStatusCode.value) && quantity.value > 0 && (!requiresCarrier.value || selectedCarrierId.value !== null))

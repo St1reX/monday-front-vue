@@ -17,14 +17,16 @@ export function useWarehouseOrderContainersData() {
   const order = ref<Awaited<ReturnType<typeof warehouseApiClient.getOrder>> | null>(null)
   const isInternalOrder = computed(() => order.value?.isInternalOrder ?? false)
   const isPackages = computed(() => order.value?.isSmallOrder ?? false)
+  const usesVirtualPackage = computed(() => isPackages.value && order.value?.noContainers)
   const canManageContainers = computed(() =>
-    canAccess(warehouseAccess.write) && !isInternalOrder.value && [
+    canAccess(warehouseAccess.write) && !isInternalOrder.value && !usesVirtualPackage.value && [
       warehouseOrderStatusCodes.collecting,
       warehouseOrderStatusCodes.inProductionShortages,
     ].includes(order.value?.status.code as never),
   )
   const containerManagementMessage = computed(() => {
     if (!order.value || canManageContainers.value) return null
+    if (usesVirtualPackage.value) return 'Zawartość paczki P01 jest uzupełniana przez system.'
 
     if ([warehouseOrderStatusCodes.new, warehouseOrderStatusCodes.readyForCollection]
       .includes(order.value.status.code as never)) {

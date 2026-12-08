@@ -46,7 +46,7 @@ export function useWarehouseOrderDetailsWorkflow(
 
   async function collectItem(item: WarehouseOrderItem, quantity?: number): Promise<void> {
     if (!order.value) return
-    if (order.value.isSmallOrder) {
+    if (order.value.isSmallOrder && !order.value.noContainers) {
       const packages = await warehouseApiClient.getPackages(order.value.id)
       if (!packages.length) {
         toast.warning('Utwórz paczkę przed zbieraniem pozycji. Przechodzę do zakładki paczek.')
@@ -59,7 +59,7 @@ export function useWarehouseOrderDetailsWorkflow(
       smallPackageSelectionVisible.value = true
       return
     }
-    if (!order.value.isSmallOrder && !order.value.noPallets) {
+    if (!order.value.isSmallOrder && !order.value.noContainers) {
       const pallets = await warehouseApiClient.getPallets(order.value.id)
       if (!pallets.length) {
         toast.warning('Utwórz paletę przed zbieraniem pozycji. Przechodzę do zakładki palet.')
@@ -96,7 +96,15 @@ export function useWarehouseOrderDetailsWorkflow(
 
   async function runOrderAction(): Promise<void> {
     if (!orderAction.value || !order.value) return
-    if (order.value.status.code === warehouseOrderStatusCodes.readyForCollection) { startCollectionVisible.value = true; return }
+    if (order.value.status.code === warehouseOrderStatusCodes.readyForCollection) {
+      if (order.value.noContainers !== null) {
+        setOrder(await orderAction.value.run())
+        toast.success('Zbieranie zostało rozpoczęte')
+      } else {
+        startCollectionVisible.value = true
+      }
+      return
+    }
     if (order.value.status.code === warehouseOrderStatusCodes.inProductionShortages) {
       if (!order.value.isInternalOrder) {
         transportDialogVisible.value = true

@@ -71,7 +71,9 @@ function openDocumentsDialog(pallet: Pallet): void {
 }
 
 function printSelectedPackingList(): void {
-  if (order.value && documentPallet.value) printPackingList(order.value, documentPallet.value)
+  if (order.value && documentPallet.value) {
+    printPackingList(order.value, documentPallet.value, summary.value.orderWeight)
+  }
 }
 
 function printSelectedPalletLabel(): void {

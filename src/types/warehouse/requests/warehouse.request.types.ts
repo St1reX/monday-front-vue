@@ -18,8 +18,8 @@ export type WarehouseOrderImportRequest = {
   contractorId?: number
   orderType: WarehouseOrderType
   dateTo: string
-  noPallets: boolean
-  invertedPacking: boolean
+  noContainers?: boolean | null
+  invertedPacking?: boolean
   mapping: WarehouseOrderImportMapping
 }
 
@@ -72,7 +72,7 @@ export type WarehousePalletAssignmentInput = {
 
 export type WarehouseStartCollectionInput = {
   createSession?: boolean
-  noPallets?: boolean
+  noContainers?: boolean
   invertedPacking?: boolean
 }
 

@@ -190,7 +190,7 @@ export class WarehouseApiClient extends ApiClient {
   ): Promise<WarehouseOrder> {
     return this.post<WarehouseOrder, WarehouseStartCollectionRequest>(
       `/warehouse/orders/${id}/start-collection`,
-      { createSession: input.createSession ?? true, noPallets: input.noPallets, invertedPacking: input.invertedPacking },
+      { createSession: input.createSession ?? true, noContainers: input.noContainers, invertedPacking: input.invertedPacking },
     )
   }
 
