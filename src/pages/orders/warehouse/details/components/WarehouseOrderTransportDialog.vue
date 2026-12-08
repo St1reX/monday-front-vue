@@ -11,7 +11,7 @@ import { warehouseApiClient } from '@/api/warehouse/WarehouseApiClient'
 import { useAppConfirm } from '@/composables/ui/feedback/useAppConfirm'
 import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import type { WarehouseTransportPalletInput } from '@/types/warehouse/requests/warehouse.request.types'
-import type { WarehouseOrder, WarehousePackage } from '@/types/warehouse/responses/warehouse.response.types'
+import type { WarehouseOrder } from '@/types/warehouse/responses/warehouse.response.types'
 
 type TransportPallet = { palletId: number; palletName: string; manualWeightKg: number | null }
 type NewTransportPallet = { manualWeightKg: number | null }
@@ -25,40 +25,61 @@ const toast = useAppToast()
 const noPalletRows = ref<NewTransportPallet[]>([])
 const palletWeights = ref<TransportPallet[]>([])
 const packageWeights = ref<Array<{ packageId: number; packageName: string; manualWeightKg: number | null }>>([])
+const packageCount = ref(0)
 const warehousePrintClients = ref<Array<{ id: number; name: string }>>([])
 const selectedPrintClientId = ref<number | null>(null)
 const usesVirtualPackage = computed(() => props.order?.isSmallOrder && props.order.noContainers)
+const loading = ref(false)
+const loadFailed = ref(false)
 
-watch(visible, async (isVisible) => {
-  if (!isVisible || !props.order || usesVirtualPackage.value) return
+watch([visible, () => props.order?.id], async ([isVisible], _previous, onCleanup) => {
+  const order = props.order
+  if (!isVisible || !order) return
 
-  if (props.order.isSmallOrder) {
-    const [packages, clients] = await Promise.all([
-      warehouseApiClient.getPackages(props.order.id),
-      warehouseApiClient.getPackagePrintClients(props.order.id),
-    ])
-    packageWeights.value = packages.map((warehousePackage: WarehousePackage) => ({
-      packageId: warehousePackage.id,
-      packageName: warehousePackage.name,
-      manualWeightKg: warehousePackage.manualWeightKg,
-    }))
-    warehousePrintClients.value = clients
-    selectedPrintClientId.value = null
-    return
-  }
-
-  if (props.order.noContainers) {
+  loading.value = false
+  loadFailed.value = false
+  if (usesVirtualPackage.value) return
+  if (!order.isSmallOrder && order.noContainers) {
     noPalletRows.value = [{ manualWeightKg: null }]
     return
   }
 
-  if (!props.order.isSmallOrder) {
-    const pallets = await warehouseApiClient.getPallets(props.order.id)
-    palletWeights.value = pallets.map((pallet) => ({
-      palletId: pallet.id,
-      palletName: pallet.name,
-      manualWeightKg: pallet.manualWeightKg,
-    }))
+  let cancelled = false
+  onCleanup(() => { cancelled = true })
+  loading.value = true
+  try {
+    if (order.isSmallOrder) {
+      const packages = await warehouseApiClient.getPackages(order.id)
+      if (cancelled) return
+
+      const packagesToPrepare = packages.filter((warehousePackage) => !warehousePackage.ready)
+      const clients = packagesToPrepare.length
+        ? await warehouseApiClient.getPackagePrintClients(order.id)
+        : []
+      if (cancelled) return
+
+      packageCount.value = packages.length
+      packageWeights.value = packagesToPrepare.map((warehousePackage) => ({
+        packageId: warehousePackage.id,
+        packageName: warehousePackage.name,
+        manualWeightKg: warehousePackage.manualWeightKg,
+      }))
+      warehousePrintClients.value = clients
+      selectedPrintClientId.value = null
+    } else {
+      const pallets = await warehouseApiClient.getPallets(order.id)
+      if (cancelled) return
+
+      palletWeights.value = pallets.map((pallet) => ({
+        palletId: pallet.id,
+        palletName: pallet.name,
+        manualWeightKg: pallet.manualWeightKg,
+      }))
+    }
+  } catch {
+    if (!cancelled) loadFailed.value = true
+  } finally {
+    if (!cancelled) loading.value = false
   }
 })
 
@@ -78,50 +99,45 @@ function isTransportPallet(pallet: TransportPallet | NewTransportPallet): pallet
 
 function submit(): void {
   const order = props.order
-  if (!order) return
-  if (usesVirtualPackage.value) {
-    confirm.require({
-      header: 'Przygotować transport?',
-      message: 'Wszystkie pozycje zostaną przypisane do P01, a zamówienie przejdzie do oczekiwania na transport.',
-      acceptLabel: 'Przygotuj transport',
-      accept: async () => {
-        emit('updated', await warehouseApiClient.markReadyForTransport(order.id, []))
-        visible.value = false
-        toast.success('Zamówienie oczekuje na transport')
-      },
-    })
+  if (!order || loading.value || loadFailed.value) return
+
+  const packages = order.isSmallOrder && !usesVirtualPackage.value ? packageWeights.value : []
+  const pallets = order.isSmallOrder ? [] : order.noContainers ? noPalletRows.value : palletWeights.value
+  if (order.isSmallOrder && !usesVirtualPackage.value && !packageCount.value) return
+  if (packages.some(({ manualWeightKg }) => manualWeightKg === null || !Number.isFinite(manualWeightKg) || manualWeightKg <= 0)) {
+    toast.warning('Uzupełnij dodatnie ręczne wagi paczek wymagających przygotowania.')
     return
   }
-  const pallets = order.noContainers ? noPalletRows.value : palletWeights.value
-  if (props.order.isSmallOrder && (!packageWeights.value.length || packageWeights.value.some((warehousePackage) => !Number.isFinite(warehousePackage.manualWeightKg) || warehousePackage.manualWeightKg! <= 0))) {
-    toast.warning('Uzupełnij dodatnie ręczne wagi wszystkich paczek przed przygotowaniem transportu.')
-    return
-  }
-  if (props.order.isSmallOrder && !selectedPrintClientId.value) {
+  const printClientId = packages.length ? selectedPrintClientId.value : undefined
+  if (printClientId === null) {
     toast.warning('Wybierz klienta druku dla etykiet paczek.')
     return
   }
-  if (!props.order.isSmallOrder && (!pallets.length || pallets.some((pallet) => !Number.isFinite(pallet.manualWeightKg)))) {
+  if (!order.isSmallOrder && (!pallets.length || pallets.some((pallet) => !Number.isFinite(pallet.manualWeightKg)))) {
     toast.warning('Uzupełnij ręczne wagi wszystkich palet przed przygotowaniem transportu.')
     return
   }
 
+  const transportPallets: WarehouseTransportPalletInput[] = pallets.map((pallet) => isTransportPallet(pallet)
+    ? { palletId: pallet.palletId, manualWeightKg: pallet.manualWeightKg! }
+    : { manualWeightKg: pallet.manualWeightKg! })
+  const transportPackages = packages.map(({ packageId, manualWeightKg }) => ({ packageId, manualWeightKg: manualWeightKg! }))
+
+  let message = 'Zamówienie przejdzie do oczekiwania na transport.'
+  if (usesVirtualPackage.value) {
+    message = 'Wszystkie pozycje zostaną przypisane do P01, a zamówienie przejdzie do oczekiwania na transport.'
+  } else if (packages.length) {
+    message = 'System przygotuje pozostałe paczki, wygeneruje brakujące etykiety i przełączy zamówienie do transportu.'
+  } else if (!order.isSmallOrder) {
+    message = 'System zapisze ręczne wagi palet i przełączy zamówienie do transportu.'
+  }
+
   confirm.require({
     header: 'Przygotować transport?',
-    message: props.order.isSmallOrder
-      ? 'System zakończy paczki, wygeneruje brakujące etykiety i przełączy zamówienie do transportu.'
-      : 'System zapisze ręczne wagi palet i przełączy zamówienie do transportu.',
+    message,
     acceptLabel: 'Przygotuj transport',
     accept: async () => {
-      const transportPallets: WarehouseTransportPalletInput[] = props.order!.isSmallOrder
-        ? []
-        : pallets.map((pallet) => isTransportPallet(pallet)
-        ? { palletId: pallet.palletId, manualWeightKg: pallet.manualWeightKg! }
-          : { manualWeightKg: pallet.manualWeightKg! })
-      const transportPackages = props.order!.isSmallOrder
-        ? packageWeights.value.map((warehousePackage) => ({ packageId: warehousePackage.packageId, manualWeightKg: warehousePackage.manualWeightKg! }))
-        : []
-      emit('updated', await warehouseApiClient.markReadyForTransport(props.order!.id, transportPallets, transportPackages, selectedPrintClientId.value ?? undefined))
+      emit('updated', await warehouseApiClient.markReadyForTransport(order.id, transportPallets, transportPackages, printClientId))
       visible.value = false
       toast.success('Zamówienie oczekuje na transport')
     },
@@ -140,17 +156,21 @@ function submit(): void {
           <p v-else>{{ order?.isSmallOrder ? 'Przed przekazaniem do transportu sprawdzimy paczki i etykiety.' : order?.noContainers ? 'Podaj wagi palet, które zostaną utworzone na potrzeby transportu.' : 'Podaj ręczną wagę każdej palety przypisanej do tego zamówienia.' }}</p>
         </div>
       </header>
-      <template v-if="order?.isSmallOrder && !usesVirtualPackage">
-        <Message severity="info">Potwierdzenie zakończy paczki, wygeneruje brakujące etykiety i wyśle je do wybranego klienta druku.</Message>
-        <label class="warehouse-order-transport-dialog__print-client"><span>Klient druku</span><Select v-model="selectedPrintClientId" :options="warehousePrintClients" option-label="name" option-value="id" placeholder="Wybierz klienta druku" filter fluid /></label>
-        <Message v-if="!warehousePrintClients.length" severity="warn">Brak aktywnych klientów druku przypisanych do magazynu.</Message>
-        <div v-if="packageWeights.length" class="warehouse-order-transport-dialog__list">
-          <article v-for="(warehousePackage, index) in packageWeights" :key="warehousePackage.packageId">
-            <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>{{ warehousePackage.packageName }}</strong><small>Paczka zamówienia</small></div></div>
-            <label><span>Waga ręczna</span><InputNumber v-model="warehousePackage.manualWeightKg" :min="0.01" :max-fraction-digits="2" suffix=" kg" placeholder="np. 2,50" /></label>
-          </article>
-        </div>
-        <Message v-else severity="warn">Dodaj co najmniej jedną paczkę przed przygotowaniem transportu.</Message>
+      <Message v-if="loading" severity="info">Pobieranie danych zamówienia…</Message>
+      <Message v-else-if="loadFailed" severity="error">Nie udało się pobrać danych transportu. Otwórz okno ponownie.</Message>
+      <template v-else-if="order?.isSmallOrder && !usesVirtualPackage">
+        <Message v-if="!packageCount" severity="warn">Dodaj co najmniej jedną paczkę przed przygotowaniem transportu.</Message>
+        <Message v-else-if="!packageWeights.length" severity="success">Wszystkie paczki są gotowe do transportu.</Message>
+        <template v-else>
+          <label class="warehouse-order-transport-dialog__print-client"><span>Klient druku</span><Select v-model="selectedPrintClientId" :options="warehousePrintClients" option-label="name" option-value="id" placeholder="Wybierz klienta druku" filter fluid /></label>
+          <Message v-if="!warehousePrintClients.length" severity="warn">Brak aktywnych klientów druku przypisanych do magazynu.</Message>
+          <div class="warehouse-order-transport-dialog__list">
+            <article v-for="(warehousePackage, index) in packageWeights" :key="warehousePackage.packageId">
+              <div class="warehouse-order-transport-dialog__pallet"><span>{{ index + 1 }}</span><div><strong>{{ warehousePackage.packageName }}</strong><small>Paczka zamówienia</small></div></div>
+              <label><span>Waga ręczna</span><InputNumber v-model="warehousePackage.manualWeightKg" :min="0.01" :max-fraction-digits="2" suffix=" kg" placeholder="np. 2,50" /></label>
+            </article>
+          </div>
+        </template>
       </template>
       <template v-else-if="!order?.isSmallOrder && order?.noContainers">
         <div class="warehouse-order-transport-dialog__list">
@@ -172,7 +192,10 @@ function submit(): void {
         <Message v-else severity="warn">Dodaj paletę do zamówienia przed przygotowaniem transportu.</Message>
       </template>
     </div>
-    <template #footer><Button label="Anuluj" severity="secondary" text @click="visible = false" /><Button label="Przygotuj transport" @click="submit" /></template>
+    <template #footer>
+      <Button label="Anuluj" severity="secondary" text @click="visible = false" />
+      <Button label="Przygotuj transport" :disabled="loading || loadFailed || (order?.isSmallOrder && !usesVirtualPackage && !packageCount)" @click="submit" />
+    </template>
   </Dialog>
 </template>
 
