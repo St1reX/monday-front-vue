@@ -27,6 +27,10 @@ export type WarehouseOrderMergeResponse = WarehouseOrder & {
   filesError: string | null
 }
 
+export type FinishWarehouseCollectionResponse = WarehouseOrder & {
+  pwpError?: string
+}
+
 export type WarehouseOrder = {
   id: number
   orderNumber: string
