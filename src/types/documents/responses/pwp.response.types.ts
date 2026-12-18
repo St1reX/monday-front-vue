@@ -13,6 +13,7 @@ export type PwpDocument = {
 export type PwpPageResponse = {
   items: (PwpDocument & { departmentSlugs: string[] })[]
   total: number
+  stats: { inProgress: number; completed: number; needsAttention: number }
   page: number
   pageSize: number
 }

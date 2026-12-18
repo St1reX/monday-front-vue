@@ -1,7 +1,6 @@
 import { ApiClient } from '@/api/ApiClient'
 import type { DownloadedFile } from '@/api/files/download'
 import type {
-  FinishWarehouseCollectionResponse,
   WarehouseOrder,
   WarehouseOrderMergeResponse,
   WarehouseOrderFilesUploadResponse,
@@ -195,8 +194,8 @@ export class WarehouseApiClient extends ApiClient {
     )
   }
 
-  finishCollection(id: number, force = false): Promise<FinishWarehouseCollectionResponse> {
-    return this.post<FinishWarehouseCollectionResponse, { force: boolean }>(`/warehouse/orders/${id}/finish-collection${force ? '/force' : ''}`, { force })
+  finishCollection(id: number, force = false): Promise<WarehouseOrder> {
+    return this.post<WarehouseOrder, { force: boolean }>(`/warehouse/orders/${id}/finish-collection${force ? '/force' : ''}`, { force })
   }
 
   markReadyForTransport(

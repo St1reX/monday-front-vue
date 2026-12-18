@@ -19,7 +19,6 @@ import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 
 import {
-  pwpStates,
   pwpStateLabels,
   pwpStateSeverities,
   pwpKindLabels,
@@ -33,7 +32,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import AdminSectionHeader from '@/pages/admin/sections/shared/AdminSectionHeader.vue'
 import AdminMetricCard from '@/pages/admin/sections/shared/AdminMetricCard.vue'
 import { useAnimatedNumber } from '@/composables/ui/useAnimatedNumber'
-import type { PwpDocument, PwpDocumentDetails } from '@/types/documents/responses/pwp.response.types'
+import type { PwpDocument, PwpDocumentDetails, PwpPageResponse } from '@/types/documents/responses/pwp.response.types'
 import { formatDateTime } from '@/utils/date/formatDate'
 
 const authStore = useAuthStore()
@@ -43,6 +42,7 @@ const documents = ref<PwpDocument[]>([])
 const page = ref(1)
 const pageSize = ref(25)
 const total = ref(0)
+const stats = ref<PwpPageResponse['stats'] | null>(null)
 const loading = ref(false)
 const loadError = ref('')
 const detailsVisible = ref(false)
@@ -51,28 +51,10 @@ const detailsLoading = ref(false)
 const detailsError = ref('')
 let detailsRequest = 0
 
-const inProgressCount = computed(
-  () =>
-    documents.value.filter(
-      ({ state }) =>
-        state === pwpStates.Queued ||
-        state === pwpStates.Validating ||
-        state === pwpStates.CreatingPwp,
-    ).length,
-)
-const completedCount = computed(
-  () => documents.value.filter(({ state }) => state === pwpStates.Completed).length,
-)
-const attentionCount = computed(
-  () =>
-    documents.value.filter(
-      ({ state }) => state === pwpStates.Failed || state === pwpStates.NeedsReconciliation,
-    ).length,
-)
 const animatedTotal = useAnimatedNumber(total)
-const animatedInProgressCount = useAnimatedNumber(inProgressCount)
-const animatedCompletedCount = useAnimatedNumber(completedCount)
-const animatedAttentionCount = useAnimatedNumber(attentionCount)
+const animatedInProgressCount = useAnimatedNumber(computed(() => stats.value?.inProgress ?? 0))
+const animatedCompletedCount = useAnimatedNumber(computed(() => stats.value?.completed ?? 0))
+const animatedAttentionCount = useAnimatedNumber(computed(() => stats.value?.needsAttention ?? 0))
 
 async function loadDocuments(): Promise<void> {
   if (loading.value || !canReadPwp.value) return
@@ -85,6 +67,7 @@ async function loadDocuments(): Promise<void> {
     })
     documents.value = result.items
     total.value = result.total
+    stats.value = result.stats
   } catch (error) {
     documents.value = []
     loadError.value = error instanceof Error ? error.message : 'Nie udało się pobrać PWP.'
@@ -161,30 +144,24 @@ async function openDetails(operationId: string): Promise<void> {
         </div>
       </template>
       <template v-if="showPwp && !loadError" #metrics>
-        <div class="documents-summary" :aria-busy="loading">
-          <section class="admin-metrics documents-metrics" aria-label="Podsumowanie PWP">
-            <AdminMetricCard class="admin-metrics__accent" :index="0">
-              <FileText :size="19" /><span>Wszystkie PWP</span>
-              <strong>{{ loading ? '—' : animatedTotal }}</strong>
-            </AdminMetricCard>
-            <AdminMetricCard :index="1">
-              <Clock :size="19" /><span>W toku</span>
-              <strong>{{ loading ? '—' : animatedInProgressCount }}</strong>
-            </AdminMetricCard>
-            <AdminMetricCard :index="2">
-              <CheckCircle2 :size="19" /><span>Zakończone</span>
-              <strong>{{ loading ? '—' : animatedCompletedCount }}</strong>
-            </AdminMetricCard>
-            <AdminMetricCard :index="3">
-              <CircleAlert :size="19" /><span>Wymagają uwagi</span>
-              <strong>{{ loading ? '—' : animatedAttentionCount }}</strong>
-            </AdminMetricCard>
-          </section>
-          <p>
-            Wszystkie PWP: łączna liczba dostępnych dokumentów. Liczniki statusów dotyczą bieżącej
-            strony tabeli.
-          </p>
-        </div>
+        <section class="admin-metrics documents-metrics" aria-label="Podsumowanie PWP" :aria-busy="loading">
+          <AdminMetricCard class="admin-metrics__accent" :index="0">
+            <FileText :size="19" /><span>Wszystkie PWP</span>
+            <strong>{{ stats ? animatedTotal : '—' }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="1">
+            <Clock :size="19" /><span>W toku</span>
+            <strong>{{ stats ? animatedInProgressCount : '—' }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="2">
+            <CheckCircle2 :size="19" /><span>Zakończone</span>
+            <strong>{{ stats ? animatedCompletedCount : '—' }}</strong>
+          </AdminMetricCard>
+          <AdminMetricCard :index="3">
+            <CircleAlert :size="19" /><span>Wymagają uwagi</span>
+            <strong>{{ stats ? animatedAttentionCount : '—' }}</strong>
+          </AdminMetricCard>
+        </section>
       </template>
     </AdminSectionHeader>
 
@@ -344,11 +321,6 @@ async function openDetails(operationId: string): Promise<void> {
 
 .documents-metrics {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.documents-summary > p {
-  margin: 10px 0 0;
-  color: var(--app-text-muted);
-  font-size: 0.78rem;
 }
 .documents-admin {
   min-height: 100vh;
