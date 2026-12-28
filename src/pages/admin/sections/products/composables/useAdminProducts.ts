@@ -21,7 +21,6 @@ export function useAdminProducts() {
     deleteDxfFile: data.deleteDxfFile,
     deleteManufacturingFile: data.deleteManufacturingFile,
     deleteProduct: data.deleteProduct,
-    deleteProductImage: data.deleteProductImage,
     getProduct: data.getProduct,
     loadProducts: data.loadProducts,
     selectProduct: data.selectProduct,

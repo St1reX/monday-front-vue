@@ -6,8 +6,9 @@ Axios and Socket.IO. It connects to `../monday-back-ts`. The older application i
 
 ## Requirements and setup
 
-Use a Node.js version matching `package.json`: `^22.18.0 || >=24.12.0`.
-Install dependencies with `npm install`, then create a local `.env`:
+Use Node.js 24 LTS (24.15.0 or later within 24.x) and run `npm ci`.
+See the [Node 24 release notes and deployment guide](../monday-back-ts/docs/NODE24.md).
+Create a local `.env` with these settings.
 
 ```dotenv
 VITE_ENVIRONMENT=development

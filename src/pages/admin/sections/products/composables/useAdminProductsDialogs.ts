@@ -15,7 +15,6 @@ type UseAdminProductsDialogsOptions = {
   updateProduct: (productId: number, payload: ProductPatchRequest) => Promise<Product>
   getProduct: (productId: number) => Promise<Product>
   deleteProduct: (productId: number) => Promise<void>
-  deleteProductImage: (productId: number) => Promise<Product>
   setProductImage: (productId: number, file: File) => Promise<Product>
   addDxfFile: (productId: number, file: File) => Promise<void>
   setProductionElementDxfFile: (productId: number, elementId: number, file: File) => Promise<void>
@@ -31,7 +30,6 @@ export function useAdminProductsDialogs({
   updateProduct,
   getProduct,
   deleteProduct,
-  deleteProductImage,
   setProductImage,
   addDxfFile,
   setProductionElementDxfFile,
@@ -101,35 +99,6 @@ export function useAdminProductsDialogs({
         await deleteProduct(product.id)
         toast.success('Produkt usunięty', product.model)
         await loadProducts()
-      },
-    })
-  }
-
-  function removeProductImage(): void {
-    if (!editedProduct.value || isManagingAsset.value) {
-      return
-    }
-
-    const product = editedProduct.value
-
-    confirm.require({
-      header: 'Usunąć zdjęcie?',
-      message: `Czy na pewno chcesz usunąć zdjęcie produktu „${product.model}”?`,
-      acceptLabel: 'Usuń',
-      accept: async () => {
-        if (!editedProduct.value || isManagingAsset.value) {
-          return
-        }
-
-        isManagingAsset.value = true
-
-        try {
-          await deleteProductImage(product.id)
-          const refreshedProduct = await refreshEditedProduct(product.id)
-          toast.success('Zdjęcie usunięte', refreshedProduct.model)
-        } finally {
-          isManagingAsset.value = false
-        }
       },
     })
   }
@@ -264,7 +233,6 @@ export function useAdminProductsDialogs({
     openEditDialog,
     removeDxfFile,
     removeManufacturingFile,
-    removeProductImage,
     saveProduct,
     stepperDialogVisible,
     stepperMode,

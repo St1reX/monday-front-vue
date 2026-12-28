@@ -60,7 +60,6 @@ const {
   selectedProduct,
   removeDxfFile,
   removeManufacturingFile,
-  removeProductImage,
   saveProduct,
   stepperDialogVisible,
   stepperMode,

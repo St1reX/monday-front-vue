@@ -15,9 +15,4 @@ export const shortagesAccess = {
       [modules.shortages]: accessLevels.write,
     },
   },
-  editProductAssignments: {
-    modules: {
-      [modules.products]: accessLevels.write,
-    },
-  },
 } as const satisfies Record<string, AccessRequirement>

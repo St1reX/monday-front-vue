@@ -90,10 +90,6 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
     await productsApiClient.deleteProduct(productId)
   }
 
-  async function deleteProductImage(productId: number): Promise<Product> {
-    return productsApiClient.deleteProductImage(productId)
-  }
-
   async function setProductImage(productId: number, file: File): Promise<Product> {
     return productsApiClient.setProductImage(productId, file)
   }
@@ -167,7 +163,6 @@ export function useAdminProductsData({ search, departmentId }: UseAdminProductsD
     deleteProduct,
     deleteDxfFile,
     deleteManufacturingFile,
-    deleteProductImage,
     departments,
     getProduct,
     isLoading,

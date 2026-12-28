@@ -27,11 +27,6 @@ export function useShortagesAccess({ departments, departmentSlug }: UseShortages
   )
   const canUseDepartment = computed(() => Boolean(currentDepartment.value))
   const canEditShortages = computed(() => canAccess(shortagesAccess.edit))
-  const canEditProductAssignments = computed(
-    () =>
-      canAccess(shortagesAccess.editProductAssignments) &&
-      canAccessDepartment(departmentSlug.value),
-  )
 
   function canAccessDepartment(departmentSlugValue: string | null | undefined): boolean {
     if (!departmentSlugValue || !authStore.user) return false

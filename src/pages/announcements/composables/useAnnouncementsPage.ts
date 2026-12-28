@@ -7,7 +7,6 @@ import { useAppToast } from '@/composables/ui/feedback/useAppToast'
 import { useLoadSpinner } from '@/composables/ui/useLoadSpinner'
 import { useRequireAccess } from '@/composables/auth/useRequireAccess'
 import { announcementsAccess } from '@/constants/access'
-import { useAuthStore } from '@/stores/auth.store'
 import {
   announcementCommentSchema,
   announcementFormSchema,
@@ -27,7 +26,6 @@ import {
 } from '../utils/announcementUtils'
 
 export function useAnnouncementsPage() {
-  const authStore = useAuthStore()
   const { canAccess } = useRequireAccess()
   const toast = useAppToast()
   const appConfirm = useAppConfirm()
