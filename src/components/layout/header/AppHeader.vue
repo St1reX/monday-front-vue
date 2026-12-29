@@ -8,6 +8,7 @@ import {
   Boxes,
   ClipboardList,
   CircleHelp,
+  DraftingCompass,
   LayoutDashboard,
   Layers3,
   LogOut,
@@ -29,6 +30,7 @@ import { useToast } from 'primevue/usetoast'
 import { notificationSocketEvents } from '@/sockets/notifications/notificationsSocketEvents.const'
 import {
   driversAccess,
+  dxfLibraryAccess,
   materialsAccess,
   ordersAccess,
   shortagesAccess,
@@ -101,6 +103,13 @@ const navigationItems = computed<NavigationItem[]>(() => [
     icon: Layers3,
     to: '/materialy',
     access: materialsAccess.page,
+  },
+  {
+    key: 'dxf-library',
+    label: 'DXF',
+    icon: DraftingCompass,
+    to: '/biblioteka-dxf',
+    access: dxfLibraryAccess.page,
   },
   {
     key: 'archive',
@@ -693,7 +702,7 @@ function logoutFromNavigationDrawer(): void {
   flex: 0 0 auto;
   justify-content: center;
   min-width: 36px;
-  padding: 0 11px;
+  padding: 0 7px;
   border: 1px solid transparent;
   border-radius: var(--app-radius-sm);
   background: transparent;

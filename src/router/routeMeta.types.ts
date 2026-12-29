@@ -10,6 +10,7 @@ export type AppNavigationKey =
   | 'orders'
   | 'shortages'
   | 'materials'
+  | 'dxf-library'
   | 'schedule'
   | 'archive'
   | 'announcements'

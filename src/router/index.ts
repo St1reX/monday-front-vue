@@ -11,6 +11,7 @@ import { todoListRoutes } from './routes/todoList.routes'
 import { ordersRoutes } from './routes/orders.routes'
 import { adminRoutes } from './routes/admin.routes'
 import { materialsRoutes } from './routes/materials.routes'
+import { dxfLibraryRoutes } from './routes/dxfLibrary.routes'
 import { transportsRoutes } from './routes/transports.routes'
 import { errorRoutes } from './routes/errors.routes'
 
@@ -31,6 +32,7 @@ const router = createRouter({
     ...ordersRoutes,
     ...adminRoutes,
     ...materialsRoutes,
+    ...dxfLibraryRoutes,
     ...transportsRoutes,
     ...errorRoutes,
   ],
