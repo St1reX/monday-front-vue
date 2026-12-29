@@ -106,7 +106,8 @@ async function loadLibrary() {
   loadFailed.value = false
   try {
     entries.value = await dxfLibraryApiClient.getLibrary()
-    if (first.value >= contents.value.files.length) first.value = 0
+    const lastIndex = Math.max(0, contents.value.files.length - 1)
+    first.value = Math.min(first.value, Math.floor(lastIndex / rows.value) * rows.value)
   } catch {
     loadFailed.value = true
   } finally {
@@ -216,7 +217,7 @@ onMounted(loadLibrary)
             @page="changePage"
           />
         </div>
-        <DxfFileGrid :files="pageFiles" :show-path="!!filter" />
+        <DxfFileGrid :files="pageFiles" :show-path="!!filter" @refresh="loadLibrary" />
         <Paginator
           v-if="contents.files.length > rows"
           class="dxf-library__pagination"
@@ -316,7 +317,9 @@ h2 span,
   gap: 10px;
 }
 .dxf-library__folders span {
+  flex-shrink: 0;
   margin-left: auto;
+  white-space: nowrap;
 }
 .dxf-library__folders svg {
   flex: none;

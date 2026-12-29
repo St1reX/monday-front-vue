@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
-import { Download, Expand, Minus, Plus } from '@lucide/vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { Download, Expand, Link2, Minus, Plus } from '@lucide/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 
+import { useRequireAccess } from '@/composables/auth/useRequireAccess'
+import { dxfLibraryAccess } from '@/constants/access'
 import type { DxfLibraryFile } from '@/types/dxf-library/responses/dxfLibrary.response.types'
 import { useDxfPreviews } from '../composables/useDxfPreviews'
+import DxfAssignmentDialog from './DxfAssignmentDialog.vue'
 import DxfPreview from './DxfPreview.vue'
 
 const props = defineProps<{ files: DxfLibraryFile[]; showPath: boolean }>()
+const emit = defineEmits<{ refresh: [] }>()
+const { canAccess } = useRequireAccess()
+const canAssign = computed(() => canAccess(dxfLibraryAccess.assign))
 const { drawings, download } = useDxfPreviews(() => props.files)
 const selected = ref<DxfLibraryFile | null>(null)
+const assignmentFile = ref<DxfLibraryFile | null>(null)
 const zoom = ref(1)
 const viewport = useTemplateRef('viewport')
 
@@ -18,6 +25,7 @@ watch(
   () => props.files,
   () => {
     selected.value = null
+    assignmentFile.value = null
   },
 )
 
@@ -44,29 +52,40 @@ async function changeZoom(value: number) {
 </script>
 
 <template>
-  <div class="dxf-files">
+  <div class="dxf-files" :class="{ 'dxf-files--assignable': canAssign }">
     <article v-for="file in files" :key="file.path" class="dxf-file">
       <button type="button" class="dxf-file__open" :title="file.path" @click="openPreview(file)">
         <DxfPreview class="dxf-file__drawing" :drawing="drawings.get(file.path)" />
         <span class="dxf-file__name">{{ file.name }}</span>
         <span v-if="showPath" class="dxf-file__path">{{ folderName(file) }}</span>
       </button>
-      <Button
-        class="dxf-file__download"
-        severity="secondary"
-        text
-        rounded
-        :aria-label="'Pobierz ' + file.name"
-        title="Pobierz DXF"
-        @click="download(file)"
-      >
-        <Download :size="17" />
-      </Button>
+      <div class="dxf-file__actions">
+        <Button
+          v-if="canAssign"
+          text
+          rounded
+          :aria-label="'Przypisz do produktu ' + file.name"
+          title="Przypisz do produktu"
+          @click="assignmentFile = file"
+        >
+          <Link2 :size="18" />
+        </Button>
+        <Button
+          severity="secondary"
+          text
+          rounded
+          :aria-label="'Pobierz ' + file.name"
+          title="Pobierz DXF"
+          @click="download(file)"
+        >
+          <Download :size="17" />
+        </Button>
+      </div>
     </article>
   </div>
 
   <Dialog
-    :visible="!!selected"
+    :visible="!!selected && !assignmentFile"
     modal
     maximizable
     :draggable="false"
@@ -118,12 +137,25 @@ async function changeZoom(value: number) {
             <Plus :size="16" />
           </Button>
         </div>
-        <Button label="Pobierz DXF" @click="download(selected)">
-          <template #icon><Download :size="16" /></template>
-        </Button>
+        <div class="dxf-dialog__buttons">
+          <Button label="Pobierz DXF" severity="secondary" outlined @click="download(selected)">
+            <template #icon><Download :size="16" /></template>
+          </Button>
+          <Button v-if="canAssign" label="Przypisz do produktu" @click="assignmentFile = selected">
+            <template #icon><Link2 :size="16" /></template>
+          </Button>
+        </div>
       </div>
     </template>
   </Dialog>
+
+  <DxfAssignmentDialog
+    v-if="assignmentFile && canAssign"
+    :file="assignmentFile"
+    :drawing="drawings.get(assignmentFile.path)"
+    @close="assignmentFile = null"
+    @refresh="emit('refresh')"
+  />
 </template>
 
 <style scoped>
@@ -187,7 +219,12 @@ async function changeZoom(value: number) {
   color: var(--app-text-muted);
   font-weight: 500;
 }
-.dxf-file__download {
+.dxf-files--assignable .dxf-file__name,
+.dxf-files--assignable .dxf-file__path {
+  margin-right: 96px;
+}
+.dxf-file__actions {
+  display: flex;
   position: absolute;
   right: 8px;
   top: calc(var(--drawing-height) + 8px);
@@ -210,14 +247,15 @@ async function changeZoom(value: number) {
   border: 1px solid var(--app-border);
 }
 .dxf-dialog__zoom,
+.dxf-dialog__buttons,
 .dxf-dialog__actions {
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
 .dxf-dialog__actions {
   width: 100%;
-  flex-wrap: wrap;
   justify-content: space-between;
 }
 </style>

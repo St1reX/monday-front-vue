@@ -8,6 +8,11 @@ export const dxfLibraryAccess = {
       [modules.products]: accessLevels.read,
     },
   },
+  assign: {
+    modules: {
+      [modules.products]: accessLevels.write,
+    },
+  },
 } as const satisfies Record<string, AccessRequirement>
 
 export const materialsAccess = {
